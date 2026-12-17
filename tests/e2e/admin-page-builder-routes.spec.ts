@@ -295,29 +295,27 @@ test("Page editor initial load and manual scrolling remain stable", async ({ pag
   const scrollBeforeSelection = await page.evaluate(() => window.scrollY);
   await sectionRows.nth(1).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(scrollBeforeSelection);
-  const scrollAfterSelection = await page.evaluate(() => window.scrollY);
   const selectedPreviewSection = page
     .frameLocator("iframe.visual-preview-frame")
     .locator(".admin-preview-widget-boundary.is-selected");
   await expect(selectedPreviewSection).toHaveCount(1);
-  const selectedSectionTop = await selectedPreviewSection.evaluate(
-    (section) => section.getBoundingClientRect().top
-  );
-  const focusGeometry = await page.evaluate(() => {
-    const frame = document.querySelector<HTMLIFrameElement>("iframe.visual-preview-frame");
-    const toolbar = document.querySelector<HTMLElement>(".page-visual-editor__toolbar");
-    if (!frame || !toolbar || frame.clientWidth <= 0) return null;
-    const frameRect = frame.getBoundingClientRect();
-    return {
-      frameTop: frameRect.top,
-      scale: frameRect.width / frame.clientWidth,
-      toolbarBottom: toolbar.getBoundingClientRect().bottom
-    };
-  });
-  expect(focusGeometry).not.toBeNull();
-  expect(
-    (focusGeometry?.frameTop ?? 0) + selectedSectionTop * (focusGeometry?.scale ?? 1)
-  ).toBeGreaterThanOrEqual((focusGeometry?.toolbarBottom ?? 0) - 2);
+
+  // On resize the renderer adjusts the scroll position to keep the selected
+  // section below the toolbar, even when the preceding sections change height.
+  async function selectedSectionOffset() {
+    const top = await selectedPreviewSection.evaluate(
+      (section) => section.getBoundingClientRect().top
+    );
+    return page.evaluate((sectionTop) => {
+      const frame = document.querySelector<HTMLIFrameElement>("iframe.visual-preview-frame");
+      const toolbar = document.querySelector<HTMLElement>(".page-visual-editor__toolbar");
+      if (!frame || !toolbar || !frame.clientWidth) throw new Error("Missing editor geometry");
+      const bounds = frame.getBoundingClientRect();
+      const visibleTop = bounds.top + (sectionTop * bounds.width) / frame.clientWidth;
+      return Math.abs(visibleTop - toolbar.getBoundingClientRect().bottom);
+    }, top);
+  }
+  await expect.poll(selectedSectionOffset).toBeLessThanOrEqual(2);
   const stageWidthBefore = await previewStage.evaluate(
     (stage) => stage.getBoundingClientRect().width
   );
@@ -330,9 +328,7 @@ test("Page editor initial load and manual scrolling remain stable", async ({ pag
   await expect
     .poll(() => previewStage.evaluate((stage) => stage.getBoundingClientRect().width))
     .not.toBe(stageWidthBefore);
-  await expect
-    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrollAfterSelection))
-    .toBeLessThanOrEqual(2);
+  await expect.poll(selectedSectionOffset).toBeLessThanOrEqual(2);
 
   await page.evaluate(() => window.scrollTo({ behavior: "instant", top: 900 }));
   await expect

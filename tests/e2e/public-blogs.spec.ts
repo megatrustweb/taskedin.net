@@ -77,7 +77,11 @@ for (const language of publicBlogsLanguages) {
       expect(response?.ok()).toBe(true);
       await expectPublicBlogsSectionOrder(page);
       await expect(page.locator(".blogs-index-card")).toHaveCount(6);
-      await expect(page.locator(".blogs-index-featured-card")).toHaveCount(3);
+      // React also sends a hidden stream fragment. Verify what a script-free reader can use.
+      const featured = page.locator("main .blogs-index-featured-card:visible");
+      await expect(featured).toHaveCount(3);
+      await expect(featured.getByRole("heading", { level: 3 })).toHaveCount(3);
+      await expect(featured.getByRole("link")).toHaveCount(3);
       await expect(page.locator(".blogs-index-cta")).toBeVisible();
       await expectNoHorizontalOverflow(page);
     } finally {
