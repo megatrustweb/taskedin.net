@@ -1,0 +1,137 @@
+name: taskedin-production
+
+# Provision PostgreSQL, Redis, SMTP and object storage outside this application stack.
+x-service: &service
+  user: "1000:1000"
+  read_only: true
+  init: true
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  stop_grace_period: 45s
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=128m,mode=1777"]
+
+x-runtime: &runtime
+  NODE_ENV: production
+  APP_ENV: production
+  ODOO_SIMULATION_ENABLED: "false"
+  ODOO_SYNC_ENABLED: "false"
+
+x-site: &site
+  <<: *runtime
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?required}
+  ADMIN_SITE_URL: ${ADMIN_SITE_URL:?required}
+  NEXT_PUBLIC_API_BASE_URL: /api/v1
+  API_PROXY_TARGET: http://api:4000
+  API_INTERNAL_BASE_URL: http://api:4000/api/v1
+
+x-probe: &probe
+  interval: 30s
+  timeout: 6s
+  start_period: 40s
+  retries: 4
+
+services:
+  public:
+    <<: *service
+    image: ${IMAGE_PREFIX:?required}/public@sha256:${PUBLIC_DIGEST:?required}
+    environment:
+      <<: *site
+      PORT: "3000"
+      PUBLIC_REVALIDATION_ENABLED: "false"
+      SECURITY_CONTACT: ${SECURITY_CONTACT:-}
+    ports: ["127.0.0.1:3200:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777,size=128m
+      - /workspace/apps/public-website/.next/cache:uid=1000,gid=1000,mode=0750,size=192m
+    healthcheck:
+      <<: *probe
+      test:
+        [
+          CMD,
+          node,
+          infrastructure/self-hosted/healthcheck.mjs,
+          http,
+          http://127.0.0.1:3000/brand/taskedin-favicon.png
+        ]
+    mem_limit: 1g
+    cpus: 1.5
+
+  admin:
+    <<: *service
+    image: ${IMAGE_PREFIX:?required}/admin@sha256:${ADMIN_DIGEST:?required}
+    environment:
+      <<: *site
+      PORT: "3001"
+    ports: ["127.0.0.1:3201:3001"]
+    depends_on:
+      api: { condition: service_healthy }
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777,size=128m
+      - /workspace/apps/admin-dashboard/.next/cache:uid=1000,gid=1000,mode=0750,size=128m
+    healthcheck:
+      <<: *probe
+      test:
+        [CMD, node, infrastructure/self-hosted/healthcheck.mjs, http, http://127.0.0.1:3001/login]
+    mem_limit: 768m
+    cpus: 1
+
+  api:
+    <<: *service
+    image: ${IMAGE_PREFIX:?required}/api@sha256:${API_DIGEST:?required}
+    env_file: ["${API_ENV_FILE:?required}"]
+    environment:
+      <<: *runtime
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?required}
+      ADMIN_SITE_URL: ${ADMIN_SITE_URL:?required}
+      CORS_ORIGINS: "${PUBLIC_SITE_URL:?required},${ADMIN_SITE_URL:?required}"
+      PORT: "4000"
+      TRUST_PROXY_HOPS: "1"
+      STORAGE_PROVIDER: s3
+      S3_PUBLIC_BASE_URL: /uploads
+      MEDIA_UPLOAD_TEMP_DIR: /var/lib/taskedin/upload-tmp
+      PUBLIC_REVALIDATION_ENABLED: "false"
+      SWAGGER_ENABLED: "false"
+    ports: ["127.0.0.1:4200:4000"]
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777,size=128m
+      - /var/lib/taskedin/upload-tmp:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      <<: *probe
+      test:
+        [
+          CMD,
+          node,
+          infrastructure/self-hosted/healthcheck.mjs,
+          http,
+          http://127.0.0.1:4000/api/v1/health/ready
+        ]
+    mem_limit: 1536m
+    cpus: 1.5
+
+  worker:
+    <<: *service
+    image: ${IMAGE_PREFIX:?required}/worker@sha256:${WORKER_DIGEST:?required}
+    env_file: ["${WORKER_ENV_FILE:?required}"]
+    environment: *runtime
+    healthcheck:
+      <<: *probe
+      test: [CMD, node, infrastructure/self-hosted/healthcheck.mjs, worker]
+    mem_limit: 768m
+    cpus: 1
+
+  migrate:
+    <<: *service
+    image: ${IMAGE_PREFIX:?required}/bootstrap@sha256:${BOOTSTRAP_DIGEST:?required}
+    profiles: [tools]
+    restart: "no"
+    env_file: ["${MIGRATION_ENV_FILE:?required}"]
+    environment: *runtime
+    command: [corepack, pnpm, prisma:migrate:deploy]
+    mem_limit: 768m
+    cpus: 1

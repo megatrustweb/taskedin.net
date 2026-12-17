@@ -1,0 +1,87 @@
+/* Live public-page canvas and responsive section inspector */
+.page-visual-editor {
+  overflow: visible;
+}
+
+.visual-preview-controls,
+.visual-zoom-controls {
+  align-items: center;
+  display: flex;
+}
+
+.visual-preview-controls {
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.visual-preview-controls > .localized-language-select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-block-size: 42px;
+  overflow: hidden;
+}
+
+.visual-zoom-controls {
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  gap: 2px;
+  padding: 3px;
+}
+
+.visual-zoom-controls output {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 42px;
+  text-align: center;
+}
+
+.visual-preview-stage {
+  --visual-preview-surface: #ffffff;
+  --visual-preview-border: #d9dce2;
+  --visual-preview-shadow: 0 8px 24px rgb(37 33 42 / 9%);
+  background: var(--visual-preview-surface);
+  border: 1px solid var(--visual-preview-border);
+  box-sizing: content-box;
+  box-shadow: var(--visual-preview-shadow);
+  margin-inline: auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.visual-preview-frame {
+  background: var(--visual-preview-surface);
+  border: 0;
+  display: block;
+  inset: 0 auto auto 0;
+  position: absolute;
+  transform-origin: top left;
+}
+
+.visual-preview-loading {
+  align-items: center;
+  background: color-mix(in srgb, var(--visual-preview-surface) 92%, transparent);
+  color: var(--muted);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  min-block-size: 260px;
+  padding: 24px;
+  position: absolute;
+  text-align: center;
+  z-index: 2;
+}
+
+.visual-preview-failure {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-inline-size: 360px;
+}
+
+.visual-preview-failure p {
+  margin: 0;
+}

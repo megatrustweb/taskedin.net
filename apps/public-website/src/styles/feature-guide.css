@@ -1,0 +1,192 @@
+/* The guide shares the article renderer, including its reading-position
+   tracking, sticky rail and reduced-motion behavior. */
+.section-shell.article-reading.feature-guide {
+  background: var(--color-surface-default);
+  --guide-ink: color-mix(in srgb, var(--color-primary) 68%, var(--color-text-primary));
+  --guide-muted: color-mix(in srgb, var(--color-text-muted) 68%, var(--color-text-primary));
+  --guide-wash: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface-elevated));
+  padding-block: clamp(40px, 5vw, 84px);
+  overflow-wrap: anywhere;
+}
+
+.feature-guide > .section-shell__container {
+  --blog-gutter: var(--layout-gutter);
+}
+
+.feature-guide .article-reading__rail {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-elevated);
+  padding: clamp(14px, 1.6vw, 24px);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+
+.feature-guide .article-toc p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 6px;
+  color: var(--guide-ink);
+  font-size: 1.125rem;
+}
+
+.feature-guide .article-toc p::before {
+  content: "";
+  background: url("/brand/taskedin-favicon.png") center / contain no-repeat;
+  inline-size: 22px;
+  block-size: 22px;
+  flex: none;
+}
+
+.feature-guide .article-toc a {
+  color: var(--guide-muted);
+  padding: 10px 12px;
+  min-block-size: 44px;
+  border-radius: 12px;
+}
+
+.feature-guide .article-toc a::before {
+  background: var(--color-line-strong);
+}
+
+.feature-guide .article-toc a:is([aria-current], :hover, :focus-visible) {
+  color: var(--guide-ink);
+  background: var(--guide-wash);
+}
+
+.feature-guide .article-toc a:is([aria-current], :hover, :focus-visible)::before {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.feature-guide .article-toc a:focus-visible {
+  outline: 2px solid var(--guide-ink);
+  outline-offset: -2px;
+}
+
+.feature-guide .article-copy {
+  justify-content: center;
+  min-block-size: 46px;
+  gap: 8px;
+  padding: 9px 14px;
+  color: var(--guide-ink);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
+  border-radius: 12px;
+  background: var(--color-surface-elevated);
+  font-weight: 600;
+}
+
+.feature-guide .article-copy:enabled:is(:hover, :focus-visible) {
+  background: var(--guide-wash);
+  border-color: var(--color-primary);
+}
+
+.feature-guide .article-reading__body {
+  inline-size: min(100%, 80ch);
+  font-size: 1.0625rem;
+  color: color-mix(in srgb, var(--color-text-primary) 86%, var(--color-text-muted));
+}
+
+.feature-guide .article-flow h2 {
+  font-size: 1.875rem;
+  text-wrap: balance;
+  color: var(--color-text-primary);
+  line-height: 1.3;
+  margin-block-end: 0.7em;
+}
+
+.feature-guide .article-flow > h2:first-child {
+  margin-block-start: 0;
+}
+
+.feature-guide .article-flow h2::before {
+  content: "";
+  display: block;
+  inline-size: 48px;
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-brand);
+  margin-block-end: 0.5em;
+}
+
+.feature-guide:lang(ar) .article-flow h2 {
+  line-height: 1.5;
+}
+
+.feature-guide .article-flow h3 {
+  color: var(--guide-ink);
+  font-size: 1.3125rem;
+}
+
+.feature-guide .article-prose a {
+  color: var(--guide-ink);
+}
+
+.feature-guide .article-prose ul {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--color-secondary) 11%, var(--color-surface-elevated));
+  padding: 1.1em clamp(14px, 2vw, 28px);
+}
+
+.feature-guide .article-prose ul > li::before {
+  color: color-mix(in srgb, var(--color-secondary) 34%, var(--color-text-primary));
+  border-radius: 8px;
+}
+
+.feature-guide .article-prose ol {
+  padding-inline-start: 2.65em;
+  list-style-type: decimal-leading-zero;
+}
+
+.feature-guide .article-prose ol > li {
+  padding-inline-start: 0.5em;
+}
+
+.feature-guide .article-prose ol > li::marker {
+  color: var(--guide-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-guide .article-prose ol > li + li {
+  border-block-start: 1px solid var(--color-line);
+  margin-block-start: 0.75em;
+  padding-block-start: 0.75em;
+}
+
+.feature-guide .article-flow figure {
+  margin-block: clamp(28px, 3vw, 48px);
+}
+
+.feature-guide .article-flow [data-article-media] {
+  box-shadow: var(--shadow-card);
+  background: var(--color-surface-inset);
+  border: 1px solid var(--color-line);
+}
+
+.feature-guide .article-flow figcaption {
+  color: var(--guide-muted);
+  font-size: 0.9375rem;
+  margin-block-start: 1em;
+  text-wrap: balance;
+}
+
+@media (max-width: 839px) {
+  .feature-guide .article-toc ol {
+    max-block-size: clamp(176px, 38dvh, 360px);
+  }
+  .feature-guide .article-reading__layout {
+    gap: 36px;
+  }
+}
+
+@media (max-width: 599px) {
+  .feature-guide .article-reading__body {
+    font-size: 1rem;
+  }
+  .feature-guide .article-flow h2 {
+    font-size: 1.5rem;
+  }
+  .feature-guide .article-flow h3 {
+    font-size: 1.1875rem;
+  }
+}

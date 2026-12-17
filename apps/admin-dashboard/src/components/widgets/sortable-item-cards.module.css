@@ -1,0 +1,123 @@
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-inline-size: 0;
+  background: var(--surface);
+  position: relative;
+  container: item-card / inline-size;
+}
+.card[data-dragging="true"] {
+  z-index: 2;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--admin-color-text) 14%, transparent);
+  border-color: var(--primary);
+}
+.card > div:not([hidden]) {
+  padding-block: 12px;
+  min-inline-size: 0;
+}
+.card > div > :global(.stack),
+.card > div > :global(.showcase-card-editor__media-field),
+.card
+  > div
+  > :not(
+    :global(.grid),
+    :global(.showcase-card-editor),
+    :global(.home-blog-selector__card),
+    :global(.home-faq-selector__item)
+  ) {
+  margin-inline: 10px;
+}
+.card > div > :global(.showcase-card-editor__media-field) {
+  margin-block-start: 10px;
+}
+.header {
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  padding: 5px;
+  background: var(--surface-muted);
+  border-radius: inherit;
+}
+.header button {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  min-block-size: 32px;
+  min-inline-size: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  padding: 3px;
+}
+.header button:hover:enabled,
+.header button:focus-visible {
+  color: var(--primary-strong);
+  background: var(--admin-active);
+}
+.header button.remove:hover {
+  color: var(--danger);
+}
+.header button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.header .grip {
+  touch-action: none;
+  cursor: grab;
+}
+.header .grip:active {
+  cursor: grabbing;
+}
+.header .title {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: start;
+  font-size: 12px;
+  gap: 3px;
+}
+.title bdi,
+.title strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title bdi {
+  font-weight: 400;
+}
+.header button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header button svg {
+    transition: transform 0.16s ease;
+  }
+}
+@media (pointer: coarse) {
+  .header button {
+    min-block-size: 38px;
+    min-inline-size: 32px;
+  }
+}
+@container item-card (max-width: 235px) {
+  .header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  }
+  .header .title {
+    grid-column: 2/5;
+  }
+  .header > button:last-child {
+    grid-row: 1;
+    grid-column: 5;
+  }
+  .header > button:nth-child(3) {
+    grid-column: 3;
+  }
+  .header > button:nth-child(3),
+  .header > button:nth-child(4),
+  .header .remove {
+    grid-row: 2;
+  }
+}

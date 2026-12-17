@@ -1,0 +1,7 @@
+# Preserve executable Linux inputs when the source is checked out on Windows.
+.gitattributes text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+infrastructure/self-hosted/cd/taskedin-staging-receive text eol=lf
+infrastructure/self-hosted/cd/taskedin-staging-cd-recover text eol=lf
+packages/database/prisma/seed/assets/public-design/files/** -text

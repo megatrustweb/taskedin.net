@@ -1,0 +1,127 @@
+/* Shared media library, upload workflow, and picker dialog. */
+.media-page,
+.media-browser,
+.media-upload-workspace {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.media-filter-bar {
+  align-items: end;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.media-filter-bar__left,
+.media-filter-bar__right {
+  align-items: end;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+
+.media-filter-bar__left {
+  flex: 1 1 auto;
+}
+
+.media-filter-bar__left > .field {
+  flex: 0 1 180px;
+  min-width: 145px;
+}
+
+.media-filter-bar__right {
+  flex: 0 0 auto;
+}
+
+.media-filter-bar > .field {
+  gap: 5px;
+}
+
+.media-filter-bar input,
+.media-filter-bar select {
+  min-height: 44px;
+}
+
+.media-search-control {
+  align-items: center;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  min-width: 0;
+  position: relative;
+  width: min(100%, 440px);
+}
+
+.media-search-control > svg {
+  color: var(--muted);
+  grid-column: 1;
+  grid-row: 1;
+  margin-inline-start: 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.media-search-control > input {
+  appearance: none;
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--admin-color-border-strong);
+  border-radius: 6px;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-height: 44px;
+  padding-inline-end: 44px;
+  padding-inline-start: 42px;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+  width: 100%;
+}
+
+.media-search-control > input::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
+.media-search-control > input:hover {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--line));
+}
+
+.media-search-control > input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+  outline: 0;
+}
+
+.media-search-clear {
+  inset-block-start: 50%;
+  inset-inline-end: 6px;
+  position: absolute;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.media-search-clear .table-icon-action {
+  height: 32px;
+  width: 32px;
+}
+
+.media-view-toggle {
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+}
+
+.media-view-toggle .table-icon-action[aria-pressed="true"] {
+  background: var(--primary-fill);
+  color: var(--admin-color-on-primary);
+}

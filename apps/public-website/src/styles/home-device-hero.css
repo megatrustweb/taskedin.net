@@ -1,0 +1,164 @@
+.home-hero__backdrop {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.home-hero__grid-still {
+  --grid-cell: calc(clamp(78px, 12vw, 100px) * var(--grid-scale));
+  color: var(--grid-stroke);
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-position: center;
+  mask-image: linear-gradient(transparent, currentColor 25%, currentColor 76%, transparent);
+  inset: 0;
+  opacity: calc(var(--home-hero-sine-grid-opacity, 1) * var(--hero-grid-opacity, 1));
+  position: absolute;
+  z-index: var(--hero-grid-order, 0);
+  transition: opacity 240ms ease-out;
+}
+.home-hero__backdrop[data-hero-sine-enhanced="true"] .home-hero__grid-still {
+  opacity: 0;
+}
+
+.home-company-profile__background {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.home-company-profile__background .cms-media,
+.home-company-profile__background img {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+.home-hero__backdrop > .section-art {
+  display: contents;
+}
+
+.home-section--hero--homeHeroV2:has(
+    .home-hero__motion-sentinel:not([data-hero-motion-state="running"])
+  )
+  .section-art__layer
+  .section-art__pattern {
+  animation-play-state: paused;
+}
+
+.home-hero__sine-grid {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--home-art-art-1kef8qq) 9%,
+    var(--home-art-art-qg11yi) 30%,
+    var(--home-art-art-qg11yi) 78%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 240ms ease-out;
+  z-index: var(--hero-grid-order, 0);
+}
+
+.home-hero__backdrop[data-hero-sine-enhanced="true"]
+  .home-hero__decorations
+  > .home-hero__sine-grid {
+  opacity: calc(var(--home-hero-sine-grid-opacity, 1) * var(--hero-grid-opacity, 1));
+}
+
+.home-hero__motion-sentinel {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.home-hero__motion-toggle {
+  align-items: center;
+  backdrop-filter: blur(12px);
+  background: var(--home-ui-fill-1wp0497);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--home-ui-line-1q7h0mr));
+  border-radius: 999px;
+  color: var(--color-primary);
+  cursor: pointer;
+  display: inline-flex;
+  inset-block-start: 16px;
+  inset-inline-end: var(--hero-content-gutter);
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0;
+  position: absolute;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    transform 180ms ease-out;
+  z-index: 4;
+}
+
+.home-hero__motion-toggle[hidden] {
+  display: none;
+}
+
+.home-hero__motion-toggle svg {
+  block-size: 18px;
+  inline-size: 18px;
+}
+
+.home-hero__motion-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.home-hero {
+  --hero-content-gutter: clamp(16px, 4vw, 64px);
+  gap: 44px;
+  max-inline-size: none;
+  min-block-size: 0;
+  overflow: clip;
+  padding-block-start: var(--block-edge-space, 16px);
+  position: relative;
+}
+
+.home-hero__copy {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: none;
+  padding-inline: var(--hero-content-gutter);
+  position: relative;
+  z-index: 3;
+}
+
+.home-hero__heading {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  text-align: center;
+}
+
+.home-hero__eyebrow {
+  background: var(--home-ui-fill-1w5uku7);
+  border: 1px solid var(--home-ui-line-wdient);
+  border-radius: 999px;
+  color: var(--home-ui-text-xzhkak);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-block: 0;
+  padding: 8px 16px;
+  text-transform: uppercase;
+}

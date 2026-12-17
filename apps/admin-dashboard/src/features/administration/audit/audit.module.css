@@ -1,0 +1,135 @@
+.technical,
+.identity {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.technical span,
+.identity span,
+.muted {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.technical code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.detailGrid > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.detailGrid dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.detailGrid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.metadata {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.metadata h3 {
+  margin: 0;
+}
+
+.metadataList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metadataList li {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.4fr) minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.metadataList strong {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.dialogState {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+}
+
+@media (max-width: 599px) {
+  .detailGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .metadataList li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  color: var(--primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.identity span,
+.technical code {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  border-inline-start: 3px solid var(--primary);
+}
+.lead code,
+.metadataList span {
+  overflow-wrap: anywhere;
+}
+.metadataList {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.metadataList li:last-child {
+  border-block-end: 0;
+}

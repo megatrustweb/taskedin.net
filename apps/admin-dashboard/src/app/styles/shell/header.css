@@ -1,0 +1,200 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-header {
+  align-items: center;
+  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--admin-color-surface) 92%, transparent);
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  min-height: var(--admin-header-height);
+  padding: 0 24px;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+}
+
+/* Open header menus stay above nonmodal editor notices and below modal layers. */
+.admin-header:has([role="menu"]:not([hidden])) {
+  z-index: 81;
+}
+
+.admin-header-leading,
+.admin-header-actions {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-mobile-menu-button {
+  display: none;
+  height: 40px;
+  width: 40px;
+}
+
+.admin-mobile-menu-button:hover {
+  background: var(--admin-hover);
+  color: var(--admin-primary);
+}
+
+.admin-page-breadcrumbs {
+  min-width: 0;
+}
+
+.admin-page-breadcrumbs ol {
+  align-items: center;
+  display: flex;
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.admin-page-breadcrumbs li {
+  align-items: center;
+  color: var(--admin-muted);
+  display: flex;
+  font-size: 11px;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.admin-page-breadcrumbs a:hover {
+  color: var(--admin-primary);
+}
+
+.admin-page-breadcrumbs [aria-current="page"] {
+  color: var(--admin-text);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-breadcrumb-separator {
+  margin-inline: 7px;
+  opacity: 0.55;
+}
+
+[dir="rtl"] .admin-breadcrumb-separator {
+  transform: rotate(180deg);
+}
+
+.admin-view-site-link {
+  align-items: center;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--admin-primary) 10%, var(--admin-surface)),
+    color-mix(in srgb, var(--admin-secondary) 8%, var(--admin-surface))
+  );
+  border: 1px solid color-mix(in srgb, var(--admin-primary) 20%, var(--admin-border));
+  border-radius: 9px;
+  color: var(--admin-text);
+  display: inline-flex;
+  gap: 9px;
+  min-height: 44px;
+  padding-block: 5px;
+  padding-inline: 6px 9px;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    color 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.admin-view-site-icon {
+  align-items: center;
+  background: var(--primary-fill);
+  border-radius: 7px;
+  color: var(--admin-color-on-primary);
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.admin-view-site-copy {
+  display: grid;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.admin-view-site-copy strong {
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.admin-view-site-copy small {
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.admin-view-site-external {
+  color: var(--admin-muted);
+  margin-inline-start: 2px;
+}
+
+.admin-view-site-link:hover {
+  background: color-mix(in srgb, var(--admin-primary) 10%, var(--admin-surface));
+  border-color: color-mix(in srgb, var(--admin-primary) 42%, var(--admin-border));
+  box-shadow: var(--admin-shadow-sm);
+  color: var(--admin-primary);
+  transform: translateY(-1px);
+}
+
+.admin-view-site-link:hover .admin-view-site-icon {
+  background: var(--primary-strong);
+}
+
+.admin-view-site-link:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.admin-staff-menu-wrap {
+  position: relative;
+}
+
+.admin-language-switch {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-button-radius);
+  color: var(--admin-text);
+  cursor: pointer;
+  display: inline-flex;
+  gap: 5px;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 9px;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.admin-language-switch:hover {
+  background: var(--admin-hover);
+  border-color: color-mix(in srgb, var(--admin-primary) 42%, var(--admin-border));
+  color: var(--admin-primary);
+}
+
+.admin-language-switch:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--admin-primary) 28%, transparent);
+  outline-offset: 2px;
+}
+
+.admin-language-switch-code {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}

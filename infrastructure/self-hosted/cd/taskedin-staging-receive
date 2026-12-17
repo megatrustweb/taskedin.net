@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+[ "$#" = 0 ] || exit 1
+exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C \
+  SSH_ORIGINAL_COMMAND="${SSH_ORIGINAL_COMMAND-}" \
+  /usr/bin/python3 -I -B /usr/local/lib/taskedin-staging-cd/main.py receive

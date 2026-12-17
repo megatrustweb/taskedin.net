@@ -1,0 +1,164 @@
+.shell-visually-hidden {
+  block-size: 1px;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.shell-container {
+  inline-size: 100%;
+  margin-inline: auto;
+  max-inline-size: calc(var(--content-max-width) + (var(--layout-gutter) * 2));
+  padding-inline: var(--layout-gutter);
+}
+
+.shell-header {
+  --shell-marketing-banner-height: 0px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  inset-block-start: 0;
+  position: sticky;
+  transform: translateY(0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  z-index: 30;
+}
+
+/* At the start, let the browser scroll the header and its space as a single unit. */
+.shell-header[data-scroll-state="top"] {
+  inset-block-start: auto;
+  transition: none;
+}
+
+.shell-header[data-flow-exit] {
+  transition: none;
+}
+
+.shell-header[data-scroll-state="nav"] {
+  transform: translateY(calc(-1 * var(--shell-marketing-banner-height)));
+}
+
+.shell-header[data-scroll-state="hidden"] {
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.shell-header-motion-controller {
+  display: none;
+}
+
+@media (width < 840px) {
+  .shell-header:has(.shell-backdrop[data-open="true"]) {
+    inset-block-start: 0;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+}
+
+html:not([data-marketing-banner-dismissed="true"])
+  .shell-header:has(.shell-marketing-banner:not([hidden])) {
+  --shell-marketing-banner-height: 36px;
+}
+
+.shell-marketing-banner {
+  align-items: center;
+  background: var(--color-surface-soft);
+  block-size: 36px;
+  border-block-end: 1px solid var(--color-line);
+  box-sizing: border-box;
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: 15px;
+  line-height: var(--type-label-line-height);
+  min-block-size: 36px;
+}
+
+.shell-marketing-banner[hidden] {
+  display: none;
+}
+
+html[data-marketing-banner-dismissed="true"] .shell-marketing-banner {
+  display: none;
+}
+
+[data-admin-preview-mode="shell"] .shell-header:has(.shell-marketing-banner) {
+  --shell-marketing-banner-height: 36px;
+}
+
+[data-admin-preview-mode="shell"] .shell-header .shell-marketing-banner {
+  display: flex;
+}
+
+.shell-marketing-banner__inner {
+  align-items: center;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  min-block-size: 35px;
+}
+
+.shell-marketing-banner p {
+  font-size: 15px;
+  margin: 0;
+  overflow: hidden;
+  padding-inline: var(--space-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-marketing-banner__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  block-size: 32px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  inline-size: 32px;
+  justify-content: center;
+  padding: 0;
+}
+
+.shell-marketing-banner__close:is(:hover, :focus-visible) {
+  color: var(--color-primary);
+}
+
+.shell-marketing-banner__close svg {
+  block-size: 16px;
+  inline-size: 16px;
+}
+
+.shell-header-container {
+  inline-size: 100%;
+  margin-inline: auto;
+  max-inline-size: calc(var(--content-max-width) + (var(--layout-gutter) * 2));
+  padding-inline: var(--layout-gutter);
+}
+
+.shell-header-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-md);
+  min-block-size: 72px;
+  flex-wrap: nowrap;
+}
+
+.shell-header-end,
+.shell-header-tools {
+  align-items: center;
+  display: flex;
+}
+
+.shell-header-end {
+  gap: var(--space-sm);
+  margin-inline-start: auto;
+  order: 2;
+}
+
+.shell-header-tools {
+  gap: 2px;
+}

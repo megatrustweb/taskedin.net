@@ -1,0 +1,26 @@
+{
+  "name": "@taskedin/background-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Background worker for Taskedin queues and scheduled jobs.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx --env-file=../../.env src/index.ts",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "start": "tsx src/index.ts",
+    "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@taskedin/database": "workspace:*",
+    "@taskedin/odoo": "workspace:*",
+    "@taskedin/shared-types-validation": "workspace:*",
+    "bullmq": "5.65.0",
+    "ioredis": "5.8.2",
+    "tsx": "^4.20.0"
+  },
+  "devDependencies": {
+    "vitest": "4.1.9"
+  }
+}

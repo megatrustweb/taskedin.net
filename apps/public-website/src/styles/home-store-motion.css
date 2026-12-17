@@ -1,0 +1,100 @@
+@media (prefers-reduced-motion: reduce) {
+  .home-store-download__backdrop .home-store-falling-rays {
+    transition: none;
+  }
+
+  .home-cta__action-column .cms-link,
+  .home-cta__action-column .cms-link:hover {
+    transform: none;
+    transition: none;
+  }
+
+  .home-logo-marquee {
+    mask-image: none;
+    overflow: visible;
+  }
+
+  .home-logo-marquee__track {
+    animation: none;
+    display: block;
+    inline-size: auto;
+    transform: none;
+    will-change: auto;
+  }
+
+  .home-logo-marquee__group {
+    flex-wrap: wrap;
+    inline-size: 100%;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  .home-logo-marquee__group[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+.site-shell[data-motion-profile="off"] .home-logo-marquee {
+  mask-image: none;
+  overflow: visible;
+}
+
+.site-shell[data-motion-profile="off"] .home-cta__action-column .cms-link {
+  transform: none;
+  transition: none;
+}
+
+.site-shell[data-motion-profile="off"] .home-logo-marquee__track {
+  animation: none;
+  display: block;
+  inline-size: auto;
+  transform: none;
+  will-change: auto;
+}
+
+.site-shell[data-motion-profile="off"] .home-logo-marquee__group {
+  flex-wrap: wrap;
+  inline-size: 100%;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.site-shell[data-motion-profile="off"] .home-logo-marquee__group[aria-hidden="true"] {
+  display: none;
+}
+
+@media (840px <= width < 1200px) {
+  .home-tabs__list {
+    gap: 10px;
+  }
+
+  .home-tabs__tab {
+    font-size: 0.9375rem;
+    padding-inline: 10px;
+  }
+
+  .home-solution-panel__copy {
+    padding: 20px;
+  }
+
+  .home-solution-panel__copy h3 {
+    font-size: 1.45rem;
+  }
+}
+
+@media (width < 840px) {
+  .home-tabs__list {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overscroll-behavior-inline: contain;
+    padding-inline: 8px;
+    scroll-padding-inline: var(--layout-gutter);
+    scroll-snap-type: inline proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-tabs__tab {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+}

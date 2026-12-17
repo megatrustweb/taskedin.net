@@ -1,0 +1,87 @@
+.panel {
+  background: color-mix(
+    in srgb,
+    var(--surface-container, var(--admin-color-surface-soft)) 78%,
+    var(--admin-color-surface-raised)
+  );
+  border: 1px solid var(--border, var(--admin-color-border));
+  border-radius: 16px;
+  container-type: inline-size;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.panel h4,
+.panel p,
+.panel dl,
+.panel dd {
+  margin: 0;
+}
+
+.status,
+.zeroState,
+.lastScan {
+  color: var(--muted, var(--admin-color-text-muted));
+}
+
+.status {
+  min-block-size: 48px;
+  padding-block: 12px;
+}
+
+.content {
+  display: grid;
+  gap: 14px;
+}
+
+.metricGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.metric {
+  background: var(--surface, var(--admin-color-surface));
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 12px;
+}
+
+.metric dt {
+  color: var(--muted, var(--admin-color-text-muted));
+  font-size: 0.78rem;
+}
+
+.metric dd {
+  color: var(--foreground, var(--admin-color-text));
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.lastScan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+}
+
+.lastScan strong {
+  color: var(--foreground, var(--admin-color-text));
+}
+
+.error {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+@container (min-width: 560px) {
+  .metricGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

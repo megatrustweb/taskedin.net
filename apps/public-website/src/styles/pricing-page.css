@@ -1,0 +1,255 @@
+@import "./pricing-plans.css";
+@import "./pricing-comparison.css";
+@import "./pricing-support.css";
+
+.section-shell.pricing-page-section {
+  --pricing-border: var(--color-line);
+  --pricing-eyebrow-text: var(--color-primary);
+  --pricing-tint: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface-elevated));
+  --pricing-ink: color-mix(in srgb, var(--color-text-muted) 78%, var(--color-text-primary));
+  --pricing-action: color-mix(in srgb, var(--color-primary-strong) 66%, var(--color-text-primary));
+  --pricing-brand: color-mix(
+    in srgb,
+    var(--public-theme-light-primary, var(--color-primary)) 86%,
+    var(--color-footer-surface)
+  );
+  --pricing-deep: color-mix(in srgb, var(--pricing-brand) 72%, var(--color-footer-surface));
+  --layout-section-padding: clamp(30px, 4vw, 64px);
+}
+
+/* Keep the hero and first offer ready. Offscreen sections can skip layout
+   during font swaps, then retain their actual height once rendered. */
+.pricing-page-section--comparison_table--pricingComparison,
+.pricing-page-section--how_it_works--pricingExplainer,
+.pricing-page-section--faq_accordion--pricingFaq,
+.pricing-page-section--cta_banner--pricingCta {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1100px;
+}
+
+.pricing-page-section--how_it_works--pricingExplainer {
+  contain-intrinsic-block-size: auto 450px;
+}
+
+.pricing-page-section--faq_accordion--pricingFaq {
+  contain-intrinsic-block-size: auto 800px;
+}
+
+.pricing-page-section--cta_banner--pricingCta {
+  contain-intrinsic-block-size: auto 260px;
+}
+
+html[data-public-color-scheme="dark"] .pricing-page-section {
+  --pricing-eyebrow-text: var(--color-text-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-public-color-scheme="system"] .pricing-page-section {
+    --pricing-eyebrow-text: var(--color-text-primary);
+  }
+}
+
+.pricing-page-widget {
+  inline-size: 100%;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.pricing-page-widget .cms-section-heading {
+  margin-block-end: 0;
+  text-wrap: balance;
+}
+
+.pricing-page-hero .cms-section-heading__eyebrow,
+.pricing-page-plans .cms-section-heading__eyebrow,
+.pricing-page-comparison .cms-section-heading__eyebrow,
+.pricing-page-explainer .cms-section-heading__eyebrow,
+.pricing-page-faq .cms-section-heading__eyebrow {
+  color: var(--pricing-eyebrow-text);
+}
+
+.pricing-page-widget .cms-section-heading__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pricing-page-widget .cms-section-heading__eyebrow::before,
+.pricing-page-hero .cms-section-heading__eyebrow::after {
+  content: "";
+  inline-size: 22px;
+  block-size: 3px;
+  background: var(--color-secondary);
+  border-radius: var(--radius-pill);
+}
+
+.pricing-page-widget .cms-section-heading__description {
+  color: var(--pricing-ink);
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.7;
+  margin-block-start: 10px;
+}
+
+.pricing-page-widget .cms-section-heading__description p {
+  font: inherit;
+  color: inherit;
+}
+
+.pricing-page-widget h2 {
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.22;
+}
+
+.section-shell.pricing-page-section--inner_hero--pricingHero {
+  padding-block: clamp(32px, 3.4vw, 58px);
+}
+
+.pricing-page-section--inner_hero--pricingHero[data-background="gradientGlow"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-line-strong) 1px, transparent 1.3px) center / 18px
+    18px;
+  mask-image: linear-gradient(90deg, currentColor, transparent 25% 75%, currentColor);
+  opacity: 0.55;
+}
+
+.pricing-page-hero .cms-section-heading {
+  max-inline-size: none;
+}
+
+.pricing-page-hero .cms-section-heading__eyebrow {
+  margin-block-end: 12px;
+}
+
+.pricing-page-hero h1 {
+  max-inline-size: none;
+  font-size: clamp(32px, 3.55vw, 54px);
+  line-height: 1.16;
+  margin-inline: auto;
+}
+
+[dir="rtl"] .pricing-page-widget :is(h1, h2) {
+  line-height: 1.5;
+}
+
+.pricing-page-section
+  .pricing-page-widget
+  :is(.cms-link, button, .pricing-comparison__scroller):focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.pricing-page-section.pricing-page-section--pricing_plans--pricingPlans {
+  padding-block-start: clamp(28px, 3.4vw, 54px);
+}
+
+.pricing-page-plans,
+.pricing-plans-ui {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.pricing-billing-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: center;
+  justify-self: center;
+  inline-size: min(100%, 258px);
+  padding: 4px;
+  border: 1px solid var(--pricing-border);
+  border-radius: var(--radius-pill);
+  background: var(--pricing-tint);
+  position: relative;
+}
+
+.pricing-billing-toggle::before {
+  content: "";
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  position: absolute;
+  inset-block: 4px;
+  inline-size: calc(50% - 4px);
+  inset-inline-start: 4px;
+  transition: inset-inline-start 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pricing-billing-toggle[data-period="yearly"]::before {
+  inset-inline-start: 50%;
+}
+
+.pricing-billing-toggle button {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--pricing-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  min-block-size: 44px;
+  position: relative;
+}
+
+.pricing-billing-toggle button.active {
+  color: var(--color-on-brand);
+  font-weight: 700;
+}
+
+@media (min-width: 840px) {
+  .pricing-page-plans {
+    grid-template-columns: minmax(0, 1fr) 258px;
+    gap: 36px;
+  }
+
+  .pricing-page-section .pricing-page-plans .cms-section-heading {
+    justify-self: start;
+    margin-inline: 0;
+    text-align: start;
+  }
+
+  .pricing-plans-ui {
+    display: contents;
+  }
+
+  .pricing-billing-toggle {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 599px) {
+  .section-shell.pricing-page-section--inner_hero--pricingHero {
+    padding-block: 24px;
+  }
+
+  .pricing-page-section.pricing-page-section--pricing_plans--pricingPlans {
+    padding-block-start: 20px;
+  }
+
+  .pricing-page-widget .cms-section-heading__description {
+    margin-block-start: 6px;
+    line-height: 1.6;
+  }
+
+  .pricing-page-hero h1 {
+    font-size: clamp(26px, 7.5vw, 32px);
+  }
+
+  .pricing-page-plans h2 {
+    font-size: 24px;
+  }
+
+  .pricing-page-plans {
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-billing-toggle::before {
+    transition: none;
+  }
+}

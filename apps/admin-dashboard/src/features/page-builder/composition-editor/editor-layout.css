@@ -1,0 +1,264 @@
+/* The overview bounds the sticky header. As the canvas reaches it, the
+   viewport toolbar takes the same slot below the global navigation. */
+.page-editor-overview {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+  container: page-overview / inline-size;
+}
+
+.page-editor-overview > .page-editor-header {
+  position: sticky;
+  inset-block-start: var(--admin-header-height);
+  z-index: 24;
+  min-inline-size: 0;
+  gap: 12px;
+}
+
+.page-editor-overview :is(.page-editor-header__identity, .page-editor-header__copy) {
+  flex: 1 1 auto;
+}
+
+.page-editor-overview .page-editor-header__title-row {
+  flex-wrap: nowrap;
+}
+
+.page-editor-overview :is(h1, .page-editor-header__secondary-title, .page-editor-header__subtitle) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.page-editor-overview .page-editor-header__secondary-title {
+  flex: 0 3 auto;
+  max-inline-size: 27%;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page-editor-overview .page-editor-header__actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.page-editor-overview :is(input, textarea, select, summary, button) {
+  scroll-margin-block-start: calc(var(--admin-header-height) + 86px);
+}
+
+@container page-overview (width < 1020px) {
+  .page-editor-overview
+    :is(.page-editor-header__secondary-title, .page-editor-header__template-badge) {
+    display: none;
+  }
+}
+
+@container page-overview (width < 790px) {
+  .page-editor-overview .page-editor-header__actions .button {
+    min-inline-size: 38px;
+    padding-inline: 8px;
+  }
+
+  .page-editor-overview .page-editor-header__actions .button > span {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .page-editor-overview .page-editor-header__copy {
+    display: block;
+  }
+
+  .page-editor-overview .page-editor-header__identity {
+    gap: 6px;
+  }
+
+  .page-editor-overview .page-editor-header__identity h1 {
+    font-size: 15px;
+  }
+
+  .page-editor-overview .page-editor-header__title-row > :not(h1, .page-editor-unsaved) {
+    display: none;
+  }
+
+  .page-editor-overview .page-editor-header__title-row {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .page-editor-overview .page-editor-header__title-row > h1 {
+    max-inline-size: 100%;
+  }
+}
+
+/* A resizable inspector means canvas width and window width are independent. */
+.page-visual-editor[data-direction] .visual-canvas-column {
+  container: preview-column / inline-size;
+}
+
+.page-visual-editor[data-direction] .page-visual-editor__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.page-visual-editor[data-direction] .visual-viewport-switcher {
+  display: flex;
+  width: max-content;
+  justify-self: center;
+  min-inline-size: 0;
+}
+
+.page-visual-editor[data-direction] .visual-preview-controls {
+  width: auto;
+  justify-self: end;
+  margin-inline-start: 0;
+}
+
+.page-visual-editor[data-direction] .visual-viewport-switcher button {
+  min-inline-size: 36px;
+  justify-content: center;
+}
+
+.page-visual-editor[data-direction] .visual-viewport-switcher button span {
+  display: inline;
+}
+
+@container preview-column (width < 1060px) {
+  .page-visual-editor[data-direction] .visual-viewport-switcher button span {
+    display: none;
+  }
+}
+
+@container preview-column (width < 708px) {
+  .page-visual-editor[data-direction] .page-visual-editor__toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px;
+    row-gap: 6px;
+  }
+
+  .page-visual-editor[data-direction] .visual-viewport-switcher {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .page-visual-editor[data-direction] .page-visual-editor__identity h2 {
+    font-size: 15px;
+  }
+}
+
+@container preview-column (width < 470px) {
+  .page-visual-editor[data-direction] .page-visual-editor__identity {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .page-visual-editor[data-direction] :is(.visual-viewport-switcher, .visual-preview-controls) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    gap: 4px;
+  }
+
+  .page-visual-editor[data-direction] .visual-viewport-switcher {
+    grid-row: 1;
+  }
+
+  .page-visual-editor[data-direction] .visual-preview-controls {
+    position: relative;
+  }
+
+  .page-visual-editor[data-direction] .visual-preview-appearance {
+    position: static;
+  }
+
+  .page-visual-editor[data-direction] .visual-preview-appearance__menu {
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: min(100%, 230px);
+    min-inline-size: 0;
+  }
+
+  .page-visual-editor[data-direction] .visual-zoom-controls {
+    margin-inline-start: 0;
+  }
+}
+
+.page-visual-editor[data-direction] .visual-mobile-sections {
+  display: none;
+}
+
+/* Follow the existing toolbar handoff, including its bounded mobile position. */
+.page-visual-editor__workspace:has(.page-visual-editor__toolbar[data-position-mode="flow"])
+  .page-save-footer {
+  display: none;
+}
+
+@media (min-width: 840px) {
+  .page-visual-editor[data-direction] .visual-editor-sidebar {
+    block-size: calc(100dvh - var(--visual-editor-toolbar-top, var(--admin-header-height)));
+  }
+
+  .page-visual-editor[data-direction] .visual-sections-browser {
+    flex: 1 1 auto;
+    block-size: 100%;
+  }
+
+  .page-visual-editor[data-direction] .visual-section-list {
+    max-block-size: none;
+  }
+}
+
+@media (max-width: 839px) {
+  .page-visual-editor[data-direction] .page-visual-editor__toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px;
+    row-gap: 6px;
+  }
+
+  .page-visual-editor[data-direction] .visual-viewport-switcher {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .page-visual-editor[data-direction] .visual-mobile-sections {
+    display: inline-flex;
+  }
+
+  .page-visual-editor[data-direction] .visual-editor-sidebar:not(.is-collapsed) {
+    block-size: calc(100dvh - var(--admin-header-height));
+    max-block-size: none;
+    min-block-size: 0;
+    scroll-margin-block-start: var(--admin-header-height);
+  }
+
+  .page-visual-editor[data-direction] :is(.visual-section-list, .visual-section-inspector__body) {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-visual-editor[data-direction] .page-visual-editor__toolbar[data-position-mode="fixed"] {
+    animation: editor-toolbar-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes editor-toolbar-enter {
+    from {
+      opacity: 0.75;
+      translate: 0 5px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-visual-editor[data-direction]
+    :is(.page-visual-editor__workspace, .visual-editor-sidebar, .visual-editor-sidebar__content) {
+    transition: none;
+  }
+}

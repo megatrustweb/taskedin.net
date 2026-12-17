@@ -1,0 +1,280 @@
+:root {
+  color-scheme: light;
+
+  /* CMS-configurable brand inputs. */
+  --admin-brand-primary: #71509c;
+  --admin-primary: var(--admin-brand-primary);
+  --admin-secondary: #6ebbb9;
+  --admin-brand-background-light: #ffffff;
+  --admin-brand-text-light: #25212a;
+
+  /* Approved light palette. */
+  --admin-light-canvas: #f7f5fa;
+  --admin-light-surface: #ffffff;
+  --admin-light-raised: #ffffff;
+  --admin-light-soft: #f7f5fa;
+  --admin-light-hover: #f3eff7;
+  --admin-light-active: #ede7f3;
+  --admin-light-text: #25212a;
+  --admin-light-muted: #6f6878;
+  --admin-light-subtle: #736c78;
+  --admin-light-border: #e6dfeb;
+  --admin-light-border-strong: #d9d1df;
+  --admin-light-success-bg: #eef8f2;
+  --admin-light-success-border: #c3e4d1;
+  --admin-light-success-text: #1c623e;
+  --admin-light-warning-bg: #fff8e8;
+  --admin-light-warning-border: #efd48e;
+  --admin-light-warning-text: #694800;
+  --admin-light-danger-bg: #fff2f0;
+  --admin-light-danger-border: #f2c7c1;
+  --admin-light-danger-text: #8d2018;
+  --admin-light-on-danger: #ffffff;
+  --admin-light-info-bg: #eef3fb;
+  --admin-light-info-border: #d5e1f2;
+  --admin-light-info-text: #365b88;
+  --admin-light-skeleton-base: #ebe8ee;
+  --admin-light-skeleton-highlight: #f7f6f8;
+  --admin-light-placeholder: #817988;
+  --admin-light-disabled-bg: #eeeaf1;
+  --admin-light-disabled-text: #9d96a5;
+  --admin-light-tooltip-bg: #25212a;
+  --admin-light-tooltip-text: #ffffff;
+  --admin-light-on-primary: #ffffff;
+  --admin-light-on-inverse: #ffffff;
+  --admin-light-overlay: rgb(17 16 21 / 55%);
+  --admin-light-shadow-sm: 0 1px 3px rgb(37 33 42 / 12%);
+  --admin-light-shadow-md: 0 8px 24px rgb(37 33 42 / 11%);
+  --admin-light-shadow-lg: 0 20px 50px rgb(37 33 42 / 16%);
+  --admin-light-chart-grid: #e6dfeb;
+  --admin-light-chart-axis: #736c78;
+  --admin-light-chart-series-1: #71509c;
+  --admin-light-chart-series-2: #3d8f8c;
+  --admin-light-primary-strong: #5e3f86;
+
+  /* Approved dark palette. */
+  --admin-dark-canvas: #111015;
+  --admin-dark-surface: #19171f;
+  --admin-dark-raised: #211e28;
+  --admin-dark-soft: #17151c;
+  --admin-dark-hover: #28232f;
+  --admin-dark-active: #352b43;
+  --admin-dark-text: #f4f1f7;
+  --admin-dark-muted: #b9b2c0;
+  --admin-dark-subtle: #958e9d;
+  --admin-dark-border: #393340;
+  --admin-dark-border-strong: #51485a;
+  --admin-dark-success-bg: #163126;
+  --admin-dark-success-border: #2d684c;
+  --admin-dark-success-text: #9de2ba;
+  --admin-dark-warning-bg: #392b12;
+  --admin-dark-warning-border: #755718;
+  --admin-dark-warning-text: #f2cf7d;
+  --admin-dark-danger-bg: #3a1c20;
+  --admin-dark-danger-border: #7d353e;
+  --admin-dark-danger-text: #ffb4bd;
+  --admin-dark-on-danger: #3a0710;
+  --admin-dark-info-bg: #172b3f;
+  --admin-dark-info-border: #315b80;
+  --admin-dark-info-text: #a9d1f5;
+  --admin-dark-skeleton-base: #2d2933;
+  --admin-dark-skeleton-highlight: #3a3442;
+  --admin-dark-placeholder: #958e9d;
+  --admin-dark-disabled-bg: #242129;
+  --admin-dark-disabled-text: #746e7a;
+  --admin-dark-tooltip-bg: #f4f1f7;
+  --admin-dark-tooltip-text: #19171f;
+  --admin-dark-on-primary: #ffffff;
+  --admin-dark-on-inverse: #111015;
+  --admin-dark-overlay: rgb(0 0 0 / 72%);
+  --admin-dark-shadow-sm: 0 1px 3px rgb(0 0 0 / 34%);
+  --admin-dark-shadow-md: 0 8px 24px rgb(0 0 0 / 38%);
+  --admin-dark-shadow-lg: 0 20px 50px rgb(0 0 0 / 48%);
+  --admin-dark-chart-grid: #393340;
+  --admin-dark-chart-axis: #b9b2c0;
+  --admin-dark-chart-series-1: #b79cda;
+  --admin-dark-chart-series-2: #82d2cf;
+  --admin-dark-primary-strong: #b79cda;
+
+  /* Light is the current and no-preference default. */
+  --admin-color-canvas: var(--admin-light-canvas);
+  --admin-color-surface: var(--admin-brand-background-light, var(--admin-light-surface));
+  --admin-color-surface-raised: var(--admin-light-raised);
+  --admin-color-surface-soft: var(--admin-light-soft);
+  --admin-color-hover: var(--admin-light-hover);
+  --admin-color-active: var(--admin-light-active);
+  --admin-color-text: var(--admin-brand-text-light, var(--admin-light-text));
+  --admin-color-text-muted: var(--admin-light-muted);
+  --admin-color-text-subtle: var(--admin-light-subtle);
+  --admin-color-border: var(--admin-light-border);
+  --admin-color-border-strong: var(--admin-light-border-strong);
+  --admin-color-success-bg: var(--admin-light-success-bg);
+  --admin-color-success-border: var(--admin-light-success-border);
+  --admin-color-success-text: var(--admin-light-success-text);
+  --admin-color-warning-bg: var(--admin-light-warning-bg);
+  --admin-color-warning-border: var(--admin-light-warning-border);
+  --admin-color-warning-text: var(--admin-light-warning-text);
+  --admin-color-danger-bg: var(--admin-light-danger-bg);
+  --admin-color-danger-border: var(--admin-light-danger-border);
+  --admin-color-danger-text: var(--admin-light-danger-text);
+  --admin-color-on-danger: var(--admin-light-on-danger);
+  --admin-color-info-bg: var(--admin-light-info-bg);
+  --admin-color-info-border: var(--admin-light-info-border);
+  --admin-color-info-text: var(--admin-light-info-text);
+  --admin-color-skeleton-base: var(--admin-light-skeleton-base);
+  --admin-color-skeleton-highlight: var(--admin-light-skeleton-highlight);
+  --admin-color-placeholder: var(--admin-light-placeholder);
+  --admin-color-disabled-bg: var(--admin-light-disabled-bg);
+  --admin-color-disabled-text: var(--admin-light-disabled-text);
+  --admin-color-tooltip-bg: var(--admin-light-tooltip-bg);
+  --admin-color-tooltip-text: var(--admin-light-tooltip-text);
+  --admin-color-on-primary: var(--admin-light-on-primary);
+  --admin-color-on-inverse: var(--admin-light-on-inverse);
+  --admin-color-overlay: var(--admin-light-overlay);
+  --admin-shadow-sm: var(--admin-light-shadow-sm);
+  --admin-shadow-md: var(--admin-light-shadow-md);
+  --admin-shadow-lg: var(--admin-light-shadow-lg);
+  --admin-color-chart-grid: var(--admin-light-chart-grid);
+  --admin-color-chart-axis: var(--admin-light-chart-axis);
+  --admin-color-chart-series-1: var(--admin-light-chart-series-1);
+  --admin-color-chart-series-2: var(--admin-light-chart-series-2);
+  --admin-color-primary-strong: var(--admin-light-primary-strong);
+
+  /* Layout values. */
+  --admin-header-height: 72px;
+  --admin-sidebar-expanded: 264px;
+  --admin-sidebar-collapsed: 72px;
+  --admin-font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  --admin-button-radius: 6px;
+
+  /* Backward-compatible aliases for the existing Admin UI. */
+  --admin-background: var(--admin-color-canvas);
+  --admin-text: var(--admin-color-text);
+  --admin-muted: var(--admin-color-text-muted);
+  --admin-surface: var(--admin-color-surface);
+  --admin-surface-soft: var(--admin-color-surface-soft);
+  --admin-border: var(--admin-color-border);
+  --admin-hover: var(--admin-color-hover);
+  --admin-active: var(--admin-color-active);
+  --bg: var(--admin-color-canvas);
+  --surface: var(--admin-color-surface);
+  --surface-muted: var(--admin-color-hover);
+  --text: var(--admin-color-text);
+  --muted: var(--admin-color-text-muted);
+  --line: var(--admin-color-border);
+  --primary: var(--admin-primary);
+  --primary-fill: var(--admin-brand-primary);
+  --primary-strong: var(--admin-color-primary-strong);
+  --accent: var(--admin-secondary);
+  --warning: var(--admin-color-warning-text);
+  --danger: var(--admin-color-danger-text);
+  --focus: var(--admin-primary);
+}
+
+html[data-admin-color-scheme="light"] {
+  color-scheme: light;
+}
+
+html[data-admin-color-scheme="system"] {
+  color-scheme: light;
+}
+
+html[data-admin-color-scheme="dark"] {
+  color-scheme: dark;
+  --admin-color-canvas: var(--admin-dark-canvas);
+  --admin-color-surface: var(--admin-dark-surface);
+  --admin-color-surface-raised: var(--admin-dark-raised);
+  --admin-color-surface-soft: var(--admin-dark-soft);
+  --admin-color-hover: var(--admin-dark-hover);
+  --admin-color-active: var(--admin-dark-active);
+  --admin-color-text: var(--admin-dark-text);
+  --admin-color-text-muted: var(--admin-dark-muted);
+  --admin-color-text-subtle: var(--admin-dark-subtle);
+  --admin-color-border: var(--admin-dark-border);
+  --admin-color-border-strong: var(--admin-dark-border-strong);
+  --admin-color-success-bg: var(--admin-dark-success-bg);
+  --admin-color-success-border: var(--admin-dark-success-border);
+  --admin-color-success-text: var(--admin-dark-success-text);
+  --admin-color-warning-bg: var(--admin-dark-warning-bg);
+  --admin-color-warning-border: var(--admin-dark-warning-border);
+  --admin-color-warning-text: var(--admin-dark-warning-text);
+  --admin-color-danger-bg: var(--admin-dark-danger-bg);
+  --admin-color-danger-border: var(--admin-dark-danger-border);
+  --admin-color-danger-text: var(--admin-dark-danger-text);
+  --admin-color-on-danger: var(--admin-dark-on-danger);
+  --admin-color-info-bg: var(--admin-dark-info-bg);
+  --admin-color-info-border: var(--admin-dark-info-border);
+  --admin-color-info-text: var(--admin-dark-info-text);
+  --admin-color-skeleton-base: var(--admin-dark-skeleton-base);
+  --admin-color-skeleton-highlight: var(--admin-dark-skeleton-highlight);
+  --admin-color-placeholder: var(--admin-dark-placeholder);
+  --admin-color-disabled-bg: var(--admin-dark-disabled-bg);
+  --admin-color-disabled-text: var(--admin-dark-disabled-text);
+  --admin-color-tooltip-bg: var(--admin-dark-tooltip-bg);
+  --admin-color-tooltip-text: var(--admin-dark-tooltip-text);
+  --admin-color-on-primary: var(--admin-dark-on-primary);
+  --admin-color-on-inverse: var(--admin-dark-on-inverse);
+  --admin-color-overlay: var(--admin-dark-overlay);
+  --admin-shadow-sm: var(--admin-dark-shadow-sm);
+  --admin-shadow-md: var(--admin-dark-shadow-md);
+  --admin-shadow-lg: var(--admin-dark-shadow-lg);
+  --admin-color-chart-grid: var(--admin-dark-chart-grid);
+  --admin-color-chart-axis: var(--admin-dark-chart-axis);
+  --admin-color-chart-series-1: var(--admin-dark-chart-series-1);
+  --admin-color-chart-series-2: var(--admin-dark-chart-series-2);
+  --admin-color-primary-strong: var(--admin-dark-primary-strong);
+  --admin-primary: var(--admin-dark-primary-strong);
+  --primary: var(--admin-dark-primary-strong);
+  --focus: var(--admin-dark-primary-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-admin-color-scheme="system"] {
+    color-scheme: dark;
+    --admin-color-canvas: var(--admin-dark-canvas);
+    --admin-color-surface: var(--admin-dark-surface);
+    --admin-color-surface-raised: var(--admin-dark-raised);
+    --admin-color-surface-soft: var(--admin-dark-soft);
+    --admin-color-hover: var(--admin-dark-hover);
+    --admin-color-active: var(--admin-dark-active);
+    --admin-color-text: var(--admin-dark-text);
+    --admin-color-text-muted: var(--admin-dark-muted);
+    --admin-color-text-subtle: var(--admin-dark-subtle);
+    --admin-color-border: var(--admin-dark-border);
+    --admin-color-border-strong: var(--admin-dark-border-strong);
+    --admin-color-success-bg: var(--admin-dark-success-bg);
+    --admin-color-success-border: var(--admin-dark-success-border);
+    --admin-color-success-text: var(--admin-dark-success-text);
+    --admin-color-warning-bg: var(--admin-dark-warning-bg);
+    --admin-color-warning-border: var(--admin-dark-warning-border);
+    --admin-color-warning-text: var(--admin-dark-warning-text);
+    --admin-color-danger-bg: var(--admin-dark-danger-bg);
+    --admin-color-danger-border: var(--admin-dark-danger-border);
+    --admin-color-danger-text: var(--admin-dark-danger-text);
+    --admin-color-on-danger: var(--admin-dark-on-danger);
+    --admin-color-info-bg: var(--admin-dark-info-bg);
+    --admin-color-info-border: var(--admin-dark-info-border);
+    --admin-color-info-text: var(--admin-dark-info-text);
+    --admin-color-skeleton-base: var(--admin-dark-skeleton-base);
+    --admin-color-skeleton-highlight: var(--admin-dark-skeleton-highlight);
+    --admin-color-placeholder: var(--admin-dark-placeholder);
+    --admin-color-disabled-bg: var(--admin-dark-disabled-bg);
+    --admin-color-disabled-text: var(--admin-dark-disabled-text);
+    --admin-color-tooltip-bg: var(--admin-dark-tooltip-bg);
+    --admin-color-tooltip-text: var(--admin-dark-tooltip-text);
+    --admin-color-on-primary: var(--admin-dark-on-primary);
+    --admin-color-on-inverse: var(--admin-dark-on-inverse);
+    --admin-color-overlay: var(--admin-dark-overlay);
+    --admin-shadow-sm: var(--admin-dark-shadow-sm);
+    --admin-shadow-md: var(--admin-dark-shadow-md);
+    --admin-shadow-lg: var(--admin-dark-shadow-lg);
+    --admin-color-chart-grid: var(--admin-dark-chart-grid);
+    --admin-color-chart-axis: var(--admin-dark-chart-axis);
+    --admin-color-chart-series-1: var(--admin-dark-chart-series-1);
+    --admin-color-chart-series-2: var(--admin-dark-chart-series-2);
+    --admin-color-primary-strong: var(--admin-dark-primary-strong);
+    --admin-primary: var(--admin-dark-primary-strong);
+    --primary: var(--admin-dark-primary-strong);
+    --focus: var(--admin-dark-primary-strong);
+  }
+}

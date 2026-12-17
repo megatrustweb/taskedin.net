@@ -1,0 +1,4 @@
+Defaults:taskedin-deploy env_reset, !setenv
+Defaults:taskedin-deploy env_keep += "SSH_ORIGINAL_COMMAND"
+Defaults:taskedin-deploy secure_path="/usr/sbin:/usr/bin:/sbin:/bin"
+taskedin-deploy ALL=(root) NOPASSWD: /usr/local/sbin/taskedin-staging-receive ""

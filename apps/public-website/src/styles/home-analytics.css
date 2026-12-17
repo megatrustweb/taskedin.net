@@ -1,0 +1,211 @@
+.analytics-visual {
+  padding: 22px;
+}
+
+.analytics-visual__header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.analytics-visual__header span {
+  background: var(--home-art-fill-bblcot);
+  border-radius: 999px;
+  color: var(--home-art-text-1dtm8dc);
+  font-size: 12px;
+  padding: 8px 12px;
+}
+
+.analytics-visual__metrics {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 18px;
+}
+
+.analytics-visual__metrics > div {
+  background: var(--home-art-fill-1dg3uzx);
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+}
+
+.analytics-visual__metrics small,
+.analytics-visual__donut small,
+.analytics-visual__bars small {
+  color: var(--home-art-text-1ifu2d2);
+}
+
+.analytics-visual__metrics strong {
+  color: var(--home-art-text-1mmwxyk);
+  font-size: 24px;
+}
+
+.analytics-visual__lower {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 0.8fr 1.5fr;
+}
+
+.analytics-visual__donut,
+.analytics-visual__bars {
+  background: var(--home-art-fill-1dg3uzx);
+  border-radius: 12px;
+  min-block-size: 170px;
+}
+
+.analytics-visual__donut {
+  align-content: center;
+  background:
+    radial-gradient(circle at center, var(--home-art-fill-1dg3uzx) 40%, transparent 41%),
+    conic-gradient(var(--figma-teal) 0 83%, var(--home-art-fill-xyiblv) 83% 100%);
+  display: grid;
+  margin: 0;
+  place-items: center;
+}
+
+.analytics-visual__donut strong {
+  font-size: 24px;
+}
+
+.analytics-visual__bars {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+
+.analytics-visual__bars > div {
+  align-items: end;
+  display: flex;
+  gap: 8px;
+}
+
+.analytics-visual__bars i {
+  background: var(--home-art-fill-1343ctp);
+  block-size: var(--bar-height);
+  border-radius: 4px 4px 0 0;
+  flex: 1;
+}
+
+.leadership-visual {
+  border-inline-start: 3px solid var(--figma-purple) !important;
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+}
+
+.leadership-visual__scores {
+  background: var(--home-art-fill-1map6rc);
+  border: 1px solid var(--home-art-line-146daed);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 16px;
+}
+
+.leadership-visual__scores > div {
+  background: var(--home-art-fill-efmnhw);
+  border: 1px solid var(--home-art-line-3b11y9);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px var(--home-art-shadow-1cgvjuu);
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+}
+
+.leadership-visual__scores small,
+.leadership-visual__progress-row,
+.leadership-visual__trend span {
+  color: var(--home-art-text-4k5awf);
+  font-size: 12px;
+}
+
+.leadership-visual__scores strong {
+  color: var(--figma-teal);
+  font-size: 30px;
+}
+
+.leadership-visual__scores > div:nth-child(2) strong {
+  color: var(--home-art-text-7v17h1);
+}
+
+.leadership-visual__scores > div:nth-child(3) strong {
+  color: var(--home-art-text-1tp9f4u);
+}
+
+.leadership-visual__progress,
+.leadership-visual__trend {
+  border: 1px solid var(--home-art-line-3b11y9);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+
+.leadership-visual__progress-row {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 80px 1fr 34px;
+}
+
+.leadership-visual__progress-row i {
+  background: var(--home-art-fill-h073xp);
+  block-size: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.leadership-visual__progress-row b {
+  background: var(--figma-teal);
+  block-size: 100%;
+  display: block;
+}
+
+.leadership-visual__progress-row:nth-child(odd) b {
+  background: var(--figma-purple);
+}
+
+.leadership-visual__trend span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.leadership-visual__trend svg {
+  block-size: 100px;
+  inline-size: 100%;
+}
+
+.leadership-visual__trend polyline {
+  fill: none;
+  stroke: var(--figma-teal);
+  stroke-width: 2;
+}
+
+.home-impact-metrics {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block-start: 30px;
+}
+
+.home-impact-metrics > div {
+  background: var(--home-ui-fill-10erex);
+  border: 1px solid var(--figma-line);
+  border-radius: 12px;
+  display: grid;
+  padding: 12px;
+  text-align: center;
+}
+
+.home-impact-metrics strong {
+  color: var(--figma-purple);
+  font-size: 26px;
+}
+
+.home-impact-metrics span {
+  color: var(--figma-muted);
+  font-size: 11px;
+}

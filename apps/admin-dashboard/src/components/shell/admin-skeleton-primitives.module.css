@@ -1,0 +1,218 @@
+.pageHeader {
+  align-items: center;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  margin: -28px -28px 0;
+  min-block-size: 72px;
+  padding: 10px 28px;
+}
+
+.editorHeader {
+  align-items: center;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 40px minmax(180px, 1fr) auto;
+  margin: -28px -28px 0;
+  min-block-size: 72px;
+  padding: 10px 28px;
+}
+
+.headerActions {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.headerIdentity,
+.editorHeaderIdentity {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.headerIdentity {
+  inline-size: min(100%, 280px);
+}
+
+.editorHeaderIdentity {
+  inline-size: min(100%, 440px);
+}
+
+.editorTitleRow {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(120px, 260px) 72px;
+}
+
+.panelHeader {
+  align-items: center;
+  border-block-end: 1px solid var(--line);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  min-block-size: 64px;
+  padding: 16px 18px;
+}
+
+.panelHeader > div {
+  display: grid;
+  gap: 8px;
+  inline-size: min(70%, 260px);
+}
+
+.skeleton {
+  background: var(--surface-muted);
+  border-radius: 6px;
+  min-inline-size: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.skeleton::after {
+  animation: admin-skeleton-shimmer 1.4s ease-in-out infinite;
+  animation-delay: var(--skeleton-delay, 0ms);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--surface) 86%, transparent),
+    transparent
+  );
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+.lineXs {
+  block-size: 8px;
+  inline-size: 38%;
+}
+
+.lineSm {
+  block-size: 11px;
+  inline-size: 58%;
+}
+
+.lineMd {
+  block-size: 14px;
+  inline-size: 76%;
+}
+
+.lineLg {
+  block-size: 22px;
+  inline-size: 100%;
+}
+
+.lineLgRow {
+  block-size: 18px;
+  inline-size: 86%;
+}
+
+.badge {
+  block-size: 24px;
+  border-radius: 999px;
+  inline-size: 72px;
+}
+
+.checkbox {
+  block-size: 15px;
+  border-radius: 50%;
+  inline-size: 15px;
+}
+
+.control,
+.controlWide {
+  block-size: 44px;
+  inline-size: 100%;
+}
+
+.controlCompact {
+  block-size: 36px;
+  inline-size: 82px;
+}
+
+.button {
+  block-size: 42px;
+  inline-size: 128px;
+}
+
+.buttonWide {
+  block-size: 42px;
+  inline-size: 224px;
+}
+
+.icon {
+  block-size: 28px;
+  inline-size: 28px;
+}
+
+.iconButton {
+  block-size: 34px;
+  inline-size: 34px;
+}
+
+@keyframes admin-skeleton-shimmer {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+:global([dir="rtl"]) .skeleton::after {
+  animation-name: admin-skeleton-shimmer-rtl;
+  transform: translateX(100%);
+}
+
+@keyframes admin-skeleton-shimmer-rtl {
+  60%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .pageHeader {
+    margin: -20px -16px 0;
+    min-block-size: 68px;
+    padding-inline: 16px;
+  }
+
+  .pageHeader .button {
+    inline-size: 44px;
+  }
+
+  .editorHeader {
+    gap: 9px;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    margin: -20px -16px 0;
+    min-block-size: 68px;
+    padding-inline: 16px;
+  }
+
+  .editorHeader .headerActions > :not(:last-child),
+  .editorTitleRow > :last-child {
+    display: none;
+  }
+
+  .editorHeader .button {
+    inline-size: 42px;
+  }
+
+  .headerActions {
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    display: none;
+  }
+}

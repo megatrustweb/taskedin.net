@@ -1,0 +1,233 @@
+.visual-editor-sidebar {
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+  min-width: 0;
+}
+
+.visual-editor-sidebar__add {
+  align-items: center;
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  padding: 12px;
+}
+
+.visual-section-list {
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  max-height: 260px;
+  overflow: auto;
+  padding: 6px;
+}
+
+.visual-section-list > button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  min-height: 52px;
+  padding: 7px 8px;
+  text-align: start;
+}
+
+.visual-section-list > button:hover,
+.visual-section-list > button.is-active {
+  background: var(--admin-active);
+  color: var(--primary);
+}
+
+.visual-section-list > button > span:first-child {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.visual-section-list > button > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+}
+
+.visual-section-list strong,
+.visual-section-list small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visual-section-list small {
+  color: var(--muted);
+}
+
+.visual-section-inspector {
+  display: grid;
+  min-width: 0;
+}
+
+.visual-section-inspector__heading {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.visual-section-inspector__heading > div {
+  display: grid;
+  min-width: 0;
+}
+
+.visual-section-inspector__heading small,
+.visual-section-inspector__heading > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.visual-section-tabs {
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.visual-section-tabs button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  font-size: 12px;
+  gap: 5px;
+  justify-content: center;
+  min-height: 42px;
+  padding: 7px 5px;
+}
+
+.visual-section-tabs button.is-active {
+  border-block-end-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.visual-section-tab__issue-count {
+  display: inline-grid;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  padding-inline: 0.25rem;
+  color: var(--admin-color-danger-text);
+  background: var(--admin-color-danger-bg);
+  border: 1px solid var(--admin-color-danger-border);
+  border-radius: 999px;
+  place-items: center;
+}
+
+.visual-section-inspector__body {
+  max-height: 640px;
+  min-width: 0;
+  overflow: auto;
+  padding: 14px 12px;
+}
+
+.visual-section-inspector__body .grid.cols-2,
+.widget-settings-grid {
+  grid-template-columns: 1fr;
+}
+
+.visual-section-inspector__footer {
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+  bottom: 0;
+  padding: 12px;
+  position: sticky;
+}
+
+.visual-section-inspector__footer .button {
+  inline-size: 100%;
+}
+
+.visual-section-inspector--empty,
+.editor-empty-note {
+  color: var(--muted);
+  line-height: 1.55;
+  padding: 22px 14px;
+}
+
+.widget-settings-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.widget-responsive-settings {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-block-start: 16px;
+}
+
+.widget-responsive-settings > summary {
+  font-weight: 600;
+  padding: 11px 12px;
+}
+
+.widget-responsive-settings > p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
+.widget-responsive-settings__list {
+  border-block-start: 1px solid var(--line);
+  display: grid;
+}
+
+.widget-responsive-settings__list > section {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.widget-responsive-settings__list > section + section {
+  border-block-start: 1px solid var(--line);
+}
+
+.showcase-card-editor {
+  padding: 0;
+}
+
+.showcase-card-editor > summary {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.showcase-card-editor > summary span {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.showcase-card-editor[open] > summary {
+  border-block-end: 1px solid var(--line);
+}
+
+.showcase-card-editor__header,
+.showcase-card-editor__fields {
+  margin-inline: 12px;
+}
+
+.showcase-card-editor__header {
+  margin-block-start: 12px;
+}
+
+.showcase-card-editor__fields {
+  margin-block-end: 12px;
+}

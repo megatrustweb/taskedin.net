@@ -1,0 +1,168 @@
+.media-results-panel {
+  overflow: hidden;
+}
+
+.media-results-heading {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 12px 16px;
+}
+
+.media-results-heading h2,
+.media-upload-queue__toolbar h3 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.media-results-heading p,
+.media-upload-queue__toolbar span {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+
+.media-results-heading__side {
+  align-items: flex-end;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.media-results-heading__side > p {
+  margin: 0;
+}
+
+.media-results-heading__actions {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+}
+
+.media-folder-breadcrumb {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-size: 10px;
+  gap: 3px;
+  margin-bottom: 3px;
+}
+
+.media-folder-breadcrumb > span {
+  align-items: center;
+  display: flex;
+  gap: 3px;
+}
+
+.media-folder-breadcrumb [aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.media-results-panel .admin-data-table {
+  min-width: 820px;
+}
+
+.media-results-panel .admin-data-table th[data-column="media"] {
+  width: 205px;
+}
+
+.media-results-panel .admin-data-table th[data-column="fileType"] {
+  width: 115px;
+}
+
+.media-results-panel .admin-data-table th[data-column="details"] {
+  width: 100px;
+}
+
+.media-results-panel .admin-data-table th[data-column="folder"] {
+  width: 95px;
+}
+
+.media-results-panel .admin-data-table th[data-column="altText"] {
+  width: 135px;
+}
+
+.media-results-panel .admin-data-table th[data-column="select"],
+.media-results-panel .admin-data-table td[data-column="select"] {
+  padding-inline: 10px 4px;
+  width: 38px;
+}
+
+.media-results-panel .admin-data-table th[data-column="media"],
+.media-results-panel .admin-data-table td[data-column="media"] {
+  padding-inline-start: 8px;
+}
+
+.media-results-panel .admin-data-table th[data-column="actions"],
+.media-results-panel .admin-data-table td[data-column="actions"] {
+  padding-inline: 8px;
+  text-align: center;
+  width: 52px;
+}
+
+.media-table-file {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.media-table-file > span,
+.media-table-type,
+.media-table-details,
+.media-table-alt {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.media-file-type-badge {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 10px;
+  font-weight: 700;
+  justify-self: start;
+  line-height: 1;
+  padding: 5px 9px;
+  width: max-content;
+}
+
+.media-file-type-badge[data-file-type="IMAGE"] {
+  background: var(--admin-color-success-bg);
+  border-color: var(--admin-color-success-border);
+  color: var(--admin-color-success-text);
+}
+
+.media-file-type-badge[data-file-type="VIDEO"] {
+  background: color-mix(in srgb, var(--primary) 12%, var(--admin-color-surface));
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--admin-color-border));
+  color: var(--primary-strong);
+}
+
+.media-file-type-badge[data-file-type="DOCUMENT"] {
+  background: var(--admin-color-info-bg);
+  border-color: var(--admin-color-info-border);
+  color: var(--admin-color-info-text);
+}
+
+.media-table-file strong,
+.media-table-file small,
+.media-table-type small,
+.media-table-alt span,
+.media-table-alt small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-table-file small,
+.media-table-type small,
+.media-table-details small,
+.media-table-alt small {
+  color: var(--muted);
+  font-size: 11px;
+}

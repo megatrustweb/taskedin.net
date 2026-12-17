@@ -1,0 +1,31 @@
+{
+  "name": "@taskedin/media",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Media upload validation and local or S3-compatible storage helpers.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsc --watch --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:integration:minio": "vitest run src/storage/s3-media-storage.integration.test.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1110.0"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.3",
+    "vitest": "4.1.9"
+  }
+}

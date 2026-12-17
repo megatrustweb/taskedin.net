@@ -1,0 +1,218 @@
+/* Contained surfaces work inside the narrow inspector and the wider library. */
+.structured-block-fields,
+.widget-style-settings,
+.about-widget-editor {
+  min-inline-size: 0;
+  gap: 16px;
+}
+.structured-block-fields > .grid:not(:empty),
+.structured-block-fields > section:not(.about-widget-editor, .feature-detail-editor),
+.structured-block-fields .about-widget-editor > :is(.grid, section),
+.structured-block-fields .media-picker-field,
+.structured-block-fields .showcase-cards-editor,
+.structured-block-fields .feature-detail-editor__related,
+.widget-style-settings > :is(.widget-settings-grid, section, details, fieldset),
+#widget-background-panel > section {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(12px, 1vw, 16px);
+  min-inline-size: 0;
+  background: var(--admin-color-surface-raised);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--admin-color-text) 5%, transparent);
+}
+.structured-block-fields > .grid:empty {
+  display: none;
+}
+.structured-block-fields :is(.grid, .showcase-cards-editor__list, .showcase-cards-editor) {
+  gap: 14px;
+}
+.structured-block-fields :is(.grid, .showcase-cards-editor) > * {
+  min-inline-size: 0;
+}
+.structured-block-fields .grid.cols-2 > :has(> .media-picker-field) {
+  grid-column: 1/-1;
+}
+.structured-block-fields .showcase-cards-editor .media-picker-field {
+  padding: 10px;
+  box-shadow: none;
+}
+.structured-block-fields .home-faq-selector__item {
+  display: flex;
+  flex-wrap: wrap;
+}
+.structured-block-fields .home-faq-selector__column {
+  padding: 0;
+  border: 0;
+}
+.structured-block-fields .home-faq-selector__column .showcase-cards-editor {
+  margin-block-end: 12px;
+}
+.structured-block-fields .showcase-cards-editor__heading {
+  display: grid;
+  gap: 4px;
+}
+.structured-block-fields .showcase-cards-editor__heading .muted {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.media-size-tip {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.cta-editor {
+  position: relative;
+  min-inline-size: 0;
+}
+.cta-editor > .localized-field-frame .field-label-row {
+  padding-inline-end: 84px;
+  min-block-size: 28px;
+}
+.cta-editor__clear {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  min-block-size: 32px;
+  padding-inline: 8px;
+  border-radius: 8px;
+}
+.cta-editor__clear:hover {
+  background: var(--surface-muted);
+}
+button.field-help {
+  background: none;
+  border: 0;
+  padding: 2px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+}
+button.field-help .field-help__trigger {
+  cursor: pointer;
+}
+button.field-help:focus-visible,
+.cta-editor__clear:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.field-help-example :is(textarea, input, select) {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+  background: var(--admin-color-surface-raised);
+  color: inherit;
+}
+.field-help-preview {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 1.25rem;
+  line-height: 1.65;
+  background: var(--surface-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.field-help-preview [data-highlighted] {
+  color: var(--color-secondary, var(--admin-secondary));
+}
+.formatted-text-editor .formatted-text-toolbar {
+  min-block-size: 40px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--surface-muted);
+}
+.formatted-text-editor .formatted-text-toolbar__tools {
+  padding: 4px;
+  gap: 2px;
+  min-inline-size: 0;
+  flex: 1;
+}
+.formatted-text-editor .formatted-text-toolbar__tools .button {
+  min-block-size: 28px;
+  min-inline-size: 26px;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 4px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.formatted-text-editor .formatted-text-toolbar__tools .button:is(:hover, :focus-visible) {
+  color: var(--primary);
+  background: var(--admin-color-surface-raised);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--admin-color-text) 12%, transparent);
+}
+.formatted-text-editor .formatted-text-toolbar__tools .button svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+.formatted-text-editor .formatted-text-toolbar__end {
+  margin-inline-start: auto;
+}
+@media (pointer: coarse) {
+  .formatted-text-editor .formatted-text-toolbar__tools .button {
+    min-block-size: 36px;
+    min-inline-size: 34px;
+  }
+}
+.visual-section-inspector__body {
+  overflow-anchor: none;
+}
+.visual-section-inspector__body > :is(label, div, section) + section {
+  margin-block-start: 14px;
+}
+.structured-block-fields .home-faq-selector__columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+.structured-block-fields .home-faq-selector__column > .field {
+  margin-inline: 12px;
+  min-width: 0;
+}
+.structured-block-fields .home-faq-selector__column > .field select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.structured-block-fields .showcase-card-editor__fields {
+  padding-block-end: 0;
+}
+.widget-style-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.formatted-text-editor {
+  container: formatted-field / inline-size;
+}
+@container formatted-field (min-width:280px) {
+  .formatted-text-editor .formatted-text-toolbar__end {
+    inline-size: auto;
+    order: 2;
+    border-block-end: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+  .formatted-text-editor .formatted-text-toolbar__tools {
+    order: 1;
+    flex: 1;
+  }
+}
+@container formatted-field (max-width:310px) {
+  .formatted-text-editor .formatted-text-toolbar__tools .button {
+    min-inline-size: 26px;
+    inline-size: 26px;
+  }
+}

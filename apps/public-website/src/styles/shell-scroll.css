@@ -1,0 +1,117 @@
+.shell-scroll-top {
+  --shell-scroll-top-motion-duration: 280ms;
+  align-items: center;
+  background: var(--color-primary);
+  block-size: 52px;
+  border: 1px solid var(--color-primary-strong);
+  border-radius: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-floating);
+  color: var(--color-on-brand);
+  cursor: pointer;
+  display: inline-flex;
+  inline-size: 52px;
+  inset-inline-start: max(16px, env(safe-area-inset-left));
+  justify-content: center;
+  opacity: 0;
+  padding: 0;
+  pointer-events: none;
+  position: fixed;
+  transform: translateY(16px) scale(0.94);
+  transition:
+    opacity var(--shell-scroll-top-motion-duration) cubic-bezier(0.4, 0, 0.2, 1),
+    transform var(--shell-scroll-top-motion-duration) cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 180ms ease-out,
+    visibility 0s linear var(--shell-scroll-top-motion-duration);
+  visibility: hidden;
+  z-index: 25;
+}
+
+[dir="rtl"] .shell-scroll-top {
+  inset-inline-start: max(16px, env(safe-area-inset-right));
+}
+
+.site-shell[dir="ltr"] .shell-scroll-top[data-development="true"] {
+  bottom: max(72px, env(safe-area-inset-bottom));
+}
+
+.shell-scroll-top[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.shell-scroll-top[data-visible="true"]:is(:hover, :focus-visible) {
+  background: var(--color-primary-strong);
+  transform: translateY(-3px) scale(1.04);
+}
+
+.shell-scroll-top svg {
+  animation-duration: var(--shell-scroll-top-motion-duration);
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  block-size: 24px;
+  inline-size: 24px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.shell-scroll-top[data-visible="true"] svg {
+  animation-name: shell-scroll-top-icon-enter;
+}
+
+.shell-scroll-top[data-visible="false"] svg {
+  animation-name: shell-scroll-top-icon-exit;
+}
+
+@keyframes shell-scroll-top-icon-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shell-scroll-top-icon-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.shell-scroll-top__tooltip {
+  background: var(--color-text-primary);
+  border-radius: var(--radius-small);
+  color: var(--color-surface);
+  font-size: var(--type-label-size);
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + 10px);
+  line-height: 1.25;
+  opacity: 0;
+  padding: 7px 10px;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-50%) scale(0.96);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.shell-scroll-top[data-visible="true"]:is(:hover, :focus-visible) .shell-scroll-top__tooltip {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  visibility: visible;
+}

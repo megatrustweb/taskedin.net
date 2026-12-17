@@ -1,0 +1,56 @@
+.track {
+  block-size: 3px;
+  inset-block-start: var(--admin-header-height);
+  margin-block-end: -3px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: sticky;
+  transition: opacity 100ms ease-out;
+  z-index: 29;
+}
+
+.track[data-visible="true"] {
+  opacity: 1;
+}
+
+.bar {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--admin-secondary) 24%,
+    var(--admin-primary) 68%,
+    transparent 100%
+  );
+  block-size: 100%;
+  display: block;
+  inline-size: 46%;
+  transform: translateX(-115%);
+}
+
+.track[data-visible="true"] .bar {
+  animation: admin-route-progress 900ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes admin-route-progress {
+  to {
+    transform: translateX(320%);
+  }
+}
+
+[dir="rtl"] .bar {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+
+  .track[data-visible="true"] .bar {
+    animation: none;
+    background: var(--admin-primary);
+    inline-size: 100%;
+    transform: none;
+  }
+}

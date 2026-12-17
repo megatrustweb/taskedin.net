@@ -1,0 +1,212 @@
+.localized-field-frame,
+.formatted-text-field,
+.rich-text-field {
+  grid-column: 1 / -1;
+}
+
+.localized-field {
+  --localized-language-width: 84px;
+
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--localized-language-width);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.field .localized-field > input,
+.field .localized-field > textarea {
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  outline: 0;
+}
+
+.field .localized-field > input:focus,
+.field .localized-field > textarea:focus {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.localized-language-select {
+  appearance: none;
+  align-items: center;
+  background: var(--surface-soft);
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 6px;
+  inline-size: var(--localized-language-width);
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: var(--localized-language-width);
+  padding-inline: 10px;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.localized-language-select:hover {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-soft));
+}
+
+.localized-language-select:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 54%, transparent);
+  outline: 0;
+}
+
+.localized-language-select:active {
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-soft));
+}
+
+.localized-language-select__flag {
+  flex: 0 0 24px;
+  min-inline-size: 24px;
+  block-size: 16px;
+  border-radius: 2px;
+  display: block;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--admin-color-text) 22%, transparent));
+  inline-size: 24px;
+  object-fit: cover;
+}
+
+.localized-language-select__code {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.localized-language-select__error {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 16px;
+  min-inline-size: 16px;
+  color: var(--admin-color-on-danger);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--admin-color-danger-text);
+  border-radius: 999px;
+}
+
+.localized-language-select[data-other-language-error="true"] {
+  box-shadow: inset 0 0 0 1px var(--admin-color-danger-border);
+}
+
+.formatted-text-editor,
+.rich-text-editor-shell {
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.formatted-text-toolbar,
+.rich-text-toolbar {
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  min-block-size: 54px;
+}
+
+.formatted-text-toolbar__tools,
+.rich-text-toolbar__tools {
+  min-inline-size: 0;
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: 8px;
+}
+
+.formatted-text-toolbar__tools .button,
+.rich-text-toolbar__tools .button {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--admin-color-text);
+  min-block-size: 42px;
+  min-inline-size: 42px;
+  padding: 8px;
+}
+
+.formatted-text-toolbar__tools .button:hover,
+.rich-text-toolbar__tools .button:hover {
+  background: var(--surface-muted);
+  color: var(--primary);
+}
+
+.formatted-text-toolbar__end,
+.rich-text-toolbar__end {
+  flex-shrink: 0;
+  border-inline-start: 1px solid var(--line);
+  display: flex;
+  min-inline-size: 84px;
+}
+
+.formatted-text-toolbar__end .localized-language-select,
+.rich-text-toolbar__end .localized-language-select {
+  border-inline-start: 0;
+  inline-size: 100%;
+}
+
+.field .formatted-text-editor__input,
+.field .rich-text-editor {
+  border: 0;
+  border-radius: 0;
+  min-block-size: 260px;
+  outline: 0;
+  padding: 18px;
+  resize: vertical;
+}
+
+.structured-block-fields .field .formatted-text-editor__input,
+.structured-block-fields .field .localized-field > textarea[rows="5"] {
+  line-height: 1.5;
+  padding-block: 10px;
+  block-size: calc(5lh + 20px);
+  min-block-size: calc(5lh + 20px);
+}
+
+.field .formatted-text-editor__input:focus,
+.field .rich-text-editor:focus {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.field-error,
+.error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--admin-color-danger-border) !important;
+}
+
+[data-editor-error-highlight="true"] {
+  outline: 3px solid color-mix(in srgb, var(--admin-color-danger-text) 42%, transparent);
+  outline-offset: 3px;
+  transition:
+    outline-color 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-editor-error-highlight="true"] {
+    transition: none;
+  }
+}
+
+.notice {
+  background: var(--admin-color-warning-bg);
+  border: 1px solid var(--admin-color-warning-border);
+  border-radius: 8px;
+  color: var(--admin-color-warning-text);
+  padding: 12px;
+}

@@ -1,0 +1,187 @@
+/* Reserve the short description's line box across each desktop row. */
+@media (min-width: 840px) {
+  .home-pricing__description .cms-formatted-text > p:only-child {
+    min-block-size: 2lh;
+  }
+}
+
+@media (840px <= width < 1000px) {
+  .home-pricing:lang(en) .home-pricing__description .cms-formatted-text > p:only-child {
+    min-block-size: 3lh;
+  }
+}
+
+@media (min-width: 1360px) {
+  .home-pricing:lang(ar) .home-pricing__description .cms-formatted-text > p:only-child {
+    min-block-size: 0;
+  }
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__description {
+  color: var(--home-pricing-highlight-copy, var(--home-ui-text-1hkt7px));
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__description p,
+.home-pricing__card[data-highlighted="true"] .home-pricing__features li {
+  color: var(--home-pricing-highlight-copy, var(--color-surface));
+}
+
+.home-pricing__features > ul {
+  align-content: start;
+  display: grid;
+  gap: 13px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-pricing__features > ul > li {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.home-pricing__features .checklist-mark {
+  margin-block-start: 2px;
+}
+
+.home-pricing__features h4 {
+  color: var(--home-pricing-plan-text, var(--color-text-primary));
+  font-size: 0.85rem;
+  margin-block: 0 14px;
+}
+
+.home-pricing__features {
+  border-block-start: 1px solid
+    var(
+      --home-pricing-divider,
+      color-mix(in srgb, var(--figma-purple) 12%, var(--home-ui-line-i6mi0d))
+    );
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding-block-start: 18px;
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__features h4 {
+  color: var(--home-pricing-highlight-heading, var(--home-ui-text-xsnxjn));
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__features {
+  --checklist-ink: var(--home-pricing-highlight-heading, var(--color-on-dark));
+  border-block-start-color: var(
+    --home-pricing-highlight-divider,
+    color-mix(in srgb, var(--home-ui-text-xsnxjn) 20%, transparent)
+  );
+}
+
+.home-pricing__card-cta {
+  background: var(--home-pricing-action-surface, var(--figma-purple));
+  border: 1px solid var(--home-pricing-action-border, transparent);
+  border-radius: 10px;
+  color: var(--home-pricing-action-text, var(--home-ui-text-xsnxjn));
+  display: block;
+  font-weight: 700;
+  margin-block-start: auto;
+  padding: 14px;
+  text-align: center;
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__card-cta {
+  background: var(--home-pricing-highlight-action-surface, var(--home-ui-fill-10erex));
+  border-color: var(--home-pricing-highlight-action-border, transparent);
+  color: var(--home-pricing-highlight-action-text, var(--figma-purple));
+}
+
+.home-pricing__card > .cms-link {
+  background: var(--home-pricing-action-surface, var(--figma-purple));
+  border-color: var(--home-pricing-action-border, transparent);
+  color: var(--home-pricing-action-text, var(--home-ui-text-xsnxjn));
+  min-block-size: 48px;
+  inline-size: 100%;
+  justify-content: center;
+  margin-block-start: auto;
+}
+
+.home-pricing .cms-link__letter-swap {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.home-pricing__card[data-highlighted="true"] > .cms-link {
+  background: var(--home-pricing-highlight-action-surface, var(--home-ui-fill-10erex));
+  border-color: var(--home-pricing-highlight-action-border, transparent);
+  color: var(--home-pricing-highlight-action-text, var(--figma-purple));
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__price del {
+  color: var(--home-pricing-highlight-muted, var(--home-ui-text-1wabczn));
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__billing-note {
+  color: var(--home-pricing-highlight-muted, var(--home-ui-text-1wabczn));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-pricing__card-cta:hover,
+  .home-pricing__card > .cms-link:not([aria-disabled="true"]):hover {
+    background: var(--home-pricing-action-hover-surface, var(--figma-purple));
+    color: var(--home-pricing-action-hover-text, var(--home-ui-text-xsnxjn));
+  }
+
+  .home-pricing__card[data-highlighted="true"] .home-pricing__card-cta:hover,
+  .home-pricing__card[data-highlighted="true"] > .cms-link:not([aria-disabled="true"]):hover {
+    background: var(--home-pricing-highlight-action-hover-surface, var(--home-ui-fill-10erex));
+    color: var(--home-pricing-highlight-action-hover-text, var(--figma-purple));
+  }
+}
+
+.home-pricing > .home-widget__actions {
+  margin-block-start: 28px;
+}
+
+.home-pricing > .home-pricing__note {
+  color: var(--home-ui-text-1gbzdps);
+  font-size: 14px;
+  margin-block: 12px 0;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .home-pricing__experience {
+    gap: 18px;
+  }
+
+  .home-pricing__offer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .home-pricing__billing {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+
+  .home-pricing__billing button {
+    padding-inline: 10px;
+  }
+
+  .home-pricing__card {
+    block-size: auto;
+    min-block-size: var(--home-pricing-card-stable-size);
+    padding: 28px 22px;
+  }
+
+  .home-pricing__price {
+    min-block-size: 0;
+  }
+
+  .home-pricing__price[data-has-billing-note="true"] {
+    min-block-size: 0;
+  }
+}

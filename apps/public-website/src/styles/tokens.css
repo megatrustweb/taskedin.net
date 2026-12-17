@@ -1,0 +1,77 @@
+:root {
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-display);
+  --type-display-size: 64px;
+  --type-display-line-height: 72px;
+  --type-display-weight: 700;
+  --type-headline-size: 40px;
+  --type-headline-line-height: 48px;
+  --type-headline-weight: 700;
+  --type-title-size: 24px;
+  --type-title-line-height: 32px;
+  --type-title-weight: 600;
+  --type-body-size: 16px;
+  --type-body-line-height: 26px;
+  --type-body-weight: 400;
+  --type-label-size: 14px;
+  --type-label-line-height: 20px;
+  --type-label-weight: 500;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-section: 80px;
+  --content-max-width: 1440px;
+  --gutter-compact: 16px;
+  --gutter-medium: 24px;
+  --gutter-expanded: 32px;
+  --gutter-large: 40px;
+  --gutter-extra-large: 48px;
+  --section-padding-compact: 48px;
+  --section-padding-medium: 64px;
+  --section-padding-expanded: 80px;
+  --section-padding-large: 96px;
+  --section-padding-extra-large: 112px;
+  --radius-small: 8px;
+  --radius-control: 12px;
+  --radius-card: 24px;
+  --radius-pill: 32px;
+  --motion-profile: standard;
+  --motion-duration: 400ms;
+  --motion-amplitude: 12px;
+  --motion-opacity: 1;
+  --motion-autoplay: 1;
+  --motion-loop-count: infinite;
+  --motion-play-state: running;
+  --layout-gutter: var(--gutter-compact);
+  --layout-section-padding: var(--section-padding-compact);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --layout-gutter: var(--gutter-medium);
+    --layout-section-padding: var(--section-padding-medium);
+  }
+}
+
+@media (min-width: 840px) {
+  :root {
+    --layout-gutter: clamp(40px, var(--gutter-expanded), 48px);
+    --layout-section-padding: var(--section-padding-expanded);
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --layout-gutter: clamp(64px, max(var(--gutter-large), 5.5556vw), 80px);
+    --layout-section-padding: var(--section-padding-large);
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --layout-gutter: clamp(80px, max(var(--gutter-extra-large), 5vw), 96px);
+    --layout-section-padding: var(--section-padding-extra-large);
+  }
+}

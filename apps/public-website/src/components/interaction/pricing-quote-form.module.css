@@ -1,0 +1,74 @@
+.form {
+  gap: 16px;
+}
+
+.form > :global(.contact-form__grid) {
+  gap: 12px 16px;
+}
+
+.form textarea {
+  min-block-size: 78px;
+}
+
+.modules {
+  border: none;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.modules legend {
+  font-size: 13px;
+  font-weight: 700;
+  margin-block-end: 8px;
+  padding: 0;
+}
+
+.modules > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modules label {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  min-block-size: 44px;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.modules label:has(:checked) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface-elevated));
+}
+
+.modules label:focus-within {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.form .modules input[type="checkbox"] {
+  flex: none;
+  accent-color: var(--color-primary);
+  margin: 0;
+  padding: 0;
+  min-block-size: 18px;
+  block-size: 18px;
+  inline-size: 18px;
+}
+
+[dir="rtl"] .form button svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 599px) {
+  .form > :global(.contact-form__grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

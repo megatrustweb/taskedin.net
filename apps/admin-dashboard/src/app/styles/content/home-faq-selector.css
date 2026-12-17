@@ -1,0 +1,130 @@
+.home-faq-selector {
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 18px;
+  padding-block-start: 20px;
+}
+
+.home-faq-selector__heading,
+.home-faq-selector__column-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.home-faq-selector__heading p {
+  margin: 5px 0 0;
+  max-width: 760px;
+}
+
+.home-faq-selector__heading > .badge,
+.home-faq-selector__column-heading > .badge {
+  flex: none;
+}
+
+.home-faq-selector__columns {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-faq-selector__column {
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.home-faq-selector__column-heading {
+  align-items: center;
+}
+
+.home-faq-selector__list {
+  display: grid;
+  gap: 9px;
+}
+
+.home-faq-selector__item {
+  align-items: start;
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+  padding: 12px;
+}
+
+.home-faq-selector__order {
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 10%, var(--admin-color-surface-raised));
+  border-radius: 50%;
+  color: var(--primary);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.home-faq-selector__copy {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.home-faq-selector__copy > :is(strong, span) {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.home-faq-selector__copy > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.home-faq-selector__actions {
+  display: grid;
+  gap: 6px;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.home-faq-selector__actions .button {
+  min-height: 34px;
+  padding: 6px;
+}
+
+.home-faq-selector__empty {
+  background: var(--surface-muted);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  margin: 0;
+  padding: 22px;
+  text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .home-faq-selector__columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .home-faq-selector__heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .home-faq-selector__heading > .badge {
+    align-self: flex-start;
+  }
+}

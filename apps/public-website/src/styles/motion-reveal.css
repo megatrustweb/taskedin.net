@@ -1,0 +1,227 @@
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  :is(
+    .home-widget[data-motion-sequence="staggered"]
+      > :not(
+        .cms-section-heading,
+        .home-app-layout,
+        .home-blog__grid,
+        .home-capability-selector,
+        .home-carousel,
+        .home-company-profile__background,
+        .home-company-profile__content,
+        .home-cta__content,
+        .home-faq__layout,
+        .home-logo-rail__tracks,
+        .home-pricing__experience,
+        .home-pricing__grid,
+        .home-split-layout,
+        .home-tabs
+      ),
+    .home-widget[data-motion-sequence="staggered"] .cms-section-heading > *,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-app-layout
+      > :not(.cms-section-heading, .home-app-layout__copy),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-app-layout__copy
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"] .home-benefit-list > li,
+    .home-widget[data-motion-sequence="staggered"] .home-blog__grid > .home-blog__card,
+    .home-widget[data-motion-sequence="staggered"] .home-capability-selector > .home-feature-card,
+    .home-widget[data-motion-sequence="staggered"] .home-carousel__slide[data-carousel-copy],
+    .home-widget[data-motion-sequence="staggered"] .home-carousel__footer,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-company-profile__intro
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-company-profile__content
+      > :not(.home-company-profile__intro),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-cta__action-column
+      > :not(.home-cta__benefits),
+    .home-widget[data-motion-sequence="staggered"] .home-cta__benefits > li,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-faq__layout
+      > :first-child
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"] .home-faq__list > .home-faq__item,
+    .home-widget[data-motion-sequence="staggered"] .home-impact-metrics > *,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-logo-rail__tracks
+      > :is(.home-logo-marquee, .home-logo-metrics),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-pricing__experience
+      > :not(.home-pricing__grid),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-pricing__grid
+      > .home-pricing__card:where(:not([data-pricing-reveal])),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-split-layout__copy
+      > :not(.cms-section-heading, .home-benefit-list, .home-impact-metrics),
+    .home-widget[data-motion-sequence="staggered"] .home-split-layout__media,
+    .home-widget[data-motion-sequence="staggered"] .home-tabs > .home-tabs__list,
+    .home-widget[data-motion-sequence="staggered"] .home-tabs > .home-tabs__panels
+  ):where(:not([data-showcase-reveal])) {
+  --home-stagger-delay: 440ms;
+  opacity: 1;
+  transform: none;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"][data-motion-state="prepared"]:not(
+    :focus-within
+  )
+  :is(
+    .home-widget[data-motion-sequence="staggered"]
+      > :not(
+        .cms-section-heading,
+        .home-app-layout,
+        .home-blog__grid,
+        .home-capability-selector,
+        .home-carousel,
+        .home-company-profile__background,
+        .home-company-profile__content,
+        .home-cta__content,
+        .home-faq__layout,
+        .home-logo-rail__tracks,
+        .home-pricing__experience,
+        .home-pricing__grid,
+        .home-split-layout,
+        .home-tabs
+      ),
+    .home-widget[data-motion-sequence="staggered"] .cms-section-heading > *,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-app-layout
+      > :not(.cms-section-heading, .home-app-layout__copy),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-app-layout__copy
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"] .home-benefit-list > li,
+    .home-widget[data-motion-sequence="staggered"] .home-blog__grid > .home-blog__card,
+    .home-widget[data-motion-sequence="staggered"] .home-capability-selector > .home-feature-card,
+    .home-widget[data-motion-sequence="staggered"] .home-carousel__slide[data-carousel-copy],
+    .home-widget[data-motion-sequence="staggered"] .home-carousel__footer,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-company-profile__intro
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-company-profile__content
+      > :not(.home-company-profile__intro),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-cta__action-column
+      > :not(.home-cta__benefits),
+    .home-widget[data-motion-sequence="staggered"] .home-cta__benefits > li,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-faq__layout
+      > :first-child
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"] .home-faq__list > .home-faq__item,
+    .home-widget[data-motion-sequence="staggered"] .home-impact-metrics > *,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-logo-rail__tracks
+      > :is(.home-logo-marquee, .home-logo-metrics),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-pricing__experience
+      > :not(.home-pricing__grid),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-pricing__grid
+      > .home-pricing__card:where(:not([data-pricing-reveal])),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-split-layout__copy
+      > :not(.cms-section-heading, .home-benefit-list, .home-impact-metrics),
+    .home-widget[data-motion-sequence="staggered"] .home-split-layout__media,
+    .home-widget[data-motion-sequence="staggered"] .home-tabs > .home-tabs__list,
+    .home-widget[data-motion-sequence="staggered"] .home-tabs > .home-tabs__panels
+  ):where(:not([data-showcase-reveal])) {
+  animation: none;
+  opacity: 0;
+  transform: translateY(var(--motion-boundary-translation));
+  transition-duration: var(--home-section-prepare-duration);
+  transition-property: opacity, transform;
+  transition-timing-function: ease-in;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .cms-section-heading
+  > * {
+  filter: blur(0);
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"][data-motion-state="prepared"]:not(
+    :focus-within
+  )
+  .home-widget[data-motion-sequence="staggered"]
+  .cms-section-heading
+  > *:where(:not([data-showcase-reveal])) {
+  filter: blur(8px);
+  transform: translateY(var(--motion-heading-translation-negative));
+  transition-property: filter, opacity, transform;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"][data-motion-state="revealed"]
+  :is(
+    .home-widget[data-motion-sequence="staggered"]
+      > :not(
+        .cms-section-heading,
+        .home-app-layout,
+        .home-blog__grid,
+        .home-capability-selector,
+        .home-carousel,
+        .home-company-profile__background,
+        .home-company-profile__content,
+        .home-cta__content,
+        .home-faq__layout,
+        .home-logo-rail__tracks,
+        .home-pricing__experience,
+        .home-pricing__grid,
+        .home-split-layout,
+        .home-tabs
+      ),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-app-layout
+      > :not(.cms-section-heading, .home-app-layout__copy),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-app-layout__copy
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"] .home-benefit-list > li,
+    .home-widget[data-motion-sequence="staggered"] .home-blog__grid > .home-blog__card,
+    .home-widget[data-motion-sequence="staggered"] .home-capability-selector > .home-feature-card,
+    .home-widget[data-motion-sequence="staggered"] .home-carousel__slide[data-carousel-copy],
+    .home-widget[data-motion-sequence="staggered"] .home-carousel__footer,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-company-profile__intro
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-company-profile__content
+      > :not(.home-company-profile__intro),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-cta__action-column
+      > :not(.home-cta__benefits),
+    .home-widget[data-motion-sequence="staggered"] .home-cta__benefits > li,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-faq__layout
+      > :first-child
+      > :not(.cms-section-heading),
+    .home-widget[data-motion-sequence="staggered"] .home-faq__list > .home-faq__item,
+    .home-widget[data-motion-sequence="staggered"] .home-impact-metrics > *,
+    .home-widget[data-motion-sequence="staggered"]
+      .home-logo-rail__tracks
+      > :is(.home-logo-marquee, .home-logo-metrics),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-pricing__experience
+      > :not(.home-pricing__grid),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-pricing__grid
+      > .home-pricing__card:where(:not([data-pricing-reveal])),
+    .home-widget[data-motion-sequence="staggered"]
+      .home-split-layout__copy
+      > :not(.cms-section-heading, .home-benefit-list, .home-impact-metrics),
+    .home-widget[data-motion-sequence="staggered"] .home-split-layout__media,
+    .home-widget[data-motion-sequence="staggered"] .home-tabs > .home-tabs__list,
+    .home-widget[data-motion-sequence="staggered"] .home-tabs > .home-tabs__panels
+  ):where(:not([data-showcase-reveal])) {
+  animation-delay: var(--home-stagger-delay);
+  animation-duration: 560ms;
+  animation-fill-mode: both;
+  animation-name: home-section-content-reveal;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}

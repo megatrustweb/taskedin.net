@@ -1,0 +1,142 @@
+.panels,
+.section,
+.fields {
+  min-inline-size: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.panels > small,
+.fields small {
+  line-height: 1.6;
+}
+.notice {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+.notice p {
+  margin: 0 0 4px;
+}
+.panel {
+  min-inline-size: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.heading {
+  margin: 0;
+}
+.heading button {
+  background: transparent;
+  border: 0;
+  border-radius: 13px;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 9px;
+  inline-size: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.heading button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.heading button > span:nth-child(2) {
+  flex: 1;
+  min-inline-size: 0;
+}
+.heading button:hover,
+.panel[data-open="true"] .heading {
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.panel[data-open="true"] {
+  border-color: color-mix(in srgb, var(--primary) 44%, var(--line));
+}
+.panel[data-invalid="true"] {
+  border-color: var(--admin-color-danger-border);
+}
+.icon,
+.count {
+  display: grid;
+  place-items: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+.icon {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary-strong);
+}
+.changed {
+  background: var(--primary);
+  border-radius: 50%;
+  inline-size: 7px;
+  block-size: 7px;
+}
+.chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.heading [aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+.fields {
+  border: 0;
+  margin: 0;
+  padding: 14px 12px;
+  gap: 14px;
+}
+.fields > :global(.panel) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  min-inline-size: 0;
+}
+.fields :global(.card) {
+  min-inline-size: 0;
+  padding: 10px;
+}
+.fields :global(.card.page-form-section) {
+  padding: 0;
+}
+.fields :global(.page-form-section__body) {
+  padding: 10px;
+}
+.fields h2 {
+  font-size: 0.875rem;
+}
+.fields :is(input, select, textarea, button) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.fields :global(.page-form-section__heading) {
+  padding: 12px;
+}
+.fields :global(.page-form-section__heading) strong {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chevron {
+    transition: transform 150ms ease;
+  }
+  .heading button {
+    transition: background 150ms ease;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "about": [
+    "about-figma.css",
+    "about-timeline.css",
+    "about-experience.css",
+    "about-capabilities.css",
+    "about-journey.css",
+    "about-timeline-effects.css",
+    "about-scroll-reveal.css"
+  ],
+  "blogs": ["blogs-index.css"],
+  "blog-detail": ["blog-detail.css", "blog-reading.css"],
+  "contact": ["contact.css"],
+  "faqs": ["faqs.css", "faqs-directory.css", "faqs-resources.css"],
+  "feature-detail": ["feature-detail.css"],
+  "feature-guide": ["feature-guide.css"],
+  "features": ["features-index.css", "features-directory.css"],
+  "home": ["home-widgets.css", "home-figma.css"],
+  "onboarding": ["onboarding.css", "onboarding-library.css", "onboarding-posters.css"],
+  "policy": ["policy.css"],
+  "pricing": ["pricing-page.css"]
+}

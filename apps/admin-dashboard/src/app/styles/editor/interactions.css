@@ -1,0 +1,228 @@
+/* Visual editor interaction layout */
+.page-visual-editor__toolbar {
+  flex-wrap: wrap;
+}
+
+.page-visual-editor__identity {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.page-visual-editor__identity h2,
+.page-visual-editor__identity p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-visual-editor__toolbar > .visual-viewport-switcher {
+  justify-self: center;
+}
+
+.page-visual-editor__toolbar > .visual-preview-controls {
+  flex-wrap: nowrap;
+  justify-self: end;
+  margin-inline-start: auto;
+}
+
+.visual-preview-language-toggle {
+  block-size: 42px;
+  inline-size: 42px;
+}
+
+.visual-preview-appearance {
+  flex: 0 0 auto;
+}
+
+.visual-preview-appearance__trigger {
+  block-size: 42px;
+  inline-size: 42px;
+  min-block-size: 42px;
+  min-inline-size: 42px;
+  padding: 0;
+}
+
+.visual-preview-appearance__menu {
+  z-index: 73;
+}
+
+.page-visual-editor__workspace {
+  transition: grid-template-columns 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.visual-canvas-column {
+  min-width: 0;
+  position: relative;
+}
+
+.visual-editor-sidebar {
+  isolation: isolate;
+  position: relative;
+  transition:
+    min-height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+
+.visual-editor-sidebar__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  min-width: 0;
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    opacity 120ms ease 60ms,
+    visibility 0s linear 0s;
+  visibility: visible;
+}
+
+.visual-editor-sidebar.is-collapsed .visual-editor-sidebar__content {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 80ms ease,
+    visibility 0s linear 80ms;
+  visibility: hidden;
+}
+
+.visual-sidebar-toggle {
+  inset-block-start: 14px;
+  inset-inline-end: 10px;
+  position: absolute;
+  z-index: 12;
+}
+
+.visual-editor-sidebar.is-collapsed .visual-sidebar-toggle {
+  inset-inline-end: 9px;
+}
+
+.visual-editor-sidebar__heading,
+.visual-section-inspector__heading {
+  padding-inline-end: 52px;
+}
+
+.visual-editor-sidebar__resize-handle {
+  background: transparent;
+  cursor: col-resize;
+  inset-block: 0;
+  inset-inline-start: 0;
+  position: absolute;
+  touch-action: none;
+  width: 10px;
+  z-index: 15;
+}
+
+.visual-editor-sidebar__resize-handle::after {
+  background: transparent;
+  content: "";
+  inset-block: 0;
+  inset-inline-start: 0;
+  position: absolute;
+  transition: background-color 120ms ease;
+  width: 2px;
+}
+
+.visual-editor-sidebar__resize-handle:is(:hover, :focus-visible)::after,
+body.is-resizing-visual-sidebar .visual-editor-sidebar__resize-handle::after {
+  background: var(--primary);
+}
+
+.visual-editor-sidebar__resize-handle:focus-visible {
+  outline: 0;
+}
+
+body.is-resizing-visual-sidebar,
+body.is-resizing-visual-sidebar * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.visual-section-row__drag {
+  cursor: grab;
+}
+
+.visual-section-row__drag:active,
+.visual-section-row.is-dragging .visual-section-row__drag {
+  cursor: grabbing;
+}
+
+.visual-section-row.is-hidden {
+  background: color-mix(in srgb, var(--surface-muted) 76%, transparent);
+  opacity: 0.68;
+}
+
+.visual-section-row.is-hidden:hover,
+.visual-section-row.is-hidden.is-active {
+  opacity: 1;
+}
+
+.visual-section-list {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (min-width: 840px) {
+  .page-visual-editor__workspace {
+    grid-template-columns: minmax(0, 1fr) var(--visual-sidebar-width, 390px);
+  }
+
+  .visual-editor-sidebar {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+    max-block-size: calc(100dvh - var(--visual-editor-toolbar-top, var(--admin-header-height)));
+    min-block-size: min(
+      640px,
+      calc(100dvh - var(--visual-editor-toolbar-top, var(--admin-header-height)))
+    );
+    overflow: hidden;
+    position: sticky;
+    top: var(--visual-editor-toolbar-top, var(--admin-header-height));
+  }
+
+  .visual-editor-sidebar.is-collapsed {
+    min-height: 58px;
+  }
+}
+
+@media (min-width: 840px) and (max-width: 1199px) {
+  .visual-viewport-switcher button span {
+    display: none;
+  }
+}
+
+@media (max-width: 839px) {
+  .page-visual-editor__toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .page-visual-editor__toolbar > .visual-viewport-switcher,
+  .page-visual-editor__toolbar > .visual-preview-controls {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .page-visual-editor__toolbar > .visual-preview-controls {
+    justify-content: flex-end;
+  }
+
+  .visual-editor-sidebar.is-collapsed {
+    max-height: 58px;
+    min-height: 58px;
+  }
+
+  .visual-editor-sidebar__resize-handle {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .visual-preview-controls {
+    display: flex;
+  }
+
+  .visual-zoom-controls {
+    margin-inline-start: auto;
+  }
+}

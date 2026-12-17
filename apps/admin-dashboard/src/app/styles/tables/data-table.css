@@ -1,0 +1,160 @@
+.admin-data-table-shell {
+  min-width: 0;
+}
+
+.admin-bidi-isolate {
+  unicode-bidi: isolate;
+}
+
+.admin-data-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+.admin-data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 1120px;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.admin-data-table th,
+.admin-data-table td {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.admin-data-table th {
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.admin-table-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.375rem;
+  min-block-size: 24px;
+  inline-size: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.admin-table-sort svg {
+  flex: none;
+}
+
+.admin-data-table th[data-align="center"] .admin-table-sort {
+  justify-content: center;
+}
+
+.admin-table-sort:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.admin-data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-data-table tbody tr:hover td,
+.admin-data-table tbody tr[data-selected="true"] td {
+  background: color-mix(in srgb, var(--admin-active) 62%, var(--admin-color-surface-raised));
+}
+
+.admin-data-table tbody tr[data-interactive="true"] {
+  cursor: pointer;
+}
+
+.admin-data-table tbody tr[data-interactive="true"]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.admin-data-table th[data-column="select"],
+.admin-data-table td[data-column="select"] {
+  inset-inline-start: 0;
+  padding-inline: 14px 8px;
+  position: sticky;
+  width: 48px;
+  z-index: 3;
+}
+
+.admin-data-table th[data-column="page"] {
+  inline-size: 190px;
+}
+
+.admin-data-table th[data-column="type"] {
+  width: 138px;
+}
+
+.admin-data-table th[data-column="template"] {
+  width: 150px;
+}
+
+.admin-data-table th[data-column="parent"] {
+  width: 140px;
+}
+
+.admin-data-table th[data-column="slug"] {
+  inline-size: 220px;
+}
+
+.admin-data-table th[data-column="status"] {
+  width: 108px;
+}
+
+.admin-data-table th[data-column="updated"] {
+  width: 122px;
+}
+
+.admin-data-table th[data-column="actions"],
+.admin-data-table td[data-column="actions"] {
+  inset-inline-end: 0;
+  position: sticky;
+  width: 164px;
+  z-index: 3;
+}
+
+.admin-data-table th[data-column="actions"] {
+  z-index: 4;
+}
+
+.admin-data-table :is(th, td)[data-align="center"] {
+  text-align: center;
+}
+
+.admin-data-table tbody td {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-data-table-empty {
+  color: var(--muted);
+  height: 160px;
+  text-align: center !important;
+}
+
+.admin-table-checkbox {
+  accent-color: var(--primary);
+  block-size: 15px;
+  cursor: pointer;
+  inline-size: 15px;
+  margin: 0;
+}

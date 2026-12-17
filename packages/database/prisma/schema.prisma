@@ -1,0 +1,1195 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Language {
+  AR
+  EN
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PagePurpose {
+  HOME
+  STANDARD
+  ABOUT
+  FEATURES_INDEX
+  FEATURE_DETAIL
+  BLOG_INDEX
+  BLOG_POST
+  PRICING
+  CONTACT
+  FAQ
+  ONBOARDING
+  POLICY
+  NOT_FOUND
+}
+
+enum PageCompositionMode {
+  TEMPLATE
+  CUSTOM
+}
+
+enum WidgetStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PopupCampaignStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PopupCampaignKind {
+  OFFER
+  CONTACT_FORM
+}
+
+enum PopupTargetMode {
+  ALL_PAGES
+  SELECTED_PAGES
+}
+
+enum PricingType {
+  FIXED
+  STARTING_FROM
+  REQUEST_QUOTE
+}
+
+enum QuoteStatus {
+  NEW
+  IN_REVIEW
+  CONTACTED
+  QUOTATION_SENT
+  WON
+  LOST
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum OdooSyncStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  RETRYING
+}
+
+enum StaffStatus {
+  ACTIVE
+  DISABLED
+  ARCHIVED
+}
+
+enum MediaCategory {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  PDF
+  ICON
+  LOGO
+  COMPANY_PROFILE
+  OG_IMAGE
+  OTHER
+  FAVICON
+}
+
+enum StorageProvider {
+  S3
+  LOCAL_PLACEHOLDER
+}
+
+enum ExternalLinkType {
+  FREE_TRIAL
+  SUBSCRIPTION
+  APP_SUPPORT_FORM
+  GOOGLE_PLAY
+  APP_STORE
+  OUR_PLATFORMS
+  SOCIAL
+  OTHER
+}
+
+enum LinkStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OdooTargetObject {
+  CRM_LEAD
+  HELPDESK_TICKET
+}
+
+model StaffUser {
+  id                    String               @id @default(uuid())
+  email                 String               @unique
+  passwordHash          String?
+  displayName           String
+  status                StaffStatus          @default(ACTIVE)
+  lastLoginAt           DateTime?
+  roleId                String
+  role                  Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  version               Int                  @default(1)
+  sessionVersion        Int                  @default(1)
+  passwordResetTokens   PasswordResetToken[]
+  mfa                   StaffMfa?
+  sessions              StaffSession[]
+  invitation            StaffInvitation?
+  createdPages          Page[]               @relation("PageCreatedBy")
+  updatedPages          Page[]               @relation("PageUpdatedBy")
+  createdPopupCampaigns PopupCampaign[]      @relation("PopupCampaignCreatedBy")
+  updatedPopupCampaigns PopupCampaign[]      @relation("PopupCampaignUpdatedBy")
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  @@index([status, roleId])
+  @@index([roleId, createdAt])
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  key         String           @unique
+  nameAr      String
+  nameEn      String
+  description String?
+  isSystem    Boolean          @default(false)
+  version     Int              @default(1)
+  staff       StaffUser[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([isSystem, nameEn])
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime   @default(now())
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model PasswordResetToken {
+  id          String    @id @default(uuid())
+  staffUserId String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  staffUser   StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([staffUserId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model SiteSettings {
+  id                      String   @id @default(uuid())
+  singletonKey            String   @unique @default("site")
+  defaultLanguage         Language @default(AR)
+  siteUrl                 String?
+  adminUrl                String?
+  apiUrl                  String?
+  maintenanceMode         Boolean  @default(false)
+  publicPageLoaderEnabled Boolean  @default(true)
+  robotsTxt               String?
+  sitemapEnabled          Boolean  @default(true)
+  ga4MeasurementId        String?
+  gtmContainerId          String?
+  settingsJson            Json?
+  createdById             String?
+  updatedById             String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model BrandingSettings {
+  id                      String   @id @default(uuid())
+  singletonKey            String   @unique @default("brand")
+  brandNameAr             String?
+  brandNameEn             String?
+  brandShortDescriptionAr String?
+  brandShortDescriptionEn String?
+  brandSlug               String?
+  primaryLogoMediaId      String?
+  secondaryLogoMediaId    String?
+  lightLogoMediaId        String?
+  darkLogoMediaId         String?
+  faviconMediaId          String?
+  appIconMediaId          String?
+  primaryColor            String?
+  secondaryColor          String?
+  accentColor             String?
+  backgroundColor         String?
+  textColor               String?
+  gradientValues          Json?
+  fontFamily              String?
+  fontFamilySettings      Json?
+  buttonRadius            String?
+  uiRadiusToken           String?
+  defaultOgImageMediaId   String?
+  defaultSeoTitlePattern  String?
+  defaultSeoDescription   String?
+  contactDisplayValues    Json?
+  footerDescriptionAr     String?
+  footerDescriptionEn     String?
+  companyProfileMediaId   String?
+  brandAssetAltTextAr     String?
+  brandAssetAltTextEn     String?
+  themeConfig             Json?
+  headerConfig            Json?
+  createdById             String?
+  updatedById             String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model ExternalLink {
+  id           String           @id @default(uuid())
+  key          String           @unique
+  type         ExternalLinkType
+  labelAr      String?
+  labelEn      String?
+  url          String?
+  status       LinkStatus       @default(DRAFT)
+  openInNewTab Boolean          @default(true)
+  visibleInAr  Boolean          @default(true)
+  visibleInEn  Boolean          @default(true)
+  ordering     Int              @default(0)
+  metadata     Json?
+  createdById  String?
+  updatedById  String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([ordering])
+}
+
+model PublicRedirect {
+  id          String    @id @default(uuid())
+  aliasPageId String?
+  aliasPage   Page?     @relation(fields: [aliasPageId], references: [id], onDelete: Cascade)
+  sourcePath  String
+  targetPath  String
+  statusCode  Int       @default(301)
+  language    Language?
+  active      Boolean   @default(true)
+  createdById String?
+  updatedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([sourcePath])
+  @@index([aliasPageId])
+  @@index([active])
+  @@index([language])
+}
+
+model MediaFile {
+  id                    String          @id @default(uuid())
+  storageProvider       StorageProvider @default(S3)
+  bucket                String?
+  storageKey            String          @unique
+  fileName              String
+  publicUrl             String?
+  mimeType              String
+  fileSize              Int
+  width                 Int?
+  height                Int?
+  category              MediaCategory
+  folderId              String?
+  folder                MediaFolder?    @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  altTextAr             String?
+  altTextEn             String?
+  titleAr               String?
+  titleEn               String?
+  captionAr             String?
+  captionEn             String?
+  descriptionAr         String?
+  descriptionEn         String?
+  metadata              Json?
+  uploadedById          String?
+  createdById           String?
+  updatedById           String?
+  deletedAt             DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  sharedPopupCampaigns  PopupCampaign[] @relation("PopupCampaignSharedMedia")
+  arabicPopupCampaigns  PopupCampaign[] @relation("PopupCampaignArabicMedia")
+  englishPopupCampaigns PopupCampaign[] @relation("PopupCampaignEnglishMedia")
+  featureImages         Feature[]       @relation("FeatureImage")
+  featureIcons          Feature[]       @relation("FeatureIcon")
+  featureCategoryImages FeatureCategory[] @relation("FeatureCategoryImage")
+  featureCategoryIcons  FeatureCategory[] @relation("FeatureCategoryIcon")
+
+  @@index([category])
+  @@index([folderId])
+  @@index([uploadedById])
+}
+
+model MediaFolder {
+  id          String        @id @default(uuid())
+  name        String
+  parentId    String?
+  parent      MediaFolder?  @relation("MediaFolderChildren", fields: [parentId], references: [id], onDelete: SetNull)
+  children    MediaFolder[] @relation("MediaFolderChildren")
+  mediaFiles  MediaFile[]
+  createdById String?
+  updatedById String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([parentId, name])
+  @@index([parentId])
+}
+
+model Template {
+  id                String            @id @default(uuid())
+  key               String            @unique
+  nameAr            String
+  nameEn            String
+  descriptionAr     String?
+  descriptionEn     String?
+  purpose           PagePurpose
+  isSystem          Boolean           @default(false)
+  status            WidgetStatus      @default(ACTIVE)
+  revision          Int               @default(1)
+  version           Int               @default(1)
+  sourcePages       Page[]            @relation("PageSourceTemplate")
+  sections          TemplateSection[]
+  sourcePageWidgets PageWidget[]      @relation("PageWidgetSourceTemplate")
+  createdById       String?
+  updatedById       String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status])
+  @@index([purpose, status])
+}
+
+model WidgetDefinition {
+  id               String            @id @default(uuid())
+  key              String            @unique
+  nameAr           String
+  nameEn           String
+  category         String
+  description      String?
+  schema           Json
+  defaultConfig    Json?
+  status           WidgetStatus      @default(ACTIVE)
+  pageWidgets      PageWidget[]
+  blockDefinitions BlockDefinition[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+model BlockDefinition {
+  id                 String            @id @default(uuid())
+  key                String            @unique
+  nameAr             String
+  nameEn             String
+  descriptionAr      String?
+  descriptionEn      String?
+  category           String
+  styleKey           String
+  widgetDefinitionId String
+  defaultContentAr   Json
+  defaultContentEn   Json
+  defaultConfig      Json?
+  status             WidgetStatus      @default(ACTIVE)
+  catalogRevision    Int               @default(1)
+  schemaVersion      Int               @default(1)
+  version            Int               @default(1)
+  widgetDefinition   WidgetDefinition  @relation(fields: [widgetDefinitionId], references: [id], onDelete: Restrict)
+  templateSections   TemplateSection[]
+  pageWidgets        PageWidget[]
+  createdById        String?
+  updatedById        String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([category, status])
+  @@index([widgetDefinitionId])
+}
+
+model TemplateSection {
+  id                String          @id @default(uuid())
+  templateId        String
+  blockDefinitionId String
+  contentAr         Json
+  contentEn         Json
+  config            Json?
+  ordering          Int             @default(0)
+  status            WidgetStatus    @default(ACTIVE)
+  isRequired        Boolean         @default(false)
+  version           Int             @default(1)
+  template          Template        @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  blockDefinition   BlockDefinition @relation(fields: [blockDefinitionId], references: [id], onDelete: Restrict)
+  sourcePageWidgets PageWidget[]    @relation("PageWidgetSourceTemplateSection")
+  createdById       String?
+  updatedById       String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([templateId, ordering])
+  @@index([templateId, ordering])
+  @@index([blockDefinitionId])
+}
+
+model Page {
+  id                       String                    @id @default(uuid())
+  titleAr                  String
+  titleEn                  String
+  slugAr                   String
+  slugEn                   String
+  purpose                  PagePurpose
+  sourceTemplateId         String
+  sourceTemplateRevision   Int?
+  compositionMode          PageCompositionMode       @default(TEMPLATE)
+  version                  Int                       @default(1)
+  parentId                 String?
+  status                   PageStatus                @default(DRAFT)
+  contentFlags             Json?
+  seoJson                  Json?
+  ogJson                   Json?
+  canonicalUrlAr           String?
+  canonicalUrlEn           String?
+  indexable                Boolean                   @default(true)
+  ordering                 Int                       @default(0)
+  publishedAt              DateTime?
+  scheduledAt              DateTime?
+  createdById              String?
+  updatedById              String?
+  sourceTemplate           Template                  @relation("PageSourceTemplate", fields: [sourceTemplateId], references: [id], onDelete: Restrict)
+  parent                   Page?                     @relation("PageTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children                 Page[]                    @relation("PageTree")
+  widgets                  PageWidget[]
+  blogPost                 BlogPost?
+  feature                  Feature?
+  relatedFaqItems          FAQItem[]                 @relation("FaqRelatedPage")
+  slugAliases              PublicRedirect[]
+  targetedByPopupCampaigns PopupCampaignTargetPage[]
+  popupLeadSubmissions     PopupLeadSubmission[]
+  createdBy                StaffUser?                @relation("PageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy                StaffUser?                @relation("PageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+
+  @@unique([parentId, slugAr])
+  @@unique([parentId, slugEn])
+  @@index([parentId])
+  @@index([sourceTemplateId])
+  @@index([purpose, status])
+  @@index([compositionMode])
+  @@index([status])
+  @@index([slugAr])
+  @@index([slugEn])
+}
+
+/// Editable snapshots for the fixed popup types. Copied by new campaigns only.
+model PopupTypeDefaults {
+  kind      PopupCampaignKind @id
+  defaults  Json
+  version   Int               @default(1)
+  updatedAt DateTime          @updatedAt
+}
+
+model PopupCampaign {
+  id              String                    @id @default(uuid())
+  nameAr          String
+  nameEn          String
+  kind            PopupCampaignKind         @default(OFFER)
+  status          PopupCampaignStatus       @default(DRAFT)
+  targetMode      PopupTargetMode           @default(ALL_PAGES)
+  priority        Int                       @default(0)
+  delayMs         Int                       @default(3000)
+  contentAr       Json
+  contentEn       Json
+  config          Json
+  sharedMediaId   String?
+  mediaIdAr       String?
+  mediaIdEn       String?
+  publicRevision  Int                       @default(1)
+  version         Int                       @default(1)
+  activatedAt     DateTime?
+  createdById     String?
+  updatedById     String?
+  sharedMedia     MediaFile?                @relation("PopupCampaignSharedMedia", fields: [sharedMediaId], references: [id], onDelete: SetNull)
+  mediaAr         MediaFile?                @relation("PopupCampaignArabicMedia", fields: [mediaIdAr], references: [id], onDelete: SetNull)
+  mediaEn         MediaFile?                @relation("PopupCampaignEnglishMedia", fields: [mediaIdEn], references: [id], onDelete: SetNull)
+  targetPages     PopupCampaignTargetPage[]
+  leadSubmissions PopupLeadSubmission[]
+  createdBy       StaffUser?                @relation("PopupCampaignCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy       StaffUser?                @relation("PopupCampaignUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  @@index([status, priority, updatedAt])
+  @@index([targetMode])
+  @@index([sharedMediaId])
+  @@index([mediaIdAr])
+  @@index([mediaIdEn])
+  @@index([updatedAt])
+}
+
+model PopupCampaignTargetPage {
+  popupCampaignId String
+  pageId          String
+  createdAt       DateTime      @default(now())
+  popupCampaign   PopupCampaign @relation(fields: [popupCampaignId], references: [id], onDelete: Cascade)
+  page            Page          @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([popupCampaignId, pageId])
+  @@index([pageId])
+}
+
+model PopupLeadSubmission {
+  id                     String         @id @default(uuid())
+  popupCampaignId        String?
+  pageId                 String?
+  campaignNameAr         String
+  campaignNameEn         String
+  campaignPublicRevision Int
+  pagePath               String
+  language               Language
+  firstName              String
+  lastName               String
+  phone                  String
+  email                  String
+  companyName            String
+  role                   String
+  status                 RequestStatus  @default(NEW)
+  idempotencyKey         String         @unique
+  version                Int            @default(1)
+  popupCampaign          PopupCampaign? @relation(fields: [popupCampaignId], references: [id], onDelete: SetNull)
+  page                   Page?          @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([popupCampaignId, createdAt])
+  @@index([pageId])
+  @@index([email])
+  @@index([lastName, firstName])
+  @@index([updatedAt])
+}
+
+model PageWidget {
+  id                      String               @id @default(uuid())
+  pageId                  String
+  widgetDefinitionId      String
+  blockDefinitionId       String
+  sourceTemplateId        String?
+  sourceTemplateSectionId String?
+  contentAr               Json
+  contentEn               Json
+  config                  Json?
+  ordering                Int                  @default(0)
+  status                  WidgetStatus         @default(ACTIVE)
+  version                 Int                  @default(1)
+  createdById             String?
+  updatedById             String?
+  page                    Page                 @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  widgetDefinition        WidgetDefinition     @relation(fields: [widgetDefinitionId], references: [id])
+  blockDefinition         BlockDefinition      @relation(fields: [blockDefinitionId], references: [id], onDelete: Restrict)
+  sourceTemplate          Template?            @relation("PageWidgetSourceTemplate", fields: [sourceTemplateId], references: [id], onDelete: SetNull)
+  sourceTemplateSection   TemplateSection?     @relation("PageWidgetSourceTemplateSection", fields: [sourceTemplateSectionId], references: [id], onDelete: SetNull)
+  appDownloadQrMetric     AppDownloadQrMetric?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+
+  @@index([pageId, ordering])
+  @@index([widgetDefinitionId])
+  @@index([blockDefinitionId])
+  @@index([sourceTemplateId])
+  @@index([sourceTemplateSectionId])
+}
+
+model AppDownloadQrMetric {
+  id            String     @id @default(uuid())
+  pageWidgetId  String     @unique
+  totalScans    Int        @default(0)
+  iosScans      Int        @default(0)
+  androidScans  Int        @default(0)
+  otherScans    Int        @default(0)
+  lastScannedAt DateTime?
+  pageWidget    PageWidget @relation(fields: [pageWidgetId], references: [id], onDelete: Cascade)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model NavigationItem {
+  id             String           @id @default(uuid())
+  version        Int              @default(1)
+  labelAr        String
+  labelEn        String
+  pageId         String?
+  externalLinkId String?
+  url            String?
+  parentId       String?
+  ordering       Int              @default(0)
+  visibleInAr    Boolean          @default(true)
+  visibleInEn    Boolean          @default(true)
+  metadata       Json?
+  parent         NavigationItem?  @relation("NavigationTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children       NavigationItem[] @relation("NavigationTree")
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([parentId])
+  @@index([ordering])
+}
+
+model FooterSection {
+  id          String   @id @default(uuid())
+  version     Int      @default(1)
+  titleAr     String?
+  titleEn     String?
+  contentAr   Json
+  contentEn   Json
+  ordering    Int      @default(0)
+  visibleInAr Boolean  @default(true)
+  visibleInEn Boolean  @default(true)
+  createdById String?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ordering])
+}
+
+model BlogCategory {
+  id        String     @id @default(uuid())
+  nameAr    String
+  nameEn    String
+  slugAr    String     @unique
+  slugEn    String     @unique
+  ordering  Int        @default(0)
+  posts     BlogPost[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([ordering])
+}
+
+model BlogTag {
+  id        String        @id @default(uuid())
+  nameAr    String
+  nameEn    String
+  slugAr    String        @unique
+  slugEn    String        @unique
+  ordering  Int           @default(0)
+  posts     BlogPostTag[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([ordering])
+}
+
+model BlogPost {
+  id                   String        @id @default(uuid())
+  pageId               String?       @unique
+  categoryId           String?
+  titleAr              String
+  titleEn              String
+  slugAr               String
+  slugEn               String
+  excerptAr            String?
+  excerptEn            String?
+  ctaLabelAr           String?
+  ctaLabelEn           String?
+  contentAr            String?
+  contentEn            String?
+  authorNameAr         String?
+  authorNameEn         String?
+  readingTimeMinutesAr Int?
+  readingTimeMinutesEn Int?
+  coverMediaId         String?
+  isFeatured           Boolean       @default(false)
+  featuredOrder        Int           @default(0)
+  status               PageStatus    @default(DRAFT)
+  publishedAt          DateTime?
+  scheduledAt          DateTime?
+  seoJson              Json?
+  ogJson               Json?
+  canonicalUrlAr       String?
+  canonicalUrlEn       String?
+  indexable            Boolean       @default(true)
+  page                 Page?         @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  category             BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags                 BlogPostTag[]
+  createdById          String?
+  updatedById          String?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  @@index([status])
+  @@index([status, publishedAt])
+  @@index([isFeatured, featuredOrder])
+  @@index([slugAr])
+  @@index([slugEn])
+}
+
+model BlogPostTag {
+  blogPostId String
+  tagId      String
+  blogPost   BlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  tag        BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([blogPostId, tagId])
+}
+
+model FeatureCategory {
+  id            String    @id @default(uuid())
+  nameAr        String
+  nameEn        String
+  slugAr        String    @unique
+  slugEn        String    @unique
+  descriptionAr String?
+  descriptionEn String?
+  imageMediaId  String?
+  iconMediaId   String?
+  iconKey       String    @default("layers")
+  image         MediaFile? @relation("FeatureCategoryImage", fields: [imageMediaId], references: [id], onDelete: Restrict)
+  icon          MediaFile? @relation("FeatureCategoryIcon", fields: [iconMediaId], references: [id], onDelete: Restrict)
+  ordering      Int       @default(0)
+  features      Feature[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([imageMediaId])
+  @@index([iconMediaId])
+}
+
+model Feature {
+  id                String                    @id @default(uuid())
+  pageId            String                    @unique
+  categoryId        String?
+  nameAr            String?
+  nameEn            String?
+  imageMediaId      String?
+  iconMediaId       String?
+  summaryAr         String
+  summaryEn         String
+  ctaLabelAr        String?
+  ctaLabelEn        String?
+  iconKey           String
+  showOnIndex       Boolean                   @default(false)
+  page              Page                      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  category          FeatureCategory?          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  image             MediaFile?                @relation("FeatureImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  icon              MediaFile?                @relation("FeatureIcon", fields: [iconMediaId], references: [id], onDelete: SetNull)
+  cardPresentations FeatureCardPresentation[]
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  @@index([categoryId])
+  @@index([imageMediaId])
+  @@index([iconMediaId])
+  @@index([showOnIndex])
+}
+
+model FeatureCardPresentation {
+  id        String  @id @default(uuid())
+  featureId String
+  preset    String
+  contentAr Json
+  contentEn Json
+  feature   Feature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@index([featureId])
+}
+
+model PricingPlan {
+  id                         String              @id @default(uuid())
+  pricingType                PricingType         @default(REQUEST_QUOTE)
+  quoteTitleAr               String?
+  quoteTitleEn               String?
+  quoteDescriptionAr         String?
+  quoteDescriptionEn         String?
+  quoteButtonAr              String?
+  quoteButtonEn              String?
+  showTrialButton            Boolean             @default(false)
+  quoteRequestTypeId         String?
+  quoteRequestType           RequestType?        @relation(fields: [quoteRequestTypeId], references: [id], onDelete: Restrict)
+  quotes                     FormSubmission[]
+  key                        String              @unique
+  nameAr                     String
+  nameEn                     String
+  descriptionAr              String?
+  descriptionEn              String?
+  monthlyPrice               Decimal?
+  yearlyPrice                Decimal?
+  monthlyPriceBeforeDiscount Decimal?
+  yearlyPriceBeforeDiscount  Decimal?
+  currency                   String?
+  isMostPopular              Boolean             @default(false)
+  ordering                   Int                 @default(0)
+  ctaLabelAr                 String?
+  ctaLabelEn                 String?
+  ctaExternalLinkKey         String?
+  featuresJson               Json?
+  status                     PageStatus          @default(DRAFT)
+  modules                    PricingPlanModule[]
+  createdAt                  DateTime            @default(now())
+  updatedAt                  DateTime            @updatedAt
+
+  @@index([quoteRequestTypeId])
+}
+
+model PricingModule {
+  id          String              @id @default(uuid())
+  nameAr      String
+  nameEn      String
+  iconMediaId String?
+  tooltipAr   String?
+  tooltipEn   String?
+  ordering    Int                 @default(0)
+  plans       PricingPlanModule[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model PricingPlanModule {
+  pricingPlanId   String
+  pricingModuleId String
+  pricingPlan     PricingPlan   @relation(fields: [pricingPlanId], references: [id], onDelete: Cascade)
+  pricingModule   PricingModule @relation(fields: [pricingModuleId], references: [id], onDelete: Cascade)
+
+  @@id([pricingPlanId, pricingModuleId])
+}
+
+model PricingComparisonRow {
+  id        String   @id @default(uuid())
+  labelAr   String
+  labelEn   String
+  values    Json
+  ordering  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FAQItem {
+  id                     String       @id @default(uuid())
+  categoryId             String?
+  categoryKey            String?
+  questionAr             String
+  questionEn             String
+  answerAr               String
+  answerEn               String
+  relatedLabelAr         String?
+  relatedLabelEn         String?
+  relatedPageId          String?
+  relatedExternalLinkKey String?
+  showOnHome             Boolean      @default(false)
+  ordering               Int          @default(0)
+  status                 PageStatus   @default(DRAFT)
+  category               FAQCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  relatedPage            Page?        @relation("FaqRelatedPage", fields: [relatedPageId], references: [id], onDelete: SetNull)
+  createdById            String?
+  updatedById            String?
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  @@index([categoryId])
+  @@index([relatedPageId])
+  @@index([status, ordering])
+}
+
+model FAQCategory {
+  id        String    @id @default(uuid())
+  key       String    @unique
+  nameAr    String
+  nameEn    String
+  ordering  Int       @default(0)
+  isActive  Boolean   @default(true)
+  items     FAQItem[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([isActive, ordering])
+}
+
+model OnboardingVideo {
+  id               String              @id @default(uuid())
+  categoryId       String?
+  titleAr          String
+  titleEn          String
+  descriptionAr    String?
+  descriptionEn    String?
+  ctaLabelAr       String?
+  ctaLabelEn       String?
+  videoSourceUrl   String?
+  uploadedMediaId  String?
+  thumbnailMediaId String?
+  durationSeconds  Int?
+  isFeatured       Boolean             @default(false)
+  ordering         Int                 @default(0)
+  status           PageStatus          @default(DRAFT)
+  seoJson          Json?
+  ogJson           Json?
+  category         OnboardingCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([categoryId])
+  @@index([status, ordering])
+  @@index([isFeatured])
+}
+
+model OnboardingCategory {
+  id        String            @id @default(uuid())
+  key       String            @unique
+  nameAr    String
+  nameEn    String
+  ordering  Int               @default(0)
+  isActive  Boolean           @default(true)
+  videos    OnboardingVideo[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([isActive, ordering])
+}
+
+model RequestType {
+  quotePlans  PricingPlan[]
+  id          String           @id @default(uuid())
+  key         String           @unique
+  labelAr     String
+  labelEn     String
+  isActive    Boolean          @default(true)
+  ordering    Int              @default(0)
+  submissions FormSubmission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model FormSubmission {
+  odooTest        Boolean         @default(false)
+  pricingPlanId   String?
+  pricingPlan     PricingPlan?   @relation(fields: [pricingPlanId], references: [id], onDelete: Restrict)
+  quoteSnapshot   Json?
+  quoteStatus     QuoteStatus?
+  quoteVersion    Int            @default(1)
+  id              String         @id @default(uuid())
+  requestTypeId   String?
+  fullName        String
+  companyName     String?
+  email           String
+  phone           String?
+  country         String?
+  city            String?
+  message         String
+  attachmentsJson Json?
+  status          RequestStatus  @default(NEW)
+  odooSyncStatus  OdooSyncStatus @default(PENDING)
+  idempotencyKey  String         @unique
+  requestType     RequestType?   @relation(fields: [requestTypeId], references: [id], onDelete: SetNull)
+  odooLogs        OdooSyncLog[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status])
+  @@index([odooSyncStatus])
+  @@index([requestTypeId])
+  @@index([pricingPlanId])
+  @@index([quoteStatus, createdAt])
+}
+
+model OdooSettings {
+  id        String   @id
+  version   Int      @default(1)
+  enabled   Boolean  @default(false)
+  routes    String[]
+  mapping   Json
+  updatedAt DateTime @updatedAt
+}
+
+model OdooSyncLog {
+  version          Int              @default(1)
+  simulation       Boolean          @default(false)
+  routeKey         String?
+  mapping          Json?
+  needsReview      Boolean          @default(false)
+  leaseUntil       DateTime?
+  id               String           @id @default(uuid())
+  formSubmissionId String
+  targetObject     OdooTargetObject
+  status           OdooSyncStatus   @default(PENDING)
+  attemptCount     Int              @default(0)
+  lastError        String?
+  idempotencyKey   String           @unique
+  payloadSnapshot  Json?
+  externalRecordId String?
+  retryAt          DateTime?
+  formSubmission   FormSubmission   @relation(fields: [formSubmissionId], references: [id], onDelete: Cascade)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([formSubmissionId])
+  @@index([status])
+  @@index([targetObject])
+  @@index([simulation, status, retryAt])
+  @@index([simulation, leaseUntil])
+}
+
+model SystemSecurityPolicy {
+  requiredMfaRoleIds    String[] @default([])
+  captchaRequired       Boolean  @default(false)
+  accountAttempts       Int?
+  sourceAttempts        Int?
+  minimumPasswordLength Int?
+  id                    String   @id @default("default")
+  sessionMinutes        Int?
+  rememberDays          Int?
+  allowRemember         Boolean  @default(true)
+  version               Int      @default(1)
+  updatedAt             DateTime @updatedAt
+}
+
+model StaffMfa {
+  staffId       String    @id
+  staff         StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  encryptedSeed String
+  enabledAt     DateTime?
+  pendingUntil  DateTime
+  lastCounter   Int       @default(-1)
+  recovery      String[]
+  version       Int       @default(1)
+}
+
+model StaffInvitation {
+  staffId      String    @id
+  staff        StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  staffVersion Int
+  tokenDigest  String    @unique
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+}
+
+model StaffSession {
+  id             String    @id @default(uuid())
+  staffId        String
+  staff          StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  tokenDigest    String    @unique
+  sessionVersion Int
+  persistent     Boolean
+  issuedAt       DateTime  @default(now())
+  expiresAt      DateTime
+  revokedAt      DateTime?
+
+  @@index([staffId, sessionVersion])
+  @@index([expiresAt])
+}
+
+model SystemEmailPolicy {
+  id         String   @id @default("default")
+  enabled    Boolean  @default(true)
+  senderName String?
+  replyTo    String?
+  version    Int      @default(1)
+  updatedAt  DateTime @updatedAt
+}
+
+model SystemEmailTemplate {
+  event      String   @id
+  subjectAr  String
+  subjectEn  String
+  bodyAr     String
+  bodyEn     String
+  enabled    Boolean
+  language   String
+  recipients String[]
+  version    Int      @default(1)
+  updatedAt  DateTime @updatedAt
+}
+
+model SystemEmailLog {
+  recipientStaffId String?
+  attempt          Int       @default(1)
+  retriedAt        DateTime?
+  retryOf          String?   @unique
+  id               String    @id @default(uuid())
+  event            String
+  language         String
+  recipient        String
+  status           String
+  reason           String?
+  createdAt        DateTime  @default(now())
+
+  @@index([createdAt, id])
+  @@index([event, status])
+}
+
+model SystemUploadPolicy {
+  id        String   @id @default("default")
+  version   Int      @default(1)
+  rules     Json
+  updatedAt DateTime @updatedAt
+}
+
+model SystemOperation {
+  id        String   @id @default(uuid())
+  service   String
+  operation String
+  severity  String
+  status    Int
+  elapsedMs Int
+  createdAt DateTime @default(now())
+
+  @@index([createdAt, id])
+  @@index([severity, createdAt])
+}

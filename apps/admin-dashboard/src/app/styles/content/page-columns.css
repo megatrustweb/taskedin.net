@@ -1,0 +1,128 @@
+.pages-table-title,
+.pages-table-routes {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  text-align: start;
+}
+
+.pages-table-title > :is(strong, span),
+.pages-table-routes > code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pages-table-title > strong {
+  font-size: 13px;
+}
+
+.pages-table-title > span,
+.pages-table-routes > code {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pages-table-routes code {
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+
+.pages-table-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pages-table-panel th[data-column="category"] {
+  inline-size: clamp(138px, 13vi, 190px);
+}
+
+.pages-table-panel th[data-column="tags"] {
+  inline-size: clamp(138px, 15vi, 230px);
+}
+
+.pages-table-panel:has(th[data-column="category"]) th[data-column="page"] {
+  inline-size: clamp(175px, 16vi, 310px);
+}
+
+.pages-table-tags .badge {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.pages-table-category-filter {
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: var(--primary);
+  display: block;
+  font: inherit;
+  inline-size: 100%;
+  padding: 0;
+  text-align: start;
+}
+
+.pages-table-tag-filter {
+  font-family: inherit;
+  text-align: start;
+}
+
+.pages-table-category-filter,
+.pages-table-tag-filter {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pages-table-tag-filter:hover {
+  background: var(--admin-hover);
+  border-color: var(--primary);
+}
+
+:is(.pages-table-category-filter, .pages-table-tag-filter):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.taxonomy-usage-link {
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.taxonomy-dependency-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.taxonomy-dependency-list .pages-table-title :is(strong, span) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.blocks-library-page .admin-data-table {
+  min-width: 1080px;
+}
+
+.blocks-library-page .pages-table-title code,
+.blocks-technical-identity code,
+.block-identity-panel code {
+  color: var(--muted);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.blocks-technical-identity,
+.blocks-usage-counts {
+  display: grid;
+  gap: 4px;
+}
+
+.blocks-technical-identity span,
+.blocks-usage-counts span {
+  color: var(--muted);
+  font-size: 12px;
+}

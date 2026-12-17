@@ -1,0 +1,1 @@
+restrict,command="/usr/bin/sudo -n /usr/local/sbin/taskedin-staging-receive",no-user-rc ssh-ed25519 REPLACE_WITH_DEDICATED_DEPLOY_PUBLIC_KEY taskedin-staging-cd

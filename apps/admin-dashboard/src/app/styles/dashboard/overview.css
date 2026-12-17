@@ -1,0 +1,196 @@
+/* Dashboard overview */
+.dashboard-overview {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dashboard-welcome {
+  align-items: center;
+  background:
+    radial-gradient(
+      circle at 94% 10%,
+      color-mix(in srgb, var(--admin-secondary) 20%, transparent),
+      transparent 29%
+    ),
+    linear-gradient(
+      112deg,
+      color-mix(in srgb, var(--admin-primary) 10%, var(--admin-color-surface-raised)),
+      var(--surface) 56%
+    );
+  border: 1px solid color-mix(in srgb, var(--admin-primary) 18%, var(--line));
+  border-radius: 16px;
+  box-shadow: var(--admin-shadow-md);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 30px);
+  position: relative;
+}
+
+.dashboard-welcome::after {
+  border: 1px solid color-mix(in srgb, var(--admin-primary) 12%, transparent);
+  border-radius: 50%;
+  block-size: 150px;
+  content: "";
+  inline-size: 150px;
+  inset-block-end: -94px;
+  inset-inline-end: 10%;
+  pointer-events: none;
+  position: absolute;
+}
+
+[dir="rtl"] .dashboard-welcome {
+  background:
+    radial-gradient(
+      circle at 6% 10%,
+      color-mix(in srgb, var(--admin-secondary) 20%, transparent),
+      transparent 29%
+    ),
+    linear-gradient(248deg, color-mix(in srgb, var(--admin-primary) 10%, white), var(--surface) 56%);
+}
+
+[dir="rtl"] .dashboard-welcome::after {
+  inset-inline-end: auto;
+  inset-inline-start: 10%;
+}
+
+.dashboard-welcome > div:first-child {
+  max-width: 760px;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-welcome__eyebrow,
+.dashboard-widget__eyebrow {
+  color: var(--primary);
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-block-end: 6px;
+  text-transform: uppercase;
+}
+
+.dashboard-welcome h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.dashboard-welcome p,
+.dashboard-widget__heading p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+
+.dashboard-welcome__status {
+  align-items: flex-end;
+  display: grid;
+  flex: 0 0 auto;
+  gap: 5px;
+  justify-items: end;
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-welcome__status-top {
+  align-items: center;
+  display: flex;
+  gap: 7px;
+}
+
+.dashboard-welcome__live {
+  align-items: center;
+  background: color-mix(in srgb, var(--admin-color-surface-raised) 80%, transparent);
+  border: 1px solid var(--admin-color-success-border);
+  border-radius: 999px;
+  color: var(--admin-color-success-text);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 750;
+  gap: 7px;
+  padding: 6px 10px;
+}
+
+.dashboard-welcome__live i {
+  background: var(--admin-color-success-text);
+  border-radius: 50%;
+  block-size: 7px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--admin-color-success-text) 15%, transparent);
+  inline-size: 7px;
+}
+
+.dashboard-welcome__refresh {
+  align-items: center;
+  background: color-mix(in srgb, var(--admin-color-surface-raised) 80%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--primary);
+  cursor: pointer;
+  display: inline-flex;
+  block-size: 31px;
+  inline-size: 31px;
+  justify-content: center;
+  padding: 0;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.dashboard-welcome__refresh:hover:not(:disabled),
+.dashboard-welcome__refresh:focus-visible {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--line));
+}
+
+.dashboard-welcome__refresh:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.dashboard-welcome__status time {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dashboard-version-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+  margin: 2px 0 0;
+}
+
+.dashboard-version-list > div {
+  align-items: center;
+  background: color-mix(in srgb, var(--admin-color-surface-raised) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-primary) 14%, var(--line));
+  border-radius: 999px;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 7px;
+}
+
+.dashboard-version-list dt,
+.dashboard-version-list dd {
+  font-size: 10px;
+  line-height: 1;
+  margin: 0;
+}
+
+.dashboard-version-list dt {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.dashboard-version-list dd {
+  color: var(--text);
+  font-weight: 800;
+}

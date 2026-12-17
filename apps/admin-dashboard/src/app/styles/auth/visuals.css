@@ -1,0 +1,195 @@
+.auth-shell__visual {
+  background:
+    radial-gradient(
+      circle at 18% 14%,
+      color-mix(in srgb, var(--admin-color-on-primary) 30%, transparent),
+      transparent 20%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--primary) 76%, var(--admin-dark-canvas)) 0%,
+      var(--primary) 47%,
+      color-mix(in srgb, var(--accent) 80%, var(--admin-dark-canvas)) 100%
+    );
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.auth-shell__visual::before {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--admin-color-on-primary) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--admin-color-on-primary) 8%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 46px 46px;
+  content: "";
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--admin-dark-canvas) 80%, transparent),
+    transparent 88%
+  );
+  opacity: 0.55;
+  position: absolute;
+}
+
+.auth-shell__visual::after {
+  border: 1px solid color-mix(in srgb, var(--admin-color-on-primary) 18%, transparent);
+  border-radius: 50%;
+  block-size: 390px;
+  content: "";
+  inline-size: 390px;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.auth-orb {
+  border: 1px solid color-mix(in srgb, var(--admin-color-on-primary) 22%, transparent);
+  border-radius: 50%;
+  position: absolute;
+  will-change: transform;
+}
+
+.auth-orb--one {
+  animation: auth-orb-one 12s ease-in-out infinite alternate;
+  background: color-mix(in srgb, var(--admin-color-on-primary) 15%, transparent);
+  block-size: 180px;
+  inline-size: 180px;
+  inset-block-start: 7%;
+  inset-inline-end: -38px;
+}
+
+.auth-orb--two {
+  animation: auth-orb-two 14s ease-in-out infinite alternate;
+  background: color-mix(in srgb, var(--accent) 52%, transparent);
+  block-size: 135px;
+  inline-size: 135px;
+  inset-block-end: 7%;
+  inset-inline-start: -25px;
+}
+
+.auth-orb--three {
+  animation: auth-orb-three 10s ease-in-out infinite alternate;
+  background: color-mix(in srgb, var(--admin-color-on-primary) 10%, transparent);
+  block-size: 72px;
+  inline-size: 72px;
+  inset-block-end: 27%;
+  inset-inline-end: 13%;
+}
+
+.auth-visual-mark {
+  align-items: center;
+  background: color-mix(in srgb, var(--admin-light-surface) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-color-on-primary) 65%, transparent);
+  border-radius: 24px;
+  box-shadow: var(--admin-shadow-lg);
+  display: flex;
+  block-size: 118px;
+  inline-size: 118px;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  justify-content: center;
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  z-index: 2;
+}
+
+.auth-visual-mark img {
+  block-size: 68px;
+  inline-size: 68px;
+}
+
+.auth-visual-card {
+  animation: auth-card-float 7s ease-in-out infinite alternate;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--admin-color-on-primary) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-color-on-primary) 24%, transparent);
+  border-radius: 14px;
+  box-shadow: var(--admin-shadow-md);
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  position: absolute;
+  z-index: 1;
+}
+
+.auth-visual-card--top {
+  inline-size: 128px;
+  inset-block-start: 19%;
+  inset-inline-start: 8%;
+}
+
+.auth-visual-card--top span {
+  background: color-mix(in srgb, var(--admin-color-on-primary) 72%, transparent);
+  border-radius: 999px;
+  block-size: 6px;
+}
+
+.auth-visual-card--top span:nth-child(2) {
+  inline-size: 72%;
+  opacity: 0.62;
+}
+
+.auth-visual-card--top span:nth-child(3) {
+  inline-size: 48%;
+  opacity: 0.42;
+}
+
+.auth-visual-card--bottom {
+  animation-delay: -3s;
+  grid-template-columns: 32px 1fr;
+  inline-size: 145px;
+  inset-block-end: 16%;
+  inset-inline-end: 8%;
+}
+
+.auth-visual-card--bottom i {
+  background: color-mix(in srgb, var(--admin-color-on-primary) 82%, transparent);
+  border-radius: 9px;
+  grid-row: 1 / span 2;
+}
+
+.auth-visual-card--bottom span {
+  background: color-mix(in srgb, var(--admin-color-on-primary) 68%, transparent);
+  border-radius: 999px;
+  block-size: 6px;
+  margin-block: 3px;
+}
+
+.auth-visual-card--bottom span:last-child {
+  inline-size: 58%;
+  opacity: 0.52;
+}
+
+@keyframes auth-orb-one {
+  to {
+    transform: translate3d(-24px, 38px, 0) scale(1.06);
+  }
+}
+
+@keyframes auth-orb-two {
+  to {
+    transform: translate3d(34px, -30px, 0) scale(0.93);
+  }
+}
+
+@keyframes auth-orb-three {
+  to {
+    transform: translate3d(-28px, -22px, 0) scale(1.12);
+  }
+}
+
+@keyframes auth-card-float {
+  to {
+    transform: translate3d(0, -10px, 0);
+  }
+}

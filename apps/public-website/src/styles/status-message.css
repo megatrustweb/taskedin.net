@@ -1,0 +1,187 @@
+.status-message {
+  align-items: center;
+  background: var(--color-surface);
+  display: flex;
+  min-block-size: clamp(520px, 68svh, 720px);
+  overflow: clip;
+  padding-block: clamp(56px, 9vw, 112px);
+  position: relative;
+}
+
+.status-message__container {
+  align-items: center;
+  display: grid;
+  gap: 36px;
+  inline-size: min(100%, calc(var(--content-max-width) + (var(--layout-gutter) * 2)));
+  justify-items: center;
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+  text-align: center;
+}
+
+.status-message__visual {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-line);
+  border-radius: min(var(--radius-card), 8px);
+  display: grid;
+  inline-size: min(100%, 310px);
+  justify-self: center;
+  overflow: hidden;
+  place-items: center;
+  position: relative;
+}
+
+.status-message__visual::before,
+.status-message__visual::after {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  content: "";
+  inline-size: 72%;
+  inset: 14%;
+  position: absolute;
+  transform: rotate(12deg);
+}
+
+.status-message__visual::after {
+  border-color: color-mix(in srgb, var(--color-secondary) 40%, transparent);
+  transform: rotate(-12deg);
+}
+
+.status-message__visual strong {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: 84px;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.status-message__brand-mark {
+  background: url("/brand/taskedin-favicon.png") center / contain no-repeat;
+  block-size: 32px;
+  inset-block-start: 20px;
+  inset-inline-start: 20px;
+  position: absolute;
+  inline-size: 32px;
+  z-index: 2;
+}
+
+.status-message__content {
+  max-inline-size: 680px;
+  text-align: center;
+}
+
+.status-message__eyebrow {
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 800;
+  margin-block: 0 14px;
+  text-transform: uppercase;
+}
+
+[lang="ar"] .status-message__eyebrow {
+  text-transform: none;
+}
+
+.status-message h1 {
+  font-size: 40px;
+  line-height: 1.08;
+  margin-block: 0 20px;
+  max-inline-size: 700px;
+}
+
+[lang="en"] .status-message h1 {
+  font-size: 18px;
+  max-inline-size: none;
+  white-space: nowrap;
+}
+
+[lang="ar"] .status-message h1 {
+  line-height: 1.45;
+}
+
+.status-message__description {
+  color: var(--color-text-muted);
+  font-size: 17px;
+  line-height: 1.75;
+  margin-inline: auto;
+  max-inline-size: 610px;
+}
+
+.status-message__action {
+  gap: 9px;
+  margin-block-start: 28px;
+  min-block-size: 48px;
+  padding-inline: 22px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+@media (hover: hover) {
+  .status-message__action:hover {
+    background: var(--color-primary-strong);
+    border-color: var(--color-primary-strong);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary) 24%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+@media (min-width: 840px) {
+  .status-message__description {
+    font-size: 18px;
+  }
+
+  .status-message h1 {
+    font-size: 52px;
+  }
+
+  [lang="en"] .status-message h1 {
+    font-size: 36px;
+  }
+
+  .status-message__visual strong {
+    font-size: 104px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .status-message h1 {
+    font-size: 60px;
+  }
+
+  [lang="en"] .status-message h1 {
+    font-size: 40px;
+  }
+
+  .status-message__visual strong {
+    font-size: 118px;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 599px) {
+  [lang="en"] .status-message h1 {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 839px) {
+  [lang="en"] .status-message h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 839px) {
+  .status-message__visual {
+    inline-size: min(68vw, 250px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-message__action {
+    transition: none;
+  }
+}

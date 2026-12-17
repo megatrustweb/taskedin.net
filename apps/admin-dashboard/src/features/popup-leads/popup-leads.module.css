@@ -1,0 +1,90 @@
+.page {
+  display: grid;
+  gap: 20px;
+}
+
+.stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.locale {
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.backLink {
+  width: fit-content;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.detailLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 20px;
+}
+
+.section {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.section h2 {
+  margin: 0;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+}
+
+.detailItem {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detailItem dt {
+  margin-bottom: 5px;
+  color: var(--admin-color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.detailItem dd {
+  margin: 0;
+}
+
+.statusForm {
+  display: grid;
+  gap: 14px;
+}
+
+.statusForm select,
+.statusForm button {
+  min-height: 44px;
+}
+
+@media (max-width: 599px) {
+  .detailLayout,
+  .detailGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+}

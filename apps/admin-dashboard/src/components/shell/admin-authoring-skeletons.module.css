@@ -1,0 +1,352 @@
+.formStack,
+.editorStack,
+.sideStack {
+  display: grid;
+  gap: 18px;
+}
+
+.formStack {
+  inline-size: min(100%, 1080px);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 2px 10px;
+}
+
+.panel,
+.preview,
+.sidebar,
+.identityStrip,
+.disclosurePanel,
+.blockIdentity {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.disclosurePanel {
+  overflow: visible;
+}
+
+.disclosureHeading,
+.disclosureRow {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.disclosureHeading {
+  border-block-end: 1px solid var(--line);
+  min-block-size: 66px;
+  padding: 14px 18px;
+}
+
+.disclosureHeading > div,
+.disclosureRow > div,
+.blockIdentityHeading,
+.toolbarIdentity {
+  display: grid;
+  gap: 8px;
+}
+
+.disclosureHeading > div,
+.disclosureRow > div {
+  inline-size: min(72%, 340px);
+}
+
+.disclosureRow {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-block-size: 72px;
+  padding: 14px 18px;
+}
+
+.pageDataForm {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.nestedFormPanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.formPanelBody {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.localizedFields,
+.settingsGrid {
+  display: grid;
+  gap: 18px;
+}
+
+.localizedFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settingsGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.field,
+.richField {
+  display: grid;
+  gap: 8px;
+}
+
+.localizedControl {
+  align-items: stretch;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+
+.languageSegment {
+  block-size: 44px;
+  border-end-end-radius: 0;
+  border-start-end-radius: 0;
+  inline-size: 84px;
+}
+
+.controlFill {
+  block-size: 44px;
+  border-end-start-radius: 0;
+  border-start-start-radius: 0;
+  inline-size: 100%;
+}
+
+.templateMetadata {
+  inline-size: min(100%, 980px);
+}
+
+.richControl {
+  block-size: 128px;
+  inline-size: 100%;
+}
+
+.templateFooter {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+}
+
+.templateFooter > :first-child {
+  inline-size: min(100%, 360px);
+}
+
+.identityStrip {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.identityItem {
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  min-block-size: 86px;
+  padding: 16px;
+}
+
+.identityItem:not(:last-child) {
+  border-inline-end: 1px solid var(--line);
+}
+
+.blockIdentity {
+  padding: 18px;
+}
+
+.blockIdentityHeading {
+  inline-size: min(100%, 440px);
+  margin-block-end: 18px;
+}
+
+.blockIdentityGrid {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.blockIdentityField {
+  background: var(--surface-soft);
+  display: grid;
+  gap: 10px;
+  min-block-size: 84px;
+  padding: 16px;
+}
+
+.editorWorkspace {
+  align-items: start;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  min-block-size: 620px;
+}
+
+.preview,
+.sidebar {
+  min-block-size: 620px;
+}
+
+.editorToolbar {
+  align-items: center;
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(72px, 1fr);
+  min-block-size: 72px;
+  padding: 14px 18px;
+}
+
+.toolbarIdentity {
+  max-inline-size: 260px;
+  min-inline-size: 0;
+}
+
+.viewportSwitch,
+.toolbarActions,
+.inspectorTabs {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+}
+
+.viewportSwitch {
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px;
+}
+
+.toolbarActions {
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.previewCanvas {
+  background: var(--surface-muted);
+  display: grid;
+  min-block-size: 548px;
+  padding: clamp(20px, 4vw, 48px);
+}
+
+.previewPage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: var(--admin-shadow-sm);
+  display: grid;
+  gap: 18px;
+  inline-size: min(100%, 860px);
+  margin-inline: auto;
+  overflow: hidden;
+  padding-block-end: 22px;
+}
+
+.previewHero {
+  block-size: 220px;
+  inline-size: 100%;
+}
+
+.previewCards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.previewCard {
+  block-size: 150px;
+  inline-size: 100%;
+}
+
+.inspectorTabs {
+  border-block-end: 1px solid var(--line);
+  min-block-size: 58px;
+  padding: 10px 14px;
+}
+
+.inspectorTab {
+  block-size: 32px;
+  flex: 1 1 0;
+}
+
+.sideStack {
+  padding: 12px 16px 18px;
+}
+
+.sideItem {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0 16px;
+}
+
+.sideItem:not(:last-child) {
+  border-block-end: 1px solid var(--line);
+}
+
+@media (max-width: 1199px) {
+  .settingsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 839px) {
+  .editorWorkspace,
+  .editorToolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .identityStrip,
+  .blockIdentityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .viewportSwitch,
+  .toolbarActions {
+    justify-content: center;
+  }
+
+  .identityItem {
+    border-block-end: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 640px) {
+  .localizedFields,
+  .settingsGrid,
+  .identityStrip,
+  .blockIdentityGrid,
+  .previewCards {
+    grid-template-columns: 1fr;
+  }
+
+  .previewHero {
+    block-size: 180px;
+  }
+
+  .previewCanvas {
+    padding: 16px;
+  }
+
+  .templateFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .templateFooter > :first-child,
+  .templateFooter > :last-child,
+  .templateFooter > :last-child > span {
+    inline-size: 100%;
+  }
+}

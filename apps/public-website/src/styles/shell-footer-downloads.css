@@ -1,0 +1,117 @@
+.shell-footer-download {
+  margin-block-start: 2px;
+}
+
+.shell-footer-download h2 {
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+
+.shell-footer-store-links {
+  align-items: center;
+  direction: ltr;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shell-footer-store-links .cms-link {
+  align-items: center;
+  background: var(--color-footer-surface);
+  block-size: 40px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  inline-size: 120px;
+  justify-content: center;
+  min-block-size: 40px;
+  overflow: hidden;
+  padding: 0;
+  transition: transform 180ms ease;
+}
+
+.shell-footer-store-links .cms-link:is(:hover, :focus-visible) {
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+.shell-footer-store-links img {
+  block-size: 40px;
+  border-radius: inherit;
+  inline-size: auto;
+  max-inline-size: 124px;
+  object-fit: contain;
+  transform-origin: center;
+}
+
+/* The official 646 × 250 PNG has a transparent 41px rim. Fit its 564 × 168
+   badge at Apple's 40px height without stretching either store's artwork. */
+.shell-footer-store-links .cms-link:has(.home-store-badge-artwork--google-play) {
+  inline-size: calc(40px * 564 / 168);
+}
+
+.shell-footer-store-links .home-store-badge-artwork--google-play {
+  block-size: calc(40px * 250 / 168);
+  max-inline-size: none;
+  flex: none;
+  clip-path: none;
+  transform: none;
+}
+
+.shell-footer-link-icon {
+  block-size: 24px;
+  inline-size: 24px;
+  transform: none;
+}
+
+.shell-footer-link-icon .cms-media,
+.shell-footer-link-icon img {
+  block-size: 24px;
+  inline-size: 24px;
+  object-fit: contain;
+  transform: none;
+}
+
+.shell-footer-lower {
+  align-items: center;
+  background: color-mix(in srgb, var(--color-surface-soft) 86%, transparent);
+  border-block-start: 1px solid var(--color-line);
+  display: flex;
+  min-block-size: 64px;
+  padding-block: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.shell-footer-legal {
+  align-items: center;
+  display: grid;
+  gap: 18px 32px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  inline-size: 100%;
+}
+
+@media (width >= 600px) {
+  .shell-footer-legal {
+    padding-inline: max(80px, var(--layout-gutter));
+  }
+}
+
+.shell-footer-copyright {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  text-align: left;
+}
+
+.shell-footer-copyright strong {
+  color: inherit;
+  font-weight: 700;
+}

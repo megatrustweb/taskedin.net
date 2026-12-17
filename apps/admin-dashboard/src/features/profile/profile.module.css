@@ -1,0 +1,206 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 18px;
+}
+
+.card {
+  display: grid;
+  gap: 18px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cardHeader h2,
+.cardHeader p {
+  margin: 0;
+}
+
+.cardHeader p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.readOnly {
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.success {
+  border-color: var(--admin-color-success-border);
+  background: var(--admin-color-success-bg);
+  color: var(--admin-color-success-text);
+}
+
+.passwordControl {
+  position: relative;
+}
+
+.passwordControl input {
+  width: 100%;
+  padding-inline-end: 44px;
+}
+
+.visibilityButton {
+  position: absolute;
+  inset-block: 50% auto;
+  inset-inline-end: 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  place-items: center;
+  transform: translateY(-50%);
+}
+
+.visibilityButton:hover,
+.visibilityButton:focus-visible {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.identityHero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+  font-weight: 750;
+  place-items: center;
+}
+
+.identityHero strong,
+.identityHero span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.identityHero span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
+
+.roleBadge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.permissionModules {
+  display: grid;
+  gap: 12px;
+}
+
+.permissionModule {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.permissionModule h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.permissionModule ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.permissionModule li {
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 839px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,106 @@
+@media (width < 600px) {
+  [data-motion-boundary] {
+    --motion-window-factor: 0.25;
+  }
+}
+
+@media (600px <= width < 840px) {
+  [data-motion-boundary] {
+    --motion-window-factor: 0.5;
+  }
+}
+
+@media (840px <= width < 1200px) {
+  [data-motion-boundary] {
+    --motion-window-factor: 1;
+  }
+}
+
+@media (1200px <= width < 1600px) {
+  [data-motion-boundary] {
+    --motion-window-factor: 1;
+  }
+}
+
+@media (width >= 1600px) {
+  [data-motion-boundary] {
+    --motion-window-factor: 1;
+  }
+}
+
+html[data-motion-profile="off"] {
+  --motion-amplitude: 0px !important;
+  --motion-autoplay: 0;
+  --motion-duration: 1ms !important;
+  --motion-loop-count: 1;
+  --motion-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item-card.linked,
+  .button,
+  .site-header nav a {
+    transition:
+      border-color var(--motion-duration) ease,
+      color var(--motion-duration) ease,
+      transform var(--motion-duration) ease;
+  }
+
+  .item-card.linked:hover {
+    border-color: var(--color-primary);
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  .home-carousel__control:hover,
+  .home-tabs__tab:hover,
+  .home-faq__question:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-amplitude: 0px !important;
+    --motion-autoplay: 0;
+    --motion-duration: 1ms !important;
+    --motion-loop-count: 1;
+    --motion-play-state: paused;
+  }
+
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  [data-continuous-motion],
+  [data-autoplay] {
+    animation-play-state: paused !important;
+  }
+
+  [data-hero-decoration-state] .home-hero__shape,
+  [data-hero-decoration-state] .home-hero__shape-body {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  [data-motion-boundary],
+  .home-capability-selector .home-feature-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

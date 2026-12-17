@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Taskedin staging paired backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=30min
+AccuracySec=1min
+Unit=taskedin-staging-backup.service
+
+[Install]
+WantedBy=timers.target

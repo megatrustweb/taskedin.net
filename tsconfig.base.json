@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@taskedin/cms-page-builder-engine": ["packages/cms-page-builder-engine/src/index.ts"],
+      "@taskedin/media": ["packages/media/src/index.ts"],
+      "@taskedin/odoo": ["packages/integrations/odoo/src/index.ts"],
+      "@taskedin/shared-types-validation": ["packages/shared-types-validation/src/index.ts"],
+      "@taskedin/shared-types-validation/*": ["packages/shared-types-validation/src/*.ts"]
+    }
+  }
+}

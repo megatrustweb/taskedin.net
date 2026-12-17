@@ -1,0 +1,128 @@
+.content,
+.modes,
+.usage {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.subject {
+  font-size: 1.0625rem;
+}
+.warning,
+.confirm {
+  padding: 12px;
+  border-inline-start: 3px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+.usage h3,
+.modes legend {
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.usage ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: min(31vh, 16rem);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.usage li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.usage li + li {
+  border-block-start: 1px solid var(--line);
+}
+.title {
+  min-inline-size: 0;
+  font-size: 0.875rem;
+}
+a.title {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.modes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+}
+.modes legend {
+  padding-block-end: 8px;
+}
+.option {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-inline-size: 0;
+}
+.option[data-selected="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.option[data-disabled="true"] {
+  color: var(--muted);
+}
+.option[data-disabled="true"] > label {
+  cursor: not-allowed;
+}
+.option > label,
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  padding: 12px;
+}
+.option input,
+.confirm input {
+  flex: none;
+  margin: 2px 0 0;
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: var(--primary);
+}
+.confirm input {
+  accent-color: var(--danger);
+}
+.option small,
+.usage small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.replacement {
+  padding: 0 12px 12px;
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 599px) {
+  .usage li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .title {
+    grid-column: 1 / -1;
+  }
+  .footer {
+    display: grid;
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

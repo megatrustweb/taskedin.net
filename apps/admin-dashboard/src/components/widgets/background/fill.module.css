@@ -1,0 +1,103 @@
+.modes,
+.presets,
+.stops {
+  display: grid;
+  gap: 5px;
+}
+.modes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.presets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stops {
+  grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+}
+.modes button,
+.stops button,
+.presets button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-direction: column;
+  padding: 6px 2px;
+  color: var(--muted);
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.modes button:hover,
+.presets button:hover,
+.stops button:hover {
+  background: var(--admin-hover);
+}
+.modes button[aria-pressed="true"],
+.presets button[aria-pressed="true"],
+.stops button[aria-pressed="true"] {
+  background: var(--admin-active);
+  color: var(--primary-strong);
+  border-color: var(--primary);
+}
+.modes button span {
+  display: block;
+  block-size: 16px;
+  inline-size: 23px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.modes [data-fill-mode="linear"] span {
+  background: linear-gradient(110deg, currentColor, transparent);
+}
+.modes [data-fill-mode="radial"] span {
+  background: radial-gradient(circle, currentColor, transparent);
+}
+.presets button {
+  flex-direction: row;
+  padding: 6px;
+}
+.presets button span,
+.default span,
+.stops button span {
+  flex: none;
+  inline-size: 23px;
+  block-size: 23px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 6px;
+}
+.default {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.default small {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.default button {
+  flex: none;
+  color: var(--primary-strong);
+  background: transparent;
+  padding: 4px;
+  border: 0;
+  font-size: 12px;
+}
+.default button:hover {
+  text-decoration: underline;
+}
+.gradient {
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 8px;
+  block-size: 52px;
+}
+@container background-tools (width < 272px) {
+  .modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .presets button {
+    flex-direction: column;
+  }
+}

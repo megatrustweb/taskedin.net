@@ -1,0 +1,52 @@
+.panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.panel[data-page="true"] {
+  max-inline-size: 36rem;
+  margin: clamp(18px, 8vh, 6rem) auto;
+  padding: clamp(18px, 4vw, 36px);
+  box-shadow: var(--admin-shadow-lg);
+}
+.symbol {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 0.8125rem;
+}
+.content {
+  display: grid;
+  min-inline-size: 0;
+  gap: 6px;
+  justify-items: start;
+}
+.content strong {
+  font-size: 1.0625rem;
+}
+.content p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.content small {
+  color: var(--muted);
+}
+.content a {
+  margin-block-start: 10px;
+}
+@media (max-width: 599px) {
+  .panel {
+    flex-wrap: wrap;
+  }
+}

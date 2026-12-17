@@ -1,0 +1,168 @@
+.identity,
+.permissionSummary {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.identity span,
+.permissionSummary span,
+.muted {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.permissionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.permissionHeader h3,
+.module h4 {
+  margin: 0;
+}
+
+.permissionHeader span,
+.moduleHeader span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.moduleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.module {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.moduleHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.permissionList {
+  display: grid;
+  gap: 8px;
+}
+
+.permissionOption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.permissionOption input {
+  margin-top: 3px;
+}
+
+.permissionOption span {
+  display: grid;
+  gap: 2px;
+}
+
+.permissionOption small {
+  color: var(--muted);
+  direction: ltr;
+  text-align: start;
+}
+
+.success {
+  border-color: var(--admin-color-success-border);
+  background: var(--admin-color-success-bg);
+  color: var(--admin-color-success-text);
+}
+
+.dialogState {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.assignedStaff {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.impactList {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-inline-start: 22px;
+}
+
+.roleOverview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.roleOverview > div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.roleOverview dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.roleOverview dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+@media (max-width: 839px) {
+  .moduleGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .formGrid,
+  .roleOverview {
+    grid-template-columns: 1fr;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+}

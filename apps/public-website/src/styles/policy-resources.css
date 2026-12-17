@@ -1,0 +1,160 @@
+.section-shell.policy-section--cards_grid--policyRelated {
+  --block-grid: repeat(4, minmax(0, 1fr));
+  background: linear-gradient(125deg, var(--color-surface-soft), var(--color-surface));
+}
+.policy-section-heading {
+  margin-block-end: var(--policy-space);
+}
+.policy-section-heading h2,
+.policy-cta h2 {
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
+  margin: 0;
+}
+.policy-section-heading .cms-formatted-text {
+  margin-block-start: 12px;
+  max-inline-size: 65ch;
+  font-size: 1.0625rem;
+}
+.policy-related__grid {
+  display: grid;
+  gap: clamp(16px, 1.6vw, 24px);
+  grid-template-columns: var(--block-grid);
+}
+.policy-related-card {
+  min-inline-size: 0;
+  padding: clamp(20px, 1.95vw, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 12px;
+  border: 1px solid var(--policy-border);
+  border-radius: 22px;
+  box-shadow: var(--policy-depth);
+  text-align: start;
+  background: var(--color-surface-elevated);
+}
+.policy-related-card__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 50px;
+  block-size: 50px;
+  border-radius: 16px;
+  color: var(--policy-ink);
+  background: var(--policy-primary-soft);
+  margin-block-end: 6px;
+}
+.policy-related-card:nth-child(even) .policy-related-card__icon {
+  color: color-mix(in srgb, var(--color-secondary) 48%, var(--color-text-primary));
+  background: color-mix(in srgb, var(--color-secondary) 16%, transparent);
+}
+.policy-related-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.policy-related-card .cms-formatted-text {
+  font-size: 0.9375rem;
+}
+.policy-related-card .cms-link {
+  margin-block-start: auto;
+  min-block-size: 44px;
+  gap: 9px;
+}
+.policy-related-card .cms-link--text {
+  color: var(--policy-ink);
+  padding-inline: 0;
+}
+
+/* The action follows the same inverse band and button contrast as the FAQ page. */
+.section-shell.policy-section--cta_banner--policyCta {
+  --policy-banner: color-mix(in srgb, var(--color-primary) 47%, var(--color-inverse-surface));
+  background: linear-gradient(
+    125deg,
+    var(--policy-banner),
+    color-mix(in srgb, var(--color-primary) 58%, var(--color-inverse-surface))
+  );
+}
+.policy-cta {
+  --policy-copy: var(--color-on-dark);
+  display: grid;
+  align-items: center;
+  gap: 28px;
+}
+.policy-cta__copy h2 {
+  color: var(--policy-copy);
+}
+.policy-cta__copy .cms-formatted-text {
+  margin-block-start: 12px;
+  font-size: 1.0625rem;
+}
+.policy-cta > .cms-link {
+  justify-self: var(--block-align, start);
+  min-inline-size: 10rem;
+  min-block-size: 48px;
+}
+.policy-cta .cms-link--primary {
+  color: var(--policy-banner);
+  background: var(--color-on-dark);
+  border-color: var(--color-on-dark);
+}
+.policy-cta .cms-link--secondary {
+  color: var(--color-on-dark);
+  border-color: var(--color-on-dark);
+  background: transparent;
+}
+.policy-cta > .cms-link:focus-visible {
+  outline-color: var(--color-on-dark);
+}
+@media (min-width: 840px) {
+  .policy-cta {
+    grid-template-columns: var(--block-layout, minmax(0, 1fr) minmax(10rem, max-content));
+  }
+  .policy-cta > .cms-link {
+    justify-self: end;
+    max-inline-size: min(30vw, 26rem);
+  }
+}
+@media (min-width: 600px) and (max-width: 839px) {
+  .section-shell.policy-section--cards_grid--policyRelated {
+    --block-grid: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 840px) and (max-width: 1199px) {
+  .section-shell.policy-section--cards_grid--policyRelated {
+    --block-grid: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .policy-related-card {
+    min-block-size: 260px;
+  }
+}
+@media (min-width: 1600px) {
+  .policy-related-card {
+    min-block-size: 280px;
+  }
+}
+@media (max-width: 599px) {
+  .section-shell.policy-section--cards_grid--policyRelated {
+    --block-grid: minmax(0, 1fr);
+  }
+  .policy-related-card {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-block-end: 14px;
+    border-radius: 18px;
+  }
+  .policy-related-card__icon {
+    inline-size: 44px;
+    block-size: 44px;
+    margin: 0;
+    border-radius: 14px;
+  }
+  .policy-related-card :is(.cms-link, .cms-formatted-text) {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .policy-cta > .cms-link {
+    inline-size: 100%;
+  }
+}

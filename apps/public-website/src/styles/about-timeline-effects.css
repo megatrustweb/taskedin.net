@@ -1,0 +1,181 @@
+/* File-local paint tokens preserve approved artwork while UI roles adapt by mode. */
+:where(.site-shell) {
+  --about-brand-fill-nimwkk: rgb(113 80 156 / 42%);
+  --about-brand-fill-11didub: rgb(110 187 185 / 28%);
+  --about-brand-fill-184fg0u: rgb(151 99 174 / 22%);
+  --about-brand-fill-c5r40n: #17111f;
+  --about-brand-fill-60jez2: #281a35;
+  --about-brand-fill-oznb1j: #172b32;
+  --about-art-line-1rt64dh: rgb(110 187 185 / 72%);
+  --about-art-shadow-a35prp: rgb(110 187 185 / 12%);
+  --about-art-shadow-1aenbtj: rgb(110 187 185 / 14%);
+  --about-art-fill-6e151e: #bceceb;
+  --about-art-fill-d4ho3r: #71509c;
+  --about-art-shadow-11izp1f: rgb(110 187 185 / 32%);
+  --about-art-fill-l4i4jt: rgb(113 80 156 / 78%);
+  --about-art-fill-1xfekqh: rgb(110 187 185 / 22%);
+  --about-art-line-mikbmg: rgb(255 255 255 / 22%);
+  --about-art-fill-oa0cz6: rgb(110 187 185 / 38%);
+  --about-art-fill-10vp6kh: rgb(113 80 156 / 16%);
+  --about-art-line-149obw9: rgb(255 255 255 / 18%);
+  --about-brand-fill-d11aan: rgb(255 255 255 / 11%);
+  --about-brand-fill-14ved5k: rgb(255 255 255 / 5%);
+  --about-brand-fill-144chol: rgb(35 27 45 / 82%);
+  --about-brand-line-5oi5qn: rgb(255 255 255 / 16%);
+  --about-brand-shadow-1iw239n: rgb(5 4 10 / 30%);
+  --about-brand-shadow-1r3yh3m: rgb(255 255 255 / 8%);
+  --about-brand-line-1g8lr4a: rgb(110 187 185 / 46%);
+  --about-brand-shadow-1qqwini: rgb(5 4 10 / 42%);
+  --about-brand-shadow-shsu7l: rgb(110 187 185 / 12%);
+  --about-brand-shadow-1ab30jd: rgb(255 255 255 / 12%);
+  --about-brand-line-1vdg0nh: rgb(255 255 255 / 10%);
+  --about-brand-shadow-tphljx: rgb(255 255 255 / 5%);
+  --about-brand-line-nlq8f6: rgb(110 187 185 / 68%);
+  --about-brand-shadow-1o5q7ck: rgb(5 4 10 / 48%);
+  --about-brand-shadow-rpnsjr: rgb(110 187 185 / 10%);
+  --about-brand-shadow-1cq3ng3: rgb(255 255 255 / 14%);
+  --about-brand-line-1b3a63: #9be1de;
+  --about-brand-text-1sc29i6: #fff;
+}
+
+.section-shell.about-section--how_it_works--aboutOriginTimeline {
+  --section-native-art:
+    radial-gradient(circle at 12% 14%, var(--about-brand-fill-nimwkk), transparent 36%),
+    radial-gradient(circle at 88% 24%, var(--about-brand-fill-11didub), transparent 32%),
+    radial-gradient(circle at 55% 78%, var(--about-brand-fill-184fg0u), transparent 38%);
+  background:
+    var(--section-native-art),
+    linear-gradient(
+      148deg,
+      var(--about-brand-fill-c5r40n) 0%,
+      var(--about-brand-fill-60jez2) 46%,
+      var(--about-brand-fill-oznb1j) 100%
+    );
+  isolation: isolate;
+}
+
+.about-origin-timeline {
+  position: relative;
+}
+
+.about-origin-timeline__viewport {
+  position: relative;
+  z-index: 2;
+}
+
+.about-origin-timeline__shapes {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.about-origin-timeline__intro,
+.about-origin-timeline__rail {
+  position: relative;
+  z-index: 1;
+}
+
+.about-origin-timeline__shape {
+  animation: about-timeline-shape-drift var(--about-shape-duration) ease-in-out
+    var(--about-shape-delay) infinite alternate;
+  block-size: var(--about-shape-size);
+  inline-size: var(--about-shape-size);
+  inset-block-start: var(--about-shape-y);
+  inset-inline-start: var(--about-shape-x);
+  opacity: 0.24;
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--about-shape-rotation));
+}
+
+.about-origin-timeline__shape[data-about-timeline-shape="ring"] {
+  border: 1px solid var(--about-art-line-1rt64dh);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 20px var(--about-art-shadow-a35prp),
+    0 0 32px var(--about-art-shadow-1aenbtj);
+}
+
+.about-origin-timeline__shape[data-about-timeline-shape="dot"] {
+  background: linear-gradient(145deg, var(--about-art-fill-6e151e), var(--about-art-fill-d4ho3r));
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--about-art-shadow-11izp1f);
+}
+
+.about-origin-timeline__shape[data-about-timeline-shape="diamond"] {
+  background: linear-gradient(145deg, var(--about-art-fill-l4i4jt), var(--about-art-fill-1xfekqh));
+  border: 1px solid var(--about-art-line-mikbmg);
+  border-radius: 13px;
+}
+
+.about-origin-timeline__shape[data-about-timeline-shape="pill"] {
+  background: linear-gradient(90deg, var(--about-art-fill-oa0cz6), var(--about-art-fill-10vp6kh));
+  block-size: calc(var(--about-shape-size) * 0.34);
+  border: 1px solid var(--about-art-line-149obw9);
+  border-radius: 999px;
+}
+
+.about-origin-timeline__rail article {
+  background:
+    linear-gradient(145deg, var(--about-brand-fill-d11aan), var(--about-brand-fill-14ved5k)),
+    var(--about-brand-fill-144chol);
+  border-color: var(--about-brand-line-5oi5qn);
+  box-shadow:
+    0 24px 64px var(--about-brand-shadow-1iw239n),
+    inset 0 1px 0 var(--about-brand-shadow-1r3yh3m);
+  transition:
+    border-color var(--about-timeline-transition-duration) ease,
+    box-shadow var(--about-timeline-transition-duration) ease,
+    transform var(--about-timeline-transition-duration) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-origin-timeline__rail li[data-about-timeline-active="true"] article {
+  border-color: var(--about-brand-line-1g8lr4a);
+  box-shadow:
+    0 30px 78px var(--about-brand-shadow-1qqwini),
+    0 0 0 1px var(--about-brand-shadow-shsu7l),
+    inset 0 1px 0 var(--about-brand-shadow-1ab30jd);
+}
+
+.about-origin-timeline__media {
+  border: 1px solid var(--about-brand-line-1vdg0nh);
+  box-shadow: inset 0 1px 0 var(--about-brand-shadow-tphljx);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-origin-timeline__rail li[data-about-timeline-active="true"] article:hover {
+    border-color: var(--about-brand-line-nlq8f6);
+    box-shadow:
+      0 36px 90px var(--about-brand-shadow-1o5q7ck),
+      0 0 38px var(--about-brand-shadow-rpnsjr),
+      inset 0 1px 0 var(--about-brand-shadow-1cq3ng3);
+    transform: translateY(-6px) scale(1.01);
+  }
+
+  .about-origin-timeline__marker:hover {
+    border-color: var(--about-brand-line-1b3a63);
+    color: var(--about-brand-text-1sc29i6);
+    transform: scale(1.12);
+  }
+}
+
+@keyframes about-timeline-shape-drift {
+  from {
+    translate: -12px -16px;
+  }
+
+  to {
+    translate: 18px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-origin-timeline__shape {
+    animation: none;
+  }
+
+  .about-origin-timeline__rail article {
+    transition: none;
+  }
+}

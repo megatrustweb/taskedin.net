@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+[ "$#" = 0 ] || exit 1
+exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C \
+  /usr/bin/python3 -I -B /usr/local/lib/taskedin-staging-cd/main.py recover

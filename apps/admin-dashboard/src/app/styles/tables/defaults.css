@@ -1,0 +1,29 @@
+table {
+  border-collapse: collapse;
+  min-width: 860px;
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  text-align: start;
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.json-editor {
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  min-height: 160px;
+}
+
+.rich-text-editor {
+  font-family: inherit;
+  min-height: 180px;
+}

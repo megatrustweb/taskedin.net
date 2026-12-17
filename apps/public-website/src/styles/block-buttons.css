@@ -1,0 +1,121 @@
+/* Only explicitly styled actions opt in. The block still owns placement and available width. */
+.block-button--main1 {
+  --button-fill: var(--color-primary);
+  --button-ink: var(--color-on-brand);
+}
+
+.block-button--main2 {
+  --button-fill: var(--color-secondary);
+  --button-ink: var(--public-theme-light-text-primary, var(--color-text-primary));
+}
+
+.block-button--secondary1 {
+  --button-fill: var(--color-surface);
+  --button-line: var(--color-primary);
+  --button-ink: var(--color-primary-strong);
+}
+
+.block-button--secondary2 {
+  --button-fill: color-mix(in srgb, var(--color-secondary) 16%, var(--color-surface));
+  --button-line: var(--color-secondary);
+  --button-ink: var(--color-text-primary);
+}
+
+.block-button--slideArrow {
+  --button-fill: var(--color-surface);
+  --button-ink: var(--color-primary-strong);
+  --button-line: var(--color-line-strong);
+  --button-end: 10px;
+}
+
+.block-button--cardAccent {
+  --button-line: var(--feature-card-accent, var(--color-secondary));
+  --button-fill: color-mix(in srgb, var(--button-line) 42%, var(--color-surface));
+  --button-ink: var(--color-text-primary);
+  --button-radius: var(--radius-small);
+}
+
+/* The opt-in palette must beat older block-specific rules, including hover states
+   in page-level stylesheets loaded after the global sheet. */
+:is(.site-shell, .admin-live-preview) :is(a, button, span).block-button {
+  align-items: center;
+  background: var(--button-fill) !important;
+  border: 1px solid var(--button-line, var(--button-fill)) !important;
+  border-radius: var(--button-radius, var(--radius-pill)) !important;
+  box-sizing: border-box;
+  color: var(--button-ink) !important;
+  display: inline-flex;
+  font-size: var(--type-label-size);
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  line-height: 1.35;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+  padding-block: 6px !important;
+  padding-inline: 18px var(--button-end, 18px) !important;
+  text-align: center;
+  text-decoration: none;
+}
+
+:is(.site-shell, .admin-live-preview) .block-button .cms-link__letter-swap {
+  min-inline-size: 0;
+  white-space: pre-wrap;
+}
+
+:is(.site-shell, .admin-live-preview)
+  .home-feature-card__action
+  .block-button:not(.block-button--slideArrow)::after {
+  content: none;
+}
+
+:is(.site-shell, .admin-live-preview) .block-button--slideArrow::after {
+  align-items: center;
+  background: var(--color-primary);
+  block-size: 28px;
+  border-radius: 50%;
+  color: var(--color-on-brand);
+  content: "→";
+  display: inline-flex;
+  flex: 0 0 28px;
+  font-size: 18px;
+  justify-content: center;
+}
+
+:is(.site-shell, .admin-live-preview) .block-button--slideArrow:dir(rtl)::after {
+  content: "←";
+}
+
+/* Keep one directional mark when a link already carries an ornamental arrow. */
+.block-button--slideArrow > :is(svg, span[aria-hidden="true"]):not(.cms-link__letter-swap) {
+  display: none;
+}
+
+:is(.site-shell, .admin-live-preview) .block-button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.site-shell, .admin-live-preview) button.block-button:enabled:hover,
+  :is(.site-shell, .admin-live-preview) a.block-button:hover {
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 24%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) .block-button--slideArrow::after {
+    transition: transform 180ms ease;
+  }
+
+  .site-shell:not([data-motion-profile="off"])
+    .block-button--slideArrow:is(:hover, :focus-visible)::after {
+    transform: translateX(3px);
+  }
+
+  .site-shell:not([data-motion-profile="off"])
+    .block-button--slideArrow:dir(rtl):is(:hover, :focus-visible)::after {
+    transform: translateX(-3px);
+  }
+}

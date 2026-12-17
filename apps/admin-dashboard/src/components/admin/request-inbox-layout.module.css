@@ -1,0 +1,60 @@
+.inbox,
+.detail {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.inbox :global(.admin-data-table) {
+  min-inline-size: 1080px;
+}
+
+.inbox :global(.admin-data-table) th[data-column="status"],
+.inbox :global(.admin-data-table) th[data-column="odooSyncStatus"],
+.inbox :global(.admin-data-table) th[data-column="createdAt"] {
+  inline-size: 138px;
+}
+
+.inbox :global(.admin-data-table) :is(th, td)[data-column="actions"] {
+  inline-size: 114px;
+  border-inline-start: 1px solid var(--line);
+}
+
+.inbox :global(.admin-data-table) th[data-column="actions"] {
+  background: var(--surface);
+}
+
+.inbox :global(.admin-data-table-wrap) {
+  scroll-padding-inline-end: 114px;
+}
+
+@media (width < 600px) {
+  .inbox :global(.admin-data-table) th[data-column="fullName"] {
+    inline-size: clamp(166px, calc(100vw - 126px), 300px);
+  }
+  .inbox :global(.admin-data-table-wrap) {
+    scroll-padding-inline-end: 92px;
+  }
+}
+
+.sync {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.detail :global(.admin-detail-field) {
+  align-content: start;
+}
+
+@media (width < 600px) {
+  .inbox :global(.admin-filter-bar__form) > :global(.field) {
+    flex: 1 1 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+
+  .inbox :global(.admin-data-table) :is(th, td)[data-column="actions"] {
+    padding-inline: 6px;
+    inline-size: 92px;
+  }
+}

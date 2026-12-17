@@ -1,0 +1,117 @@
+@keyframes taskedin-integration-node-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 5px));
+  }
+}
+
+@keyframes taskedin-integration-hub-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes taskedin-integration-ring-sweep {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@media (max-width: 839px) {
+  .home-integrations__copy .cms-section-heading {
+    text-align: center;
+  }
+
+  .home-integrations__copy .home-widget__actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 599px) {
+  :is(.home-split-layout__media, .home-integrations__motion) {
+    max-inline-size: 430px;
+  }
+
+  .home-integrations__node {
+    gap: 5px;
+  }
+
+  .home-integrations__node-icon {
+    block-size: 44px;
+    border-radius: 13px;
+    inline-size: 44px;
+  }
+
+  .home-integrations__node-icon svg {
+    block-size: 19px;
+    inline-size: 19px;
+  }
+
+  .home-integrations__node-label {
+    font-size: 0.66rem;
+    line-height: 1.25;
+    max-inline-size: 88px;
+    padding: 6px 8px;
+  }
+
+  .home-integrations__hub {
+    block-size: 84px;
+    border-radius: 22px;
+    inline-size: 84px;
+    gap: 3px;
+  }
+
+  .home-integrations__hub .cms-media,
+  .home-integrations__hub img {
+    block-size: 52px;
+  }
+
+  .home-integrations__hub-name {
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-integrations__scene,
+  .home-integrations__hub,
+  .home-integrations__node,
+  .home-integrations__ring,
+  .home-integrations__hub::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .home-integrations__scene {
+    transform: none !important;
+  }
+
+  .home-integrations__hub {
+    transform: translate(-50%, -50%) !important;
+  }
+}
+
+.site-shell[data-motion-profile="off"] .home-integrations__scene,
+.site-shell[data-motion-profile="off"] .home-integrations__hub,
+.site-shell[data-motion-profile="off"] .home-integrations__node,
+.site-shell[data-motion-profile="off"] .home-integrations__ring,
+.site-shell[data-motion-profile="off"] .home-integrations__hub::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+.site-shell[data-motion-profile="off"] .home-integrations__scene {
+  transform: none !important;
+}
+
+.site-shell[data-motion-profile="off"] .home-integrations__hub {
+  transform: translate(-50%, -50%) !important;
+}

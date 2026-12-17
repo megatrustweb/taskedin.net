@@ -1,0 +1,147 @@
+@media (min-width: 1200px) {
+  .home-capability-selector {
+    align-items: stretch;
+    block-size: 460px;
+    container-type: inline-size;
+    display: flex !important;
+  }
+
+  .home-capability-columns .home-feature-card {
+    block-size: 460px;
+    flex: 0 0 120px;
+    inline-size: auto;
+    max-block-size: 460px;
+    max-inline-size: none;
+    min-block-size: 460px;
+    min-inline-size: 0;
+    overflow: clip;
+    padding: 0;
+  }
+
+  .home-capability-columns .home-feature-card[data-capability-state="expanded"] {
+    block-size: 460px;
+    flex: 0 0 calc(100% - var(--capability-condensed-space, 520px));
+    grid-template-rows: minmax(0, 1fr);
+    inline-size: auto;
+    max-block-size: 460px;
+    max-inline-size: none;
+    min-block-size: 460px;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  .home-capability-columns
+    .home-feature-card[data-capability-state="condensed"]
+    .home-feature-card__label--condensed {
+    font-size: 9px;
+    inline-size: 100%;
+    inset-block-start: 16px;
+    padding-inline: 6px;
+    position: absolute;
+    text-align: center;
+  }
+
+  .home-capability-columns .home-feature-card__expanded-panel {
+    /* Keep text wrapping and artwork sizing stable as the outer card opens. */
+    block-size: 100%;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    grid-template-rows: minmax(0, 1fr);
+    inline-size: calc(100cqi - var(--capability-condensed-space, 520px) - 2px);
+    inset: 0;
+    min-block-size: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .home-capability-columns
+    .home-feature-card[data-capability-state="expanded"]
+    .home-feature-card__expanded-panel {
+    pointer-events: auto;
+  }
+
+  .home-capability-columns .home-feature-card__label--expanded {
+    display: block;
+    line-height: 1.5;
+    margin-block-end: 14px;
+  }
+
+  .home-capability-columns .home-feature-card__copy {
+    min-block-size: 0;
+    padding: 22px 20px;
+  }
+
+  /* The same semantic title travels both ways, including mid-flight reversals. */
+  .home-capability-columns .home-feature-card__title {
+    --title-shift: 39px;
+    --title-turn: -90deg;
+    margin: 0;
+    overflow-wrap: anywhere;
+    transform-origin: left center;
+    transition: transform var(--capability-transition-duration, 750ms)
+      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-capability-columns .home-feature-card__title:dir(rtl) {
+    --title-shift: -39px;
+    --title-turn: 90deg;
+    transform-origin: right center;
+  }
+
+  .home-capability-columns
+    .home-feature-card[data-capability-state="condensed"]
+    .home-feature-card__title {
+    transform: translate(var(--title-shift), calc(366px - 50%)) rotate(var(--title-turn))
+      scale(0.536);
+  }
+
+  .home-capability-columns .home-feature-card__copy-reveal {
+    --capability-copy-delay: 0ms;
+    filter: blur(8px);
+    opacity: 0;
+    transform: translateY(-14px);
+    transition-delay: 0ms;
+    transition-duration: 250ms;
+    transition-property: filter, opacity, transform;
+    transition-timing-function: cubic-bezier(0.64, 0, 0.78, 0);
+  }
+
+  .home-capability-columns .home-feature-card__copy > .home-feature-card__description {
+    --capability-copy-delay: 140ms;
+  }
+
+  .home-capability-columns .home-feature-card__copy > .home-feature-card__action {
+    --capability-copy-delay: 210ms;
+  }
+
+  .home-capability-columns
+    .home-feature-card[data-capability-state="expanded"]
+    .home-feature-card__copy-reveal {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: calc(650ms + var(--capability-copy-delay));
+    transition-duration: 480ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-capability-columns
+    .home-feature-card__expanded-panel
+    > :is(.home-feature-card__media, .feature-board-visual) {
+    opacity: 0;
+    transform: scale(0.985);
+    transition-duration: var(--capability-transition-duration, 750ms);
+    transition-property: opacity, transform;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-capability-columns
+    .home-feature-card[data-capability-state="expanded"]
+    .home-feature-card__expanded-panel
+    > :is(.home-feature-card__media, .feature-board-visual) {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

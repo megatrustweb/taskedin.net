@@ -1,0 +1,32 @@
+.tooltip {
+  background: var(--admin-color-tooltip-bg);
+  border-radius: 7px;
+  box-shadow: var(--admin-shadow-md);
+  box-sizing: border-box;
+  color: var(--admin-color-tooltip-text);
+  display: grid;
+  font-size: 10px;
+  gap: 2px;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding: 7px 9px;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  white-space: normal;
+  z-index: 2;
+}
+
+.tooltip strong,
+.tooltip span {
+  min-inline-size: 0;
+}
+
+.tooltip strong {
+  font-size: 11px;
+}
+
+.tooltip span {
+  color: color-mix(in srgb, var(--admin-color-tooltip-text) 75%, transparent);
+}

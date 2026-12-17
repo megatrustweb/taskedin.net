@@ -1,0 +1,225 @@
+.feature-detail-problem-grid,
+.feature-detail-benefits-grid,
+.feature-detail-team-grid,
+.feature-detail-media-grid,
+.feature-detail-related-grid,
+.feature-detail-process-list {
+  display: grid;
+  gap: var(--detail-space);
+}
+
+.feature-detail-problem-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.feature-detail-problem-card:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.feature-detail-problem-card:nth-child(n + 3) {
+  grid-column: span 2;
+}
+
+.feature-detail-widget article,
+.feature-detail-process-step {
+  --item-accent: var(--detail-ink);
+  --item-wash: var(--feature-detail-icon-surface);
+}
+.feature-detail-widget article:nth-child(even),
+.feature-detail-process-step:nth-child(even) {
+  --item-accent: var(--detail-teal);
+  --item-wash: color-mix(in srgb, var(--color-secondary) 15%, var(--color-surface-elevated));
+}
+.feature-detail-problem-card,
+.feature-detail-benefit-card,
+.feature-detail-media-card,
+.feature-detail-related-card {
+  border: 1px solid var(--feature-detail-border);
+  border-radius: var(--radius-card);
+  padding: clamp(18px, 2vw, 30px);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--detail-shadow);
+}
+.feature-detail-problem-card,
+.feature-detail-benefit-card,
+.feature-detail-team-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  align-content: start;
+}
+.feature-detail-problem-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--item-wash) 55%, var(--color-surface-elevated)),
+    var(--color-surface-elevated) 85%
+  );
+}
+.feature-detail-problem-card__icon,
+.feature-detail-benefit-card__icon,
+.feature-detail-team-card__icon,
+.feature-detail-related-card__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 15px;
+  background: var(--item-wash);
+  color: var(--item-accent);
+  grid-row: span 2;
+}
+.feature-detail-widget article h3,
+.feature-detail-process-step h3 {
+  font-size: clamp(1.0625rem, 1.38vw, 1.25rem);
+  line-height: 1.45;
+  margin: 0;
+  text-wrap: pretty;
+}
+.feature-detail-widget article .cms-formatted-text,
+.feature-detail-widget article p,
+.feature-detail-process-step .cms-formatted-text {
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  margin: 0;
+  color: var(--detail-muted);
+}
+
+.feature-detail-process-list {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.feature-detail-process-step {
+  position: relative;
+}
+.feature-detail-process-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 24px;
+  inset-inline-start: 60px;
+  inline-size: calc(100% - 60px);
+  border-block-start: 2px dashed color-mix(in srgb, var(--item-accent) 30%, transparent);
+}
+.feature-detail-process-step__number {
+  display: grid;
+  place-items: center;
+  block-size: 48px;
+  inline-size: 48px;
+  background: var(--item-accent);
+  color: var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px var(--item-wash);
+  font-weight: 700;
+  font-size: 1.125rem;
+  margin-block: 0 25px;
+}
+.feature-detail-process-step h3 {
+  margin-block-end: 8px;
+}
+.feature-detail-benefits-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.feature-detail-benefit-card {
+  box-shadow: none;
+}
+.feature-detail-team {
+  margin-block-start: clamp(36px, 4vw, 66px);
+  padding: clamp(20px, 3.6vw, 54px);
+  background: linear-gradient(
+    125deg,
+    var(--feature-detail-soft),
+    color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface))
+  );
+  border-radius: var(--radius-card);
+}
+.feature-detail-team__heading {
+  max-inline-size: 760px;
+  text-align: var(--block-align, start);
+  justify-self: var(--block-align, start);
+  margin-block-end: 22px;
+}
+.feature-detail-team__heading h3 {
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.5;
+  margin-block-end: 8px;
+}
+.feature-detail-team-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 66px);
+}
+.feature-detail-team-card {
+  border-block-start: 1px solid var(--feature-detail-border);
+  padding-block: 20px;
+}
+.feature-detail-team-card__icon {
+  background: var(--color-surface-elevated);
+}
+.feature-detail-media-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.feature-detail-media-card {
+  padding: 0;
+  overflow: hidden;
+}
+.feature-detail-media-card__media {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: radial-gradient(ellipse at 40% 20%, var(--color-surface-elevated), var(--item-wash));
+}
+.feature-detail-media-card__media :is(.cms-media, picture, img) {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(174px, 18vw, 276px);
+  object-fit: contain;
+}
+.feature-detail-media-card__copy {
+  display: grid;
+  gap: 10px;
+  padding: clamp(18px, 2vw, 28px);
+}
+.feature-detail-media-card .cms-link {
+  justify-self: start;
+}
+.feature-detail-related-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.feature-detail-related-card {
+  display: grid;
+  gap: 12px;
+  grid-template-rows: auto auto 1fr auto;
+  padding-block-end: 18px;
+}
+.feature-detail-related-card__icon {
+  grid-row: auto;
+  margin-block-end: 6px;
+}
+.feature-detail-related-card .cms-link {
+  align-items: center;
+  display: inline-flex;
+  gap: 9px;
+  justify-self: start;
+  margin-block-start: 4px;
+  min-block-size: 44px;
+}
+.feature-detail-related-card .cms-link:not(.block-button) {
+  color: var(--detail-ink);
+}
+.feature-detail-widget[dir="rtl"] .feature-detail-directional-icon {
+  transform: scaleX(-1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .feature-detail-related-card,
+  .feature-detail-media-card__media img {
+    transition: transform var(--motion-duration) ease-out;
+  }
+  .site-shell:not([data-motion-profile="off"])
+    .feature-detail-related-card:is(:hover, :focus-within) {
+    transform: translateY(-4px);
+    border-color: var(--item-accent);
+  }
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-media-card:hover img {
+    transform: scale(1.04);
+  }
+}

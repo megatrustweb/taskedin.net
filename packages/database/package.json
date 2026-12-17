@@ -1,0 +1,39 @@
+{
+  "name": "@taskedin/database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prisma schema, migrations, and seed utilities for Taskedin CMS.",
+  "type": "module",
+  "exports": {
+    "./client": {
+      "types": "./generated/prisma-client/index.d.ts",
+      "default": "./generated/prisma-client/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"{prisma,scripts}/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prisma:validate": "node scripts/validate-prisma.mjs",
+    "prisma:generate": "node scripts/generate-prisma.mjs",
+    "prisma:migrate:dev": "node scripts/run-with-root-env.mjs prisma migrate dev --schema prisma/schema.prisma",
+    "prisma:migrate:deploy": "node scripts/run-with-root-env.mjs prisma migrate deploy --schema prisma/schema.prisma",
+    "prisma:seed": "node scripts/run-with-root-env.mjs tsx prisma/seed.ts",
+    "prisma:studio": "prisma studio --schema prisma/schema.prisma",
+    "roles:provision": "node scripts/run-with-root-env.mjs tsx scripts/provision-roles.ts",
+    "composition:verify": "node scripts/run-with-root-env.mjs tsx scripts/verify-page-compositions.ts",
+    "seed": "node scripts/run-with-root-env.mjs tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.11.1",
+    "@taskedin/media": "workspace:*",
+    "@taskedin/shared-types-validation": "workspace:*",
+    "argon2": "^0.44.0"
+  },
+  "devDependencies": {
+    "prisma": "6.11.1",
+    "tsx": "^4.20.0",
+    "vitest": "4.1.9"
+  }
+}

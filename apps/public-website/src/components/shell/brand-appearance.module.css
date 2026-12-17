@@ -1,0 +1,27 @@
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--type-body-size);
+  line-height: 1.55;
+  margin-block: 0 var(--space-md);
+  max-inline-size: 340px;
+}
+.light {
+  display: contents;
+}
+.dark {
+  display: none;
+}
+:global(html[data-public-color-scheme="dark"]) .light {
+  display: none;
+}
+:global(html[data-public-color-scheme="dark"]) .dark {
+  display: contents;
+}
+@media (prefers-color-scheme: dark) {
+  :global(html[data-public-color-scheme="system"]) .light {
+    display: none;
+  }
+  :global(html[data-public-color-scheme="system"]) .dark {
+    display: contents;
+  }
+}

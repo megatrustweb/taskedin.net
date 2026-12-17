@@ -1,0 +1,196 @@
+@media (min-width: 840px) and (max-width: 1199px) {
+  .shell-submenu--megaMenu {
+    inset-inline-start: calc(50% + 1.8vw);
+  }
+
+  .shell-footer {
+    contain-intrinsic-block-size: auto 728px;
+  }
+
+  .shell-header-row {
+    gap: var(--space-xs);
+  }
+
+  .shell-header-row .shell-brand {
+    inline-size: clamp(112px, 14vw, 136px);
+    max-inline-size: 136px;
+  }
+
+  .shell-nav-list {
+    gap: 0;
+  }
+
+  .shell-nav-item > .cms-link,
+  .shell-navigation-group-heading > .cms-link,
+  .shell-group-trigger {
+    padding-inline: 3px;
+  }
+
+  .shell-actions--desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .shell-header .shell-container,
+  .shell-header-container {
+    max-inline-size: calc(var(--content-max-width) + (var(--layout-gutter) * 2));
+    padding-inline: var(--layout-gutter);
+  }
+
+  .shell-nav-list {
+    gap: var(--space-sm);
+  }
+
+  .shell-header-row .shell-brand {
+    inline-size: 174px;
+    max-inline-size: 174px;
+  }
+
+  .shell-footer {
+    min-block-size: 433px;
+  }
+
+  .shell-footer-upper {
+    min-block-size: 369px;
+    padding-block: 62px 46px;
+  }
+
+  .shell-footer-layout {
+    grid-template-columns: minmax(320px, 0.82fr) minmax(0, 2fr);
+  }
+
+  .shell-footer-groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (1200px <= width < 1360px) {
+  .shell-header-row {
+    gap: var(--space-xs);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .shell-header-row .shell-brand {
+    inline-size: 150px;
+    max-inline-size: 150px;
+  }
+
+  .shell-nav-list {
+    gap: 0;
+  }
+
+  .shell-nav-item > .cms-link,
+  .shell-navigation-group-heading > .cms-link,
+  .shell-group-trigger {
+    padding-inline: 4px;
+  }
+
+  .shell-header-end,
+  .shell-actions--desktop {
+    gap: 4px;
+  }
+
+  .shell-actions--desktop .cms-link {
+    padding-inline: 10px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .shell-container {
+    max-inline-size: calc(var(--content-max-width) + (var(--layout-gutter) * 2));
+  }
+}
+
+.site-shell[data-motion-profile="off"] .shell-footer .cms-link {
+  transition: none;
+}
+
+.site-shell[data-motion-profile="off"] .shell-footer .cms-link:is(:hover, :focus-visible) {
+  transform: none;
+}
+
+/* CSS zoom can leave desktop media queries active in a much narrower header.
+   Keep all actions visible and wrap navigation below the brand in that case. */
+@media (min-width: 840px) {
+  .shell-header {
+    container: site-header / inline-size;
+  }
+  @container site-header (width < min(95vw, 1200px)) {
+    .shell-header-row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: var(--space-xs);
+      row-gap: 0;
+      padding: var(--space-xs) var(--space-md) 0;
+    }
+    .shell-header-row .shell-brand {
+      inline-size: 138px;
+    }
+    .shell-navigation-surface.shell-drawer {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      min-inline-size: 0;
+    }
+    .shell-nav-list {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0;
+    }
+    .shell-nav-list > .shell-nav-item > .cms-link,
+    .shell-navigation-group-heading > .cms-link,
+    .shell-group-trigger {
+      padding-inline: 4px;
+    }
+    .shell-nav-item:has(> .shell-submenu--megaMenu) {
+      position: static;
+    }
+    .shell-submenu--megaMenu {
+      inline-size: min(744px, calc(100cqi - 32px));
+      inset-inline-start: 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-footer-groups .shell-footer-group .cms-link {
+    transition: none;
+  }
+
+  .shell-footer-socials .cms-link,
+  .shell-footer-store-links .cms-link {
+    transition: none;
+  }
+
+  .shell-nav-item > .cms-link,
+  .shell-navigation-group-heading > .cms-link,
+  .shell-group-trigger {
+    transition: none;
+  }
+
+  .shell-footer-groups .shell-footer-group .cms-link:is(:hover, :focus-visible),
+  [dir="rtl"] .shell-footer-groups .shell-footer-group .cms-link:is(:hover, :focus-visible),
+  .shell-footer-socials .cms-link:is(:hover, :focus-visible),
+  .shell-footer-store-links .cms-link:is(:hover, :focus-visible) {
+    transform: none;
+  }
+
+  .shell-nav-item > .cms-link:is(:hover, :focus-visible),
+  .shell-navigation-group-heading > .cms-link:is(:hover, :focus-visible),
+  .shell-group-trigger:is(:hover, :focus-visible) {
+    transform: none;
+  }
+
+  .shell-header,
+  .shell-backdrop,
+  .shell-drawer,
+  .shell-submenu,
+  .shell-group-indicator,
+  .shell-scroll-top,
+  .shell-scroll-top__tooltip {
+    transition: none;
+  }
+
+  .shell-scroll-top svg {
+    animation: none;
+  }
+}

@@ -1,0 +1,91 @@
+.about-widget-editor {
+  display: grid;
+  gap: 20px;
+}
+
+.about-widget-editor__intro {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.about-widget-editor__config,
+.about-collection-editor {
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+  padding-block-start: 20px;
+}
+
+.about-widget-editor__config > p,
+.about-collection-editor__heading p {
+  margin: 4px 0 0;
+}
+
+.about-widget-editor__media-field {
+  display: grid;
+  gap: 8px;
+}
+
+.about-widget-editor__media-field > .button {
+  justify-self: start;
+}
+
+.about-collection-editor__heading {
+  align-items: flex-start;
+}
+
+.about-collection-editor__empty {
+  background: var(--surface-muted);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 24px;
+  text-align: center;
+}
+
+.about-collection-editor__list {
+  display: grid;
+  gap: 16px;
+}
+
+.about-collection-item-editor {
+  background: color-mix(in srgb, var(--surface-muted) 40%, var(--admin-color-surface-raised));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.about-collection-item-editor__header {
+  align-items: flex-start;
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 12px;
+}
+
+.about-collection-item-editor__header > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.about-collection-item-editor__id {
+  color: var(--muted);
+  font-family: monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.about-collection-item-editor__tools {
+  flex-wrap: nowrap;
+}
+
+.about-collection-item-editor__tools .button {
+  min-height: 36px;
+  padding: 7px 9px;
+}
+
+.about-collection-item-editor__fields {
+  align-items: start;
+}

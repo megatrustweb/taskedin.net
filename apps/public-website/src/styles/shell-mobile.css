@@ -1,0 +1,135 @@
+.shell-mobile-nav {
+  padding-block: var(--space-md);
+}
+
+.shell-mobile-nav-list,
+.shell-mobile-submenu,
+.shell-nav-list,
+.shell-submenu-list,
+.shell-mega-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shell-mobile-group-heading {
+  align-items: center;
+  display: flex;
+}
+
+.shell-mobile-nav-item > .cms-link,
+.shell-mobile-nav-item > .shell-mobile-group-trigger,
+.shell-mobile-group-heading > .cms-link {
+  inline-size: 100%;
+  justify-content: flex-start;
+  min-block-size: 44px;
+  text-align: start;
+}
+
+.shell-mobile-nav-item > .shell-mobile-group-trigger {
+  justify-content: space-between;
+}
+
+.shell-mobile-group-heading > .cms-link {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.shell-mobile-group-heading > .shell-mobile-group-trigger {
+  flex: 0 0 44px;
+  inline-size: 44px;
+  justify-content: center;
+  min-block-size: 44px;
+}
+
+.shell-mobile-group-heading > .shell-mobile-group-trigger:only-child {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  justify-content: space-between;
+}
+
+.shell-group-indicator,
+.shell-mega-featured {
+  display: none;
+}
+
+.shell-mobile-group-indicator {
+  display: inline;
+}
+
+.shell-mobile-submenu {
+  border-inline-start: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+  margin-inline-start: var(--space-md);
+  padding-inline-start: var(--space-sm);
+}
+
+.shell-mobile-actions {
+  border-block-start: 1px solid var(--color-line);
+  display: grid;
+  gap: var(--space-sm);
+  margin-block-start: auto;
+  padding-block-start: var(--space-md);
+}
+
+.shell-actions .cms-link,
+.shell-mobile-actions .cms-link {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.shell-mobile-actions .cms-link {
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding-block: 8px;
+}
+
+.shell-navigation-icon {
+  block-size: 24px;
+  display: inline-grid;
+  flex: 0 0 24px;
+  inline-size: 24px;
+  place-items: center;
+  transform: none;
+}
+
+.shell-navigation-icon .cms-media,
+.shell-navigation-icon img {
+  block-size: 24px;
+  inline-size: 24px;
+  object-fit: contain;
+  transform: none;
+}
+
+.shell-mega-grid .shell-nav-item {
+  min-inline-size: 0;
+}
+
+.shell-mega-grid .shell-nav-label {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-mega-grid .shell-navigation-icon {
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  block-size: 32px;
+  border-radius: var(--radius-control);
+  color: var(--color-primary);
+  flex-basis: 32px;
+  inline-size: 32px;
+}
+
+.shell-mega-grid .shell-nav-item > .cms-link {
+  border-radius: var(--radius-control);
+  gap: 10px;
+  min-block-size: 48px;
+  min-inline-size: 0;
+  padding-block: 6px;
+  padding-inline: 8px;
+}
+
+.shell-mega-grid .shell-nav-item > .cms-link:is([aria-current], :hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}

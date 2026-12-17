@@ -1,0 +1,140 @@
+.page {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.page :is(h2, p, dl, dd) {
+  margin: 0;
+}
+
+.page h2,
+.group legend {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.panels,
+.choices,
+.counts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+}
+
+.choices,
+.counts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  gap: 8px;
+}
+
+.counts strong {
+  font-size: 1.5rem;
+}
+
+.group {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.group legend {
+  padding: 0;
+  margin-block-end: 12px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.check:has(input:checked) {
+  background: var(--admin-active);
+}
+
+.check:has(input:enabled) {
+  cursor: pointer;
+}
+
+.check:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.check input[type="checkbox"] {
+  min-block-size: 18px;
+  min-inline-size: 18px;
+  inline-size: 18px;
+  block-size: 18px;
+  flex: 0 0 18px;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+.check bdi {
+  margin-inline-start: auto;
+}
+
+.mapping > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--line);
+}
+
+.mapping bdi,
+.check bdi,
+.cell bdi {
+  font-family: monospace;
+  font-size: 0.825rem;
+}
+
+.cell {
+  display: grid;
+  gap: 6px;
+  white-space: normal;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.table {
+  min-inline-size: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.table :global(.admin-data-table) {
+  min-inline-size: 900px;
+}
+
+.table :global(.admin-data-table th[data-column="status"]) {
+  inline-size: 148px;
+}
+
+.table :global(.admin-data-table th[data-column="attempts"]) {
+  inline-size: 100px;
+}
+
+.table :global(.admin-data-table th[data-column="updated"]) {
+  inline-size: 158px;
+}
+
+@media (width < 600px) {
+  .table :global(.admin-data-table :is(th, td)[data-column="actions"]) {
+    position: static;
+  }
+}

@@ -1,0 +1,98 @@
+.page,
+.result {
+  min-inline-size: 0;
+}
+
+.page > div,
+.result {
+  display: grid;
+  gap: 22px;
+}
+
+.result {
+  inline-size: 100%;
+}
+
+.workspace {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+}
+
+.workspacePrimary,
+.workspaceSecondary,
+.workspaceSidebar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.workspaceSecondary {
+  grid-column: 1;
+}
+
+.workspaceSidebar {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.workspaceFields,
+.workspaceRows {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.workspaceField {
+  display: grid;
+  gap: 8px;
+}
+
+.workspacePreview {
+  block-size: clamp(160px, 24vw, 260px);
+  border-radius: 10px;
+  display: block;
+  margin: 20px;
+}
+
+.workspaceSidebar > span:not(.workspacePreview) {
+  display: block;
+  margin: 0 20px 14px;
+}
+
+.workspaceRow {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: auto minmax(120px, 0.7fr) minmax(140px, 1fr);
+  min-block-size: 36px;
+}
+
+@media (max-width: 640px) {
+  .page,
+  .result {
+    gap: 16px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspacePrimary,
+  .workspaceSecondary,
+  .workspaceSidebar {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .workspaceRow {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .workspaceRow > :last-child {
+    display: none;
+  }
+}

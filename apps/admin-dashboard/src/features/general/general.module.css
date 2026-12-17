@@ -1,0 +1,249 @@
+.page,
+.form,
+.stack,
+.formFields,
+.panel,
+.sample,
+.search,
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-inline-size: 0;
+  align-content: start;
+}
+.page {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.formFields,
+.layout {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.layout,
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.tabs a,
+.open,
+.topline,
+.panel h3,
+.actions,
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.tabs a {
+  color: var(--muted);
+  padding: 11px 13px;
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 550;
+  flex: 1 0 auto;
+  justify-content: center;
+}
+.tabs a:hover {
+  color: var(--primary-strong);
+  background: var(--surface-soft);
+}
+.tabs a[aria-current="page"] {
+  color: var(--primary-strong);
+  background: color-mix(in srgb, var(--primary) 13%, var(--surface));
+  font-weight: 700;
+}
+.tabs a:focus-visible,
+.open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.topline {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.topline h2,
+.panel h3,
+.panel p {
+  margin: 0;
+}
+.topline h2 {
+  font-size: 1.13rem;
+}
+.panel h3 {
+  font-size: 0.99rem;
+}
+.panel h3 svg,
+.open {
+  color: var(--primary-strong);
+}
+.actions {
+  flex-wrap: wrap;
+}
+.panel {
+  padding: clamp(15px, 2cqi, 24px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--admin-shadow-sm);
+  gap: 15px;
+}
+.panel p,
+.panel small,
+.formFields small {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.panel p,
+.check {
+  font-size: 0.89rem;
+}
+.panel input,
+.panel select,
+.panel textarea,
+.formFields input,
+.formFields select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.panel input[type="color"] {
+  width: 100%;
+  padding: 5px;
+  min-block-size: 42px;
+  cursor: pointer;
+}
+.check {
+  cursor: pointer;
+  min-block-size: 36px;
+}
+.route,
+.sample,
+.code,
+.search {
+  background: var(--surface-soft);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow-wrap: anywhere;
+  gap: 9px;
+  line-height: 1.6;
+}
+.route span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+.route code,
+.sample strong {
+  color: var(--primary-strong);
+}
+.code {
+  white-space: pre-wrap;
+  text-align: start;
+  font-size: 0.84rem;
+}
+.search strong {
+  color: var(--primary-strong);
+  font-size: 1.18rem;
+}
+.sample span:last-child {
+  justify-self: start;
+  padding: 8px 16px;
+  color: var(--surface);
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+.asset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border-block-start: 1px solid var(--line);
+  gap: 12px;
+  padding-block-start: 14px;
+}
+.asset > div:not(.actions) {
+  min-inline-size: 0;
+  flex: 1 1 160px;
+}
+.asset strong,
+.asset small {
+  display: block;
+  font-size: 0.86rem;
+}
+.asset small {
+  font-size: 0.78rem;
+}
+.placeholder {
+  color: var(--muted);
+}
+.table {
+  min-inline-size: 0;
+}
+.table :global(.admin-data-table td) {
+  overflow-wrap: anywhere;
+}
+.table :global(.admin-data-table th[data-column="url"]) {
+  inline-size: 23%;
+}
+.table :global(.admin-data-table :is(th, td)[data-column="actions"]) {
+  inline-size: 105px;
+}
+@container (max-width:850px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tabs a {
+    flex: 1 1 165px;
+  }
+}
+@container (max-width:500px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs a {
+    font-size: 0.8rem;
+    justify-content: start;
+    padding: 9px;
+    gap: 6px;
+  }
+  .tabs svg {
+    flex: none;
+  }
+  .topline > .actions {
+    inline-size: 100%;
+  }
+  .topline > .actions > button {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 555px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a {
+    transition:
+      background 160ms,
+      color 160ms;
+  }
+}

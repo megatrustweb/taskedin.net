@@ -1,0 +1,129 @@
+.formats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 4px;
+}
+.page :global(.filter-select-control) select {
+  border: 1px solid var(--line);
+  background-color: transparent;
+  color: inherit;
+}
+.page {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.page :is(h2, p, dl, dd),
+.facts :is(dt, dd) {
+  margin: 0;
+}
+.page h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.cards,
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.metric dd {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 278px), 1fr));
+}
+.service {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.service strong {
+  flex: 1;
+  min-width: 100px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  background: var(--admin-active);
+  color: var(--primary);
+  border-radius: 12px;
+  inline-size: 42px;
+  block-size: 42px;
+}
+.table {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+.facts {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(95px, 1fr) minmax(145px, 2fr);
+  gap: 12px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+}
+.facts dt {
+  font-weight: 600;
+}
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+}
+.form > * {
+  flex: 1;
+  min-inline-size: min(100%, 145px);
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-block-size: 44px;
+}
+.check input {
+  min-height: 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.labels {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.form select {
+  max-inline-size: 100%;
+}
+@media (max-width: 599px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .metric {
+    padding: 12px;
+  }
+  .metric dd {
+    font-size: 1rem;
+  }
+  .facts div {
+    grid-template-columns: 1fr;
+  }
+}

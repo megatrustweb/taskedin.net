@@ -1,0 +1,35 @@
+.grid:global(.media-grid) {
+  grid-template-columns: repeat(var(--media-columns, auto-fill), minmax(min(146px, 100%), 1fr));
+  grid-auto-rows: 1fr;
+}
+.grid > :global(.media-grid-card) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.grid :global(.media-thumbnail--grid) {
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+.grid :global(.media-grid-card__body) {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.grid :global(.media-grid-card__meta) {
+  flex-wrap: wrap;
+}
+.grid :global(.media-grid-card__title) bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grid > :global(.media-grid-card):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid > :global(.media-grid-card):hover {
+    transform: none;
+  }
+}

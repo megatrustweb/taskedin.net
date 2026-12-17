@@ -1,0 +1,163 @@
+.about-widget:is(.about-cards, .about-brands) .cms-section-heading {
+  margin-block-end: clamp(28px, 3.3vw, 50px);
+  max-inline-size: 830px;
+}
+.about-cards--aboutReasons .about-card {
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--color-primary-strong) 8%, transparent);
+  overflow: clip;
+}
+.about-card--aboutReasons::before {
+  content: "";
+  border-block-start: 3px solid var(--about-accent);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: clamp(20px, 2.25vw, 34px);
+  inline-size: 52px;
+}
+.about-card--aboutReasons::after {
+  content: "";
+  inline-size: 120px;
+  aspect-ratio: 1;
+  position: absolute;
+  inset-inline-end: -28px;
+  inset-block-start: -28px;
+  border-radius: 50%;
+  border: 15px solid color-mix(in srgb, var(--about-accent) 6%, transparent);
+  pointer-events: none;
+}
+.about-card--aboutPrinciples {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 18px;
+  align-content: center;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+}
+.about-card--aboutPrinciples .about-card__icon {
+  grid-row: 1 / span 3;
+}
+.about-card--aboutPrinciples > :not(.about-card__icon) {
+  grid-column: 2;
+}
+.about-card--aboutPrinciples:not(:has(.about-card__icon)) {
+  grid-template-columns: 0 1fr;
+  column-gap: 0;
+}
+.about-card--aboutPrinciples h3 {
+  font-size: 1.135rem;
+}
+.about-card--aboutPrinciples .cms-formatted-text {
+  font-size: 0.95rem;
+  text-wrap: pretty;
+}
+.about-section--cards_grid--aboutResults {
+  background: var(--color-surface-soft);
+}
+.about-cards--aboutResults .about-card-grid {
+  border: 1px solid var(--about-card-border);
+  border-radius: 26px;
+  box-shadow: var(--about-card-shadow);
+  gap: 1px;
+  background: var(--color-line);
+  overflow: clip;
+}
+.about-card--aboutResults {
+  border: none;
+  border-radius: 0;
+  align-content: start;
+  padding: clamp(24px, 2.6vw, 40px);
+}
+.about-card__value {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 3.6vw, 3.75rem);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-block-end: 10px;
+}
+.about-card__value::after {
+  content: "";
+  flex: 1;
+  block-size: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-secondary), transparent);
+}
+.about-widget:dir(rtl) .about-card__value::after {
+  background: linear-gradient(-90deg, var(--color-secondary), transparent);
+}
+.section-shell.about-section--logo_grid--aboutBrands {
+  background: var(--color-surface-default);
+}
+.about-brands__marquee {
+  margin-inline: calc(var(--layout-gutter) * -1);
+}
+.about-brands__marquee .home-logo-rail__tracks {
+  gap: 14px;
+}
+.about-brands__marquee .home-logo-card {
+  background: var(--color-surface);
+  border-color: var(--about-card-border);
+  box-shadow: var(--shadow-card);
+}
+.about-brands__empty {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 auto;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 18px clamp(18px, 3vw, 38px);
+  background: var(--color-surface-elevated);
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 36%, var(--color-line));
+  border-radius: 20px;
+  font-size: 0.94rem;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+.about-brands__empty svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-card:not(.about-card--aboutResults) {
+    transition:
+      transform 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+  .about-card:not(.about-card--aboutResults):is(:hover, :focus-within) {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--about-accent) 50%, var(--color-line));
+    box-shadow: var(--about-card-shadow);
+  }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .about-card--aboutPrinciples {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+}
+@media (max-width: 599px) {
+  .about-card--aboutPrinciples {
+    gap: 6px 14px;
+  }
+  .about-card__icon {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 14px;
+  }
+  .about-card__icon .cms-media img {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+  .about-card--aboutResults {
+    gap: 9px;
+  }
+  .about-brands__empty {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

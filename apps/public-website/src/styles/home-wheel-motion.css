@@ -1,0 +1,67 @@
+@media (prefers-reduced-motion: reduce) {
+  .features-wheel-compact-stack__item {
+    filter: none;
+    position: relative;
+    top: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .features-option-wheel__option,
+  .features-option-wheel__option::after,
+  .features-wheel-panel::after,
+  .features-wheel-layout__viewport {
+    transition-duration: 0.01ms;
+  }
+
+  .features-wheel-panel,
+  .features-wheel-layout--immersive .features-wheel-card__copy,
+  .features-wheel-layout--immersive .features-wheel-card__visual,
+  .features-wheel-card__orb {
+    animation: none !important;
+  }
+
+  .features-wheel-card__magnetic-action .cms-link,
+  .features-wheel-card__magnetic-action .cms-link > span,
+  .features-wheel-card__magnetic-action .cms-link > svg {
+    transform: none !important;
+  }
+
+  .features-wheel-card__magnetic-action::before {
+    display: none;
+  }
+}
+
+.site-shell[data-motion-profile="off"] .features-wheel-compact-stack__item {
+  filter: none;
+  position: relative;
+  top: auto;
+  transform: none;
+  transition: none;
+}
+
+.site-shell[data-motion-profile="off"] .features-option-wheel__option,
+.site-shell[data-motion-profile="off"] .features-option-wheel__option::after,
+.site-shell[data-motion-profile="off"] .features-wheel-panel::after,
+.site-shell[data-motion-profile="off"] .features-wheel-layout__viewport {
+  transition-duration: 0ms;
+}
+
+.site-shell[data-motion-profile="off"] .features-wheel-panel,
+.site-shell[data-motion-profile="off"] .features-wheel-layout--immersive .features-wheel-card__copy,
+.site-shell[data-motion-profile="off"]
+  .features-wheel-layout--immersive
+  .features-wheel-card__visual,
+.site-shell[data-motion-profile="off"] .features-wheel-card__orb {
+  animation: none;
+}
+
+.site-shell[data-motion-profile="off"] .features-wheel-card__magnetic-action .cms-link,
+.site-shell[data-motion-profile="off"] .features-wheel-card__magnetic-action .cms-link > span,
+.site-shell[data-motion-profile="off"] .features-wheel-card__magnetic-action .cms-link > svg {
+  transform: none;
+}
+
+.site-shell[data-motion-profile="off"] .features-wheel-card__magnetic-action::before {
+  display: none;
+}

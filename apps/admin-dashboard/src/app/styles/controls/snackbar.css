@@ -1,0 +1,190 @@
+.admin-snackbar-region {
+  inset-block-end: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+  position: fixed;
+  inset-inline-end: 18px;
+  width: min(370px, calc(100vw - 32px));
+  z-index: 2147483600;
+}
+
+.admin-snackbar {
+  --snackbar-color: #2563eb;
+  --snackbar-soft: #eaf2ff;
+  animation: admin-snackbar-enter 240ms ease-out both;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--snackbar-color) 40%, var(--line));
+  border-radius: 8px;
+  box-shadow: var(--admin-shadow-lg);
+  display: grid;
+  gap: 9px;
+  grid-template-columns: 36px minmax(0, 1fr) 28px;
+  min-block-size: 72px;
+  overflow: hidden;
+  padding: 11px 11px 13px;
+  pointer-events: auto;
+  position: relative;
+}
+
+.admin-snackbar[data-tone="success"] {
+  --snackbar-color: #1f9d55;
+  --snackbar-soft: #e5f6ec;
+}
+
+.admin-snackbar[data-tone="error"] {
+  --snackbar-color: #c9364f;
+  --snackbar-soft: #fdecef;
+}
+
+.admin-snackbar[data-tone="warning"] {
+  --snackbar-color: #b7791f;
+  --snackbar-soft: #fff4d8;
+}
+
+.admin-snackbar[data-exiting="true"] {
+  animation: admin-snackbar-exit 240ms ease-in both;
+}
+
+.admin-snackbar__icon {
+  align-items: center;
+  align-self: start;
+  background: var(--snackbar-soft);
+  border-radius: 7px;
+  color: var(--snackbar-color);
+  display: flex;
+  block-size: 36px;
+  justify-content: center;
+  inline-size: 36px;
+}
+
+.admin-snackbar__copy {
+  align-self: center;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-snackbar__copy strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-snackbar__copy p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-snackbar > button {
+  align-items: center;
+  align-self: start;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  block-size: 44px;
+  inline-size: 44px;
+  justify-self: end;
+  margin-block: -6px;
+  margin-inline-end: -8px;
+  padding: 0;
+}
+
+.admin-snackbar > button:hover {
+  background: var(--admin-hover);
+  color: var(--text);
+}
+
+.admin-snackbar__progress {
+  animation: admin-snackbar-progress var(--snackbar-duration) linear both;
+  background: var(--snackbar-color);
+  inset-block-end: 0;
+  block-size: 3px;
+  inset-inline-start: 0;
+  position: absolute;
+  transform-origin: left center;
+  width: 100%;
+}
+
+[dir="rtl"] .admin-snackbar__progress {
+  transform-origin: right center;
+}
+
+.admin-snackbar[data-paused="true"] .admin-snackbar__progress {
+  animation-play-state: paused;
+}
+
+.admin-snackbar:hover .admin-snackbar__progress {
+  animation-play-state: paused;
+}
+
+@keyframes admin-snackbar-enter {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes admin-snackbar-exit {
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+[dir="rtl"] .admin-snackbar {
+  animation-name: admin-snackbar-enter-rtl;
+}
+
+[dir="rtl"] .admin-snackbar[data-exiting="true"] {
+  animation-name: admin-snackbar-exit-rtl;
+}
+
+@keyframes admin-snackbar-enter-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes admin-snackbar-exit-rtl {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-100% - 24px));
+  }
+}
+
+@keyframes admin-snackbar-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes media-focus-pulse {
+  0%,
+  100% {
+    background: transparent;
+  }
+  30% {
+    background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  }
+}

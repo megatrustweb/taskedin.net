@@ -1,0 +1,225 @@
+.features-wheel-layout--immersive {
+  --features-wheel-panel: rgb(255 255 255 / 92%);
+  --features-wheel-scroll-step: clamp(264px, 40svh, 388px);
+  --features-wheel-v2-dark-background:
+    radial-gradient(circle at 13% 50%, rgb(124 58 237 / 24%), transparent 31%),
+    radial-gradient(circle at 82% 82%, rgb(110 187 185 / 12%), transparent 30%), #1a161f;
+  --features-wheel-v2-dark-muted: rgb(255 255 255 / 64%);
+  --features-wheel-v2-dark-text: #ffffff;
+  --features-wheel-v2-muted: var(--color-text-muted);
+  --features-wheel-v2-text: var(--color-text-primary);
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__viewport {
+  min-block-size: calc(
+    var(--features-wheel-viewport-height) - var(--features-wheel-header-offset, 72px)
+  );
+  transition:
+    block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    inset-block-start 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__surface {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__surface::before {
+  display: none;
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__heading,
+.features-wheel-layout--immersive .features-wheel-layout__body {
+  background: transparent;
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__heading {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-block-end: 4px;
+}
+
+.home-section--cards_grid--featuresWheelV2
+  .features-wheel-layout--immersive
+  .features-wheel-layout__heading
+  .cms-section-heading {
+  margin-block-end: 0;
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__body {
+  padding-block-end: clamp(8px, 1.4svh, 14px);
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__heading .cms-section-heading__eyebrow {
+  color: var(--figma-purple);
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__heading .cms-section-heading h2 {
+  color: var(--features-wheel-v2-text);
+}
+
+.features-wheel-layout--immersive .features-wheel-layout__body {
+  grid-template-columns: minmax(340px, 0.95fr) minmax(0, 1.35fr);
+}
+
+.features-wheel-layout--immersive .features-option-wheel__frame {
+  padding-inline: clamp(24px, 3vw, 48px) 6px;
+  /* Fade the wheel itself to reveal the selected fill and decorations. */
+  mask-image: linear-gradient(transparent, currentColor 12%, currentColor 88%, transparent);
+}
+@media (forced-colors: active) {
+  .features-wheel-layout--immersive .features-option-wheel__frame {
+    mask-image: none;
+  }
+}
+
+/* Keep the outer two-line labels inside the frame as the text column narrows. */
+@media (840px <= width < 1200px) {
+  .features-wheel-layout--immersive .features-option-wheel {
+    --wheel-arc-scale: 0.6;
+  }
+}
+@media (1200px <= width < 1600px) {
+  .features-wheel-layout--immersive .features-option-wheel {
+    --wheel-arc-scale: 0.8;
+  }
+}
+.features-wheel-layout--immersive .features-option-wheel {
+  block-size: 100%;
+  max-block-size: 620px;
+  min-block-size: 0;
+}
+
+.features-wheel-layout--immersive .features-option-wheel__axis,
+.features-wheel-layout--immersive .features-option-wheel__marker {
+  display: none;
+}
+
+.features-wheel-layout--immersive .features-option-wheel__option {
+  color: var(--features-wheel-v2-muted);
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 1.9vw, 2.1rem);
+  font-weight: 500;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: calc(100% - clamp(86px, 7vw, 118px));
+  inset-inline-start: clamp(86px, 7vw, 118px);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  padding: 10px 0;
+  transform-origin: left center;
+  white-space: normal;
+}
+
+/* A wide but short viewport can still fit three two-line labels per side
+   by sizing only the two outer rows against the available height. */
+@media (min-width: 1600px) {
+  .features-wheel-layout--immersive .features-option-wheel__option[data-feature-wheel-outer] {
+    font-size: min(clamp(1.35rem, 1.9vw, 2.1rem), max(1.25rem, 4.5svh - 18px));
+  }
+}
+
+.features-wheel-layout--immersive[dir="rtl"] .features-option-wheel__option {
+  transform-origin: right center;
+}
+
+.features-wheel-layout--immersive .features-option-wheel__option > span:last-child {
+  max-inline-size: 15ch;
+  text-wrap: balance;
+}
+
+.features-wheel-layout--immersive .features-option-wheel__option::after {
+  background: linear-gradient(
+    90deg,
+    var(--home-brand-fill-1iawnt6),
+    var(--home-brand-fill-1iha5rp),
+    transparent
+  );
+  block-size: 2px;
+  border-radius: 999px;
+  content: "";
+  inline-size: 0;
+  inset-block-end: 2px;
+  inset-inline-start: 0;
+  position: absolute;
+  transition: inline-size var(--features-wheel-selector-duration) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.features-wheel-layout--immersive[dir="rtl"] .features-option-wheel__option::after {
+  background: linear-gradient(
+    270deg,
+    var(--home-brand-fill-1iawnt6),
+    var(--home-brand-fill-1iha5rp),
+    transparent
+  );
+}
+
+.features-wheel-layout--immersive .features-option-wheel__option[aria-selected="true"] {
+  color: var(--features-wheel-v2-text);
+  font-size: clamp(1.6rem, 2.25vw, 2.45rem);
+  font-weight: 650;
+  text-shadow: 0 0 28px var(--home-brand-shadow-13uztst);
+}
+
+.features-wheel-layout--immersive .features-option-wheel__option[aria-selected="true"]::after {
+  inline-size: clamp(52px, 5vw, 82px);
+}
+
+.features-wheel-layout--immersive .features-wheel-panel {
+  align-self: center;
+  block-size: min(560px, calc(100% - clamp(32px, 4.8svh, 48px)));
+  border: 1px solid var(--home-features-panel-border, var(--home-brand-line-1c3j7iq));
+  box-shadow: var(--home-features-panel-shadow, 0 26px 72px var(--home-brand-shadow-1nsn3z));
+  inline-size: min(100%, 760px);
+  justify-self: center;
+  margin: 0;
+  margin-inline-end: max(var(--layout-gutter), 2.8vw);
+  max-block-size: 560px;
+}
+
+.features-wheel-layout--immersive[data-feature-wheel-ready="true"] .features-wheel-panel {
+  --features-wheel-v2-copy-enter-y: 14px;
+  --features-wheel-v2-media-enter-y: 10px;
+  --features-wheel-v2-panel-enter-y: 28px;
+  animation: features-wheel-v2-panel-reveal var(--features-wheel-motion-duration)
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+  backface-visibility: hidden;
+  transform-origin: center;
+  will-change: opacity, transform;
+}
+
+.features-wheel-layout--immersive[data-feature-wheel-ready="true"]
+  .features-wheel-panel[data-transition-direction="up"] {
+  --features-wheel-v2-copy-enter-y: -14px;
+  --features-wheel-v2-media-enter-y: -10px;
+  --features-wheel-v2-panel-enter-y: -28px;
+  animation-name: features-wheel-v2-panel-reveal;
+}
+
+.features-wheel-layout--immersive[data-feature-wheel-ready="true"]
+  .features-wheel-panel
+  .features-wheel-card__copy {
+  animation: features-wheel-v2-copy-reveal var(--features-wheel-motion-duration)
+    cubic-bezier(0.22, 1, 0.36, 1) var(--features-wheel-v2-copy-delay) both;
+  will-change: opacity, transform;
+}
+
+.features-wheel-layout--immersive[data-feature-wheel-ready="true"]
+  .features-wheel-panel
+  .features-wheel-card__visual {
+  animation: features-wheel-v2-media-reveal var(--features-wheel-motion-duration)
+    cubic-bezier(0.22, 1, 0.36, 1) var(--features-wheel-v2-media-delay) both;
+  backface-visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.features-wheel-layout--immersive .features-wheel-card {
+  grid-template-columns: minmax(320px, 1.05fr) minmax(0, 1.15fr);
+}
+
+.features-wheel-layout--immersive .features-wheel-card__copy {
+  padding: clamp(30px, 3vw, 44px);
+}

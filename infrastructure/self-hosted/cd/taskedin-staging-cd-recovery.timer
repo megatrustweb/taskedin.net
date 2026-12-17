@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry interrupted Taskedin staging activation recovery
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=taskedin-staging-cd-recovery.service
+
+[Install]
+WantedBy=timers.target

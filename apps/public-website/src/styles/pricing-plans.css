@@ -1,0 +1,261 @@
+.pricing-plan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 32px 16px;
+}
+
+.pricing-plan-card {
+  --plan-line: var(--pricing-border);
+  --plan-text: var(--color-text-primary);
+  --plan-muted: var(--pricing-ink);
+  --plan-module: var(--color-surface-soft);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--plan-line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  color: var(--plan-text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: clamp(20px, 2.2vw, 34px);
+  position: relative;
+  text-align: start;
+}
+
+@media (max-width: 839px) {
+  .pricing-plan-card + .pricing-plan-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 820px;
+    /* Keep the raised recommendation badge outside the card border. */
+    overflow-clip-margin: 32px;
+  }
+}
+
+.pricing-plan-card--popular {
+  --plan-line: color-mix(in srgb, var(--color-on-dark) 22%, transparent);
+  --plan-text: var(--color-on-dark);
+  --plan-muted: color-mix(in srgb, var(--color-on-dark) 86%, var(--pricing-brand));
+  --checklist-ink: var(--plan-text);
+  --plan-module: color-mix(in srgb, var(--color-on-dark) 11%, transparent);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--color-primary) 38%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(155deg, var(--pricing-brand), var(--pricing-deep));
+  border-color: var(--pricing-brand);
+}
+
+.pricing-plan-card__popular {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  margin: 0 auto;
+  transform: translateY(-50%);
+  inline-size: fit-content;
+  max-inline-size: 85%;
+  padding: 5px 16px;
+  color: var(--pricing-deep);
+  background: color-mix(in srgb, var(--color-secondary) 52%, var(--color-on-dark));
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pricing-plan-card__header h3 {
+  margin: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--plan-text);
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.4;
+}
+
+.pricing-plan-card__header h3::before {
+  content: "";
+  flex: none;
+  inline-size: 6px;
+  block-size: 0.96em;
+  background: var(--color-secondary);
+  border-radius: 8px;
+}
+
+.pricing-plan-card__header p {
+  color: var(--plan-muted);
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.pricing-plan-card__price {
+  display: flex;
+  align-items: baseline;
+  align-content: start;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-block-size: 84px;
+  font-size: 14px;
+  color: var(--plan-muted);
+}
+
+.pricing-plan-card__price strong {
+  color: var(--plan-text);
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 3vw, 44px);
+  line-height: 1.2;
+}
+
+.pricing-plan-card__price .pricing-plan-card__pending {
+  font-size: 22px;
+}
+
+.pricing-plan-card__price del {
+  margin-inline-start: 4px;
+}
+
+.pricing-plan-card__billing-note {
+  flex-basis: 100%;
+  line-height: 1.6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pricing-plan-card__action .cms-link {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 10px;
+  justify-content: center;
+  text-align: center;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+.pricing-plan-card:not(.pricing-plan-card--popular) .cms-link--primary {
+  background: var(--pricing-tint);
+  border: 1px solid var(--color-primary);
+  color: var(--pricing-action);
+}
+
+.pricing-plan-card--popular .cms-link--primary {
+  background: var(--color-on-dark);
+  border-color: var(--color-on-dark);
+  color: var(--pricing-brand);
+}
+
+.pricing-plan-card__features,
+.pricing-plan-card__modules {
+  border-block-start: 1px solid var(--plan-line);
+  padding-block-start: 18px;
+  font-size: 15px;
+}
+
+.pricing-plan-card h4 {
+  margin: 0 0 14px;
+  color: var(--plan-text);
+  font-size: 1em;
+  line-height: 1.5;
+}
+
+.pricing-plan-card__features ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.pricing-plan-card__features li {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.pricing-plan-card__features .checklist-mark {
+  margin-block-start: 1px;
+}
+
+.pricing-plan-card__modules > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pricing-plan-card__modules > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--plan-module);
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  border-radius: 8px;
+}
+
+.pricing-plan-card__modules :is(.cms-media, img, svg) {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  object-fit: contain;
+}
+
+.pricing-plan-card__modules :is(.cms-media, img) {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+/* Keep each comparison point on the same row, including when a plan omits its feature list. */
+@media (min-width: 840px) {
+  .pricing-plan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  .pricing-plan-card {
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    padding-inline: clamp(16px, 2vw, 34px);
+  }
+
+  .pricing-plan-card__modules {
+    grid-row: 5;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pricing-plan-grid {
+    column-gap: 24px;
+  }
+}
+
+/* Reserve the extra lines for the annual total and the crossed-out price on narrow cards. */
+@media (max-width: 359px), (min-width: 840px) and (max-width: 1150px) {
+  .pricing-plan-card__price {
+    min-block-size: 94px;
+  }
+}
+
+@media (min-width: 840px) and (max-width: 1019px) {
+  .pricing-plan-card__price {
+    min-block-size: 126px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pricing-plan-card {
+    transition:
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .pricing-plan-card:hover {
+    box-shadow: var(--shadow-floating);
+    border-color: var(--color-primary);
+  }
+}

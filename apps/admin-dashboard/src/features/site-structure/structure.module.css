@@ -1,0 +1,173 @@
+.page {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.identity {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.page :global(.admin-data-table) {
+  min-inline-size: 720px;
+}
+
+.page :global(.admin-data-table th[data-column="name"]) {
+  inline-size: 220px;
+}
+
+.page :global(.admin-data-table th[data-column="status"]) {
+  inline-size: 160px;
+}
+
+.page :global(.admin-data-table th[data-column="order"]) {
+  inline-size: 72px;
+}
+
+.page :global(.admin-data-table :is(th, td)[data-column="actions"]) {
+  border-inline-start: 1px solid var(--line);
+  inline-size: 112px;
+}
+
+.page :global(.admin-data-table th[data-column="actions"]) {
+  background: var(--surface);
+}
+
+.surfaceList {
+  container-type: inline-size;
+}
+
+.surfaceList :global(.admin-data-table th[data-column="languages"]) {
+  inline-size: 180px;
+}
+
+.compactDescription {
+  display: none;
+}
+
+@container (max-width: 720px) {
+  .surfaceList :global(.admin-data-table) {
+    min-inline-size: 0;
+  }
+  .surfaceList :global(.admin-data-table [data-column="languages"]) {
+    display: none;
+  }
+  .surfaceList :global(.admin-data-table :is(th, td)[data-column="actions"]) {
+    inline-size: 94px;
+  }
+}
+
+@container (max-width: 560px) {
+  .surfaceList :global(.admin-data-table th[data-column="name"]) {
+    inline-size: auto;
+  }
+  .surfaceList :global(.admin-data-table [data-column="content"]) {
+    display: none;
+  }
+  .surfaceList :global(.pages-table-title > :is(strong, span)) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .compactDescription {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+    margin-block-start: 8px;
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.badges :global(.badge) {
+  white-space: nowrap;
+}
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.formActions {
+  margin-block-start: 20px;
+}
+
+.editorGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  align-items: start;
+}
+
+.collection {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+}
+
+.rowHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.controls {
+  display: flex;
+  gap: 4px;
+}
+
+.contentPanel {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.contentPanel label.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+}
+
+.checkboxLabel input[type="checkbox"] {
+  inline-size: 18px;
+  block-size: 18px;
+  min-inline-size: 18px;
+  min-block-size: 18px;
+  flex: 0 0 18px;
+  padding: 0;
+}
+
+@media (width < 1000px) {
+  .editorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 600px) {
+  .page {
+    gap: 12px;
+  }
+  .controls button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}

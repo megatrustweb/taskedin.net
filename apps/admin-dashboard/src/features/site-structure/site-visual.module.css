@@ -1,0 +1,120 @@
+.page {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(375px, 32%, 470px);
+  gap: 16px;
+  align-items: start;
+  min-inline-size: 0;
+}
+.inspector,
+.workspace .canvas {
+  min-inline-size: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--admin-shadow-sm);
+}
+.workspace .canvas {
+  position: sticky;
+  inset-block-start: calc(var(--admin-header-height, 70px) + 12px);
+  overflow: visible;
+  container-type: inline-size;
+}
+.canvas :global(.page-visual-editor__toolbar) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px 16px 0 0;
+}
+.canvas :global(.page-visual-editor__identity) {
+  min-inline-size: 0;
+}
+.canvas :global(.page-visual-editor__identity h2) {
+  font-size: 15px;
+}
+.canvas :global(.visual-canvas-workspace) {
+  min-inline-size: 0;
+  padding: 16px;
+  border-radius: 0 0 16px 16px;
+}
+.canvas :global(.visual-canvas-scroller) {
+  max-block-size: calc(100dvh - 295px);
+  min-block-size: 260px;
+}
+.inspector {
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100dvh - var(--admin-header-height, 70px) - 40px);
+  min-block-size: 510px;
+  overflow: hidden;
+}
+.heading,
+.save {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-block-end: 1px solid var(--line);
+}
+.heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.save {
+  border-block-start: 1px solid var(--line);
+  border-block-end: 0;
+}
+.save button {
+  inline-size: 100%;
+}
+.inspector .body {
+  display: block;
+  overflow: auto;
+  flex: 1;
+  min-block-size: 0;
+  padding: 14px;
+  scrollbar-width: thin;
+  min-inline-size: 0;
+}
+@container (max-width:930px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .canvas {
+    position: relative;
+    inset: auto;
+  }
+  .inspector {
+    max-block-size: none;
+    min-block-size: 0;
+  }
+  .canvas :global(.visual-canvas-scroller) {
+    max-block-size: 55vh;
+  }
+}
+@container (max-width:620px) {
+  .canvas :global(.visual-viewport-switcher) {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  .canvas :global(.visual-viewport-switcher span) {
+    display: none;
+  }
+  .canvas :global(.page-visual-editor__toolbar) {
+    padding: 10px;
+    gap: 8px;
+  }
+  .canvas :global(.visual-canvas-workspace) {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,173 @@
+/* A phone may extend above its panel, while the QR can be a full screen below it. */
+[data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-mobile-showcase
+  [data-showcase-reveal="waiting"]:not(:focus-within),
+[data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-pricing[data-motion-sequence="staggered"]
+  [data-pricing-reveal="waiting"]:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-pricing[data-motion-sequence="staggered"]
+  [data-pricing-reveal="entering"]:not(:focus-within) {
+  animation: home-section-content-reveal 480ms cubic-bezier(0.16, 1, 0.3, 1)
+    var(--pricing-entrance-delay, 0ms) backwards;
+}
+
+[data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-mobile-showcase
+  [data-showcase-reveal="entering"]:not(:focus-within) {
+  animation: home-section-content-reveal 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Fade scan and download targets in place. Translating the observed link can
+   push it back out of view when the user stops at the viewport edge. */
+.home-mobile-showcase :is(.home-store-badges, .download-qr) {
+  --motion-boundary-translation: 0px;
+}
+
+[data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-mobile-showcase
+  .cms-section-heading
+  > [data-showcase-reveal="entering"]:not(:focus-within) {
+  animation: home-section-heading-blur-up-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (min-width: 840px) {
+  .home-pricing__card:nth-child(3n + 2) {
+    --pricing-entrance-delay: 80ms;
+  }
+
+  .home-pricing__card:nth-child(3n) {
+    --pricing-entrance-delay: 160ms;
+  }
+}
+
+.home-rotating-phrases {
+  display: inline-block;
+  margin-block: var(--space-md);
+  min-block-size: 1.5em;
+  perspective: 800px;
+}
+
+.home-rotating-phrases__live {
+  block-size: 1px;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.home-rotating-phrases__visual,
+.home-rotating-phrases__phrase {
+  display: block;
+}
+
+.home-rotating-phrases__phrase {
+  backface-visibility: hidden;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(1.125rem, 3vw, 1.75rem);
+  font-weight: 700;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.home-rotating-phrases:is([data-phrases-mode="rotating"], [data-phrases-mode="stable"])
+  .home-rotating-phrases__visual {
+  display: grid;
+}
+
+.home-rotating-phrases:is([data-phrases-mode="rotating"], [data-phrases-mode="stable"])
+  .home-rotating-phrases__phrase {
+  grid-area: 1 / 1;
+}
+
+.home-rotating-phrases[data-phrases-mode="rotating"] .home-rotating-phrases__phrase {
+  transition-duration: var(--phrase-transition-ms);
+  transition-property: opacity, transform;
+  transition-timing-function: ease-out;
+}
+
+.home-rotating-phrases[data-phrases-mode="rotating"]
+  .home-rotating-phrases__phrase[data-phrase-state="active"] {
+  opacity: 1;
+  transform: translateY(0) rotateX(0deg) scale(1);
+}
+
+.home-rotating-phrases[data-phrases-mode="rotating"]
+  .home-rotating-phrases__phrase[data-phrase-state="upcoming"] {
+  opacity: 0;
+  transform: translateY(var(--phrase-enter-translation)) rotateX(var(--phrase-enter-rotation))
+    scale(var(--phrase-scale-from));
+}
+
+.home-rotating-phrases[data-phrases-mode="rotating"]
+  .home-rotating-phrases__phrase[data-phrase-state="outgoing"] {
+  opacity: 0;
+  transform: translateY(var(--phrase-translation)) rotateX(var(--phrase-exit-rotation))
+    scale(var(--phrase-scale-from));
+  transition-timing-function: ease-in;
+}
+
+.home-rotating-phrases[data-phrases-mode="stable"]
+  .home-rotating-phrases__phrase[data-phrase-state="stable"] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0ms;
+}
+
+.home-rotating-phrases[data-phrases-mode="stable"]
+  .home-rotating-phrases__phrase[data-phrase-state="suppressed"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: none;
+  transition-duration: 0ms;
+  visibility: hidden;
+}
+
+@keyframes home-hero-float {
+  0%,
+  100% {
+    transform: translate3d(var(--hero-shape-x-from), var(--hero-shape-y-from), 0)
+      rotate(var(--hero-shape-r-from));
+  }
+  50% {
+    transform: translate3d(var(--hero-shape-x-to), var(--hero-shape-y-to), 0)
+      rotate(var(--hero-shape-r-to));
+  }
+}
+
+[data-hero-decoration-state="running"] .home-hero__shape-body {
+  animation-delay: var(--hero-shape-delay);
+  animation-duration: var(--hero-shape-duration);
+  animation-fill-mode: both;
+  animation-iteration-count: infinite;
+  animation-name: home-hero-float;
+  animation-play-state: running;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  will-change: transform;
+}
+
+[data-hero-decoration-state="paused"] .home-hero__shape-body {
+  animation-delay: var(--hero-shape-delay);
+  animation-duration: var(--hero-shape-duration);
+  animation-fill-mode: both;
+  animation-iteration-count: infinite;
+  animation-name: home-hero-float;
+  animation-play-state: paused;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+}
+
+[data-hero-decoration-state="disabled"] .home-hero__shape {
+  transform: none;
+}
+
+[data-hero-decoration-state="disabled"] .home-hero__shape-body {
+  animation: none;
+  transform: none;
+}

@@ -1,0 +1,23 @@
+[Unit]
+Description=Recover Taskedin staging writers after an interrupted paired backup
+Requires=docker.service local-fs.target
+After=docker.service local-fs.target
+ConditionPathIsSymbolicLink=/opt/taskedin/staging/operations/current
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/bin/bash /opt/taskedin/staging/operations/current/infrastructure/self-hosted/recover-staging-writers.sh
+TimeoutStartSec=5min
+TimeoutStopSec=30s
+KillMode=mixed
+StandardOutput=journal
+StandardError=null
+SyslogIdentifier=taskedin-staging-writer-recovery
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/taskedin-staging
+NoNewPrivileges=true

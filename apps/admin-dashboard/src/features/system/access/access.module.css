@@ -1,0 +1,209 @@
+.roles {
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  padding: 12px;
+  min-inline-size: 0;
+  display: grid;
+  gap: 12px;
+}
+.roles legend {
+  font-weight: 600;
+  padding-inline: 6px;
+}
+.roleList {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+.roleChoice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.roleChoice input {
+  flex: none;
+  accent-color: var(--primary);
+  inline-size: 16px;
+  block-size: 16px;
+}
+.roleChoice span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.roleChoice small {
+  color: var(--muted);
+}
+.group {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.panel {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+.panel h2,
+.panel p {
+  margin: 0;
+}
+.panel h2 {
+  font-size: 1rem;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.panel p,
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.row > * {
+  max-inline-size: 100%;
+}
+.row > :global(.field) {
+  flex: 1 1 190px;
+  min-inline-size: 0;
+}
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-block-end: 1px solid var(--admin-border);
+  padding-block: 12px;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.facts dd {
+  margin: 0;
+  text-align: end;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.facts div:last-child {
+  border: 0;
+}
+.badge {
+  font-size: 0.84rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 99px;
+  padding: 5px 10px;
+  background: var(--admin-surface-soft);
+  color: var(--text);
+}
+.badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.badge[data-state="on"]::before {
+  background: var(--admin-color-success-text);
+}
+.badge[data-state="error"]::before {
+  background: var(--danger);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+}
+.check input {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+}
+.instructions {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 1.5em;
+  line-height: 1.5;
+  margin: 0;
+}
+.instructions li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+.qr {
+  min-inline-size: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.qr svg {
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  max-width: 100%;
+  height: auto;
+}
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  direction: ltr;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.qr code,
+.codes li {
+  font-family: monospace;
+  word-break: break-all;
+  user-select: all;
+  letter-spacing: 0.04em;
+  font-size: 1rem;
+}
+.preview {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--admin-border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.people {
+  max-block-size: 220px;
+  overflow: auto;
+  display: grid;
+  gap: 4px;
+}
+.tight {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tight h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}

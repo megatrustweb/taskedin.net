@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 452" fill="none">
+  <defs>
+    <linearGradient id="rim" x2=".35" y2="1">
+      <stop stop-color="#fafbff"/><stop offset=".52" stop-color="#dcd8f9"/><stop offset="1" stop-color="#b6afd9"/>
+    </linearGradient>
+    <linearGradient id="pane" x2=".6" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#eeeffc"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".8" y2=".7">
+      <stop stop-color="#b092f7"/><stop offset=".56" stop-color="#8464c8"/><stop offset="1" stop-color="#624092"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".9" y2=".35">
+      <stop stop-color="#46327b"/><stop offset=".6" stop-color="#8664cc"/><stop offset="1" stop-color="#4b2d7b"/>
+    </linearGradient>
+    <linearGradient id="mint" x2=".6" y2="1">
+      <stop stop-color="#a5f3e9"/><stop offset=".6" stop-color="#64c9c4"/><stop offset="1" stop-color="#36a4aa"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".3" y2="1">
+      <stop stop-color="#ffefad"/><stop offset="1" stop-color="#ffb243"/>
+    </linearGradient>
+    <filter id="shadow" x="-60%" y="-70%" width="230%" height="260%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="15" stdDeviation="14" flood-color="#392468" flood-opacity=".22"/>
+    </filter>
+    <filter id="small" x="-50%" y="-50%" width="200%" height="230%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#3f2977" flood-opacity=".14"/>
+    </filter>
+    <path id="star" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16Z"/>
+  </defs>
+  <g stroke="#9674cf" stroke-opacity=".32" transform="rotate(-16 320 226)">
+    <ellipse cx="320" cy="226" rx="302" ry="166" stroke-dasharray="5 8" stroke-width="1.6"/>
+    <ellipse cx="320" cy="226" rx="273" ry="143"/>
+    <circle cx="29" cy="181" r="7" fill="#a990df" stroke="white" stroke-width="3"/>
+    <circle cx="577" cy="313" r="9" fill="#70cecc" stroke="white" stroke-width="3"/>
+  </g>
+  <use href="#star" x="584" y="139" fill="#a083de"/>
+  <use href="#star" x="74" y="86" fill="#69c4c2"/>
+  <use href="#star" x="173" y="396" fill="#9976dc"/>
+  <circle cx="52" cy="103" r="4" fill="url(#gold)"/>
+  <circle cx="549" cy="365" r="7" fill="url(#gold)"/>
+  <g transform="translate(110 91) rotate(-5 214 136)">
+    <rect y="9" width="428" height="270" rx="25" fill="url(#rim)" filter="url(#shadow)"/>
+    <rect width="428" height="270" rx="25" fill="url(#pane)" stroke="white" stroke-width="3"/>
+    <path d="M1 48V25Q1 1 25 1H403Q427 1 427 25V48Z" fill="url(#violet)"/>
+    <g fill="white"><circle cx="26" cy="25" r="5"/><circle cx="43" cy="25" r="5" opacity=".7"/><circle cx="60" cy="25" r="5" opacity=".45"/></g>
+    <rect x="135" y="19" width="150" height="12" rx="6" fill="white" opacity=".23"/>
+    <rect x="22" y="68" width="384" height="178" rx="16" fill="white" filter="url(#small)"/>
+    <g transform="translate(125 156) rotate(-85)">
+      <circle r="55" stroke="#eeeafd" stroke-width="21"/>
+      <circle r="55" stroke="url(#mint)" stroke-width="21" stroke-dasharray="101 245"/>
+      <circle r="55" stroke="url(#violet)" stroke-width="21" stroke-dasharray="158 188" stroke-dashoffset="-110"/>
+      <circle r="55" stroke="url(#gold)" stroke-width="21" stroke-dasharray="49 297" stroke-dashoffset="-277"/>
+    </g>
+    <path d="m113 156 8 8 16-18" stroke="#7e5db7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g stroke-linecap="round" stroke-width="10">
+      <path d="M228 104h76" stroke="#7562a6"/>
+      <path d="M228 126h124" stroke="#e3e0f5"/>
+      <path d="M228 220h146" stroke="#efecfb" stroke-width="4"/>
+    </g>
+    <g fill="url(#violet)"><rect x="229" y="182" width="20" height="30" rx="5"/><rect x="293" y="166" width="20" height="46" rx="5"/><rect x="357" y="144" width="20" height="68" rx="5"/></g>
+    <g fill="url(#mint)"><rect x="261" y="155" width="20" height="57" rx="5"/><rect x="325" y="181" width="20" height="31" rx="5"/></g>
+  </g>
+  <g transform="translate(57 239) rotate(9 76 60)" filter="url(#shadow)">
+    <rect y="5" width="154" height="119" rx="19" fill="url(#rim)"/>
+    <rect width="154" height="119" rx="19" fill="url(#pane)" stroke="white" stroke-width="2.5"/>
+    <g fill="url(#mint)"><rect x="19" y="18" width="23" height="23" rx="7"/><rect x="19" y="48" width="23" height="23" rx="7"/></g>
+    <rect x="19" y="78" width="23" height="23" rx="7" fill="#d9cef7"/>
+    <path d="m25 29 4 4 7-8m-11 34 4 4 7-8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 29h74M56 59h55M56 89h67" stroke="#cbc6e7" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(363 26) rotate(11 103 70)" filter="url(#shadow)">
+    <path d="M40 66v47q0 11 32 20 45 11 84-6 17-8 17-17V65Z" fill="url(#edge)"/>
+    <path d="M41 107q52 31 131 1v-27H41Z" fill="#3c2269" opacity=".25"/>
+    <path d="m5 51 98-39 101 32v10q0 4-5 7l-91 42q-5 2-10 0L7 65q-5-2-5-7Z" fill="#523489"/>
+    <path d="M7 46 95 5q7-4 16-1l88 33q12 5 2 11l-91 45q-6 3-15 0L6 56q-9-4 1-10Z" fill="url(#violet)" stroke="#bc9dfa" stroke-width="2"/>
+    <path d="m105 48 78 22v48" stroke="#ffce6e" stroke-linejoin="round" stroke-width="5"/>
+    <ellipse cx="105" cy="48" rx="11" ry="6" fill="url(#gold)"/>
+    <path d="M179 117q4-6 9 0l5 28q-9 5-20 0Z" fill="url(#gold)"/>
+    <circle cx="183" cy="115" r="7" fill="url(#gold)"/>
+  </g>
+  <g transform="translate(488 316)" filter="url(#small)">
+    <circle r="42" fill="#289b9b"/>
+    <circle cy="-5" r="42" fill="url(#mint)" stroke="#b8fff4" stroke-width="2"/>
+    <path d="m-16-5 11 11 23-25" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

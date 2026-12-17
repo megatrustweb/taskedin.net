@@ -1,0 +1,103 @@
+.home-media-split .cms-section-heading {
+  margin-block-end: 28px;
+  max-inline-size: 620px;
+}
+
+.home-media-split .home-benefit-list--checklist {
+  gap: 18px;
+}
+
+.home-benefit-list--checklist li {
+  align-items: start;
+  gap: 12px;
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+.home-benefit-list__check {
+  align-items: center;
+  color: var(--color-primary);
+  display: inline-flex;
+  inline-size: 28px;
+  justify-content: center;
+}
+
+.home-benefit-list__check > :not(.checklist-mark) {
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, currentColor 22%, transparent));
+}
+
+.home-media-split .home-benefit-list h3 {
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  line-height: 1.45;
+  margin-block-end: 2px;
+}
+
+.home-media-split .home-benefit-list p {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.home-media-split .home-widget__actions {
+  margin-block-start: 34px;
+}
+
+.home-decision-media {
+  align-items: center;
+  display: grid;
+  inline-size: 100%;
+  justify-items: center;
+  min-inline-size: 0;
+}
+
+.home-split-layout__media > :is(.home-decision-media, .home-product-visual) {
+  filter: drop-shadow(0 14px 24px var(--home-art-art-7psau4));
+  transform: translateY(0);
+  transition:
+    filter var(--motion-duration, 400ms) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--motion-duration, 400ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-split-layout__media > :is(.home-decision-media, .home-product-visual):hover {
+    filter: drop-shadow(0 24px 38px var(--home-art-art-1mxvrut));
+    transform: translateY(-6px);
+  }
+}
+
+.home-decision-media .cms-media,
+.home-decision-media .empty-media {
+  background: transparent;
+  block-size: auto;
+  box-shadow: none;
+  inline-size: 100%;
+  max-block-size: var(--split-media-height);
+  max-inline-size: 691px;
+}
+
+.home-decision-media .cms-media img {
+  max-block-size: inherit;
+  object-fit: contain;
+}
+
+.home-widget[data-heading-underline="true"] .cms-section-heading h2::after {
+  background: var(--color-primary);
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  content: "";
+  display: block;
+  inline-size: 56px;
+  margin-block-start: 18px;
+}
+
+.home-section[data-alignment="center"] .home-widget[data-heading-underline="true"] h2::after {
+  margin-inline: auto;
+}
+
+.home-section[data-alignment="end"] .home-widget[data-heading-underline="true"] h2::after {
+  margin-inline-start: auto;
+}
+
+.home-widget[data-swap-sides] .cms-section-heading__description {
+  line-height: 1.65;
+  max-inline-size: 520px;
+}

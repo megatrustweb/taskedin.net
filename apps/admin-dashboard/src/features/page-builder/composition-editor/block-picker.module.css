@@ -1,0 +1,242 @@
+.launcher {
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line));
+  border-radius: 10px;
+  color: var(--primary);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 12px;
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  padding: 10px 12px;
+  text-align: start;
+}
+
+.launcher > span {
+  display: grid;
+  gap: 3px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.launcher strong {
+  font-size: 14px;
+}
+
+.launcher small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.launcher > svg {
+  flex-shrink: 0;
+}
+
+.launcher > svg:last-child {
+  background: var(--primary-fill);
+  border-radius: 8px;
+  box-sizing: content-box;
+  color: var(--admin-color-on-primary);
+  margin-inline-start: auto;
+  padding: 6px;
+}
+
+.launcher:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.launcher:is(:hover, :focus-visible):enabled {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  border-color: var(--primary);
+}
+
+.dialog.dialog {
+  --gutter: clamp(14px, 2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: min(880px, calc(100dvh - 40px));
+  max-width: 1140px;
+  min-width: 0;
+  overscroll-behavior: contain;
+  padding: 0;
+}
+
+.dialog > header {
+  padding: var(--gutter) var(--gutter) 16px;
+}
+
+.dialog > header svg:first-child:not(:only-child) {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-block-start: 2px;
+}
+
+.dialog > header h2 {
+  font-size: 20px;
+}
+
+.dialog > header p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dialog :global(.admin-filter-bar) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0 var(--gutter);
+}
+
+.dialog :global(.admin-filter-bar__form) > :global(.admin-filter-search) {
+  flex: 1 1 230px;
+  max-inline-size: none;
+}
+
+.dialog :global(.admin-filter-bar__form) > :global(.filter-select-field) {
+  flex: 1 1 140px;
+  min-inline-size: 0;
+}
+
+.summary,
+.summary label {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 4px 8px;
+}
+
+.summary {
+  justify-content: space-between;
+  padding: 8px var(--gutter);
+}
+
+.summary label {
+  min-height: 30px;
+}
+
+.summary label:has(:enabled) {
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.grid {
+  align-content: start;
+  background: var(--admin-color-surface-soft);
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  flex: 1 1 auto;
+  gap: 16px;
+  grid-auto-rows: max-content;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  min-block-size: 160px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--gutter);
+  scroll-padding-block: var(--gutter);
+  scrollbar-gutter: stable;
+}
+
+.grid :global(.block-picker-empty) {
+  color: var(--muted);
+  grid-column: 1 / -1;
+  padding-block: var(--gutter);
+  text-align: center;
+}
+
+.dialog > footer {
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+  justify-content: space-between;
+  padding: 12px var(--gutter);
+}
+
+.clear {
+  background: none;
+  border: 0;
+  color: var(--primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  min-block-size: 36px;
+  padding: 0;
+}
+
+.clear:hover {
+  text-decoration: underline;
+}
+
+.error {
+  color: var(--danger);
+  flex-basis: 100%;
+}
+
+.dialog :global(.block-picker-dialog__layout) {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-inline-size: 100%;
+}
+
+.dialog :global(.block-picker-dialog__layout) > :global(.field) {
+  flex: 1 1 220px;
+  min-inline-size: 0;
+}
+
+@media (max-width: 680px) {
+  .dialog.dialog {
+    height: 96dvh;
+  }
+
+  .dialog :global(.admin-filter-bar__form) {
+    gap: 10px 8px;
+  }
+
+  .dialog :global(.admin-filter-bar__form) > :global(.admin-filter-search) {
+    flex-basis: 100%;
+  }
+
+  .dialog :global(.admin-filter-bar__form) > :global(.filter-select-field) {
+    flex-basis: 100px;
+  }
+
+  .dialog > header {
+    padding-block: 12px;
+  }
+
+  .dialog > header p {
+    font-size: 13px;
+  }
+
+  .dialog > footer {
+    gap: 4px 10px;
+    padding-block: 8px;
+  }
+}
+
+@media (max-height: 560px) {
+  .grid {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dialog > footer {
+    bottom: 0;
+    position: sticky;
+    z-index: 4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launcher {
+    transition:
+      background 150ms,
+      border-color 150ms;
+  }
+}

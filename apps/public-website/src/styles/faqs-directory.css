@@ -1,0 +1,337 @@
+.section-shell.faqs-section--faq_accordion--faqsDirectory {
+  background: var(--color-surface-default);
+}
+.faqs-directory-section__heading {
+  margin-block-end: var(--faqs-gap);
+}
+.faqs-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px var(--faqs-gap);
+}
+.faqs-directory[data-faq-enhanced="false"]
+  :is(.faqs-directory__toolbar, .faqs-directory-item__indicator) {
+  display: none;
+}
+.faqs-directory[data-faq-enhanced="false"] .faqs-directory-item__question {
+  cursor: default;
+  opacity: 1;
+}
+.faqs-directory__toolbar {
+  display: contents;
+}
+.faqs-directory__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--faqs-ink);
+  background: var(--color-surface-elevated);
+  padding-inline: 18px 8px;
+  border-radius: 17px;
+  border: 1px solid var(--faqs-border);
+  min-block-size: 60px;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--color-primary) 5%, transparent);
+}
+.faqs-directory__search:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 26%, transparent);
+}
+.faqs-directory__search input {
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  outline: none;
+  min-inline-size: 0;
+  flex: 1;
+  font: inherit;
+  font-size: 1rem;
+  min-block-size: 50px;
+  padding: 0;
+}
+.faqs-directory__search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.faqs-directory__search input::-webkit-search-cancel-button {
+  display: none;
+}
+.faqs-directory__search button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  color: var(--faqs-ink);
+  background: var(--faqs-purple-soft);
+  border-radius: 13px;
+  inline-size: 44px;
+  block-size: 44px;
+}
+.faqs-directory__categories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faqs-border) transparent;
+  padding: 6px;
+  overscroll-behavior-inline: contain;
+}
+.faqs-directory__categories button,
+.faqs-directory-empty button {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--faqs-border);
+  flex: none;
+  cursor: pointer;
+  padding: 9px 14px;
+  font-size: 0.91rem;
+  min-block-size: 46px;
+  text-align: start;
+  max-inline-size: 100%;
+}
+.faqs-directory__categories button > span {
+  display: grid;
+  place-items: center;
+  background: var(--faqs-purple-soft);
+  color: var(--faqs-ink);
+  min-inline-size: 26px;
+  min-block-size: 26px;
+  padding: 2px 6px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  border-radius: var(--radius-pill);
+}
+.faqs-directory__categories button[aria-pressed="true"],
+.faqs-directory-empty button {
+  color: var(--color-on-brand);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: 700;
+}
+.faqs-directory__categories button[aria-pressed="true"] > span {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.faqs-directory__count {
+  text-transform: capitalize;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+.faqs-directory__count strong {
+  color: var(--faqs-ink);
+  background: var(--faqs-purple-soft);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+.faqs-directory__count::after {
+  content: "";
+  background: var(--faqs-border);
+  height: 1px;
+  margin-inline-start: 8px;
+  flex: 1;
+}
+.faqs-directory__list {
+  display: grid;
+  gap: 13px;
+}
+.faqs-directory-item {
+  --faq-gutter: clamp(18px, 2vw, 28px);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--faqs-border);
+  border-radius: 19px;
+}
+.faqs-directory-item:has([aria-expanded="true"]) {
+  border-color: color-mix(in srgb, var(--color-primary) 38%, var(--faqs-border));
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+.faqs-directory-item h3 {
+  font-size: clamp(1rem, 1.17vw, 1.125rem);
+  line-height: 1.5;
+}
+.faqs-directory-item__question {
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  border: 0;
+  border-radius: inherit;
+  font: inherit;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  gap: 12px;
+  padding: 19px var(--faq-gutter);
+  text-align: start;
+}
+.faqs-directory-item__question-copy {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  text-wrap: pretty;
+}
+.faqs-directory-item__category {
+  color: var(--faqs-ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.faqs-directory-item__category::before {
+  content: "";
+  background: var(--color-secondary);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.faqs-directory-item__indicator {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  block-size: 36px;
+  flex: 0 0 36px;
+  background: var(--faqs-purple-soft);
+  color: var(--faqs-ink);
+}
+.faqs-directory-item__question[aria-expanded="true"] .faqs-directory-item__indicator {
+  background: var(--color-primary);
+  color: var(--color-on-brand);
+}
+.faqs-directory-item__answer {
+  color: var(--color-text-muted);
+  line-height: 1.75;
+  padding-inline: var(--faq-gutter) calc(var(--faq-gutter) + 52px);
+  padding-block: 0 22px;
+  overflow-wrap: anywhere;
+}
+.faqs-directory-item__rich-text > :first-child {
+  margin-block-start: 0;
+}
+.faqs-directory-item__rich-text > :last-child {
+  margin-block-end: 0;
+}
+.faqs-directory-item__rich-text a {
+  color: var(--faqs-ink);
+  text-decoration: underline;
+}
+.faqs-directory-item__related {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  margin: 12px 0 0;
+}
+.faqs-directory-item__related-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--faqs-ink);
+}
+[dir="rtl"] .faqs-directional-icon {
+  transform: scaleX(-1);
+}
+.faqs-directory-empty {
+  border: 1px dashed var(--faqs-border);
+  background: var(--color-surface-elevated);
+  padding: clamp(22px, 4vw, 54px);
+  border-radius: 20px;
+  text-align: center;
+}
+.faqs-directory-empty > svg {
+  color: var(--faqs-ink);
+  margin-block-end: 14px;
+}
+.faqs-directory-empty p {
+  color: var(--color-text-muted);
+}
+.faqs-directory-empty button {
+  margin-inline: auto;
+}
+@media (min-width: 840px) {
+  .faqs-directory[data-faq-enhanced="true"]:has(.faqs-directory__categories) {
+    grid-template-columns: minmax(250px, 25%) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .faqs-directory__categories {
+    position: sticky;
+    inset-block-start: 120px;
+    max-block-size: calc(100dvh - 134px);
+    overflow: auto;
+    grid-column: 1;
+    grid-row: 1/4;
+    display: grid;
+    gap: 4px;
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--faqs-border);
+    border-radius: 21px;
+    margin: 0;
+    padding: 10px;
+  }
+  .faqs-directory__categories button {
+    border-color: transparent;
+    border-radius: 13px;
+    font-size: clamp(0.9rem, 1.13vw, 1rem);
+  }
+}
+@media (max-width: 599px) {
+  .faqs-directory-item__answer {
+    padding-inline: var(--faq-gutter);
+    font-size: 0.95rem;
+  }
+  .faqs-directory-item__indicator {
+    block-size: 30px;
+    flex-basis: 30px;
+  }
+  .faqs-directory__search {
+    padding-inline: 12px 5px;
+    gap: 8px;
+  }
+  .faqs-directory__categories button {
+    font-size: 0.85rem;
+    padding: 8px 12px;
+  }
+}
+@media (hover: hover) {
+  .faqs-directory__categories button[aria-pressed="false"]:hover {
+    background: var(--faqs-purple-soft);
+  }
+  .faqs-directory-item__question:hover,
+  .faqs-directory-item__related-link:hover {
+    color: var(--faqs-ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) .faqs-directory-item__answer:not([hidden]) {
+    animation: faq-answer-in var(--motion-duration) ease-out;
+  }
+  .faqs-directory :is(button, .faqs-directory-item__indicator) {
+    transition:
+      color var(--motion-duration) ease,
+      background-color var(--motion-duration) ease;
+  }
+}
+@keyframes faq-answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

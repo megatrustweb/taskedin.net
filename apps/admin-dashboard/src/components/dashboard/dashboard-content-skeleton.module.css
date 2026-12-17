@@ -1,0 +1,275 @@
+.root {
+  display: grid;
+  gap: 20px;
+  min-inline-size: 0;
+}
+
+.welcome,
+.kpi,
+.widget {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--admin-shadow-sm);
+  min-inline-size: 0;
+}
+
+.welcome {
+  align-items: center;
+  background:
+    radial-gradient(
+      circle at 94% 10%,
+      color-mix(in srgb, var(--admin-secondary) 12%, transparent),
+      transparent 29%
+    ),
+    linear-gradient(
+      112deg,
+      color-mix(in srgb, var(--admin-primary) 6%, var(--admin-color-surface-raised)),
+      var(--surface) 56%
+    );
+  border-color: color-mix(in srgb, var(--admin-primary) 18%, var(--line));
+  border-radius: 16px;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  min-block-size: 146px;
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.welcomeCopy,
+.welcomeStatus,
+.kpi > div,
+.widgetHeading > div,
+.listItem > div,
+.healthCard > div,
+.quickCard > div {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.welcomeCopy {
+  inline-size: min(68%, 660px);
+}
+
+.welcomeStatus {
+  inline-size: 168px;
+  justify-items: end;
+}
+
+:global([dir="rtl"]) .welcome {
+  background:
+    radial-gradient(
+      circle at 6% 10%,
+      color-mix(in srgb, var(--admin-secondary) 12%, transparent),
+      transparent 29%
+    ),
+    linear-gradient(248deg, color-mix(in srgb, var(--admin-primary) 6%, white), var(--surface) 56%);
+}
+
+.versionPills {
+  display: flex;
+  gap: 5px;
+}
+
+.kpiGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kpi {
+  align-items: start;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  min-block-size: 128px;
+  padding: 17px;
+}
+
+.primaryGrid,
+.evenGrid,
+.lowerGrid {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.primaryGrid {
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.8fr);
+}
+
+.evenGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lowerGrid {
+  grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr);
+}
+
+.widget {
+  border-radius: 14px;
+  display: grid;
+  gap: 18px;
+  min-block-size: 260px;
+  padding: 20px;
+}
+
+.widgetHeading {
+  align-items: start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.widgetHeading > div {
+  inline-size: min(72%, 360px);
+}
+
+.chart {
+  align-items: end;
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: clamp(7px, 2vw, 16px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-block-size: 230px;
+  padding-block: 24px 8px;
+}
+
+.chartBar {
+  block-size: var(--bar-height, 60%);
+  inline-size: 100%;
+}
+
+.chartBar:nth-child(1) {
+  block-size: 56%;
+}
+.chartBar:nth-child(2) {
+  block-size: 76%;
+}
+.chartBar:nth-child(3) {
+  block-size: 44%;
+}
+.chartBar:nth-child(4) {
+  block-size: 88%;
+}
+.chartBar:nth-child(5) {
+  block-size: 62%;
+}
+.chartBar:nth-child(6) {
+  block-size: 82%;
+}
+.chartBar:nth-child(7) {
+  block-size: 52%;
+}
+.chartBar:nth-child(8) {
+  block-size: 70%;
+}
+
+.list,
+.statusRows {
+  display: grid;
+}
+
+.listItem,
+.quickCard {
+  align-items: center;
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  min-block-size: 58px;
+  padding-block: 9px;
+}
+
+.listItem:last-child {
+  border-block-end: 0;
+}
+
+.statusRow {
+  align-items: center;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(90px, 0.6fr) minmax(130px, 1.4fr);
+  min-block-size: 50px;
+}
+
+.healthGrid,
+.quickGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.healthCard,
+.quickCard {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.healthCard {
+  align-items: center;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 82px minmax(0, 1fr);
+  min-block-size: 126px;
+  padding: 14px;
+}
+
+.quickCard {
+  border-block-end: 1px solid var(--line);
+  min-block-size: 100px;
+  padding: 12px;
+}
+
+@media (max-width: 1199px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .primaryGrid,
+  .evenGrid,
+  .lowerGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 839px) {
+  .welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .welcomeCopy,
+  .welcomeStatus {
+    inline-size: 100%;
+  }
+
+  .welcomeStatus {
+    justify-items: start;
+  }
+}
+
+@media (max-width: 599px) {
+  .root {
+    gap: 16px;
+  }
+
+  .kpiGrid {
+    gap: 8px;
+  }
+
+  .welcome,
+  .widget {
+    padding: 16px;
+  }
+
+  .healthGrid,
+  .quickGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart {
+    min-block-size: 180px;
+  }
+}

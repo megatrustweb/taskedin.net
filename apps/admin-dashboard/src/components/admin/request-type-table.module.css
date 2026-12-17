@@ -1,0 +1,48 @@
+.table :global(.admin-data-table) {
+  min-inline-size: 660px;
+}
+
+.table :global(.admin-data-table) th[data-column="ordering"] {
+  inline-size: 100px;
+}
+
+.table :global(.admin-data-table) :is(th, td)[data-column="actions"] {
+  inline-size: 114px;
+  border-inline-start: 1px solid var(--line);
+}
+
+.table :global(.admin-data-table) th[data-column="actions"] {
+  background: var(--surface);
+}
+
+.table :global(.admin-data-table-wrap) {
+  scroll-padding-inline-end: 114px;
+}
+
+@media (width < 600px) {
+  .table :global(.admin-data-table) th[data-column="name"] {
+    inline-size: clamp(166px, calc(100vw - 126px), 300px);
+  }
+  .table :global(.admin-data-table-wrap) {
+    scroll-padding-inline-end: 92px;
+  }
+}
+
+.table td[data-column="key"] {
+  overflow-wrap: anywhere;
+}
+
+.table button {
+  scroll-margin-block: 88px 12px;
+}
+
+.table button[aria-disabled="true"] {
+  cursor: help;
+}
+
+@media (width < 600px) {
+  .table :global(.admin-data-table) :is(th, td)[data-column="actions"] {
+    padding-inline: 6px;
+    inline-size: 92px;
+  }
+}

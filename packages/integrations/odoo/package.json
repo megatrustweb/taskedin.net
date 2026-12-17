@@ -1,0 +1,19 @@
+{
+  "name": "@taskedin/odoo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Odoo CRM lead mapping, injected REST transport and local simulation.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "tsc --watch --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@taskedin/shared-types-validation": "workspace:*"
+  }
+}

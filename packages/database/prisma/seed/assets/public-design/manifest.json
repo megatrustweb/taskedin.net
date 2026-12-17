@@ -1,0 +1,1251 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "file": "files/f03f5e9b8803218abcb1357f685d6f91e345692faa95cabdb2458475495ebfd8.png",
+      "format": "png",
+      "byteSize": 58698,
+      "width": 860,
+      "height": 520,
+      "checksumSha256": "f03f5e9b8803218abcb1357f685d6f91e345692faa95cabdb2458475495ebfd8",
+      "sourceImageHash": null,
+      "category": "user-provided-product-artwork",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-solution-slide-marketing",
+      "approvalNote": "User-provided Taskedin marketing-analytics banner composition supplied for the Solutions tabs implementation on 2026-09-28.",
+      "altText": {
+        "en": "Taskedin marketing analytics workspace with reach, conversion, and campaign trend cards.",
+        "ar": "مساحة تحليلات التسويق في Taskedin مع بطاقات الوصول والتحويل واتجاه الحملة."
+      },
+      "nodeId": "250:161"
+    },
+    {
+      "file": "files/8c5666586a59a91a91231058e4b7382fb71e7ddfe1e2fed13fd8ffd43bd1447a.png",
+      "format": "png",
+      "byteSize": 82672,
+      "width": 860,
+      "height": 520,
+      "checksumSha256": "8c5666586a59a91a91231058e4b7382fb71e7ddfe1e2fed13fd8ffd43bd1447a",
+      "sourceImageHash": null,
+      "category": "user-provided-product-artwork",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-solution-slide-sales",
+      "approvalNote": "User-provided Taskedin sales-pipeline banner composition supplied for the Solutions tabs implementation on 2026-09-28.",
+      "altText": {
+        "en": "Taskedin inbound leads workspace with pipeline status and AI sales-assistant cards.",
+        "ar": "مساحة العملاء المحتملين في Taskedin مع حالات المسار وبطاقات مساعد المبيعات الذكي."
+      },
+      "nodeId": "250:161"
+    },
+    {
+      "file": "files/403358a0b87df945ad62f2561c76741f95996457f4cb11e0c68f87496f495775.png",
+      "format": "png",
+      "byteSize": 63904,
+      "width": 860,
+      "height": 520,
+      "checksumSha256": "403358a0b87df945ad62f2561c76741f95996457f4cb11e0c68f87496f495775",
+      "sourceImageHash": null,
+      "category": "user-provided-product-artwork",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-solution-slide-product",
+      "approvalNote": "User-provided Taskedin product-delivery banner composition supplied for the Solutions tabs implementation on 2026-09-28.",
+      "altText": {
+        "en": "Taskedin mobile sprint workspace with backlog, review, delivery risk, and progress cards.",
+        "ar": "مساحة دورة منتج في Taskedin مع بطاقات المتراكم والمراجعة ومخاطر التسليم والتقدم."
+      },
+      "nodeId": "250:161"
+    },
+    {
+      "file": "files/796cd07affba109d050533ee71463ab733ae3da55e55f88aa8231e20f1470bc0.png",
+      "format": "png",
+      "byteSize": 58325,
+      "width": 860,
+      "height": 520,
+      "checksumSha256": "796cd07affba109d050533ee71463ab733ae3da55e55f88aa8231e20f1470bc0",
+      "sourceImageHash": null,
+      "category": "user-provided-product-artwork",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-solution-slide-operations",
+      "approvalNote": "User-provided Taskedin operations banner composition supplied for the Solutions tabs implementation on 2026-09-28.",
+      "altText": {
+        "en": "Taskedin projects workspace with team workspaces, project status, and AI risk insights.",
+        "ar": "مساحة مشروعات Taskedin مع مساحات الفرق وحالات المشاريع ورؤى المخاطر الذكية."
+      },
+      "nodeId": "250:161"
+    },
+    {
+      "file": "files/9c1d41f451e00bdb12a5b94ded23ebf189c73ebc1d2387c4f69674fa3f7bcacf.svg",
+      "format": "svg",
+      "byteSize": 15946,
+      "width": 1440,
+      "height": 922,
+      "checksumSha256": "9c1d41f451e00bdb12a5b94ded23ebf189c73ebc1d2387c4f69674fa3f7bcacf",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-hero-background",
+      "approvalNote": "Natural-bounds derivative of the read-only SVG_STRING export: the root height/viewBox is restored from the ancestor-clipped 885 px export to the named node's authoritative 922 px height, and clipped child 295:276 is completed from its exact read-only VectorNode path/transform/stroke metadata.",
+      "nodeId": "295:264"
+    },
+    {
+      "file": "files/8dcc7d48bfac35131d0ba1b34d7297028446a7da328d1fd313d5d62460322787.png",
+      "format": "png",
+      "byteSize": 40864,
+      "width": 945,
+      "height": 391,
+      "checksumSha256": "8dcc7d48bfac35131d0ba1b34d7297028446a7da328d1fd313d5d62460322787",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-hero-browser",
+      "runtimeAliases": ["about-product-dashboard"],
+      "approvalNote": "Transparent Browser source selected for the approved Hero composition as a local-development placeholder; product/content approval is required before staging or production.",
+      "altText": {
+        "en": "Taskedin desktop dashboard preview — local development placeholder.",
+        "ar": "معاينة لوحة Taskedin على سطح المكتب — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/24fa4d9beef4ef68896e20d9087e7a5bc16db6ffeb3ee529136bbbeadbc87252.webp",
+          "format": "webp",
+          "byteSize": 6782,
+          "width": 480,
+          "height": 199,
+          "checksumSha256": "24fa4d9beef4ef68896e20d9087e7a5bc16db6ffeb3ee529136bbbeadbc87252"
+        },
+        {
+          "file": "files/446c18fc9f4fb3a1f7bba5b41558ac71da896ca3a9ca9f99f9268689a7746a0a.webp",
+          "format": "webp",
+          "byteSize": 17514,
+          "width": 720,
+          "height": 298,
+          "checksumSha256": "446c18fc9f4fb3a1f7bba5b41558ac71da896ca3a9ca9f99f9268689a7746a0a"
+        },
+        {
+          "file": "files/0c54a6f9c7056af9841c741674986773fb35a81e8d7d50f0493517462117afa9.webp",
+          "format": "webp",
+          "byteSize": 27672,
+          "width": 945,
+          "height": 391,
+          "checksumSha256": "0c54a6f9c7056af9841c741674986773fb35a81e8d7d50f0493517462117afa9"
+        }
+      ],
+      "nodeId": "166:7422"
+    },
+    {
+      "file": "files/2fc56b19103b50a2ee89b2839187a6fdb6f68151d4429e96fa608c9c852c802b.png",
+      "format": "png",
+      "byteSize": 107638,
+      "width": 440,
+      "height": 391,
+      "checksumSha256": "2fc56b19103b50a2ee89b2839187a6fdb6f68151d4429e96fa608c9c852c802b",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-hero-mobile",
+      "approvalNote": "Transparent Mobile source selected for the approved Hero composition as a local-development placeholder; product/content approval is required before staging or production.",
+      "altText": {
+        "en": "Taskedin mobile dashboard preview — local development placeholder.",
+        "ar": "معاينة لوحة Taskedin على الجوال — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/11a6e4bfae00b6d264ca4ddf3644fca5659c39f6f0e758fa04c42f8049d02237.webp",
+          "format": "webp",
+          "byteSize": 7512,
+          "width": 192,
+          "height": 171,
+          "checksumSha256": "11a6e4bfae00b6d264ca4ddf3644fca5659c39f6f0e758fa04c42f8049d02237"
+        },
+        {
+          "file": "files/4177ca7b42c57186f1ed697fd92eef1f9d4449cac4cbf1f7c6f7ed312ad10b9c.webp",
+          "format": "webp",
+          "byteSize": 39758,
+          "width": 384,
+          "height": 341,
+          "checksumSha256": "4177ca7b42c57186f1ed697fd92eef1f9d4449cac4cbf1f7c6f7ed312ad10b9c"
+        },
+        {
+          "file": "files/0468bf0a5bde829582b89afec6e94f8150b116104cf77960596cf3efa0df9c0b.webp",
+          "format": "webp",
+          "byteSize": 51728,
+          "width": 440,
+          "height": 391,
+          "checksumSha256": "0468bf0a5bde829582b89afec6e94f8150b116104cf77960596cf3efa0df9c0b"
+        }
+      ],
+      "nodeId": "166:7448"
+    },
+    {
+      "file": "files/cef28d5caeabc80949723a10bc143973d07ba6e485cbb6a412665c5e3ac686bc.svg",
+      "format": "svg",
+      "byteSize": 667,
+      "width": 880,
+      "height": 880,
+      "checksumSha256": "cef28d5caeabc80949723a10bc143973d07ba6e485cbb6a412665c5e3ac686bc",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-hero-orb-left",
+      "approvalNote": "Exact isolated Figma SVG export including the approved blur extent.",
+      "nodeId": "134:7093"
+    },
+    {
+      "file": "files/f2af221546037da6868418e43aebcb20c6319ed41276b16a1167c38d379251cf.svg",
+      "format": "svg",
+      "byteSize": 667,
+      "width": 740,
+      "height": 740,
+      "checksumSha256": "f2af221546037da6868418e43aebcb20c6319ed41276b16a1167c38d379251cf",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-hero-orb-right",
+      "approvalNote": "Exact isolated Figma SVG export including the approved blur extent.",
+      "nodeId": "134:7094"
+    },
+    {
+      "file": "files/b530af2d17b63c500a2c846fe8d828313d3385cb39684de40e930ec30d54aa82.svg",
+      "format": "svg",
+      "byteSize": 78786,
+      "width": 1440,
+      "height": 317,
+      "checksumSha256": "b530af2d17b63c500a2c846fe8d828313d3385cb39684de40e930ec30d54aa82",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-company-profile-background",
+      "approvalNote": "Exact dot-grid-bg group and defs isolated from the authoritative Figma SVG using Figma-confirmed 1440×317 bounds.",
+      "nodeId": "320:266"
+    },
+    {
+      "file": "files/1e22276c31d793d72bbea1f431c1c55e54306dd6597c4f35e968be17d3f5fc69.png",
+      "format": "png",
+      "byteSize": 1850,
+      "width": 47,
+      "height": 44,
+      "checksumSha256": "1e22276c31d793d72bbea1f431c1c55e54306dd6597c4f35e968be17d3f5fc69",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "brand-primary-logo",
+      "approvalNote": "Selected only as a local-development placeholder; product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Taskedin logo — local development placeholder.",
+        "ar": "شعار Taskedin — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "302:559"
+    },
+    {
+      "file": "files/479155e4c75c0d329a617561f2f86bcc5305a038166b8102f9d2c551f42cd88f.png",
+      "format": "png",
+      "byteSize": 29180,
+      "width": 483,
+      "height": 132,
+      "checksumSha256": "479155e4c75c0d329a617561f2f86bcc5305a038166b8102f9d2c551f42cd88f",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "brand-header-logo",
+      "approvalNote": "User-approved for the local public header; product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Taskedin",
+        "ar": "Taskedin"
+      },
+      "variants": [
+        {
+          "file": "files/b9f25f024c7531c2c845c2a31ace4eb9d5d4a759459fea947c7d7fcf220428ef.webp",
+          "format": "webp",
+          "byteSize": 5810,
+          "width": 160,
+          "height": 44,
+          "checksumSha256": "b9f25f024c7531c2c845c2a31ace4eb9d5d4a759459fea947c7d7fcf220428ef"
+        },
+        {
+          "file": "files/9a661a34f750a392afcc59af9aa849ea8f350fda2be5404505053f540ce1aa04.webp",
+          "format": "webp",
+          "byteSize": 14214,
+          "width": 320,
+          "height": 87,
+          "checksumSha256": "9a661a34f750a392afcc59af9aa849ea8f350fda2be5404505053f540ce1aa04"
+        },
+        {
+          "file": "files/6d8cff2c652960e0e4881c26e517fe21b2b50c2f0163f6de207c15bb888e73b5.webp",
+          "format": "webp",
+          "byteSize": 16238,
+          "width": 483,
+          "height": 132,
+          "checksumSha256": "6d8cff2c652960e0e4881c26e517fe21b2b50c2f0163f6de207c15bb888e73b5"
+        }
+      ],
+      "nodeId": "116:3"
+    },
+    {
+      "file": "files/713f42e8acf94ac83ea48172ccf0b6d656432e445d462c0e36180e2f08fcbfe0.png",
+      "format": "png",
+      "byteSize": 6336,
+      "width": 100,
+      "height": 96,
+      "checksumSha256": "713f42e8acf94ac83ea48172ccf0b6d656432e445d462c0e36180e2f08fcbfe0",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "brand-favicon",
+      "approvalNote": "User-approved for the public browser favicon and local Home section eyebrow.",
+      "nodeId": "302:559"
+    },
+    {
+      "file": "files/ad59f6fde7180766e0e55397fd1ab3c3d0ba2495ac93b7065ec254a19d98c0d0.png",
+      "format": "png",
+      "byteSize": 104070,
+      "width": 185,
+      "height": 372,
+      "checksumSha256": "ad59f6fde7180766e0e55397fd1ab3c3d0ba2495ac93b7065ec254a19d98c0d0",
+      "sourceImageHash": null,
+      "category": "user-provided-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-mobile-showcase",
+      "approvalNote": "User-provided transparent Taskedin mobile artwork approved for the Home mobile showcase on 2026-09-28.",
+      "altText": {
+        "en": "Taskedin mobile app preview — local development placeholder.",
+        "ar": "معاينة تطبيق Taskedin للجوال — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "328:4213"
+    },
+    {
+      "file": "files/5b8215bb6bbbc795588b5f246e51b19b0cf16831a02256bbf07d01531d681c36.png",
+      "format": "png",
+      "byteSize": 221974,
+      "width": 1200,
+      "height": 543,
+      "checksumSha256": "5b8215bb6bbbc795588b5f246e51b19b0cf16831a02256bbf07d01531d681c36",
+      "sourceImageHash": null,
+      "category": "user-provided-product-artwork",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-store-download-devices",
+      "approvalNote": "User-provided transparent Taskedin multi-device artwork approved for the Home store-download block on 2026-09-28.",
+      "altText": {
+        "en": "Taskedin workspace shown across desktop, laptop, tablet, and mobile devices.",
+        "ar": "مساحة عمل Taskedin معروضة على سطح المكتب والحاسوب والجهاز اللوحي والجوال."
+      },
+      "nodeId": "116:971"
+    },
+    {
+      "file": "files/2303b043126562fbe24fa687262795dda7185110ca992ee121dd78944a8072a7.png",
+      "format": "png",
+      "byteSize": 1462092,
+      "width": 1344,
+      "height": 768,
+      "checksumSha256": "2303b043126562fbe24fa687262795dda7185110ca992ee121dd78944a8072a7",
+      "sourceImageHash": "427d453f773426b1f3ed1b67b6f0e9855a97ee47",
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-blog-cover-2",
+      "approvalNote": "Selected only as a local-development placeholder; exact bytes and CMS field are resolved, but product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Second Home blog cover — local development placeholder.",
+        "ar": "غلاف المقال الثاني في الرئيسية — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "527:465"
+    },
+    {
+      "file": "files/43c1977778ce8c4a331779ef0e2f5689c35ed614cc909a8fd4d6b90fe49799b1.png",
+      "format": "png",
+      "byteSize": 1516287,
+      "width": 1344,
+      "height": 768,
+      "checksumSha256": "43c1977778ce8c4a331779ef0e2f5689c35ed614cc909a8fd4d6b90fe49799b1",
+      "sourceImageHash": "42aff1986e3c75d0f06322328df3ef55000eec08",
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-blog-cover-1",
+      "approvalNote": "Selected only as a local-development placeholder; exact bytes and CMS field are resolved, but product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "First Home blog cover — local development placeholder.",
+        "ar": "غلاف المقال الأول في الرئيسية — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "527:451"
+    },
+    {
+      "file": "files/f61d6c6af984b738243b1195d3256ab60a658f4337bfd6bf1242b716bdeba51b.png",
+      "format": "png",
+      "byteSize": 1100330,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "f61d6c6af984b738243b1195d3256ab60a658f4337bfd6bf1242b716bdeba51b",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-3",
+      "approvalNote": "Original brand-neutral Task Management illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Task board with calendar and completion status — local development placeholder.",
+        "ar": "لوحة مهام مع تقويم وحالة إنجاز — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/40bcc0b09808ddb5f1489ed3986fa60f163fb8765f838b12f314ebb4effa216d.webp",
+          "format": "webp",
+          "byteSize": 25228,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "40bcc0b09808ddb5f1489ed3986fa60f163fb8765f838b12f314ebb4effa216d"
+        },
+        {
+          "file": "files/b616abeeda718a1d5537bb0d1c19a1cfbdd6925c0dada46dfb769146657bb5c4.webp",
+          "format": "webp",
+          "byteSize": 60220,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "b616abeeda718a1d5537bb0d1c19a1cfbdd6925c0dada46dfb769146657bb5c4"
+        },
+        {
+          "file": "files/8509f31732ae4dab24617d998b51bcb661efdc8c6c1c0eb80e4a1c3ad2fb8634.webp",
+          "format": "webp",
+          "byteSize": 104426,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "8509f31732ae4dab24617d998b51bcb661efdc8c6c1c0eb80e4a1c3ad2fb8634"
+        }
+      ]
+    },
+    {
+      "file": "files/e973e1b83b8f4a9a0318cb28db5a7545f8cf3d930f829da4f259d429cf656bc0.png",
+      "format": "png",
+      "byteSize": 706249,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "e973e1b83b8f4a9a0318cb28db5a7545f8cf3d930f829da4f259d429cf656bc0",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-2",
+      "approvalNote": "Original brand-neutral Workflow Automation illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Connected workflow stages moving toward completion — local development placeholder.",
+        "ar": "مراحل سير عمل مترابطة تتجه نحو الإنجاز — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/8a42701a00b22c1bb50365a0b1516b22da285fac659af9461e665f9a7f5394f1.webp",
+          "format": "webp",
+          "byteSize": 29216,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "8a42701a00b22c1bb50365a0b1516b22da285fac659af9461e665f9a7f5394f1"
+        },
+        {
+          "file": "files/276b5a8ebfebe9216a78b4d9241f88c0b82dec466e1655c94c7330f99a392dfc.webp",
+          "format": "webp",
+          "byteSize": 73334,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "276b5a8ebfebe9216a78b4d9241f88c0b82dec466e1655c94c7330f99a392dfc"
+        },
+        {
+          "file": "files/a4709635b57ffe3731388a004b8bff269f2e8754c4af55bde6885728e1c17495.webp",
+          "format": "webp",
+          "byteSize": 134182,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "a4709635b57ffe3731388a004b8bff269f2e8754c4af55bde6885728e1c17495"
+        }
+      ]
+    },
+    {
+      "file": "files/17e248df1b6aebe29dee666ef7810a8d0a04d47cd58c112f8fa0880998868a90.png",
+      "format": "png",
+      "byteSize": 795855,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "17e248df1b6aebe29dee666ef7810a8d0a04d47cd58c112f8fa0880998868a90",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-4",
+      "approvalNote": "Original brand-neutral Meeting Decisions illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Meeting conversation converted into assigned actions — local development placeholder.",
+        "ar": "محادثة اجتماع تتحول إلى إجراءات مسندة — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/5858c5c087bed25de6c5d07a396745049b106a8f03c8a5ec819a0b94d8a872a1.webp",
+          "format": "webp",
+          "byteSize": 26130,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "5858c5c087bed25de6c5d07a396745049b106a8f03c8a5ec819a0b94d8a872a1"
+        },
+        {
+          "file": "files/33d176a95f20c7bfb37b04709479b7b5586236a2d92e82dbcd70798ea8532154.webp",
+          "format": "webp",
+          "byteSize": 64398,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "33d176a95f20c7bfb37b04709479b7b5586236a2d92e82dbcd70798ea8532154"
+        },
+        {
+          "file": "files/146677f17417183c5279a5e938bdd10d76edaa1463d5e6e3b477e743d634f80c.webp",
+          "format": "webp",
+          "byteSize": 115456,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "146677f17417183c5279a5e938bdd10d76edaa1463d5e6e3b477e743d634f80c"
+        }
+      ]
+    },
+    {
+      "file": "files/e4c261a3b90aa69358398e77882e1ea753f1da6fdc73f019e79da8b96edf4e3b.png",
+      "format": "png",
+      "byteSize": 916624,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "e4c261a3b90aa69358398e77882e1ea753f1da6fdc73f019e79da8b96edf4e3b",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-1",
+      "approvalNote": "Original brand-neutral AI Work Assistance illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "AI assistant organizing work on a task board — local development placeholder.",
+        "ar": "مساعد ذكي ينظم العمل على لوحة مهام — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/f7387f14d00561aa2177ca81cb19ce72dd97e19671995697d185cb9dfb49b37b.webp",
+          "format": "webp",
+          "byteSize": 27520,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "f7387f14d00561aa2177ca81cb19ce72dd97e19671995697d185cb9dfb49b37b"
+        },
+        {
+          "file": "files/1791d4a36ef011394f058c008af21f492574c026fda555da96b39381f124697e.webp",
+          "format": "webp",
+          "byteSize": 69746,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "1791d4a36ef011394f058c008af21f492574c026fda555da96b39381f124697e"
+        },
+        {
+          "file": "files/430287ea3eb370a60c6818a033337e971f39c6368fb08e5223e4335f00e4e3a7.webp",
+          "format": "webp",
+          "byteSize": 126442,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "430287ea3eb370a60c6818a033337e971f39c6368fb08e5223e4335f00e4e3a7"
+        }
+      ]
+    },
+    {
+      "file": "files/f4c3c50455c3ed84569e9d1d7f2e559db5a8c2a4fb5b21e33928d73e2cd4c197.png",
+      "format": "png",
+      "byteSize": 1079506,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "f4c3c50455c3ed84569e9d1d7f2e559db5a8c2a4fb5b21e33928d73e2cd4c197",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-5",
+      "approvalNote": "Original brand-neutral Smart Dashboards illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Smart dashboard with charts and insight cards — local development placeholder.",
+        "ar": "لوحة معلومات ذكية مع مخططات وبطاقات رؤى — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/89d6240eb0d4bb9ece7d480e3ab11ef51d29a8b3cd913a5de82cd2d877d3a6c4.webp",
+          "format": "webp",
+          "byteSize": 25554,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "89d6240eb0d4bb9ece7d480e3ab11ef51d29a8b3cd913a5de82cd2d877d3a6c4"
+        },
+        {
+          "file": "files/5b04b18325b0b9d554d18f10771ea9a20800fc8fcd5c2caf82070362e5de7f28.webp",
+          "format": "webp",
+          "byteSize": 60782,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "5b04b18325b0b9d554d18f10771ea9a20800fc8fcd5c2caf82070362e5de7f28"
+        },
+        {
+          "file": "files/5f295110d96b41420243d1d8e1350a4edb84298c8e1df80053a4e8f81b159028.webp",
+          "format": "webp",
+          "byteSize": 105428,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "5f295110d96b41420243d1d8e1350a4edb84298c8e1df80053a4e8f81b159028"
+        }
+      ]
+    },
+    {
+      "file": "files/9a55968e9c390566054dd6b08c8f4cd4fcba5eccb9d17167ce5bf7c97b9a2b22.png",
+      "format": "png",
+      "byteSize": 1080303,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "9a55968e9c390566054dd6b08c8f4cd4fcba5eccb9d17167ce5bf7c97b9a2b22",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-6",
+      "approvalNote": "Original brand-neutral Performance Reports illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Performance analytics dashboard on a desktop display — local development placeholder.",
+        "ar": "لوحة تحليلات الأداء على شاشة مكتبية — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/0c77b3a2bc970a7ffd8ee10e03ed0fdda369a73b785d841435ae769718f403d2.webp",
+          "format": "webp",
+          "byteSize": 22636,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "0c77b3a2bc970a7ffd8ee10e03ed0fdda369a73b785d841435ae769718f403d2"
+        },
+        {
+          "file": "files/c576ed8f55d7e0762f8bd3ae2390ed01b356ec8eb740130b2d1f99fa57c60e77.webp",
+          "format": "webp",
+          "byteSize": 56694,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "c576ed8f55d7e0762f8bd3ae2390ed01b356ec8eb740130b2d1f99fa57c60e77"
+        },
+        {
+          "file": "files/8a5e2a0f04bac739c0059e0005a8c29e3ec54dee3d0c260b71afb6f043da0f19.webp",
+          "format": "webp",
+          "byteSize": 98270,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "8a5e2a0f04bac739c0059e0005a8c29e3ec54dee3d0c260b71afb6f043da0f19"
+        }
+      ]
+    },
+    {
+      "file": "files/bfdd67f641e1fbb15452d76788380f95edb6676e887e8c547c0758ea97f9af41.png",
+      "format": "png",
+      "byteSize": 997957,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "bfdd67f641e1fbb15452d76788380f95edb6676e887e8c547c0758ea97f9af41",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-7",
+      "approvalNote": "Original brand-neutral Time Tracking illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Time tracking controls and task timeline on a mobile device — local development placeholder.",
+        "ar": "عناصر تتبع الوقت وخط زمني للمهام على جهاز جوال — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/f645b417f6438e58f1eeacd113035254aad30bac0fe550fe895a3c01538e5f95.webp",
+          "format": "webp",
+          "byteSize": 22676,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "f645b417f6438e58f1eeacd113035254aad30bac0fe550fe895a3c01538e5f95"
+        },
+        {
+          "file": "files/9db66544fe077d836308a8fc350c3ba2027af0e657a2da629f24626be1544def.webp",
+          "format": "webp",
+          "byteSize": 54042,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "9db66544fe077d836308a8fc350c3ba2027af0e657a2da629f24626be1544def"
+        },
+        {
+          "file": "files/88bdbade976eb2481044b7b24421365240986832426fa75c899c706dd089d343.webp",
+          "format": "webp",
+          "byteSize": 93258,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "88bdbade976eb2481044b7b24421365240986832426fa75c899c706dd089d343"
+        }
+      ]
+    },
+    {
+      "file": "files/1e243f46dd004ce1b17dddbaff67edff77eb973c665f821676d8c053118efe97.png",
+      "format": "png",
+      "byteSize": 1034076,
+      "width": 1254,
+      "height": 1254,
+      "checksumSha256": "1e243f46dd004ce1b17dddbaff67edff77eb973c665f821676d8c053118efe97",
+      "sourceImageHash": null,
+      "category": "generated-asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-showcase-card-8",
+      "approvalNote": "Original brand-neutral Approvals illustration generated for the approved local Home showcase; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Connected approval requests with verified decisions on a tablet — local development placeholder.",
+        "ar": "طلبات موافقة مترابطة مع قرارات موثقة على جهاز لوحي — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/5a0544c0b1350c82bc22c754762c624b6abaa3f198b5c40b13e96d2beaf210d1.webp",
+          "format": "webp",
+          "byteSize": 21578,
+          "width": 400,
+          "height": 400,
+          "checksumSha256": "5a0544c0b1350c82bc22c754762c624b6abaa3f198b5c40b13e96d2beaf210d1"
+        },
+        {
+          "file": "files/e4a6d907b1850780760cafa299ed283a92f0ee1b1a6280b08464d1637d6c8cd3.webp",
+          "format": "webp",
+          "byteSize": 50444,
+          "width": 800,
+          "height": 800,
+          "checksumSha256": "e4a6d907b1850780760cafa299ed283a92f0ee1b1a6280b08464d1637d6c8cd3"
+        },
+        {
+          "file": "files/926fe054db1141023c52172dfbb1f9e3f5a6f47717764f3ef9a785b9a62c3ae9.webp",
+          "format": "webp",
+          "byteSize": 87378,
+          "width": 1200,
+          "height": 1200,
+          "checksumSha256": "926fe054db1141023c52172dfbb1f9e3f5a6f47717764f3ef9a785b9a62c3ae9"
+        }
+      ]
+    },
+    {
+      "file": "files/f58c26068f9f95d335bbd7d6b31b7e060fbb3509554ba6ee637d91619d1a8139.png",
+      "format": "png",
+      "byteSize": 96347,
+      "width": 2363,
+      "height": 2363,
+      "checksumSha256": "f58c26068f9f95d335bbd7d6b31b7e060fbb3509554ba6ee637d91619d1a8139",
+      "sourceImageHash": "b597d3f7ca68d329c562888167250012939a7cdd",
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "brand-logo-mark",
+      "runtimeAliases": ["about-section-icon"],
+      "approvalNote": "Selected only as a local-development placeholder; exact bytes and CMS field are resolved, but product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Taskedin brand mark — local development placeholder.",
+        "ar": "علامة Taskedin التجارية — عنصر نائب للتطوير المحلي."
+      },
+      "variants": [
+        {
+          "file": "files/9cf1c29225ab58f1e641c76c257faab7343dd089522aa9d424a417eebb0d94d5.webp",
+          "format": "webp",
+          "byteSize": 2832,
+          "width": 64,
+          "height": 64,
+          "checksumSha256": "9cf1c29225ab58f1e641c76c257faab7343dd089522aa9d424a417eebb0d94d5"
+        },
+        {
+          "file": "files/7ffd29b66e01833508cd220977152f1a9e0e6c57e721184db0b7d5f82c9b2c25.webp",
+          "format": "webp",
+          "byteSize": 6762,
+          "width": 128,
+          "height": 128,
+          "checksumSha256": "7ffd29b66e01833508cd220977152f1a9e0e6c57e721184db0b7d5f82c9b2c25"
+        },
+        {
+          "file": "files/7e1a8afe38bad6db3c6d91bdb0a6e9dbea3e9af6e3b7345ece6ee117e276a718.webp",
+          "format": "webp",
+          "byteSize": 14818,
+          "width": 256,
+          "height": 256,
+          "checksumSha256": "7e1a8afe38bad6db3c6d91bdb0a6e9dbea3e9af6e3b7345ece6ee117e276a718"
+        }
+      ],
+      "nodeId": "302:559"
+    },
+    {
+      "file": "files/b42fe29e4ac7c758a943264ce54e0f5da4cc2d2d490648153e423af1a8375280.png",
+      "format": "png",
+      "byteSize": 1309672,
+      "width": 1344,
+      "height": 768,
+      "checksumSha256": "b42fe29e4ac7c758a943264ce54e0f5da4cc2d2d490648153e423af1a8375280",
+      "sourceImageHash": "d2ba2e0600595323e437464c031d90ce25f0d9d3",
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-blog-cover-3",
+      "approvalNote": "Selected only as a local-development placeholder; exact bytes and CMS field are resolved, but product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Third Home blog cover — local development placeholder.",
+        "ar": "غلاف المقال الثالث في الرئيسية — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "527:479"
+    },
+    {
+      "file": "files/7b4b3ea02090c94b41b5b7691d53b55d651971f0bbfdbe3403d7cb6b3ec4fd90.png",
+      "format": "png",
+      "byteSize": 3260,
+      "width": 159,
+      "height": 58,
+      "checksumSha256": "7b4b3ea02090c94b41b5b7691d53b55d651971f0bbfdbe3403d7cb6b3ec4fd90",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "app-store-badge-apple",
+      "approvalNote": "Selected only as a local-development placeholder; product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Apple App Store badge — local development placeholder.",
+        "ar": "شارة Apple App Store — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "328:4220"
+    },
+    {
+      "file": "files/a443d8ce2e386cac77b57236c96a7c3fa0c28e029771da3bc755e083ae87feec.png",
+      "format": "png",
+      "byteSize": 3510,
+      "width": 172,
+      "height": 58,
+      "checksumSha256": "a443d8ce2e386cac77b57236c96a7c3fa0c28e029771da3bc755e083ae87feec",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "app-store-badge-google",
+      "approvalNote": "Selected only as a local-development placeholder; product/content approval is still required before staging or production.",
+      "altText": {
+        "en": "Google Play badge — local development placeholder.",
+        "ar": "شارة Google Play — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "328:4226"
+    },
+    {
+      "file": "files/38eb23133a6ea6e387d7f393f5b54daede6a2686eb3cf2d13458913204e95e6d.png",
+      "format": "png",
+      "byteSize": 125016,
+      "width": 520,
+      "height": 320,
+      "checksumSha256": "38eb23133a6ea6e387d7f393f5b54daede6a2686eb3cf2d13458913204e95e6d",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "contact-hero",
+      "approvalNote": "Exact Figma image downloaded for the local-development Contact page seed. Product/content approval is required before staging or production.",
+      "altText": {
+        "en": "Taskedin workspace preview on a laptop — local development placeholder.",
+        "ar": "معاينة مساحة عمل Taskedin على حاسوب محمول — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "359:314"
+    },
+    {
+      "file": "files/da2f50c293b3af1904f894236245ba8491815dd196f4566ff876c5319fe8f9ce.png",
+      "format": "png",
+      "byteSize": 1083147,
+      "width": 1248,
+      "height": 832,
+      "checksumSha256": "da2f50c293b3af1904f894236245ba8491815dd196f4566ff876c5319fe8f9ce",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "blogs-featured-article",
+      "approvalNote": "Exact Figma image downloaded for the local-development Blogs index seed. Product/content approval is required before staging or production.",
+      "altText": {
+        "en": "Laptop and notebook on an office desk — local development placeholder.",
+        "ar": "حاسوب محمول ودفتر على مكتب — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "592:1224"
+    },
+    {
+      "file": "files/1eefbb2feee0a96e3b9d10315385adfab44a96e1c6aabc1918aee385860faea1.png",
+      "format": "png",
+      "byteSize": 39886,
+      "width": 588,
+      "height": 399,
+      "checksumSha256": "1eefbb2feee0a96e3b9d10315385adfab44a96e1c6aabc1918aee385860faea1",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-decision-clarity",
+      "approvalNote": "User-approved Decision Clarity product preview for local development; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Taskedin analytics overview — local development placeholder.",
+        "ar": "معاينة نظرة تحليلات Taskedin — عنصر نائب للتطوير المحلي."
+      }
+    },
+    {
+      "file": "files/330e736bbf9c74d7b70c71d146db1a24eb3994e2f2399e8f7afecb241e58a106.png",
+      "format": "png",
+      "byteSize": 315252,
+      "width": 691,
+      "height": 571,
+      "checksumSha256": "330e736bbf9c74d7b70c71d146db1a24eb3994e2f2399e8f7afecb241e58a106",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-decision-makers",
+      "approvalNote": "User-approved For Leaders product preview for local development; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Taskedin leadership dashboard — local development placeholder.",
+        "ar": "معاينة لوحة قيادة Taskedin — عنصر نائب للتطوير المحلي."
+      }
+    },
+    {
+      "file": "files/e2108327f2b2310c4fd4af5893f91a42ae19b1986a554650b22ce157fab3cb78.png",
+      "format": "png",
+      "byteSize": 8524,
+      "width": 454,
+      "height": 380,
+      "checksumSha256": "e2108327f2b2310c4fd4af5893f91a42ae19b1986a554650b22ce157fab3cb78",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-platform-capabilities",
+      "approvalNote": "User-approved Platform Capabilities product preview for local development; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Taskedin meeting intelligence board — local development placeholder.",
+        "ar": "معاينة لوحة ذكاء الاجتماعات في Taskedin — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "156:389"
+    },
+    {
+      "file": "files/5507fee0ccd0e15ffe9f5133764135189519572b5bfd395014e13e62dd95740b.png",
+      "format": "png",
+      "byteSize": 12577,
+      "width": 699,
+      "height": 215,
+      "checksumSha256": "5507fee0ccd0e15ffe9f5133764135189519572b5bfd395014e13e62dd95740b",
+      "sourceImageHash": null,
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-cases",
+      "approvalNote": "User-approved Use Cases product preview for local development; product/content approval or replacement is required before staging or production.",
+      "altText": {
+        "en": "Taskedin meeting summary board — local development placeholder.",
+        "ar": "معاينة لوحة ملخص اجتماع في Taskedin — عنصر نائب للتطوير المحلي."
+      },
+      "nodeId": "139:31"
+    },
+    {
+      "file": "files/54c82be914e96be57be985fb4076736130d6fcf4a28abcd7c9636e805939b63e.jpg",
+      "format": "jpg",
+      "byteSize": 128993,
+      "width": 1600,
+      "height": 900,
+      "checksumSha256": "54c82be914e96be57be985fb4076736130d6fcf4a28abcd7c9636e805939b63e",
+      "sourceImageHash": null,
+      "category": "licensed-stock-photo",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-case-card-1",
+      "approvalNote": "Project Delivery banner by airfocus, adapted from https://unsplash.com/photos/people-collaborating-on-project-plan-v89zhr0iBFY under the Unsplash License (reviewed 2026-09-28). Attribution is appreciated but not required.",
+      "altText": {
+        "en": "Two teammates organizing a project roadmap with sticky notes on a glass wall.",
+        "ar": "زميلان ينظمان خارطة طريق لمشروع باستخدام ملاحظات لاصقة على جدار زجاجي."
+      },
+      "variants": [
+        {
+          "file": "files/5f14b63fa0ccb0af97a4a1c6d2fa98da5e05e0242f23f2dd18d91a056bf789c9.webp",
+          "format": "webp",
+          "byteSize": 8842,
+          "width": 400,
+          "height": 225,
+          "checksumSha256": "5f14b63fa0ccb0af97a4a1c6d2fa98da5e05e0242f23f2dd18d91a056bf789c9"
+        },
+        {
+          "file": "files/97b45a4068bb20a2f7d76f816c0f1426d49b3257169ff99d47f328a589bac31d.webp",
+          "format": "webp",
+          "byteSize": 21800,
+          "width": 800,
+          "height": 450,
+          "checksumSha256": "97b45a4068bb20a2f7d76f816c0f1426d49b3257169ff99d47f328a589bac31d"
+        },
+        {
+          "file": "files/44a2788389e45ecf81ba2bb04f98af700b7ad0e60de8550aa541e10e17118c65.webp",
+          "format": "webp",
+          "byteSize": 36362,
+          "width": 1200,
+          "height": 675,
+          "checksumSha256": "44a2788389e45ecf81ba2bb04f98af700b7ad0e60de8550aa541e10e17118c65"
+        }
+      ]
+    },
+    {
+      "file": "files/5c45d16469f2a0cf25bf9ba2af7356f1172c1371fee3bb2363f279f42967055e.jpg",
+      "format": "jpg",
+      "byteSize": 147240,
+      "width": 1600,
+      "height": 900,
+      "checksumSha256": "5c45d16469f2a0cf25bf9ba2af7356f1172c1371fee3bb2363f279f42967055e",
+      "sourceImageHash": null,
+      "category": "licensed-stock-photo",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-case-card-2",
+      "approvalNote": "Meeting Follow-Up banner by Vitaly Gariev, adapted from https://unsplash.com/photos/four-business-people-in-a-meeting-discussing-documents-YHC8oV7tcdM under the Unsplash License (reviewed 2026-09-28). Attribution is appreciated but not required.",
+      "altText": {
+        "en": "Four colleagues reviewing documents and decisions during a business meeting.",
+        "ar": "أربعة زملاء يراجعون المستندات والقرارات خلال اجتماع عمل."
+      },
+      "variants": [
+        {
+          "file": "files/9f952c7975c7230e3779eac6c72ad2874f61f93016148e3c775b5130387b692c.webp",
+          "format": "webp",
+          "byteSize": 11236,
+          "width": 400,
+          "height": 225,
+          "checksumSha256": "9f952c7975c7230e3779eac6c72ad2874f61f93016148e3c775b5130387b692c"
+        },
+        {
+          "file": "files/751c83d4db61ee4f53a9b883f9903ade89885110c035368c7649316f6b33e8ff.webp",
+          "format": "webp",
+          "byteSize": 27378,
+          "width": 800,
+          "height": 450,
+          "checksumSha256": "751c83d4db61ee4f53a9b883f9903ade89885110c035368c7649316f6b33e8ff"
+        },
+        {
+          "file": "files/0bd981c54689ac96b8f0cc9a0ced63780d00f38b0e97d008d4817f012fcbd167.webp",
+          "format": "webp",
+          "byteSize": 44214,
+          "width": 1200,
+          "height": 675,
+          "checksumSha256": "0bd981c54689ac96b8f0cc9a0ced63780d00f38b0e97d008d4817f012fcbd167"
+        }
+      ]
+    },
+    {
+      "file": "files/4ca05eb49a4826bbb2b54351f8acf9c11e3a03e3a40565f7a8bdc21ade533cec.jpg",
+      "format": "jpg",
+      "byteSize": 106838,
+      "width": 1600,
+      "height": 900,
+      "checksumSha256": "4ca05eb49a4826bbb2b54351f8acf9c11e3a03e3a40565f7a8bdc21ade533cec",
+      "sourceImageHash": null,
+      "category": "licensed-stock-photo",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-case-card-3",
+      "approvalNote": "Recurring Operations banner by Jakub Żerdzicki, adapted from https://unsplash.com/photos/a-hand-marks-off-items-on-a-checklist-yKnIbJV0RbY under the Unsplash License (reviewed 2026-09-28). Attribution is appreciated but not required.",
+      "altText": {
+        "en": "A hand checking completed items on a digital workflow checklist.",
+        "ar": "يد تحدد العناصر المكتملة في قائمة تحقق رقمية لسير العمل."
+      },
+      "variants": [
+        {
+          "file": "files/5b74a0786436b9a4be228b05a19352239765fc86c0a5bcfecf14cc1ed50fb58c.webp",
+          "format": "webp",
+          "byteSize": 7106,
+          "width": 400,
+          "height": 225,
+          "checksumSha256": "5b74a0786436b9a4be228b05a19352239765fc86c0a5bcfecf14cc1ed50fb58c"
+        },
+        {
+          "file": "files/00f12c22f9a330ac2bd8f632f5b6087086e4d74fd88d65dd62c72d128cdc5259.webp",
+          "format": "webp",
+          "byteSize": 15658,
+          "width": 800,
+          "height": 450,
+          "checksumSha256": "00f12c22f9a330ac2bd8f632f5b6087086e4d74fd88d65dd62c72d128cdc5259"
+        },
+        {
+          "file": "files/d3ff3d08f1fc1769bd75642460446c42b99f739007b9bfa65242bf590d0ebe1b.webp",
+          "format": "webp",
+          "byteSize": 25410,
+          "width": 1200,
+          "height": 675,
+          "checksumSha256": "d3ff3d08f1fc1769bd75642460446c42b99f739007b9bfa65242bf590d0ebe1b"
+        }
+      ]
+    },
+    {
+      "file": "files/0f952600d385b61dbd14393201a3b8f63bbd32b7a6e54f821a406a9f697ada9c.jpg",
+      "format": "jpg",
+      "byteSize": 117560,
+      "width": 1600,
+      "height": 900,
+      "checksumSha256": "0f952600d385b61dbd14393201a3b8f63bbd32b7a6e54f821a406a9f697ada9c",
+      "sourceImageHash": null,
+      "category": "licensed-stock-photo",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-case-card-4",
+      "approvalNote": "Workload & Time banner by Maria (@lyumotech), adapted from https://unsplash.com/photos/a-clock-sitting-on-top-of-a-desk-next-to-a-laptop-l0yH9VSRIs8 under the Unsplash License (reviewed 2026-09-28). Attribution is appreciated but not required.",
+      "altText": {
+        "en": "A desk clock and calendar beside a laptop for planning work and time.",
+        "ar": "ساعة مكتبية وتقويم بجوار حاسوب محمول لتخطيط العمل والوقت."
+      },
+      "variants": [
+        {
+          "file": "files/1de6a89bb58d6c8657ea08cb22a45d3b6ea42c0222fcc648059b89eeb5a7314b.webp",
+          "format": "webp",
+          "byteSize": 4216,
+          "width": 400,
+          "height": 225,
+          "checksumSha256": "1de6a89bb58d6c8657ea08cb22a45d3b6ea42c0222fcc648059b89eeb5a7314b"
+        },
+        {
+          "file": "files/2463e2406139254003512250970a46b38337dc97dc61244e1af1876d1f016510.webp",
+          "format": "webp",
+          "byteSize": 10476,
+          "width": 800,
+          "height": 450,
+          "checksumSha256": "2463e2406139254003512250970a46b38337dc97dc61244e1af1876d1f016510"
+        },
+        {
+          "file": "files/929dd4d089ea7826b44836f03b87c47d0f53e7f0f7ae37faaa5c4d1e25964041.webp",
+          "format": "webp",
+          "byteSize": 19586,
+          "width": 1200,
+          "height": 675,
+          "checksumSha256": "929dd4d089ea7826b44836f03b87c47d0f53e7f0f7ae37faaa5c4d1e25964041"
+        }
+      ]
+    },
+    {
+      "file": "files/3b08f3a12b12333506191468e7acafae326ddcba05dc402661c68857e845b56b.jpg",
+      "format": "jpg",
+      "byteSize": 151475,
+      "width": 1600,
+      "height": 900,
+      "checksumSha256": "3b08f3a12b12333506191468e7acafae326ddcba05dc402661c68857e845b56b",
+      "sourceImageHash": null,
+      "category": "licensed-stock-photo",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-case-card-5",
+      "approvalNote": "Executive Reporting banner by nicoll camacho, adapted from https://unsplash.com/photos/laptop-displaying-charts-next-to-notebook-and-mug-adFE-OdO7RA under the Unsplash License (reviewed 2026-09-28). Attribution is appreciated but not required.",
+      "altText": {
+        "en": "A laptop displaying business charts beside a notebook and desk essentials.",
+        "ar": "حاسوب محمول يعرض مخططات أعمال بجوار دفتر وأدوات مكتبية."
+      },
+      "variants": [
+        {
+          "file": "files/0910fd39dbe1206b1bc666b623c8afb83feadfc42ba07269d16f1ffa5f9a25bf.webp",
+          "format": "webp",
+          "byteSize": 6594,
+          "width": 400,
+          "height": 225,
+          "checksumSha256": "0910fd39dbe1206b1bc666b623c8afb83feadfc42ba07269d16f1ffa5f9a25bf"
+        },
+        {
+          "file": "files/6388e62fcdc76799b4b152f7296dc5bdcee219f0f353a213c572fd02b8c82288.webp",
+          "format": "webp",
+          "byteSize": 16780,
+          "width": 800,
+          "height": 450,
+          "checksumSha256": "6388e62fcdc76799b4b152f7296dc5bdcee219f0f353a213c572fd02b8c82288"
+        },
+        {
+          "file": "files/a1a11d8ffab214b26c4e7479f7f8c0633f2416a9ab6f645ba8998895a493d0a3.webp",
+          "format": "webp",
+          "byteSize": 28968,
+          "width": 1200,
+          "height": 675,
+          "checksumSha256": "a1a11d8ffab214b26c4e7479f7f8c0633f2416a9ab6f645ba8998895a493d0a3"
+        }
+      ]
+    },
+    {
+      "file": "files/763f0b8d6d856cf13e6b9675ca39592bc742778bf037209888a7d9cb5f4ba3d4.jpg",
+      "format": "jpg",
+      "byteSize": 139561,
+      "width": 1600,
+      "height": 900,
+      "checksumSha256": "763f0b8d6d856cf13e6b9675ca39592bc742778bf037209888a7d9cb5f4ba3d4",
+      "sourceImageHash": null,
+      "category": "licensed-stock-photo",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "home-use-case-card-6",
+      "approvalNote": "Requests & Approvals banner by Vitaly Gariev, adapted from https://unsplash.com/photos/two-businessmen-signing-a-document-at-a-table-FKnEYIEVOyI under the Unsplash License (reviewed 2026-09-28). Attribution is appreciated but not required.",
+      "altText": {
+        "en": "Two colleagues reviewing and signing an approval document at a table.",
+        "ar": "زميلان يراجعان ويوقعان مستند موافقة على طاولة."
+      },
+      "variants": [
+        {
+          "file": "files/84ce22305c2568d3e459f9a7a3e6d97ce37674746049a17e543aa1409848feee.webp",
+          "format": "webp",
+          "byteSize": 9606,
+          "width": 400,
+          "height": 225,
+          "checksumSha256": "84ce22305c2568d3e459f9a7a3e6d97ce37674746049a17e543aa1409848feee"
+        },
+        {
+          "file": "files/ef0b474f10e516f1310b787b9cbe28af68e50708a840e03fb20b262fbc700414.webp",
+          "format": "webp",
+          "byteSize": 22362,
+          "width": 800,
+          "height": 450,
+          "checksumSha256": "ef0b474f10e516f1310b787b9cbe28af68e50708a840e03fb20b262fbc700414"
+        },
+        {
+          "file": "files/038987b504e609a92fa7b2a8c281654147820032698c81cf6a3ec87f6cccf38c.webp",
+          "format": "webp",
+          "byteSize": 37516,
+          "width": 1200,
+          "height": 675,
+          "checksumSha256": "038987b504e609a92fa7b2a8c281654147820032698c81cf6a3ec87f6cccf38c"
+        }
+      ]
+    },
+    {
+      "file": "files/42567cf472d7cd6908595a9a94acf861a95cc973f882b971819801bb1ac7d20d.webp",
+      "format": "webp",
+      "byteSize": 340816,
+      "width": 1122,
+      "height": 1402,
+      "checksumSha256": "42567cf472d7cd6908595a9a94acf861a95cc973f882b971819801bb1ac7d20d",
+      "sourceImageHash": "e34b67d935bbd070ac39472f8ec937d3bbcdeda81722a54d1c52b8f9a919bdc8",
+      "category": "generated-illustration",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "popup-saudi-night-city",
+      "approvalNote": "Original Taskedin Saudi National Day popup illustration generated on 2026-09-29. Text-free revision approved for the local seed campaign.",
+      "altText": {
+        "en": "A rider overlooking Riyadh's illuminated skyline and historic architecture beneath a patterned green ceremonial banner at night.",
+        "ar": "فارس يطل على أفق الرياض المضاء والعمارة التراثية تحت راية احتفالية خضراء مزخرفة ليلاً."
+      },
+      "variants": [
+        {
+          "file": "files/f7a72185e39ba17c69a4e2e443d34e419206a5c3beef1b8c8850d5d84f811b68.webp",
+          "format": "webp",
+          "byteSize": 38158,
+          "width": 384,
+          "height": 480,
+          "checksumSha256": "f7a72185e39ba17c69a4e2e443d34e419206a5c3beef1b8c8850d5d84f811b68"
+        },
+        {
+          "file": "files/217da7bdf10e78cd92a1c51dc735b5f4988bad00d1076ccecc154add4edea0d0.webp",
+          "format": "webp",
+          "byteSize": 113642,
+          "width": 768,
+          "height": 960,
+          "checksumSha256": "217da7bdf10e78cd92a1c51dc735b5f4988bad00d1076ccecc154add4edea0d0"
+        }
+      ],
+      "focalPoint": {
+        "x": 0.47,
+        "y": 0.52
+      }
+    },
+    {
+      "file": "files/ae59348e35d0bb72fa44460c1a4294b09cf74eaa55e43f517f86ee84ae8ec27a.webp",
+      "format": "webp",
+      "byteSize": 28636,
+      "width": 1200,
+      "height": 800,
+      "checksumSha256": "ae59348e35d0bb72fa44460c1a4294b09cf74eaa55e43f517f86ee84ae8ec27a",
+      "sourceImageHash": "c75ec577706318d80d1f9fec669ee9a435ea128af53702f46413e34879bdab02",
+      "category": "asset",
+      "runtimeStatus": "selected-local-seed",
+      "runtimeRole": "features-index-board",
+      "approvalNote": "Product illustration derived from the approved Features Directory concept for local development. It is an illustrative board, not a live product capture.",
+      "altText": {
+        "en": "Illustration of the Taskedin project board.",
+        "ar": "رسم توضيحي للوحة المشاريع في Taskedin."
+      },
+      "variants": [
+        {
+          "file": "files/f3d35b39f2c17eccd957c1ad28cc04ced5c491edece2ce324e0ac549dd044266.webp",
+          "format": "webp",
+          "byteSize": 7018,
+          "width": 480,
+          "height": 320,
+          "checksumSha256": "f3d35b39f2c17eccd957c1ad28cc04ced5c491edece2ce324e0ac549dd044266"
+        },
+        {
+          "file": "files/fae189422369d7d85c43f3903c9ca6ebdf6f80286cbb1b31beded76bbebdbf6a.webp",
+          "format": "webp",
+          "byteSize": 16156,
+          "width": 840,
+          "height": 560,
+          "checksumSha256": "fae189422369d7d85c43f3903c9ca6ebdf6f80286cbb1b31beded76bbebdbf6a"
+        }
+      ]
+    }
+  ]
+}

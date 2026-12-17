@@ -1,0 +1,157 @@
+.shell-header-tool,
+.shell-header-tool .cms-link,
+.shell-header-tool__button {
+  align-items: center;
+  block-size: 40px;
+  display: inline-flex;
+  inline-size: 40px;
+  justify-content: center;
+  min-block-size: 40px;
+  min-inline-size: 40px;
+  padding: 0;
+}
+
+.shell-header-tool {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  position: relative;
+}
+
+.shell-header-tool .cms-link,
+.shell-header-tool__button {
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+}
+
+.shell-header-tool svg {
+  block-size: 19px;
+  inline-size: 19px;
+}
+
+.shell-header-tool--language:is(:hover, :focus-within),
+.shell-header-tool--appearance:is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+}
+
+.shell-color-scheme-trigger {
+  cursor: pointer;
+  gap: 1px;
+}
+
+.shell-header-tool .shell-color-scheme-chevron {
+  block-size: 12px;
+  inline-size: 12px;
+  transition: transform 180ms ease-out;
+}
+
+.shell-color-scheme-chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.shell-color-scheme-menu {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-floating);
+  inline-size: 190px;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  max-inline-size: calc(100vw - (var(--layout-gutter) * 2));
+  padding: 6px;
+  position: absolute;
+  z-index: 80;
+}
+
+.shell-color-scheme-menu[hidden] {
+  display: none;
+}
+
+.shell-color-scheme-option {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: 10px;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 10px;
+  text-align: start;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.shell-color-scheme-option:is(:hover, :focus-visible),
+.shell-color-scheme-option[aria-checked="true"] {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  outline: 0;
+}
+
+.shell-color-scheme-option:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-secondary) 72%, transparent);
+}
+
+.shell-color-scheme-check {
+  opacity: 0;
+}
+
+.shell-color-scheme-check[data-visible="true"] {
+  opacity: 1;
+}
+
+.shell-color-scheme-menu-wrap:has(.shell-color-scheme-trigger[aria-expanded="true"])
+  .shell-header-tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-color-scheme-chevron,
+  .shell-color-scheme-option {
+    transition: none;
+  }
+}
+
+.shell-header-tooltip {
+  background: var(--color-text-primary);
+  border-radius: var(--radius-small);
+  color: var(--color-surface);
+  font-size: var(--type-label-size);
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  line-height: 1.25;
+  opacity: 0;
+  padding: 7px 10px;
+  pointer-events: none;
+  position: absolute;
+  transition:
+    opacity 160ms ease-out,
+    visibility 0s linear 160ms;
+  visibility: hidden;
+  white-space: nowrap;
+  z-index: 70;
+}
+
+.shell-header-tool:hover .shell-header-tooltip,
+.shell-header-tool:has(:focus-visible) .shell-header-tooltip {
+  opacity: 1;
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.shell-header-tool .cms-link:focus-visible,
+.shell-header-tool__button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-secondary) 72%, transparent);
+  outline-offset: 2px;
+}

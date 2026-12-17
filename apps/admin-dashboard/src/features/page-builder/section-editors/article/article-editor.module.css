@@ -1,0 +1,48 @@
+.figure {
+  min-inline-size: 0;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.figureHeader,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.figureHeader {
+  justify-content: space-between;
+}
+
+.image {
+  display: grid;
+  min-inline-size: 0;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.image img {
+  inline-size: 100%;
+  max-block-size: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--admin-color-surface-raised);
+}
+
+.hint {
+  color: var(--admin-color-text-muted, var(--muted));
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.continuation textarea[class] {
+  min-block-size: 140px;
+}

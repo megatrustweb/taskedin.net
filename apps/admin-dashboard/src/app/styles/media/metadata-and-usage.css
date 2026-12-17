@@ -1,0 +1,161 @@
+.media-confirm-dialog,
+.media-metadata-form {
+  display: grid;
+  gap: 16px;
+}
+
+.media-confirm-dialog > p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.media-metadata-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+  min-height: 0;
+}
+
+.media-metadata-preview {
+  background: var(--surface-soft);
+  border-inline-end: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+.media-metadata-preview__open {
+  background: transparent;
+  border: 0;
+  cursor: zoom-in;
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  text-align: start;
+}
+
+.media-metadata-preview__open > span {
+  align-items: center;
+  color: var(--primary);
+  display: flex;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.media-dialog-path {
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+  padding: 9px 11px;
+}
+
+.media-folder-delete-options {
+  border: 0;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.media-folder-delete-options legend {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.media-folder-delete-options label {
+  align-items: start;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 11px;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.media-folder-delete-options label:hover {
+  background: var(--admin-hover);
+}
+
+.media-folder-delete-options label[data-selected="true"] {
+  background: var(--admin-active);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+}
+
+.media-folder-delete-options input {
+  accent-color: var(--primary);
+  margin-top: 2px;
+}
+
+.media-folder-delete-options label span {
+  display: grid;
+  gap: 3px;
+}
+
+.media-folder-delete-options strong {
+  font-size: 13px;
+}
+
+.media-folder-delete-options small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.media-folder-delete-warning {
+  background: var(--admin-color-danger-bg);
+  border: 1px solid var(--admin-color-danger-border);
+  border-radius: 7px;
+  color: var(--admin-color-danger-text) !important;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 11px;
+}
+
+.media-usage-warning {
+  background: var(--admin-color-warning-bg);
+  border: 1px solid var(--admin-color-warning-border);
+  border-radius: 7px;
+  color: var(--admin-color-warning-text);
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.media-usage-warning p {
+  margin: 0;
+}
+
+.media-usage-warning ul {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  max-height: 190px;
+  overflow: auto;
+  padding: 0;
+}
+
+.media-usage-warning a {
+  align-items: center;
+  background: color-mix(in srgb, var(--admin-color-surface-raised) 64%, transparent);
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 9px;
+}
+
+.media-usage-warning a:hover {
+  color: var(--primary);
+}
+
+.media-usage-warning small {
+  color: var(--admin-color-warning-text);
+}

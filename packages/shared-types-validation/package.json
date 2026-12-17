@@ -1,0 +1,90 @@
+{
+  "name": "@taskedin/shared-types-validation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared Taskedin TypeScript types and validation schemas.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./managed-rotating-text": {
+      "types": "./src/managed-rotating-text.ts",
+      "import": "./src/managed-rotating-text.ts",
+      "default": "./src/managed-rotating-text.ts"
+    },
+    "./iso-country-values": {
+      "types": "./src/iso-country-values.ts",
+      "import": "./src/iso-country-values.ts",
+      "default": "./src/iso-country-values.ts"
+    },
+    "./public-form-runtime": {
+      "types": "./src/public-form-runtime.ts",
+      "import": "./src/public-form-runtime.ts",
+      "default": "./src/public-form-runtime.ts"
+    },
+    "./public-media-values": {
+      "types": "./src/public-media-values.ts",
+      "import": "./src/public-media-values.ts",
+      "default": "./src/public-media-values.ts"
+    },
+    "./block-icons": {
+      "types": "./src/block-icons.ts",
+      "import": "./src/block-icons.ts",
+      "default": "./src/block-icons.ts"
+    },
+    "./button-styles": {
+      "types": "./src/button-styles.ts",
+      "import": "./src/button-styles.ts",
+      "default": "./src/button-styles.ts"
+    },
+    "./section-background": {
+      "types": "./src/section-background.ts",
+      "import": "./src/section-background.ts",
+      "default": "./src/section-background.ts"
+    },
+    "./public-site-identity": {
+      "types": "./src/public-site-identity.ts",
+      "import": "./src/public-site-identity.ts",
+      "default": "./src/public-site-identity.ts"
+    },
+    "./public-theme-values": {
+      "types": "./src/public-theme-values.ts",
+      "import": "./src/public-theme-values.ts",
+      "default": "./src/public-theme-values.ts"
+    },
+    "./public-url-sanitizers": {
+      "types": "./src/public-url-sanitizers.ts",
+      "import": "./src/public-url-sanitizers.ts",
+      "default": "./src/public-url-sanitizers.ts"
+    },
+    "./public-widget-presentation-values": {
+      "types": "./src/public-widget-presentation-values.ts",
+      "import": "./src/public-widget-presentation-values.ts",
+      "default": "./src/public-widget-presentation-values.ts"
+    },
+    "./service-request-form-values": {
+      "types": "./src/service-request-form-values.ts",
+      "import": "./src/service-request-form-values.ts",
+      "default": "./src/service-request-form-values.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsc --watch --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "vitest": "4.1.9"
+  }
+}

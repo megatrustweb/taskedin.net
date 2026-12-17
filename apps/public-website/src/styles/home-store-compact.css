@@ -1,0 +1,175 @@
+@media (width < 840px) {
+  .home-showcase-rail .home-card {
+    min-block-size: 348px;
+  }
+
+  .analytics-visual__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-visual__lower,
+  .leadership-visual__scores,
+  .home-impact-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .home-capability-columns .cms-section-heading {
+    display: block;
+  }
+
+  .home-capability-selector {
+    display: grid !important;
+    min-block-size: 0;
+  }
+
+  .home-capability-columns .home-feature-card,
+  .home-capability-columns .home-feature-card[data-capability-state="expanded"] {
+    display: block;
+    min-block-size: 0;
+  }
+
+  .home-capability-columns .home-feature-card__label,
+  .home-capability-columns
+    .home-feature-card[data-capability-state="expanded"]
+    .home-feature-card__label {
+    margin: 0;
+    writing-mode: horizontal-tb;
+  }
+
+  .home-capability-columns .home-feature-card__expanded-panel {
+    display: none;
+  }
+
+  .home-capability-columns
+    .home-feature-card[data-capability-state="expanded"]
+    .home-feature-card__expanded-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-block-start: 16px;
+  }
+
+  .home-pricing__grid {
+    /* Leave the full section gap above a badge extending over the card edge. */
+    --home-grid-gap: 40px;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .home-pricing__card[data-highlighted="true"] {
+    transform: none;
+  }
+
+  .home-solution-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-block-size: 0;
+  }
+
+  .home-solution-panel__copy {
+    padding: 28px;
+  }
+
+  .home-solution-slider {
+    min-block-size: clamp(410px, 63vw, 530px);
+  }
+
+  .home-solution-slider__controls {
+    bottom: 12px;
+    inset-inline-end: 12px;
+  }
+
+  .solution-product-visual {
+    min-block-size: 260px;
+  }
+
+  .solution-product-visual__side-card,
+  .solution-product-visual__insight {
+    display: none;
+  }
+
+  .solution-product-visual {
+    grid-template-columns: 1fr;
+  }
+
+  .home-app-layout--mobile-showcase {
+    gap: 22px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0 24px;
+    text-align: center;
+  }
+
+  .home-app-layout--mobile-showcase .home-app-layout__copy {
+    padding-block: 0;
+  }
+
+  .home-app-layout--mobile-showcase .home-app-layout__media {
+    inline-size: min(100%, 202px);
+    justify-self: center;
+    margin-block-start: -90px;
+    max-inline-size: 202px;
+    order: -1;
+  }
+
+  .home-mobile-showcase .cms-section-heading__description {
+    font-size: 1rem;
+  }
+
+  .download-qr {
+    justify-self: center;
+    order: 3;
+  }
+
+  .home-store-badges {
+    justify-content: center;
+  }
+
+  .home-logo-rail__tracks {
+    gap: 18px;
+    margin-inline: calc(var(--layout-gutter) * -1);
+  }
+
+  .home-logo-marquee {
+    --home-logo-gap: 22px;
+  }
+
+  .home-logo-card .cms-media {
+    flex-basis: 36px;
+    inline-size: 36px;
+  }
+
+  .home-logo-card .cms-media img {
+    block-size: 32px;
+    inline-size: 36px;
+  }
+
+  .home-logo-card__mark {
+    block-size: 32px;
+    flex-basis: 36px;
+    inline-size: 36px;
+  }
+
+  .home-logo-metric {
+    min-block-size: 72px;
+  }
+
+  .home-logo-metric dt {
+    max-inline-size: 10ch;
+  }
+
+  .home-faq__layout,
+  .home-cta__content {
+    grid-template-columns: 1fr;
+  }
+
+  .home-cta__action-column {
+    justify-self: start;
+  }
+
+  .home-cta__action-column > .home-widget__actions,
+  .home-cta__benefits {
+    justify-content: flex-start;
+  }
+
+  .home-cta {
+    min-block-size: 0;
+  }
+}

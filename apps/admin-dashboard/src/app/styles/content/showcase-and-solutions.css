@@ -1,0 +1,116 @@
+.showcase-cards-editor {
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 18px;
+  padding-block-start: 20px;
+}
+
+.showcase-cards-editor__heading {
+  align-items: flex-start;
+}
+
+.showcase-cards-editor__heading p {
+  margin: 4px 0 0;
+}
+
+.showcase-cards-editor__empty {
+  background: var(--surface-muted);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 24px;
+  text-align: center;
+}
+
+.showcase-cards-editor__list {
+  display: grid;
+  gap: 16px;
+}
+
+.showcase-card-editor {
+  background: color-mix(in srgb, var(--surface-muted) 40%, var(--admin-color-surface-raised));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.showcase-card-editor__header {
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 12px;
+}
+
+.showcase-card-editor__tools {
+  flex-wrap: nowrap;
+}
+
+.showcase-card-editor__tools .button {
+  min-height: 36px;
+  padding: 7px 9px;
+}
+
+.showcase-card-editor__fields {
+  align-items: start;
+}
+
+.showcase-card-editor__media-field {
+  display: grid;
+  gap: 8px;
+}
+
+.showcase-card-editor__media-field > .button {
+  justify-self: start;
+}
+
+.solution-tab-editor > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  list-style-position: inside;
+}
+
+.solution-tab-editor > summary span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.solution-tab-slides {
+  background: color-mix(in srgb, var(--surface-muted) 68%, var(--admin-color-surface-raised));
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+}
+
+.solution-tab-slides__heading {
+  align-items: flex-start;
+}
+
+.solution-tab-slides__heading p {
+  margin: 4px 0 0;
+}
+
+.solution-tab-slides__list {
+  display: grid;
+  gap: 12px;
+}
+
+.solution-tab-slide {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.solution-tab-slide__header {
+  align-items: center;
+}
+
+.solution-tab-slide__fields {
+  align-items: start;
+}

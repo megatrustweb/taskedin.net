@@ -1,0 +1,78 @@
+/* Theme tokens and browser defaults. */
+@import "./styles/base/theme.css";
+@import "./styles/base/defaults.css";
+
+/* Authentication and account recovery. */
+@import "./styles/auth/form.css";
+@import "./styles/auth/visuals.css";
+@import "./styles/auth/controls-and-breakpoints.css";
+
+/* Navigation, account menus and page layout. */
+@import "./styles/shell/sidebar.css";
+@import "./styles/shell/sidebar-groups.css";
+@import "./styles/shell/sidebar-collapsed.css";
+@import "./styles/shell/header.css";
+@import "./styles/shell/appearance-and-account.css";
+@import "./styles/shell/content.css";
+
+/* Shared inputs, localized editing and actions. */
+@import "./styles/controls/select-and-help.css";
+@import "./styles/controls/localized-text.css";
+@import "./styles/controls/destination-picker.css";
+@import "./styles/controls/buttons-and-badges.css";
+
+/* Page management, block library and table controls. */
+@import "./styles/content/filters.css";
+@import "./styles/content/blocks-grid.css";
+@import "./styles/tables/data-table.css";
+@import "./styles/content/page-columns.css";
+@import "./styles/content/block-and-template-details.css";
+@import "./styles/content/dialogs.css";
+@import "./styles/tables/row-actions-and-previews.css";
+@import "./styles/tables/pagination-and-layout.css";
+
+/* Media library, image editing and upload feedback. */
+@import "./styles/media/library-filters.css";
+@import "./styles/media/folder-tree.css";
+@import "./styles/media/folder-flyout.css";
+@import "./styles/media/results-table.css";
+@import "./styles/media/thumbnails-and-grid.css";
+@import "./styles/media/dialogs.css";
+@import "./styles/media/metadata-and-usage.css";
+@import "./styles/media/viewer.css";
+@import "./styles/media/image-editor.css";
+@import "./styles/controls/snackbar.css";
+@import "./styles/media/upload-and-picker.css";
+@import "./styles/media/breakpoints.css";
+
+/* Preview and inspector defaults precede the full page editor. */
+@import "./styles/editor/preview.css";
+@import "./styles/editor/section-browser.css";
+
+/* Dashboard overview, indicators and responsive charts. */
+@import "./styles/dashboard/overview.css";
+@import "./styles/dashboard/metrics-and-widgets.css";
+@import "./styles/dashboard/charts.css";
+@import "./styles/dashboard/attention-and-status.css";
+@import "./styles/dashboard/health-and-activity.css";
+@import "./styles/dashboard/breakpoints.css";
+
+/* Shared table defaults and collection-specific editors. */
+@import "./styles/tables/defaults.css";
+@import "./styles/content/pricing.css";
+@import "./styles/controls/compact-fields.css";
+@import "./styles/content/home-blog-selector.css";
+@import "./styles/content/home-faq-selector.css";
+@import "./styles/content/showcase-and-solutions.css";
+@import "./styles/content/about.css";
+@import "./styles/controls/picker-and-tree.css";
+@import "./styles/shell/breakpoints.css";
+
+/* Page data and canvas rules. Keep interaction overrides last. */
+@import "./styles/editor/page-form.css";
+@import "./styles/editor/toolbar.css";
+@import "./styles/editor/canvas.css";
+@import "./styles/editor/sidebar-and-fields.css";
+@import "./styles/editor/breakpoints.css";
+@import "./styles/editor/live-layout.css";
+@import "./styles/editor/interactions.css";

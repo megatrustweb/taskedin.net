@@ -1,0 +1,290 @@
+.section-shell.article-reading {
+  --article-line: color-mix(in srgb, var(--color-text-primary) 13%, transparent);
+  color: var(--color-text-primary);
+  padding-block: clamp(32px, 4vw, 64px) clamp(48px, 6vw, 96px);
+}
+.article-reading__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 3.6vw, 64px);
+}
+.article-reading__body {
+  min-inline-size: 0;
+  inline-size: min(100%, 76ch);
+  font-size: clamp(16px, 1.14vw, 17px);
+  line-height: 1.78;
+  margin-inline: auto;
+}
+[lang="ar"] .article-reading__body {
+  line-height: 1.95;
+}
+
+.article-reading__rail {
+  border-inline-start: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+  padding-inline-start: clamp(16px, 1.6vw, 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-size: 15px;
+  min-inline-size: 0;
+}
+.article-toc p {
+  font-size: clamp(18px, 1.35vw, 21px);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.article-toc ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  max-block-size: 45vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.article-toc li:has(a:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.article-toc .policy-toc__nested {
+  padding-inline-start: 1.2em;
+  font-size: 0.92em;
+}
+.article-toc a {
+  display: flex;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  gap: 9px;
+}
+.article-toc a::before {
+  content: "";
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--article-line);
+}
+.article-toc a[aria-current] {
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  font-weight: 600;
+}
+.article-toc a[aria-current],
+.article-toc a:hover,
+.article-copy:hover {
+  color: var(--color-primary);
+}
+.article-toc a[aria-current]::before,
+.article-toc a:hover::before {
+  background: var(--color-secondary);
+}
+.article-copy {
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-align: start;
+  gap: 10px;
+  font: inherit;
+  padding: 8px 0;
+}
+.article-copy svg {
+  color: var(--color-primary);
+  flex: none;
+}
+.article-toc + .article-copy {
+  border-block-start: 1px solid var(--article-line);
+  padding-block-start: 16px;
+}
+.article-flow,
+.article-prose {
+  display: flow-root;
+}
+.article-flow :is(h2, h3) {
+  color: var(--color-primary);
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 1.6em 0 0.55em;
+  scroll-margin-block-start: 128px;
+  text-wrap: pretty;
+}
+.article-flow h2 {
+  font-size: clamp(21px, 1.8vw, 27px);
+}
+.article-flow h3 {
+  font-size: clamp(18px, 1.5vw, 22px);
+}
+.article-prose :is(p, blockquote, ul, ol) {
+  margin: 0 0 1.15em;
+}
+.article-prose p {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre-line;
+}
+.article-prose > :first-child {
+  margin-block-start: 0;
+}
+.article-prose > :last-child {
+  margin-block-end: 0;
+}
+.article-flow > * + :is(.article-prose, figure) {
+  margin-block-start: 1.65em;
+}
+.article-prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.article-prose :is(ul, blockquote) {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface));
+  padding: 1em clamp(14px, 2vw, 24px);
+}
+.article-prose blockquote {
+  background: var(--color-surface-soft);
+  border-inline-start: 4px solid var(--color-primary);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.article-prose :is(blockquote, li) > :last-child {
+  margin-block-end: 0;
+}
+.article-prose ul {
+  list-style: none;
+}
+.article-prose ul > li {
+  position: relative;
+  padding-inline-start: 2.35em;
+}
+.article-prose ul > li::before {
+  content: "✓";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.15em;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  inline-size: 1.55em;
+  block-size: 1.55em;
+  font-weight: 700;
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-secondary) 23%, transparent);
+}
+.article-prose li + li {
+  margin-block-start: 0.55em;
+}
+.article-prose ol {
+  padding-inline-start: 1.7em;
+}
+.article-prose ol > li {
+  padding-inline-start: 0.4em;
+}
+.article-prose ol > li::marker {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.article-prose table {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  margin-block: 1.5em;
+}
+.article-prose caption {
+  text-align: start;
+  padding-block-end: 8px;
+  color: var(--color-text-muted);
+}
+.article-prose :is(th, td) {
+  border: 1px solid var(--article-line);
+  min-inline-size: 9em;
+  font-size: 0.88em;
+}
+.article-prose th {
+  background: var(--color-surface-soft);
+}
+.article-flow > .article-copy {
+  margin-block-start: 1.5em;
+}
+.article-flow figure {
+  margin-inline: 0;
+  margin-block-end: 0;
+}
+.article-flow figure img {
+  inline-size: 100%;
+  block-size: auto;
+}
+.article-flow figcaption {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+  margin-block-start: 10px;
+  text-align: center;
+  white-space: pre-line;
+}
+.article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 2.25em;
+}
+
+@media (min-width: 840px) {
+  .article-reading__layout:has(.article-reading__rail) {
+    grid-template-columns: minmax(225px, 28%) minmax(0, 1fr);
+  }
+  .article-reading__rail {
+    position: sticky;
+    inset-block-start: 128px;
+    border-inline-end: 1px solid var(--article-line);
+    padding-inline-end: clamp(16px, 2.4vw, 42px);
+  }
+  .article-toc ol {
+    max-block-size: clamp(120px, calc(100dvh - 340px), 56vh);
+  }
+}
+@media (max-width: 839px) {
+  /* Keep headings measurable. Fragment jumps and keyboard focus below the
+     prose need real paragraph heights before the browser starts scrolling. */
+  @supports (contain-intrinsic-block-size: auto 4lh) {
+    :where(.site-main:not(:has(:target, .article-flow:focus-within, ~ :focus-within)))
+      .article-prose
+      > :is(p, ul, ol, blockquote) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 4lh;
+      overflow-clip-margin: 8px;
+    }
+    .article-prose > :is(ul, ol) {
+      contain-intrinsic-block-size: auto 10lh;
+    }
+  }
+  .article-reading__rail {
+    gap: 12px;
+  }
+  .article-toc p {
+    margin-block-end: 8px;
+  }
+  .article-toc ol {
+    gap: 0;
+    max-block-size: 32vh;
+  }
+  .article-toc + .article-copy {
+    padding-block-start: 14px;
+  }
+}
+@media (max-height: 480px) {
+  .article-reading__rail {
+    position: static;
+  }
+}

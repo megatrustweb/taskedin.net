@@ -1,0 +1,77 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0 16px;
+  margin-block-end: 16px;
+  border-block-end: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.panel summary {
+  cursor: pointer;
+  color: var(--primary-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel details[open] summary {
+  margin-block-end: 12px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.row select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
+}
+
+.swatch {
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 20px;
+  inline-size: 36px;
+  block-size: 19px;
+  margin-block-end: 10px;
+}
+
+.swatch:is([data-style="main2"], [data-style="cardAccent"]) {
+  background: var(--admin-secondary);
+  border-color: var(--admin-secondary);
+}
+
+.swatch[data-style="secondary1"] {
+  background: var(--surface);
+}
+
+.swatch[data-style="secondary2"] {
+  background: color-mix(in srgb, var(--admin-secondary) 16%, var(--surface));
+  border-color: var(--admin-secondary);
+}
+
+.swatch[data-style="cardAccent"] {
+  border-radius: 4px;
+}
+
+.swatch[data-style="slideArrow"] {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--line);
+  text-align: center;
+  line-height: 16px;
+}
+
+.swatch[data-style="slideArrow"]::after {
+  content: "→";
+}
+
+.swatch[data-style="slideArrow"]:dir(rtl)::after {
+  content: "←";
+}

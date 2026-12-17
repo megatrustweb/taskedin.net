@@ -1,0 +1,204 @@
+.shell-brand {
+  align-items: center;
+  color: var(--color-primary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-family: var(--font-heading);
+  font-size: var(--type-title-size);
+  font-weight: 700;
+  line-height: 1;
+  max-inline-size: 190px;
+  min-block-size: 44px;
+  text-decoration: none;
+  transform: none;
+  white-space: nowrap;
+}
+
+.shell-brand .cms-media,
+.shell-brand .cms-media img {
+  block-size: auto;
+  max-block-size: 52px;
+  object-fit: contain;
+  transform: none;
+}
+
+.shell-header-row .shell-brand {
+  inline-size: 142px;
+  max-inline-size: 142px;
+}
+
+.shell-header-row .shell-brand .cms-media,
+.shell-header-row .shell-brand .cms-media img {
+  block-size: auto;
+  inline-size: 100%;
+  max-block-size: 48px;
+  max-inline-size: 100%;
+}
+
+.shell-actions--desktop {
+  display: none;
+}
+
+.shell-nav--responsive {
+  padding-block: var(--space-md);
+}
+
+.shell-nav-item > .cms-link,
+.shell-navigation-group-heading > .cms-link,
+.shell-group-trigger {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+}
+
+.shell-menu-button,
+.shell-drawer-close,
+.shell-group-trigger,
+.shell-mobile-group-trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-sm);
+}
+
+/* Keep focus inside one scope when Tab moves from the trigger to the first link. */
+.shell-menu-wrap {
+  display: contents;
+}
+
+.shell-menu-button {
+  order: 3;
+}
+
+.shell-menu-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.shell-backdrop {
+  background: var(--color-overlay);
+  border: 0;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s linear 200ms;
+  visibility: hidden;
+  z-index: 40;
+}
+
+.shell-backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.shell-drawer {
+  background: var(--color-surface);
+  block-size: 100dvh;
+  box-shadow: var(--shadow-floating);
+  display: flex;
+  flex-direction: column;
+  inline-size: min(88vw, 420px);
+  inset-block: 0;
+  inset-inline-end: 0;
+  opacity: 0;
+  overflow-y: auto;
+  padding: var(--space-md);
+  pointer-events: none;
+  position: fixed;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s linear 200ms;
+  visibility: hidden;
+  z-index: 41;
+}
+
+.shell-drawer[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.shell-backdrop[data-enhanced="false"] {
+  display: none;
+}
+
+.shell-drawer[data-enhanced="false"] {
+  block-size: 100dvh;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  transition: none;
+  visibility: hidden;
+}
+
+/* Keep closed mobile links out of layout and viewport prefetch. The server
+   menu still opens on focus, and the enhanced drawer can finish fading out. */
+@media (width < 840px) {
+  .shell-drawer[data-enhanced="false"] {
+    content-visibility: hidden;
+  }
+
+  .shell-menu-wrap:not(:focus-within) .shell-drawer[data-enhanced="false"] {
+    display: none;
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    .shell-drawer:where([data-open="false"]) {
+      display: none;
+      transition:
+        opacity 200ms ease-out,
+        visibility 0s linear 200ms,
+        display 200ms allow-discrete;
+    }
+
+    @starting-style {
+      .shell-drawer[data-enhanced="true"][data-open="true"] {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+.shell-menu-wrap:focus-within .shell-drawer[data-enhanced="false"] {
+  content-visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.shell-drawer[data-enhanced="false"] .shell-drawer-close {
+  display: none;
+}
+
+.shell-drawer-header {
+  align-items: center;
+  border-block-end: 1px solid var(--color-line);
+  display: flex;
+  justify-content: space-between;
+  min-block-size: 56px;
+  padding-block-end: var(--space-sm);
+}
+
+.shell-drawer-title {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--type-title-size);
+  font-weight: 700;
+}
+
+.shell-drawer-close {
+  font-size: 28px;
+  line-height: 1;
+}

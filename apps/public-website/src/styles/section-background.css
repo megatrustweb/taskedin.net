@@ -1,0 +1,399 @@
+/* Each opt-in layer sits above the section paint and below its content.
+   The containing block does not clip sticky children, only the artwork. */
+.section-surface {
+  isolation: isolate;
+  position: relative;
+}
+
+.section-surface:has(> .hero) {
+  background: var(--gradient-surface);
+}
+
+.section-surface:has(> .cta-band) {
+  background: var(--color-inverse-surface);
+}
+
+.section-surface:has(> .status-message) {
+  background: var(--color-surface);
+}
+
+.section-surface > :is(.section, .status-message) {
+  background: transparent;
+}
+
+.section-shell > .section-art,
+.section-surface > .section-art {
+  inset: 0;
+  isolation: isolate;
+  overflow: clip;
+  pointer-events: none;
+  position: absolute;
+  user-select: none;
+  z-index: -1;
+}
+
+.section-art {
+  --section-art-primary: var(--color-primary);
+  --section-art-secondary: var(--color-secondary);
+}
+
+.section-art__layer,
+.section-art__pattern {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.section-art__layer {
+  isolation: isolate;
+  --layer-unit: calc(24px * var(--layer-size));
+  --color-primary: var(--layer-color);
+  --color-secondary: var(--layer-color);
+  --home-sine-grid-glow-leading: var(--layer-color);
+  --home-sine-grid-glow-peak: var(--layer-color);
+  --home-sine-grid-glow-trailing: var(--layer-color);
+  --home-sine-grid-stroke: var(--layer-color);
+  --home-store-ray-base: var(--layer-color);
+  --home-store-ray-halo: var(--layer-color);
+  --home-store-ray-primary: var(--layer-color);
+  --home-store-ray-secondary: var(--layer-color);
+  color: var(--layer-color);
+}
+
+.section-art__runtime {
+  inset-block-start: 0;
+  position: sticky;
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: min(150svh, 1440px);
+}
+
+.section-art__runtime > :is(.home-hero__sine-grid, .home-store-falling-rays) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 1;
+  mask-image: none;
+}
+
+.section-art__layer .section-art__runtime > .background-decoration {
+  display: block;
+}
+
+.section-art__layer[data-layer="gridDots"] .section-art__pattern {
+  background-image: radial-gradient(
+    circle,
+    currentColor calc(1.2px * var(--layer-size)),
+    transparent calc(1.7px * var(--layer-size))
+  );
+  background-size: var(--layer-unit) var(--layer-unit);
+}
+
+.section-art__layer:is([data-layer="grid"], [data-layer="sineGrid"]) .section-art__pattern {
+  --grid-step: calc(2 * var(--layer-unit));
+  background-image:
+    linear-gradient(90deg, currentColor 1px, transparent 1px),
+    linear-gradient(0deg, currentColor 1px, transparent 1px);
+  background-size: var(--grid-step) var(--grid-step);
+}
+
+.section-art__layer[data-layer="sineGrid"] .section-art__pattern {
+  --grid-step: calc(4 * var(--layer-unit));
+}
+
+/* Physical edges stay fixed in RTL. Approximate the original blurred discs
+   with smooth alpha stops so neither layer fetches or filters an image. */
+.section-art__layer:is([data-layer="leftOrb"], [data-layer="rightOrb"]) .section-art__pattern {
+  inset: auto;
+  aspect-ratio: 1;
+  transform: scale(var(--layer-size));
+}
+
+.section-art__layer:is([data-layer="leftOrb"], [data-layer="rightOrb"])
+  .section-art__pattern::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--home-hero-orb-opacity, 1);
+  background: radial-gradient(
+    circle closest-side,
+    currentColor 18%,
+    color-mix(in srgb, currentColor 97%, transparent) 35%,
+    color-mix(in srgb, currentColor 83%, transparent) 50%,
+    color-mix(in srgb, currentColor 63%, transparent) 60%,
+    color-mix(in srgb, currentColor 45%, transparent) 68%,
+    color-mix(in srgb, currentColor 26%, transparent) 76%,
+    color-mix(in srgb, currentColor 11%, transparent) 86%,
+    transparent
+  );
+}
+
+.section-art__layer[data-layer="leftOrb"] .section-art__pattern {
+  inline-size: clamp(380px, 61.111vw, 1050px);
+  inset-block-start: clamp(-370px, -22.222vw, -130px);
+  left: clamp(-370px, -22.222vw, -120px);
+}
+
+.section-art__layer[data-layer="rightOrb"] .section-art__pattern {
+  inline-size: clamp(340px, 51.389vw, 900px);
+  inset-block-start: clamp(-340px, -20.833vw, -120px);
+  right: clamp(-340px, -20.833vw, -110px);
+}
+
+.section-art__layer[data-layer="soft"] .section-art__pattern {
+  background: linear-gradient(
+    135deg,
+    currentColor,
+    transparent calc(55% + var(--layer-size) * 20%),
+    currentColor
+  );
+}
+
+.section-art__layer[data-layer="gradientGlow"] .section-art__pattern {
+  --spread: calc(42% * var(--layer-size));
+  background:
+    radial-gradient(ellipse at 12% 0%, currentColor, transparent var(--spread)),
+    radial-gradient(ellipse at 94% 100%, currentColor, transparent var(--spread));
+}
+
+.section-art__layer[data-layer="mesh"] .section-art__pattern {
+  --spread: calc(50% * var(--layer-size));
+  background:
+    radial-gradient(ellipse var(--spread) 85% at 85% 30%, currentColor, transparent),
+    radial-gradient(ellipse var(--spread) 70% at 20% 94%, currentColor, transparent),
+    radial-gradient(ellipse var(--spread) 55% at 15% 0%, currentColor, transparent);
+}
+
+.section-art__layer[data-layer="rings"] .section-art__pattern {
+  background: repeating-radial-gradient(
+    circle at 86% 78%,
+    currentColor 0 1px,
+    transparent 2px var(--layer-unit)
+  );
+  mask-image: radial-gradient(circle at 86% 78%, currentColor, transparent 72%);
+}
+
+.section-art__layer[data-layer="halo"] .section-art__pattern {
+  background: radial-gradient(
+    circle calc(32vw * var(--layer-size)) at 50% 96%,
+    transparent 42%,
+    currentColor 70%,
+    transparent 100%
+  );
+}
+
+.section-art__layer[data-layer="floatingShapes"] {
+  --hero-shapes-scale: var(--layer-size);
+}
+
+.home-hero__decorations {
+  inset: 0;
+  position: absolute;
+  z-index: auto;
+}
+
+.home-hero__shape {
+  --hero-dissonance-scale: 1;
+  --hero-dissonance-x: 0px;
+  --hero-dissonance-y: 0px;
+  --hero-shape-render-size: calc(
+    clamp(16px, var(--hero-shape-size-fluid), var(--hero-shape-size)) * var(--hero-shapes-scale, 1)
+  );
+  block-size: var(--hero-shape-render-size);
+  border-radius: min(var(--hero-shape-radius), 25%);
+  inline-size: var(--hero-shape-render-size);
+  left: clamp(
+    var(--hero-shape-inline-safe),
+    var(--hero-shape-x),
+    calc(100% - var(--hero-shape-render-size) - var(--hero-shape-inline-safe))
+  );
+  position: absolute;
+  top: clamp(
+    var(--hero-shape-block-safe),
+    var(--hero-shape-y),
+    calc(100% - var(--hero-shape-render-size) - var(--hero-shape-block-safe))
+  );
+  transform: translate3d(var(--hero-dissonance-x), var(--hero-dissonance-y), 0)
+    scale(var(--hero-dissonance-scale));
+  transform-origin: center;
+  z-index: var(--hero-shapes-order, 2);
+}
+
+.home-hero__shape-body {
+  background: var(--hero-shape-color);
+  block-size: 100%;
+  border-radius: inherit;
+  display: block;
+  inline-size: 100%;
+  transform: translate3d(var(--hero-shape-x-from), var(--hero-shape-y-from), 0)
+    rotate(var(--hero-shape-r-from));
+}
+
+.home-hero__shape[data-hero-shape-kind="circle"] {
+  border-radius: 50%;
+}
+
+.home-hero__decorations[data-hero-dissonance="active"] .home-hero__shape {
+  will-change: transform;
+}
+
+.section-art__layer[data-layer="magneticGlow"] .section-art__pattern {
+  background: radial-gradient(
+    circle calc(11 * var(--layer-unit)) at 24% 66%,
+    currentColor,
+    transparent
+  );
+}
+
+.section-art__layer[data-layer="magneticGlow"]
+  .background-decoration
+  .background-decoration__shape:first-child {
+  filter: none;
+  background: radial-gradient(circle, currentColor, transparent 70%);
+  block-size: calc(22 * var(--layer-unit));
+  inline-size: calc(22 * var(--layer-unit));
+  inset: 66% auto auto 24%;
+  translate: -50% -50%;
+  transform: translate3d(
+    var(--background-decoration-magnetic-x, 0px),
+    var(--background-decoration-magnetic-y, 0px),
+    0
+  );
+}
+
+/* Original Checklist glows, independently editable behind the particles. */
+.section-art__layer[data-layer="splitGlow"] .section-art__pattern {
+  background:
+    radial-gradient(
+      ellipse at 22% 76%,
+      var(--section-art-secondary),
+      transparent calc(46% * var(--layer-size))
+    ),
+    radial-gradient(
+      ellipse at 78% 24%,
+      color-mix(in srgb, currentColor 90.9091%, transparent),
+      transparent calc(44% * var(--layer-size))
+    );
+}
+
+/* The particle canvas is transparent. Reduced motion and static HTML get
+   individual particles, never a wash of color over the section fill. */
+.home-section > .section-art > [data-stellar-background="gravity"][data-stellar-state="static"] {
+  --layer-unit: 24px;
+  color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.home-section > .section-art > [data-stellar-background="gravity"][data-stellar-state="static"],
+.section-art__layer:is([data-layer="stars"], [data-layer="gravity"]) .section-art__pattern {
+  --cluster: calc(6 * var(--layer-unit));
+  background:
+    radial-gradient(circle at 5% 15%, currentColor 1px, transparent 2px),
+    radial-gradient(circle at 40% 80%, currentColor 1.5px, transparent 2px),
+    radial-gradient(circle at 78% 54%, currentColor 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 5%, currentColor 1px, transparent 1.5px);
+  background-size: var(--cluster) var(--cluster);
+}
+
+.section-art__layer[data-layer="gravity"] .section-art__pattern {
+  mask-image: radial-gradient(ellipse at 33% 45%, currentColor 10%, transparent 80%);
+}
+
+.section-art__layer[data-layer="antigravity"] .section-art__pattern {
+  background:
+    radial-gradient(ellipse 10px 2px at 12% 70%, currentColor, transparent),
+    radial-gradient(ellipse 2px 8px at 80% 20%, currentColor, transparent),
+    radial-gradient(ellipse 4px 9px at 20% 2%, currentColor, transparent);
+  background-size: calc(5 * var(--layer-unit)) calc(5 * var(--layer-unit));
+  mask-image: radial-gradient(ellipse at center, currentColor 10%, transparent 75%);
+  rotate: -8deg;
+}
+
+.section-art__layer[data-layer="fallingRays"] .section-art__pattern {
+  background: repeating-linear-gradient(
+    108deg,
+    currentColor 0 1px,
+    transparent 2px calc(2 * var(--layer-unit))
+  );
+  mask-image: linear-gradient(transparent, currentColor 26%, transparent 82%);
+}
+
+.section-art__layer:has(
+    [data-stellar-background="gravity"][data-stellar-state="running"],
+    [data-antigravity-state="running"],
+    .background-decoration[data-interaction="magnetic-pointer"],
+    [data-hero-sine-enhanced="true"],
+    [data-falling-rays-ready="true"]
+  )
+  .section-art__pattern {
+  visibility: hidden;
+}
+
+.section-art__layer .taskedin-stellar-background__layer {
+  color: var(--layer-color);
+}
+
+.section-art__layer .taskedin-stellar-background__stars {
+  block-size: calc(var(--stellar-size) * var(--layer-size));
+  inline-size: calc(var(--stellar-size) * var(--layer-size));
+}
+
+.section-art__layer .taskedin-antigravity-background::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-art__layer:has(> [data-layer-playing="true"]) .section-art__pattern {
+    animation: section-art-breathe 9s ease-in-out infinite alternate;
+  }
+
+  .section-art__layer:is([data-layer="gridDots"], [data-layer="grid"]):has(
+      > [data-layer-playing="true"]
+    )
+    .section-art__pattern {
+    animation: section-art-drift 14s linear infinite;
+    inset: calc(-2 * var(--layer-unit)) 0 0 calc(-2 * var(--layer-unit));
+  }
+
+  @keyframes section-art-drift {
+    to {
+      translate: calc(2 * var(--layer-unit)) calc(2 * var(--layer-unit));
+    }
+  }
+  @keyframes section-art-breathe {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+    to {
+      opacity: 1;
+      scale: 1.13;
+    }
+  }
+}
+
+/* Home keeps separate day/night art tokens on the site shell. */
+.section-shell.home-section--hero--homeHeroV2[data-section-fill] {
+  --section-native-art: var(--home-hero-section-art, none);
+}
+.section-shell.home-section--app_store_links--storeDownload[data-section-fill] {
+  --section-native-art: var(--home-store-download-art, none);
+}
+.section-shell.home-section.home-section--app_store_links--storeDownload[data-section-decorations],
+.section-shell.home-section.home-section--hero--homeHeroV2[data-section-decorations] {
+  background: var(--color-section);
+}
+
+.section-shell[data-section-fill] .home-hero__device-stage {
+  mask-image: linear-gradient(to bottom, currentColor 6.092%, transparent);
+}
+.section-shell[data-section-fill] .home-hero__device-fade,
+.section-shell[data-section-decorations] .about-origin-timeline__shapes,
+.section-shell[data-section-decorations] .home-cta::after,
+.section-shell[data-section-decorations] .home-solution-tabs::before,
+.section-shell[data-section-decorations] .home-solution-tabs::after,
+.section-shell[data-section-decorations]::before,
+.section-shell[data-section-decorations]::after {
+  display: none;
+}

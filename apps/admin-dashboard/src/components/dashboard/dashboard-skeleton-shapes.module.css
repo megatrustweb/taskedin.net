@@ -1,0 +1,80 @@
+.eyebrow {
+  block-size: 8px;
+  inline-size: 96px;
+}
+
+.heading {
+  block-size: 16px;
+  inline-size: min(100%, 210px);
+}
+
+.description {
+  block-size: 10px;
+  inline-size: min(100%, 310px);
+}
+
+.welcomeTitle {
+  block-size: 30px;
+  inline-size: min(100%, 420px);
+}
+
+.welcomeBody {
+  block-size: 12px;
+  inline-size: min(100%, 570px);
+}
+
+.statusPill {
+  block-size: 30px;
+  border-radius: 999px;
+  inline-size: 92px;
+}
+
+.versionPill {
+  block-size: 22px;
+  border-radius: 999px;
+  inline-size: 48px;
+}
+
+.kpiIcon {
+  block-size: 42px;
+  border-radius: 10px;
+  inline-size: 42px;
+}
+
+.kpiValue {
+  block-size: 26px;
+  inline-size: 46%;
+}
+
+.lineSmall {
+  block-size: 9px;
+  inline-size: 54%;
+}
+
+.lineMedium {
+  block-size: 12px;
+  inline-size: 76%;
+}
+
+.control {
+  block-size: 32px;
+  inline-size: 74px;
+}
+
+.listIcon {
+  block-size: 34px;
+  border-radius: 8px;
+  inline-size: 34px;
+}
+
+.statusBar {
+  block-size: 10px;
+  border-radius: 999px;
+  inline-size: 100%;
+}
+
+.donut {
+  block-size: 82px;
+  border-radius: 50%;
+  inline-size: 82px;
+}

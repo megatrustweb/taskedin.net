@@ -1,0 +1,170 @@
+.features-index-section {
+  --features-card-border: var(--color-line);
+  --features-icon-surface: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  --features-tint: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface-default));
+}
+
+.features-index-widget {
+  inline-size: 100%;
+  position: relative;
+}
+
+.section-shell.features-index-section--inner_hero--featuresIndexHero {
+  background: linear-gradient(130deg, var(--features-tint), var(--color-surface-default) 78%);
+  isolation: isolate;
+  position: relative;
+  padding-block: clamp(32px, 5vw, 72px);
+}
+
+.features-index-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  text-align: start;
+}
+
+.features-index-hero__copy {
+  min-inline-size: 0;
+}
+
+.features-index-hero .cms-section-heading {
+  margin: 0 0 24px;
+}
+
+.features-index-hero .cms-section-heading__eyebrow {
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 15%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  display: inline-flex;
+  letter-spacing: 0;
+  padding: 6px 14px;
+  text-transform: none;
+}
+
+.features-index-hero .cms-section-heading__eyebrow::before {
+  background: var(--color-secondary);
+  block-size: 8px;
+  border-radius: 50%;
+  content: "";
+  inline-size: 8px;
+}
+
+.features-index-hero h1 {
+  letter-spacing: -0.025em;
+  font-size: clamp(2rem, 3.8vw, 3.75rem);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+[dir="rtl"] .features-index-hero h1 {
+  line-height: 1.42;
+  letter-spacing: normal;
+}
+
+.features-index-widget .cms-section-heading__description {
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+.features-index-hero .cms-section-heading__description {
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.features-index-hero__preview {
+  background: color-mix(in srgb, var(--color-surface) 64%, transparent);
+  padding: clamp(6px, 0.8vw, 12px);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 26%, var(--color-line));
+  border-radius: var(--radius-card);
+  box-shadow:
+    var(--shadow-card),
+    0 24px 62px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  justify-self: center;
+  max-inline-size: 680px;
+  overflow: hidden;
+  inline-size: 100%;
+}
+
+.features-index-hero__preview .cms-media,
+.features-index-hero__preview img {
+  display: block;
+  border-radius: calc(var(--radius-card) * 0.7);
+  block-size: auto;
+  inline-size: 100%;
+}
+
+.features-index-widget .home-widget__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.features-index-widget .home-widget__actions .cms-link {
+  block-size: 48px;
+  min-block-size: 48px;
+  justify-content: center;
+  padding-block: 0;
+}
+
+.features-index-hero .home-widget__actions .cms-link--text {
+  gap: 8px;
+}
+
+.section-shell.features-index-section--cta_banner--featuresIndex {
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  padding-block: 0 clamp(32px, 5vw, 64px);
+}
+
+.features-index-cta {
+  align-items: center;
+  background:
+    radial-gradient(
+      ellipse at 84% 100%,
+      color-mix(in srgb, var(--color-secondary) 14%, transparent),
+      transparent 58%
+    ),
+    var(--features-tint);
+  border: 1px solid var(--features-card-border);
+  border-radius: var(--radius-card);
+  display: grid;
+  gap: 20px 36px;
+  padding: clamp(22px, 4vw, 56px);
+  text-align: start;
+}
+
+.features-index-cta .cms-section-heading {
+  margin: 0;
+}
+
+.features-index-cta h2 {
+  color: var(--color-text-primary);
+  line-height: 1.35;
+  text-wrap: balance;
+  font-size: clamp(1.5rem, 2.45vw, 2.125rem);
+}
+
+.features-index-cta .cms-link--secondary {
+  background: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+@media (min-width: 840px) {
+  .features-index-hero--split {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .features-index-cta {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .features-index-widget :is(.features-filter__chip, .features-filter__action, .cms-link) {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}

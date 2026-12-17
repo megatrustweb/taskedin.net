@@ -1,0 +1,81 @@
+.home-carousel__controls {
+  align-items: center;
+  backdrop-filter: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+  margin-block-start: 28px;
+  padding: 5px;
+}
+
+.home-carousel__control {
+  align-items: center;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--figma-purple) 52%, var(--color-surface));
+  border-radius: 50%;
+  box-shadow: none;
+  color: var(--figma-purple);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.home-carousel__control:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-secondary) 68%, transparent);
+  outline-offset: 3px;
+}
+
+.home-carousel__control:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.home-carousel__control svg {
+  transition: transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-carousel__control:not(:disabled):hover {
+    background: transparent;
+    border-color: var(--figma-purple);
+    box-shadow: none;
+    color: color-mix(in srgb, var(--figma-purple) 82%, var(--home-ui-text-1sv3jay));
+    transform: none;
+  }
+
+  .home-carousel__control:not(:disabled):hover svg {
+    transform: scale(1.12);
+  }
+}
+
+.home-carousel__pagination {
+  display: flex;
+  gap: 6px;
+  order: -1;
+}
+
+.home-carousel__page {
+  background: var(--home-ui-fill-17437ew);
+  border: 0;
+  border-radius: 999px;
+  block-size: 6px;
+  inline-size: 6px;
+  padding: 0;
+}
+
+.home-carousel__page[aria-current="true"] {
+  background: var(--figma-purple);
+  inline-size: 18px;
+}

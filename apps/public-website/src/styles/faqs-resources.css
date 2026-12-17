@@ -1,0 +1,145 @@
+.section-shell.faqs-section--cards_grid--faqsNextSteps {
+  --block-grid: repeat(4, minmax(0, 1fr));
+  background: linear-gradient(125deg, var(--color-surface-soft), var(--color-surface));
+}
+.faqs-next-steps .cms-section-heading,
+.faqs-cta .cms-section-heading {
+  text-align: center;
+  margin-inline: auto;
+}
+.faqs-next-steps__grid {
+  display: grid;
+  grid-template-columns: var(--block-grid);
+  gap: 20px;
+  margin-block-start: var(--faqs-gap);
+}
+.faqs-next-step-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  text-align: start;
+  gap: 14px;
+  padding: clamp(20px, 1.9vw, 30px);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--faqs-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+}
+.faqs-next-step-card__icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 17px;
+  background: var(--faqs-purple-soft);
+  color: var(--faqs-ink);
+  margin-block-end: 6px;
+}
+.faqs-next-step-card:nth-child(even) .faqs-next-step-card__icon {
+  color: var(--faqs-accent);
+  background: color-mix(in srgb, var(--color-secondary) 15%, transparent);
+}
+.faqs-next-step-card h3 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.faqs-next-step-card .cms-formatted-text {
+  line-height: 1.7;
+  color: var(--color-text-muted);
+  font-size: 0.975rem;
+  margin-block-end: 6px;
+}
+.faqs-next-step-card .cms-link {
+  margin-block-start: auto;
+}
+.faqs-next-step-card .cms-link--text {
+  color: var(--faqs-ink);
+  padding-inline: 0;
+}
+.section-shell.faqs-section--cta_banner--faqsCta {
+  --faqs-banner: color-mix(in srgb, var(--color-primary) 60%, var(--color-inverse-surface));
+  background: linear-gradient(
+    125deg,
+    var(--faqs-banner),
+    color-mix(in srgb, var(--color-primary) 77%, var(--color-inverse-surface))
+  );
+  text-align: center;
+}
+.faqs-cta .cms-section-heading :is(h2, .cms-section-heading__description, .cms-formatted-text p) {
+  color: var(--color-on-dark);
+}
+.faqs-cta .cms-section-heading__description {
+  max-inline-size: 650px;
+  margin-inline: auto;
+}
+.faqs-cta .home-widget__actions {
+  justify-content: center;
+}
+.faqs-cta .cms-link--primary {
+  background: var(--color-on-dark);
+  color: var(--faqs-banner);
+  border-color: var(--color-on-dark);
+}
+.faqs-cta .cms-link--secondary {
+  background: transparent;
+  color: var(--color-on-dark);
+  border-color: color-mix(in srgb, var(--color-on-dark) 70%, transparent);
+}
+.faqs-cta a:focus-visible {
+  outline-color: var(--color-on-dark);
+}
+@media (max-width: 1199px) {
+  .section-shell.faqs-section--cards_grid--faqsNextSteps {
+    --block-grid: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .faqs-next-step-card {
+    min-block-size: 270px;
+  }
+}
+@media (max-width: 599px) {
+  .section-shell.faqs-section--cards_grid--faqsNextSteps {
+    --block-grid: minmax(0, 1fr);
+  }
+  .faqs-next-steps__grid {
+    gap: 14px;
+  }
+  .faqs-next-step-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .faqs-next-step-card__icon {
+    margin: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+  .faqs-next-step-card :is(.cms-formatted-text, .cms-link) {
+    grid-column: 1/-1;
+    justify-self: start;
+    margin: 0;
+  }
+  .faqs-widget .home-widget__actions .cms-link {
+    inline-size: 100%;
+    justify-content: center;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) .faqs-next-step-card:is(:hover, :focus-within) {
+    transform: translateY(-4px);
+    border-color: var(--color-secondary);
+  }
+  .faqs-next-step-card {
+    transition:
+      transform var(--motion-duration) ease,
+      border-color var(--motion-duration) ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faqs-widget :is(.faqs-next-step-card, button, a) {
+    transition: none;
+  }
+}

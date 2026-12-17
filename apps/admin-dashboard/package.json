@@ -1,0 +1,41 @@
+{
+  "name": "@taskedin/admin-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Staff-only Admin CMS Dashboard for Taskedin.",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../infrastructure/scripts/run-next-with-root-env.mjs next dev --turbopack -p 3001",
+    "build": "node ../../infrastructure/scripts/run-next-with-root-env.mjs next build",
+    "start": "node ../../infrastructure/scripts/run-next-with-root-env.mjs next start -H 0.0.0.0 -p 3001",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run && node --test api-proxy-config.test.mjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@tanstack/react-table": "^8.21.3",
+    "@taskedin/shared-types-validation": "workspace:*",
+    "codemirror": "6.0.2",
+    "lucide-react": "^1.20.0",
+    "next": "16.4.5",
+    "qrcode.react": "4.2.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-easy-crop": "5.5.6",
+    "react-hook-form": "^7.79.0",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "postcss": "8.5.29",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  }
+}

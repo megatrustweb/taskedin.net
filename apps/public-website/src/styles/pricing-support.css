@@ -1,0 +1,253 @@
+.pricing-explainer__steps {
+  list-style: none;
+  padding: 0;
+  margin: clamp(30px, 3vw, 48px) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pricing-explainer__steps > li {
+  position: relative;
+  padding-inline: clamp(20px, 3vw, 48px);
+  text-align: center;
+}
+
+.pricing-explainer__steps > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 36px;
+  inset-inline-start: calc(50% + 58px);
+  inline-size: calc(100% - 116px);
+  border-block-start: 2px dashed color-mix(in srgb, var(--color-secondary) 48%, transparent);
+}
+
+.pricing-explainer__icon,
+.pricing-explainer__number {
+  display: grid;
+  place-items: center;
+}
+
+.pricing-explainer__icon {
+  inline-size: 72px;
+  block-size: 72px;
+  margin-inline: auto;
+  background: var(--pricing-tint);
+  color: var(--color-primary-strong);
+  border-radius: 24px;
+}
+
+.pricing-explainer__number {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-start: calc(50% + 15px);
+  inline-size: 30px;
+  block-size: 30px;
+  border: 3px solid var(--color-surface);
+  background: var(--color-primary);
+  color: var(--color-on-brand);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pricing-explainer__steps h3 {
+  margin: 18px 0 6px;
+  font-size: clamp(19px, 1.5vw, 22px);
+  line-height: 1.5;
+}
+
+.pricing-explainer__steps p {
+  margin: 0;
+  color: var(--pricing-ink);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.pricing-page-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(28px, 5vw, 80px);
+}
+
+.pricing-page-faq .home-faq__list {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--pricing-border);
+  border-radius: 20px;
+  padding-inline: clamp(16px, 2.2vw, 32px);
+}
+
+.pricing-page-faq .home-faq__item + .home-faq__item {
+  border-block-start: 1px solid var(--pricing-border);
+}
+
+.pricing-page-faq .home-faq__item h3 {
+  margin: 0;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+}
+
+.pricing-page-faq .home-faq__question {
+  color: var(--color-text-primary);
+  padding-block: 19px;
+  border-radius: 6px;
+}
+
+.pricing-page-faq .home-faq__question[aria-expanded="true"],
+.pricing-page-faq .home-faq__question:hover {
+  color: var(--pricing-action);
+}
+
+.pricing-page-faq .home-faq__indicator {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  background: var(--pricing-tint);
+  color: var(--color-primary-strong);
+  border-radius: 50%;
+}
+
+.pricing-page-faq .home-faq__indicator::before,
+.pricing-page-faq .home-faq__indicator::after {
+  content: "";
+  grid-area: 1 / 1;
+  background: currentColor;
+  inline-size: 14px;
+  block-size: 2px;
+  border-radius: 2px;
+}
+
+.pricing-page-faq [aria-expanded="false"] .home-faq__indicator::after {
+  transform: rotate(90deg);
+}
+
+.pricing-page-faq [aria-expanded="true"] .home-faq__indicator {
+  background: var(--color-primary);
+  color: var(--color-on-brand);
+}
+
+.pricing-page-faq .home-faq__answer-inner p {
+  font-size: 16px;
+  color: var(--pricing-ink);
+  margin: 0;
+  padding-block-end: 20px;
+  padding-inline-end: 36px;
+  line-height: 1.8;
+}
+
+.section-shell.pricing-page-section--cta_banner--pricingCta[data-background="brand"] {
+  background:
+    linear-gradient(
+      110deg,
+      var(--pricing-deep),
+      color-mix(in srgb, var(--pricing-brand) 78%, transparent)
+    ),
+    var(--gradient-brand);
+  color: var(--color-on-dark);
+}
+
+.pricing-page-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+}
+
+.pricing-page-cta .cms-section-heading {
+  flex: 1 1 480px;
+}
+
+.pricing-page-cta
+  .cms-section-heading
+  :is(.cms-section-heading__eyebrow, h2, .cms-section-heading__description) {
+  color: inherit;
+}
+
+.pricing-page-cta .home-widget__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pricing-page-cta .cms-link {
+  min-inline-size: 155px;
+  justify-content: center;
+  min-block-size: 48px;
+  padding-block: 6px;
+  line-height: 1.5;
+}
+
+.pricing-page-cta .cms-link--primary {
+  background: var(--color-on-dark);
+  border-color: var(--color-on-dark);
+  color: var(--pricing-brand);
+}
+
+.pricing-page-cta .cms-link--secondary {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+@media (max-width: 839px) {
+  .pricing-explainer__steps,
+  .pricing-page-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pricing-explainer__steps > li {
+    text-align: start;
+    padding-inline: 86px 0;
+    min-block-size: 74px;
+  }
+
+  .pricing-explainer__steps > li:not(:last-child) {
+    padding-block-end: 32px;
+  }
+
+  .pricing-explainer__steps > li:not(:last-child)::before {
+    inset-block-start: 66px;
+    inset-inline-start: 28px;
+    inline-size: 0;
+    block-size: calc(100% - 78px);
+    border-block-start: 0;
+    border-inline-start: 2px dashed var(--color-secondary);
+  }
+
+  .pricing-explainer__icon {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 18px;
+  }
+
+  .pricing-explainer__number {
+    inset-inline-start: 36px;
+    z-index: 1;
+  }
+
+  .pricing-explainer__steps h3 {
+    margin-block-start: 0;
+  }
+
+  .pricing-page-faq__heading,
+  .pricing-page-cta {
+    text-align: center;
+    justify-content: center;
+  }
+
+  .pricing-page-faq .home-faq__answer-inner p {
+    padding-inline-end: 0;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 599px) {
+  .pricing-page-cta .home-widget__actions,
+  .pricing-page-cta .cms-link {
+    inline-size: 100%;
+  }
+}

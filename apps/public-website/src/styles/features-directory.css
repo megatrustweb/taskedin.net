@@ -1,0 +1,271 @@
+.section-shell.features-index-section--feature_listing--featuresIndexGrid {
+  /* Resolve shared layout controls to fixed tracks, even after filtering to one card. */
+  --block-grid: repeat(var(--directory-columns, 1), minmax(0, 1fr));
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  padding-block: clamp(36px, 5vw, 64px);
+}
+
+.features-index-listing__intro {
+  /* The document already reserves space for the fixed navigation. */
+  scroll-margin-block-start: 16px;
+  text-align: var(--block-align, center);
+}
+
+.features-index-listing__intro > .cms-section-heading__description,
+.features-index-listing__intro .cms-section-heading {
+  margin: 0 auto clamp(24px, 4vw, 40px);
+  max-inline-size: 680px;
+}
+
+.features-index-listing__intro h2 {
+  color: var(--color-text-primary);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.features-filtered-listing {
+  display: grid;
+  gap: 24px;
+}
+
+.features-filtered-listing[data-features-filter-enhanced="false"] [data-feature-controls] {
+  display: none;
+}
+
+.features-filter {
+  display: grid;
+  gap: 20px;
+}
+
+.features-filter__search {
+  align-items: center;
+  background: var(--color-surface-elevated);
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 68%, var(--color-line));
+  border-radius: var(--radius-small);
+  color: var(--color-text-muted);
+  display: flex;
+  gap: 10px;
+  justify-self: center;
+  inline-size: min(100%, 40rem);
+  padding-inline: 14px;
+}
+
+.features-filter__search svg {
+  flex: none;
+}
+
+.features-filter__search input {
+  background: transparent;
+  border: 0;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 1rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  padding-block: 8px;
+}
+
+.features-filter__search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.features-filter__search input:focus {
+  outline: none;
+}
+
+.features-filter__search:focus-within,
+.features-filter__chip:focus-visible,
+.features-filter__action:focus-visible,
+.features-card .cms-link:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.features-filter__row,
+.features-filter__chips {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.features-filter__row {
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.features-filter__count {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  margin: 0;
+}
+
+.features-filter__chip {
+  background: var(--color-surface);
+  border: 1px solid var(--features-card-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  min-block-size: 44px;
+  padding: 8px 14px;
+}
+
+.features-filter__chip:hover {
+  border-color: var(--color-primary);
+}
+
+.features-filter__chip[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-brand);
+  font-weight: 700;
+}
+
+.features-card-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: var(--block-grid);
+}
+
+.features-card {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--features-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: clamp(16px, 2vw, 26px);
+  position: relative;
+  text-align: start;
+}
+
+.features-card__icon {
+  align-items: center;
+  background: var(--features-icon-surface);
+  border-radius: var(--radius-small);
+  color: var(--color-primary);
+  display: inline-flex;
+  block-size: 42px;
+  inline-size: 42px;
+  justify-content: center;
+}
+
+.features-card__title {
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(1.125rem, 1.5vw, 1.35rem);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.features-card__category {
+  align-self: flex-start;
+  background: var(--features-icon-surface);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-strong);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.55;
+  max-inline-size: 100%;
+  padding: 4px 10px;
+}
+
+.features-card > .cms-media {
+  display: grid;
+  place-items: center;
+  margin-block-start: auto;
+  block-size: clamp(132px, 13vw, 184px);
+}
+
+.features-card > .cms-media img {
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: clamp(132px, 13vw, 184px);
+  object-fit: contain;
+}
+
+.features-card:has(> .cms-media) .features-card__action {
+  margin-block-start: 0;
+}
+
+.features-card p {
+  color: var(--color-text-muted);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.features-card__action {
+  margin-block-start: auto;
+}
+
+.features-card .cms-link,
+.features-filter__action {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--color-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 0;
+}
+
+.features-card__link {
+  border-radius: inherit;
+  inset: 0;
+  position: absolute;
+}
+
+.features-card__link:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+[dir="rtl"] .features-card__arrow {
+  transform: scaleX(-1);
+}
+
+.features-listing__empty {
+  background: var(--color-surface);
+  border: 1px dashed var(--features-card-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  padding: 24px;
+  text-align: center;
+}
+
+.features-listing__empty p {
+  margin: 0;
+}
+
+@media (min-width: 600px) {
+  .features-index-section--feature_listing--featuresIndexGrid {
+    --directory-columns: 2;
+  }
+}
+
+@media (min-width: 840px) {
+  .features-index-section--feature_listing--featuresIndexGrid {
+    --directory-columns: 3;
+  }
+}
+
+@media (min-width: 1600px) {
+  .features-index-section--feature_listing--featuresIndexGrid {
+    --directory-columns: 4;
+  }
+}

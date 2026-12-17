@@ -1,0 +1,59 @@
+.admin-preview-widget-boundary__actions [data-preview-drag] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.admin-live-preview.is-sorting-sections,
+.admin-live-preview.is-sorting-sections * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.admin-live-preview.is-sorting-sections .admin-preview-widget-boundary {
+  transition: translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-live-preview.is-sorting-sections
+  .admin-preview-widget-boundary:not(.is-dragging-section)
+  > .admin-preview-widget-boundary__actions {
+  display: none;
+}
+
+.admin-live-preview.is-sorting-sections .admin-preview-widget-boundary.is-dragging-section {
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-floating);
+  opacity: 0.9;
+  outline: 4px solid var(--color-primary);
+  outline-offset: -4px;
+  scale: 0.965;
+  transform-origin: center top;
+  z-index: 15;
+}
+
+.admin-live-preview.is-sorting-sections
+  .admin-preview-widget-boundary:has([data-preview-drag][data-pointer-held]) {
+  transition: none;
+}
+
+.admin-live-preview.is-sorting-sections
+  .is-dragging-section
+  > .admin-preview-widget-boundary__actions {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-live-preview.is-sorting-sections .admin-preview-widget-boundary.is-dragging-section,
+  .admin-live-preview.is-sorting-sections .admin-preview-widget-boundary {
+    scale: none;
+    transition: none;
+  }
+}
+
+.preview-drag-position {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}

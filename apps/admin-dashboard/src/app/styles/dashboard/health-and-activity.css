@@ -1,0 +1,237 @@
+.dashboard-health-donut {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+}
+
+.dashboard-donut {
+  align-items: center;
+  border-radius: 50%;
+  display: flex;
+  block-size: 92px;
+  flex: 0 0 92px;
+  inline-size: 92px;
+  justify-content: center;
+  position: relative;
+}
+
+.dashboard-donut::after {
+  background: var(--surface);
+  border-radius: 50%;
+  content: "";
+  inset: 10px;
+  position: absolute;
+}
+
+.dashboard-donut > div {
+  display: grid;
+  gap: 0;
+  justify-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-donut strong {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.dashboard-donut span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.dashboard-health-donut__copy {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dashboard-health-donut__copy h3 {
+  font-size: 12px;
+  margin: 0;
+}
+
+.dashboard-health-legend {
+  display: grid;
+  gap: 5px;
+}
+
+.dashboard-health-legend span {
+  align-items: center;
+  color: var(--muted);
+  display: grid;
+  font-size: 10px;
+  gap: 5px;
+  grid-template-columns: 7px minmax(0, 1fr) auto;
+}
+
+.dashboard-health-legend i {
+  border-radius: 50%;
+  block-size: 7px;
+  inline-size: 7px;
+}
+
+.dashboard-health-legend strong {
+  color: var(--text);
+  font-size: 10px;
+}
+
+.dashboard-text-link {
+  color: var(--primary);
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.dashboard-text-link:hover,
+.dashboard-text-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dashboard-activity-list {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard-activity-list li {
+  align-items: center;
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  min-width: 0;
+  padding-block: 10px;
+}
+
+.dashboard-activity-list li:first-child {
+  padding-block-start: 0;
+}
+
+.dashboard-activity-list li:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.dashboard-activity-list__mark {
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 9%, var(--admin-color-surface-raised));
+  border-radius: 8px;
+  color: var(--primary);
+  display: inline-flex;
+  block-size: 30px;
+  inline-size: 30px;
+  justify-content: center;
+}
+
+.dashboard-activity-list__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dashboard-activity-list__copy strong {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-activity-list__copy small,
+.dashboard-activity-list time {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.dashboard-activity-list time {
+  text-align: end;
+}
+
+.dashboard-quick-action-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-quick-action {
+  align-items: start;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: grid;
+  gap: 7px 10px;
+  grid-template-columns: 34px minmax(0, 1fr) 16px;
+  min-block-size: 100px;
+  min-width: 0;
+  padding: 12px;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.dashboard-quick-action:hover,
+.dashboard-quick-action:focus-visible {
+  background: var(--surface-muted);
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--line));
+  transform: translateY(-1px);
+}
+
+.dashboard-quick-action > span:first-child {
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) 15%, var(--admin-color-surface-raised));
+  border-radius: 8px;
+  color: color-mix(in srgb, var(--accent) 70%, var(--admin-color-text));
+  display: inline-flex;
+  grid-row: 1 / span 2;
+  block-size: 34px;
+  inline-size: 34px;
+  justify-content: center;
+}
+
+.dashboard-quick-action__copy {
+  align-self: start;
+  display: grid;
+  gap: 4px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.dashboard-quick-action__copy > strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.dashboard-quick-action__copy > small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.dashboard-quick-action > svg {
+  color: var(--muted);
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  margin-block-start: 1px;
+}
+
+[dir="rtl"] .dashboard-kpi__arrow,
+[dir="rtl"] .dashboard-attention-item > svg,
+[dir="rtl"] .dashboard-quick-action > svg {
+  transform: scaleX(-1);
+}
+
+.dashboard-refresh-icon {
+  animation: dashboard-refresh-spin 800ms linear infinite;
+}
+
+@keyframes dashboard-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

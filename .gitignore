@@ -1,0 +1,88 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Private documentation and agent/tool context
+/docs/*
+!/docs/technical/
+/docs/technical/**
+!/docs/technical/**/
+!/docs/technical/**/*.md
+agents/
+*.md
+!/README.md
+!/infrastructure/self-hosted/cd/README.md
+!/apps/admin-dashboard/README.md
+!/apps/backend-api/README.md
+!/apps/background-worker/README.md
+!/apps/public-website/README.md
+!/packages/cms-page-builder-engine/README.md
+!/packages/database/README.md
+!/packages/integrations/README.md
+!/packages/integrations/odoo/README.md
+!/packages/media/README.md
+!/packages/shared-types-validation/README.md
+!/docs/technical/**/*.md
+AGENTS.md
+SKILL.md
+.codex/
+.openai/
+.superpowers/
+tools-private/
+tmp/
+
+# Build output
+dist/
+build/
+.next/
+apps/public-website/public/_taskedin/styles/
+.turbo/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+output/
+.playwright-cli/
+docs/qa/reports/public-home/*
+!docs/qa/reports/public-home/.gitkeep
+docs/qa/reports/public-pages/*
+!docs/qa/reports/public-pages/.gitkeep
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+logs/
+!apps/*/src/**/logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Prisma/local generated output
+generated/
+
+# Local storage
+.minio/
+.local-storage/
+local-uploads/
+apps/backend-api/local-uploads/
+uploads/
+
+# Local Git worktrees
+.worktrees/
+
+# Original brand materials and design exports
+/brand-identity/

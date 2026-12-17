@@ -1,0 +1,120 @@
+.site-main {
+  overflow: clip;
+}
+
+.shell-header {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.shell-header-row {
+  min-block-size: 72px;
+}
+
+html[data-public-color-scheme="dark"] .home-section {
+  --figma-purple: var(--color-primary);
+  --figma-purple-deep: var(--color-surface-inset);
+  --figma-teal: var(--color-secondary);
+  --figma-teal-text: var(--color-secondary);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-public-color-scheme="system"] .home-section {
+    --figma-purple: var(--color-primary);
+    --figma-purple-deep: var(--color-surface-inset);
+    --figma-teal: var(--color-secondary);
+    --figma-teal-text: var(--color-secondary);
+  }
+}
+
+.home-section {
+  --figma-purple: #7650a6;
+  --figma-purple-deep: #241d2a;
+  --figma-teal: #70c1bf;
+  --figma-teal-text: #346968;
+  --figma-ink: var(--color-text-primary);
+  --figma-muted: var(--color-text-muted);
+  --figma-line: var(--color-line);
+  --figma-soft: var(--color-surface-soft);
+  --home-hero-fade-start: color-mix(in srgb, var(--color-surface-default) 0%, transparent);
+  --home-action-gap: clamp(24px, 3vw, 32px);
+  --home-grid-gap: clamp(20px, 2vw, 28px);
+  --home-heading-gap: clamp(28px, 4vw, 40px);
+  --home-layout-gap: clamp(32px, 5vw, 70px);
+  --home-section-title-line-height: 1.25;
+  --home-section-title-size-cap: 36px;
+  --home-section-title-size: 26px;
+}
+
+[dir="rtl"] .home-section {
+  --home-section-title-line-height: 1.5;
+}
+
+.home-section .cms-section-heading__accent {
+  color: var(--figma-teal-text);
+}
+
+.home-section .cms-section-heading__eyebrow {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: inherit;
+  letter-spacing: 0;
+}
+
+.home-section .cms-section-heading__eyebrow::before {
+  background: url("/brand/taskedin-favicon.png") center / contain no-repeat;
+  block-size: 30px;
+  content: "";
+  display: inline-block;
+  flex: 0 0 30px;
+  inline-size: 30px;
+}
+
+.home-section[data-alignment="center"] .cms-section-heading__eyebrow {
+  justify-content: center;
+}
+
+.home-section .cms-section-heading h2 {
+  color: var(--figma-ink);
+  font-size: min(var(--home-section-title-size), var(--home-section-title-size-cap, 999px));
+  inline-size: 100%;
+  line-height: var(--home-section-title-line-height);
+  max-inline-size: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+
+.home-section .cms-section-heading h2 .cms-managed-text__highlight {
+  -webkit-box-decoration-break: clone;
+  border-radius: 0.18em;
+  box-decoration-break: clone;
+  padding-inline: 0.14em;
+}
+
+.home-section .cms-section-heading__description {
+  color: var(--figma-muted);
+  font-size: clamp(0.95rem, 2.1vw, 1.06rem);
+  line-height: 1.55;
+}
+
+.home-widget__actions .cms-link {
+  border-radius: var(--radius-control);
+  min-block-size: 48px;
+  padding-inline: 28px;
+}
+
+.home-product-visual {
+  direction: ltr;
+  transform: none;
+}
+
+.home-section.home-section--hero--homeHeroV2 .section-shell__container {
+  padding-inline: 0;
+}
+
+.home-section.home-section--hero--homeHeroV2 {
+  background: var(--home-hero-section-background, transparent);
+  padding-block: 0;
+}

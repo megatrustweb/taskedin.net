@@ -1,0 +1,128 @@
+.dashboard-chart-legend,
+.dashboard-status-legend {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+}
+
+.dashboard-chart-legend span,
+.dashboard-status-legend span {
+  align-items: center;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 7px;
+}
+
+.dashboard-chart-legend span::before,
+.dashboard-status-legend span::before {
+  background: currentColor;
+  border-radius: 999px;
+  block-size: 7px;
+  content: "";
+  inline-size: 7px;
+}
+
+.dashboard-chart-legend .activity,
+.dashboard-status-legend .published {
+  color: var(--primary);
+}
+
+.dashboard-chart-legend .requests,
+.dashboard-status-legend .draft {
+  color: var(--admin-color-chart-series-2);
+}
+
+.dashboard-status-legend .archived {
+  color: var(--admin-color-text-subtle);
+}
+
+.dashboard-chart-canvas {
+  min-block-size: 285px;
+  min-width: 0;
+  padding-block-start: 37px;
+  position: relative;
+  transition: opacity 160ms ease-out;
+}
+
+.dashboard-chart-canvas.is-refreshing {
+  opacity: 0.58;
+}
+
+.dashboard-chart-canvas svg {
+  direction: ltr;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.dashboard-chart-gridline {
+  stroke: var(--line);
+  stroke-dasharray: 3 5;
+  stroke-width: 1;
+}
+
+.dashboard-chart-axis-label {
+  fill: var(--muted);
+  font-family: var(--admin-font-family);
+  font-size: 10px;
+  text-anchor: end;
+}
+
+.dashboard-chart-axis-label--date {
+  text-anchor: middle;
+}
+
+.dashboard-chart-cursor {
+  stroke: color-mix(in srgb, var(--text) 23%, transparent);
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
+}
+
+.dashboard-chart-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.dashboard-chart-line--activity {
+  stroke: var(--primary);
+}
+
+.dashboard-chart-line--requests {
+  stroke: var(--admin-color-chart-series-2);
+}
+
+.dashboard-chart-point {
+  stroke: var(--surface);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.dashboard-chart-point--activity {
+  fill: var(--admin-color-chart-series-1);
+}
+
+.dashboard-chart-point--requests {
+  fill: var(--admin-color-chart-series-2);
+}
+
+.dashboard-widget-empty {
+  align-items: center;
+  background: var(--surface-muted);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  display: flex;
+  font-size: 12px;
+  justify-content: center;
+  min-block-size: 110px;
+  padding: 18px;
+  text-align: center;
+}

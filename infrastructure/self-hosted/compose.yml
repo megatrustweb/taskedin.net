@@ -1,0 +1,304 @@
+name: taskedin-staging
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  public:
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+      target: public
+    restart: unless-stopped
+    stop_grace_period: 20s
+    ports: ["127.0.0.1:3100:3000"]
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging
+      ODOO_SYNC_ENABLED: "false"
+      PORT: "3000"
+      NEXT_PUBLIC_API_BASE_URL: /api/v1
+      API_INTERNAL_BASE_URL: http://api:4000/api/v1
+      PUBLIC_REVALIDATION_ENABLED: ${PUBLIC_REVALIDATION_ENABLED:-false}
+      PUBLIC_REVALIDATION_INTERNAL_URL: http://public:3000/api/internal/public-revalidate
+      PUBLIC_REVALIDATION_HMAC_SECRET: ${PUBLIC_REVALIDATION_HMAC_SECRET:-}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?required}
+      ADMIN_SITE_URL: ${ADMIN_SITE_URL:?required}
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777
+      - /workspace/apps/public-website/.next/cache:uid=1000,gid=1000,mode=0750
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          infrastructure/self-hosted/healthcheck.mjs,
+          http,
+          http://127.0.0.1:3000/brand/taskedin-favicon.png
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+    cpus: 1.00
+    logging: *default-logging
+    networks: [edge]
+
+  admin:
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+      target: admin
+    restart: unless-stopped
+    stop_grace_period: 20s
+    ports: ["127.0.0.1:3101:3001"]
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging
+      ODOO_SYNC_ENABLED: "false"
+      PORT: "3001"
+      NEXT_PUBLIC_API_BASE_URL: /api/v1
+      API_PROXY_TARGET: http://api:4000
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?required}
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777
+      - /workspace/apps/admin-dashboard/.next/cache:uid=1000,gid=1000,mode=0750
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [CMD, node, infrastructure/self-hosted/healthcheck.mjs, http, http://127.0.0.1:3001/login]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+    cpus: 0.50
+    logging: *default-logging
+    networks: [edge]
+
+  api:
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+      target: api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports: ["127.0.0.1:4100:4000"]
+    env_file: ["${TASKEDIN_RUNTIME_ENV_FILE:?required}"]
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging
+      SWAGGER_ENABLED: "false"
+      ODOO_SYNC_ENABLED: "false"
+      PORT: "4000"
+      TRUST_PROXY_HOPS: "1"
+      PUBLIC_REVALIDATION_ENABLED: ${PUBLIC_REVALIDATION_ENABLED:-false}
+      PUBLIC_REVALIDATION_INTERNAL_URL: http://public:3000/api/internal/public-revalidate
+      PUBLIC_REVALIDATION_HMAC_SECRET: ${PUBLIC_REVALIDATION_HMAC_SECRET:-}
+      MEDIA_LOCAL_UPLOAD_DIR: /var/lib/taskedin/media
+      MEDIA_LOCAL_PUBLIC_PREFIX: /uploads
+      MEDIA_UPLOAD_TEMP_DIR: /var/lib/taskedin/upload-tmp
+      MEDIA_UPLOAD_TEMP_MAX_AGE_SECONDS: "3600"
+      MAIL_TRANSPORT: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_TLS_MODE: capture
+      SMTP_FROM: no-reply@example.invalid
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?required}
+      ADMIN_SITE_URL: ${ADMIN_SITE_URL:?required}
+    volumes: ["media-data:/var/lib/taskedin/media"]
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=1777
+      - /var/lib/taskedin/upload-tmp:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=0700
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      mailpit: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          infrastructure/self-hosted/healthcheck.mjs,
+          http,
+          http://127.0.0.1:4000/api/v1/health/ready
+        ]
+      interval: 20s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    mem_limit: 1280m
+    cpus: 1.00
+    logging: *default-logging
+    networks: [edge, app, mail]
+
+  mailpit:
+    image: axllent/mailpit:v1.31.1@sha256:98b916bd3c8d61f7633a52d3ea2f58d00620cb01ca57ab59edde68c347a95365
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    environment:
+      MP_DATABASE: /tmp/mailpit.db
+      MP_MAX_MESSAGES: "50"
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700"]
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    mem_limit: 128m
+    cpus: 0.25
+    logging: *default-logging
+    networks: [mail]
+
+  worker:
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+      target: worker
+    restart: unless-stopped
+    stop_grace_period: 45s
+    env_file: ["${TASKEDIN_WORKER_ENV_FILE:?required}"]
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging
+      ODOO_SYNC_ENABLED: "false"
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=1777"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, infrastructure/self-hosted/healthcheck.mjs, worker]
+      interval: 30s
+      timeout: 12s
+      retries: 3
+      start_period: 30s
+    mem_limit: 768m
+    cpus: 0.50
+    logging: *default-logging
+    networks: [app]
+
+  postgres:
+    image: postgres:16.15-bookworm@sha256:bb3e1a57e5407e0a5280b4211980a5e537f4abd234a87014ac979849a78dd825
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=trust
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      TASKEDIN_DATABASE_PASSWORD: ${TASKEDIN_DATABASE_PASSWORD:?required}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-taskedin.sql:ro
+    healthcheck:
+      test:
+        [
+          CMD-SHELL,
+          "PGPASSWORD=$$TASKEDIN_DATABASE_PASSWORD psql -qAt -h 127.0.0.1 -U taskedin_staging -d taskedin_staging -c 'SELECT 1' >/dev/null 2>&1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    mem_limit: 2g
+    cpus: 1.00
+    logging: *default-logging
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+
+  redis:
+    image: redis:7.4.11-bookworm@sha256:71da9275c5f3fcb97d0fa0c8c5b36cc995327265420f17a04bfd544f458059f7
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    entrypoint: [/bin/sh, /usr/local/lib/taskedin/redis-entrypoint.sh]
+    volumes:
+      - redis-data:/data
+      - ./redis-entrypoint.sh:/usr/local/lib/taskedin/redis-entrypoint.sh:ro
+    tmpfs: ["/run/taskedin-redis:uid=0,gid=0,mode=0700"]
+    healthcheck:
+      test: [CMD-SHELL, "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    mem_limit: 384m
+    cpus: 0.25
+    logging: *default-logging
+    networks: [app]
+    security_opt: [no-new-privileges:true]
+
+  bootstrap:
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    profiles: [tools]
+    build:
+      context: ../..
+      dockerfile: infrastructure/self-hosted/Dockerfile
+      target: bootstrap
+    restart: "no"
+    env_file: ["${TASKEDIN_BOOTSTRAP_ENV_FILE:?required}"]
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging
+      ODOO_SYNC_ENABLED: "false"
+      MEDIA_LOCAL_UPLOAD_DIR: /var/lib/taskedin/media
+      MEDIA_LOCAL_PUBLIC_PREFIX: /uploads
+    volumes: ["media-data:/var/lib/taskedin/media"]
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=1777"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 768m
+    cpus: 0.50
+    logging: *default-logging
+    networks: [app]
+
+networks:
+  edge: {}
+  app:
+    internal: true
+  mail:
+    internal: true
+
+volumes:
+  postgres-data: {}
+  redis-data: {}
+  media-data: {}

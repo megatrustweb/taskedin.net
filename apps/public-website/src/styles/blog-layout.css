@@ -1,0 +1,10 @@
+/* Keep the CMS width limit while giving the blog a wider reading gutter. */
+:is(.blogs-index-section, .article-hero, .article-reading) > .section-shell__container {
+  --blog-gutter: calc(var(--layout-gutter) + clamp(6px, 2vw, 36px));
+  padding-inline: var(--blog-gutter);
+}
+
+.section-shell:is(.blogs-index-section, .article-hero, .article-reading)[data-width="content"]
+  > .section-shell__container {
+  max-inline-size: calc(var(--content-max-width) + 2 * var(--blog-gutter));
+}

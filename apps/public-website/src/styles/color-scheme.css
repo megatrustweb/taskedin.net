@@ -1,0 +1,160 @@
+:root,
+.site-shell,
+html[data-public-color-scheme="light"],
+html[data-public-color-scheme="system"] {
+  color-scheme: light;
+  --color-canvas: var(--public-theme-light-surface-default, #f8fafc);
+  --color-section: var(--public-theme-light-surface-default, #f8fafc);
+  --color-surface: var(--public-theme-light-surface, #ffffff);
+  --color-surface-default: var(--color-section);
+  --color-surface-soft: var(--public-theme-light-surface-soft, #f7f5fa);
+  --color-surface-elevated: var(--public-theme-light-surface, #ffffff);
+  --color-surface-inset: #f2eff5;
+  --color-text-primary: var(--public-theme-light-text-primary, #25212a);
+  --color-text-muted: var(--public-theme-light-text-muted, #6f6878);
+  --color-text-subtle: #756d7f;
+  --color-text-disabled: #918a98;
+  --color-on-brand: #ffffff;
+  --color-on-dark: #ffffff;
+  --color-line: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  --color-line-strong: color-mix(in srgb, var(--color-text-primary) 24%, transparent);
+  --color-focus-ring: var(--public-theme-light-secondary, #6ebbb9);
+  --color-overlay: rgb(37 33 42 / 52%);
+  --color-scrim: rgb(37 33 42 / 38%);
+  --color-primary: var(--public-theme-light-primary, #71509c);
+  --color-primary-strong: color-mix(
+    in srgb,
+    var(--public-theme-light-primary, #71509c) 88%,
+    #000000
+  );
+  --color-secondary: var(--public-theme-light-secondary, #6ebbb9);
+  --gradient-brand: var(
+    --public-theme-light-gradient-brand,
+    linear-gradient(135deg, #71509c 0%, #6ebbb9 100%)
+  );
+  --gradient-surface: var(
+    --public-theme-light-gradient-surface,
+    linear-gradient(180deg, #ffffff 0%, #f7f5fa 100%)
+  );
+  --color-success: #176a52;
+  --color-success-surface: #eef8f2;
+  --color-success-border: #c3e4d1;
+  --color-warning: #694800;
+  --color-warning-surface: #fff8e8;
+  --color-warning-border: #efd48e;
+  --color-danger: #b42318;
+  --color-danger-surface: #fff2f0;
+  --color-danger-border: #f2c7c1;
+  --color-info: #365b88;
+  --color-info-surface: #eef3fb;
+  --color-info-border: #d5e1f2;
+  --shadow-card: var(--public-theme-light-shadow-card, 0 8px 32px 0 rgb(37 33 42 / 10%));
+  --shadow-floating: var(--public-theme-light-shadow-floating, 0 16px 48px 0 rgb(37 33 42 / 16%));
+  --color-inverse-surface: var(--color-text-primary);
+  --color-inverse-text: var(--color-surface);
+  --color-footer-surface: #000000;
+  --color-accent: var(--color-primary);
+  --surface: var(--color-surface);
+  --muted: var(--color-text-muted);
+  --line: var(--color-line);
+}
+
+html[data-public-color-scheme="dark"],
+html[data-public-color-scheme="dark"] .site-shell {
+  color-scheme: dark;
+  --color-canvas: var(--public-theme-dark-canvas, #121017);
+  --color-section: var(--public-theme-dark-section, #16131b);
+  --color-surface: var(--public-theme-dark-surface, #1b1721);
+  --color-surface-default: var(--color-section);
+  --color-surface-soft: var(--public-theme-dark-surface-soft, #211c28);
+  --color-surface-elevated: var(--public-theme-dark-surface-elevated, #2a2432);
+  --color-surface-inset: var(--public-theme-dark-surface-inset, #0e0c12);
+  --color-text-primary: var(--public-theme-dark-text-primary, #f7f3fa);
+  --color-text-muted: var(--public-theme-dark-text-muted, #c6bdcc);
+  --color-text-subtle: var(--public-theme-dark-text-subtle, #958b9e);
+  --color-text-disabled: var(--public-theme-dark-text-disabled, #958b9e);
+  --color-on-brand: var(--public-theme-dark-on-brand, #17121c);
+  --color-on-dark: #ffffff;
+  --color-line: var(--public-theme-dark-line, rgb(255 255 255 / 14%));
+  --color-line-strong: var(--public-theme-dark-line-strong, rgb(255 255 255 / 24%));
+  --color-focus-ring: var(--public-theme-dark-secondary, #82c5c3);
+  --color-overlay: var(--public-theme-dark-overlay, rgb(6 4 9 / 72%));
+  --color-scrim: var(--public-theme-dark-scrim, rgb(6 4 9 / 58%));
+  --color-primary: var(--public-theme-dark-primary, #9c85ba);
+  --color-primary-strong: var(--public-theme-dark-primary-strong, #9c85ba);
+  --color-secondary: var(--public-theme-dark-secondary, #82c5c3);
+  --gradient-brand: var(--public-theme-dark-gradient-brand);
+  --gradient-surface: var(--public-theme-dark-gradient-surface);
+  --color-success: var(--public-theme-dark-success, #79d49b);
+  --color-success-surface: var(--public-theme-dark-success-surface);
+  --color-success-border: var(--public-theme-dark-success-border);
+  --color-warning: var(--public-theme-dark-warning, #f3c56b);
+  --color-warning-surface: var(--public-theme-dark-warning-surface);
+  --color-warning-border: var(--public-theme-dark-warning-border);
+  --color-danger: var(--public-theme-dark-danger, #ff8d9b);
+  --color-danger-surface: var(--public-theme-dark-danger-surface);
+  --color-danger-border: var(--public-theme-dark-danger-border);
+  --color-info: var(--public-theme-dark-info, #8ebbf5);
+  --color-info-surface: var(--public-theme-dark-info-surface);
+  --color-info-border: var(--public-theme-dark-info-border);
+  --shadow-card: var(--public-theme-dark-shadow-card);
+  --shadow-floating: var(--public-theme-dark-shadow-floating);
+  --color-inverse-surface: var(--color-surface-inset);
+  --color-inverse-text: var(--color-text-primary);
+  --color-footer-surface: var(--color-surface-inset);
+  --color-accent: var(--color-primary);
+  --surface: var(--color-surface);
+  --muted: var(--color-text-muted);
+  --line: var(--color-line);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-public-color-scheme="system"],
+  html[data-public-color-scheme="system"] .site-shell {
+    color-scheme: dark;
+    --color-canvas: var(--public-theme-dark-canvas, #121017);
+    --color-section: var(--public-theme-dark-section, #16131b);
+    --color-surface: var(--public-theme-dark-surface, #1b1721);
+    --color-surface-default: var(--color-section);
+    --color-surface-soft: var(--public-theme-dark-surface-soft, #211c28);
+    --color-surface-elevated: var(--public-theme-dark-surface-elevated, #2a2432);
+    --color-surface-inset: var(--public-theme-dark-surface-inset, #0e0c12);
+    --color-text-primary: var(--public-theme-dark-text-primary, #f7f3fa);
+    --color-text-muted: var(--public-theme-dark-text-muted, #c6bdcc);
+    --color-text-subtle: var(--public-theme-dark-text-subtle, #958b9e);
+    --color-text-disabled: var(--public-theme-dark-text-disabled, #958b9e);
+    --color-on-brand: var(--public-theme-dark-on-brand, #17121c);
+    --color-on-dark: #ffffff;
+    --color-line: var(--public-theme-dark-line, rgb(255 255 255 / 14%));
+    --color-line-strong: var(--public-theme-dark-line-strong, rgb(255 255 255 / 24%));
+    --color-focus-ring: var(--public-theme-dark-secondary, #82c5c3);
+    --color-overlay: var(--public-theme-dark-overlay, rgb(6 4 9 / 72%));
+    --color-scrim: var(--public-theme-dark-scrim, rgb(6 4 9 / 58%));
+    --color-primary: var(--public-theme-dark-primary, #9c85ba);
+    --color-primary-strong: var(--public-theme-dark-primary-strong, #9c85ba);
+    --color-secondary: var(--public-theme-dark-secondary, #82c5c3);
+    --gradient-brand: var(--public-theme-dark-gradient-brand);
+    --gradient-surface: var(--public-theme-dark-gradient-surface);
+    --color-success: var(--public-theme-dark-success, #79d49b);
+    --color-success-surface: var(--public-theme-dark-success-surface);
+    --color-success-border: var(--public-theme-dark-success-border);
+    --color-warning: var(--public-theme-dark-warning, #f3c56b);
+    --color-warning-surface: var(--public-theme-dark-warning-surface);
+    --color-warning-border: var(--public-theme-dark-warning-border);
+    --color-danger: var(--public-theme-dark-danger, #ff8d9b);
+    --color-danger-surface: var(--public-theme-dark-danger-surface);
+    --color-danger-border: var(--public-theme-dark-danger-border);
+    --color-info: var(--public-theme-dark-info, #8ebbf5);
+    --color-info-surface: var(--public-theme-dark-info-surface);
+    --color-info-border: var(--public-theme-dark-info-border);
+    --shadow-card: var(--public-theme-dark-shadow-card);
+    --shadow-floating: var(--public-theme-dark-shadow-floating);
+    --color-inverse-surface: var(--color-surface-inset);
+    --color-inverse-text: var(--color-text-primary);
+    --color-footer-surface: var(--color-surface-inset);
+    --color-accent: var(--color-primary);
+    --surface: var(--color-surface);
+    --muted: var(--color-text-muted);
+    --line: var(--color-line);
+  }
+}

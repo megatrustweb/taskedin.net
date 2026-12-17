@@ -1,0 +1,363 @@
+.page {
+  --loader-duration: var(--loader-exit-duration, 720ms);
+  align-items: center;
+  background: transparent;
+  display: grid;
+  inset: 0;
+  inline-size: 100%;
+  isolation: isolate;
+  justify-items: center;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  overscroll-behavior: contain;
+  overflow: hidden;
+  padding: var(--layout-gutter);
+  position: fixed;
+  z-index: 1000;
+}
+
+.page[data-loader-initial]:has(~ [data-loader-disabled]) {
+  display: none;
+}
+
+.page[data-loader-phase="hidden"] {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.page[data-loader-phase="hidden"] :is(.orbit, .progress span),
+.page[data-loader-phase="hidden"] .progress span::after {
+  animation-play-state: paused;
+}
+
+.stairs {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  inset: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: 0;
+}
+
+.stair {
+  --loader-strip-effective-order: var(--loader-strip-order);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary) 6%, transparent),
+      color-mix(in srgb, var(--color-secondary) 7%, transparent)
+    ),
+    var(--color-surface-default);
+  inline-size: calc(100% + 1px);
+  transform: translate3d(0, 0, 0);
+}
+
+:global(html[dir="rtl"]) .stair {
+  --loader-strip-effective-order: calc(9 - var(--loader-strip-order));
+}
+
+.page::before,
+.page::after {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.page::before {
+  block-size: min(60vw, 760px);
+  inline-size: min(60vw, 760px);
+  inset-block-start: -38vw;
+  inset-inline-end: -20vw;
+}
+
+.page::after {
+  block-size: min(48vw, 600px);
+  inline-size: min(48vw, 600px);
+  inset-block-end: -34vw;
+  inset-inline-start: -16vw;
+}
+
+.content {
+  align-items: center;
+  display: grid;
+  gap: 28px;
+  inline-size: min(100%, 680px);
+  justify-items: center;
+  padding: 32px;
+  position: relative;
+  text-align: center;
+  z-index: 2;
+}
+
+.visual {
+  block-size: 148px;
+  display: grid;
+  inline-size: 148px;
+  place-items: center;
+  position: relative;
+}
+
+.orbit {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+  border-radius: 50%;
+  inset: 0;
+  position: absolute;
+}
+
+.orbit::after {
+  background: var(--color-secondary);
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  block-size: 14px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-secondary) 34%, transparent);
+  content: "";
+  inline-size: 14px;
+  inset-block-start: 50%;
+  position: absolute;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.orbitOuter {
+  animation: public-loader-orbit 2.4s linear infinite;
+}
+
+.orbitInner {
+  animation: public-loader-orbit 1.8s linear infinite reverse;
+  border-color: color-mix(in srgb, var(--color-secondary) 28%, transparent);
+  inset: 16px;
+}
+
+.orbitInner::after {
+  background: var(--color-primary);
+  block-size: 10px;
+  inline-size: 10px;
+}
+
+.logoFrame {
+  align-items: center;
+  background: transparent;
+  block-size: 98px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  inline-size: 98px;
+  justify-content: center;
+}
+
+.logo {
+  block-size: 76px;
+  inline-size: 76px;
+  object-fit: contain;
+}
+
+.copy,
+.english,
+.arabic {
+  display: grid;
+  justify-items: center;
+}
+
+.copy {
+  gap: 8px;
+  inline-size: 100%;
+}
+
+.english,
+.arabic {
+  gap: 9px;
+}
+
+.arabic {
+  display: none;
+}
+
+.copy strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: var(--type-title-weight);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+:global(html[lang="ar"]) .english {
+  display: none;
+}
+
+:global(html[lang="ar"]) .arabic {
+  display: grid;
+}
+
+:global(html[lang="ar"]) .copy strong {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.progress {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-block-size: 14px;
+}
+
+.progress span {
+  animation: public-loader-pulse 1.2s ease-in-out infinite;
+  background: color-mix(in srgb, var(--color-primary) 34%, var(--color-line));
+  block-size: 8px;
+  border-radius: 999px;
+  inline-size: 8px;
+  position: relative;
+}
+
+.progress span::after {
+  animation: public-loader-pulse-color 1.2s ease-in-out infinite;
+  animation-delay: inherit;
+  background: var(--color-primary);
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+}
+
+.progress span:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.progress span:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+/* The server-rendered hero can start the same exit before hydration. Keep
+   its animation name stable through commit so the strips never replay. */
+.page:is(
+  [data-loader-phase="exiting"],
+  [data-loader-initial]:has(
+    ~ :global(.site-shell)
+      > :global(.site-main)
+      > :global(.home-section--hero--homeHeroV2):first-of-type
+  )
+) {
+  --loader-stair-duration: 520ms;
+  --loader-content-duration: 160ms;
+  animation: public-loader-layer-exit var(--loader-duration) linear forwards;
+  pointer-events: none;
+}
+
+/* These animations only resolve while the exit supplies their durations. */
+.stair {
+  animation: public-loader-stair-exit var(--loader-stair-duration) cubic-bezier(0.76, 0, 0.24, 1)
+    both;
+  animation-delay: calc(var(--loader-strip-effective-order) * 20ms);
+}
+
+.content,
+.page::before,
+.page::after {
+  animation: public-loader-content-exit var(--loader-content-duration) ease-out forwards;
+}
+
+@keyframes public-loader-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes public-loader-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0) scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1);
+  }
+}
+
+@keyframes public-loader-pulse-color {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes public-loader-layer-exit {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes public-loader-stair-exit {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -101%, 0);
+  }
+}
+
+@keyframes public-loader-content-exit {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@media (width < 600px) {
+  .content {
+    gap: 24px;
+    padding: 24px 8px;
+  }
+
+  .visual {
+    block-size: 128px;
+    inline-size: 128px;
+  }
+
+  .logoFrame {
+    block-size: 88px;
+    border-radius: 26px;
+    inline-size: 88px;
+  }
+
+  .logo {
+    block-size: 68px;
+    inline-size: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    --loader-duration: 1ms;
+  }
+
+  .stair,
+  .content,
+  .page::before,
+  .page::after,
+  .orbit,
+  .progress span,
+  .progress span::after {
+    animation: none;
+  }
+
+  .progress span {
+    background: var(--color-primary);
+    opacity: 0.68;
+  }
+}

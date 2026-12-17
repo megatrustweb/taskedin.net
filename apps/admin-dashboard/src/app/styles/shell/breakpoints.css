@@ -1,0 +1,217 @@
+@media (min-width: 1025px) {
+  .sidebar-backdrop,
+  .sidebar-mobile-close,
+  .admin-mobile-menu-button {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    box-shadow: var(--admin-shadow-lg);
+    height: 100dvh;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    max-width: calc(100vw - 28px);
+    position: fixed;
+    transform: translateX(-100%);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0ms linear 220ms;
+    visibility: hidden;
+    width: 320px;
+  }
+
+  [dir="rtl"] .admin-sidebar {
+    box-shadow: var(--admin-shadow-lg);
+    transform: translateX(100%);
+  }
+
+  .admin-sidebar.mobile-open,
+  [dir="rtl"] .admin-sidebar.mobile-open {
+    transform: translateX(0);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0ms linear 0ms;
+    visibility: visible;
+  }
+
+  .admin-sidebar .sidebar-brand-row {
+    padding-inline: 16px 10px;
+  }
+
+  .sidebar-mobile-close,
+  .admin-mobile-menu-button {
+    display: inline-flex;
+  }
+
+  .sidebar-collapse-button {
+    display: none;
+  }
+
+  .sidebar-navigation {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .sidebar-backdrop {
+    background: var(--admin-color-overlay);
+    border: 0;
+    display: block;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: fixed;
+    transition: opacity 220ms ease-out;
+    z-index: 40;
+  }
+
+  .sidebar-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .admin-header {
+    padding-inline: 18px;
+  }
+
+  .grid.cols-2,
+  .grid.cols-3,
+  .admin-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --admin-header-height: 64px;
+  }
+
+  .admin-header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .admin-header-leading,
+  .admin-header-actions {
+    gap: 6px;
+  }
+
+  .admin-page-breadcrumbs li:not(:last-child) {
+    display: none;
+  }
+
+  .admin-page-breadcrumbs li:last-child .admin-breadcrumb-separator {
+    display: none;
+  }
+
+  .admin-view-site-copy,
+  .admin-view-site-external,
+  .admin-staff-copy,
+  .admin-staff-chevron {
+    display: none;
+  }
+
+  .admin-view-site-link {
+    justify-content: center;
+    min-height: 40px;
+    padding: 3px;
+  }
+
+  .admin-view-site-icon {
+    height: 32px;
+    width: 32px;
+  }
+
+  .admin-staff-trigger {
+    gap: 0;
+    grid-template-columns: 36px;
+    min-height: 44px;
+    padding: 4px;
+  }
+
+  .admin-staff-avatar {
+    height: 36px;
+    width: 36px;
+  }
+
+  .admin-staff-menu {
+    position: fixed;
+    inset-block-start: 58px;
+    inset-inline-end: 12px;
+  }
+
+  .content {
+    gap: 18px;
+    padding: 20px 16px;
+  }
+
+  .admin-page-heading {
+    align-items: stretch;
+    flex-direction: column;
+    margin: -20px -16px 0;
+    height: auto;
+    min-height: 72px;
+    padding: 10px 16px;
+  }
+
+  .admin-page-heading__title h1 {
+    font-size: 20px;
+  }
+
+  .admin-page-heading__actions,
+  .admin-page-heading__actions .button {
+    width: 100%;
+  }
+
+  .showcase-cards-editor__heading {
+    align-items: stretch;
+  }
+
+  .showcase-cards-editor__heading > .button {
+    inline-size: 100%;
+  }
+
+  .showcase-card-editor {
+    padding: 12px;
+  }
+
+  .showcase-card-editor__header {
+    align-items: flex-start;
+  }
+
+  .about-collection-editor__heading {
+    align-items: stretch;
+  }
+
+  .about-collection-editor__heading > .button {
+    inline-size: 100%;
+  }
+
+  .about-collection-item-editor {
+    padding: 12px;
+  }
+
+  .about-collection-item-editor__header {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

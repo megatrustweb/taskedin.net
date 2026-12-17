@@ -1,0 +1,265 @@
+/* JSON-LD can precede the first section. Never skip its initial layout. */
+.site-main > .home-section:not(:first-of-type) {
+  contain-intrinsic-block-size: auto 800px;
+  content-visibility: auto;
+}
+
+/* Chrome can start laying out the tall sticky stack several screens early.
+   The existing grid and its row minima reserve space until the wheel mounts. */
+@media (width < 840px) {
+  .site-main .features-wheel-compact-stack:not([data-stack-ready]) .features-wheel-card {
+    content-visibility: auto;
+  }
+}
+
+/* Static lists remain readable when the browser cannot run the stream
+   relocation scripts. If the dynamic markup was inlined, show one copy. */
+noscript > :is(.features-wheel-noscript, .home-solutions-static) {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: var(--page-gutter, 16px);
+}
+
+.features-wheel-layout:has(+ noscript > .features-wheel-noscript),
+.home-tabs:has(+ noscript > .home-solutions-static) {
+  display: none;
+}
+
+/* Before hydration the Device Hero uses the same reveal sequence as the
+   motion controller. Hydration resolves the tokens without restarting it. */
+.site-shell[data-motion-profile="subtle"] .home-section--hero--homeHeroV2 {
+  --hero-profile-divisor: 2;
+}
+
+@media (width < 840px) {
+  .home-section--hero--homeHeroV2 {
+    --hero-distance-divisor: 2;
+  }
+}
+
+:is(
+    html[data-motion-bootstrap="pending"],
+    .site-shell[data-motion-profile="off"],
+    [data-admin-preview-static-motion="true"]
+  )
+  .home-section--hero--homeHeroV2
+  [data-motion-staged="true"]
+  .home-hero
+  :is(
+    .home-hero__eyebrow,
+    .home-hero__headline,
+    .home-hero__description,
+    .home-widget__actions,
+    .home-hero__device
+  ) {
+  animation: none !important;
+}
+
+.home-widget {
+  inline-size: 100%;
+  margin-inline: auto;
+  max-inline-size: var(--content-max-width);
+}
+
+.home-section--feature_listing--capabilityColumns {
+  background: var(--color-inverse-surface);
+}
+
+.home-section--cta_banner--default {
+  background: var(--gradient-brand);
+}
+
+.home-widget h3,
+.home-widget p {
+  margin-block-start: 0;
+}
+
+.home-widget__actions {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-lg);
+}
+
+.home-widget__actions .cms-link {
+  inline-size: 100%;
+}
+
+.home-hero {
+  display: grid;
+  gap: var(--space-xl);
+  min-block-size: min(780px, calc(100svh - 72px));
+  padding-block-start: var(--space-lg);
+  place-items: start center;
+  text-align: center;
+}
+
+.home-hero__copy {
+  max-inline-size: 900px;
+}
+
+.home-hero .cms-section-heading {
+  margin-inline: auto;
+}
+
+.home-hero .cms-section-heading h1 {
+  font-size: clamp(2.5rem, 10vw, var(--type-display-size));
+  line-height: 1.08;
+}
+
+.home-hero__media {
+  inline-size: min(100%, 960px);
+}
+
+.home-hero__media .cms-media,
+.home-hero__media .empty-media {
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: var(--shadow-floating);
+  overflow: clip;
+}
+
+.home-card-rail,
+.home-feature-list,
+.home-blog__grid {
+  display: grid;
+  gap: var(--space-md);
+  grid-auto-columns: minmax(min(78vw, 320px), 1fr);
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding-block: var(--space-sm) var(--space-lg);
+  scroll-snap-type: inline proximity;
+}
+
+.home-card,
+.home-feature-card,
+.home-blog__card,
+.home-pricing__card,
+.home-faq__item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: clip;
+}
+
+.home-card,
+.home-feature-card,
+.home-blog__card {
+  min-block-size: 100%;
+  scroll-snap-align: start;
+}
+
+.home-card__media .cms-media img,
+.home-blog__card .cms-media img {
+  aspect-ratio: 16 / 10;
+}
+
+.home-card__body,
+.home-blog__body,
+.home-feature-card {
+  padding: var(--space-lg);
+}
+
+.home-card__meta,
+.home-feature-card__index {
+  color: var(--color-primary);
+  font-size: var(--type-label-size);
+  font-weight: 700;
+}
+
+.home-showcase-rail .home-card:nth-child(2n),
+.home-use-cases-rail .home-feature-card:nth-child(2n) {
+  background: color-mix(in srgb, var(--color-secondary) 12%, var(--color-surface));
+}
+
+.home-showcase-rail .home-card:nth-child(3n) {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+
+.home-split-layout,
+.home-app-layout,
+.home-faq__layout {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.home-benefit-list {
+  display: grid;
+  gap: var(--space-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-benefit-list li {
+  align-items: start;
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.home-benefit-list h3 {
+  font-size: 1.05rem;
+  margin-block-end: var(--space-xs);
+}
+
+.home-benefit-list p {
+  color: var(--color-text-muted);
+  margin-block-end: 0;
+}
+
+.home-split-layout__media .cms-media,
+.home-split-layout__media .empty-media,
+.home-app-layout__media .cms-media,
+.home-app-layout__media .empty-media {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: clip;
+}
+
+.home-capability-columns {
+  background: transparent;
+  border-radius: 0;
+  color: var(--color-surface);
+  padding: var(--space-lg);
+}
+
+.home-capability-columns .cms-section-heading__description {
+  color: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.home-capability-columns h2,
+.home-capability-columns h3,
+.home-mobile-showcase h2,
+.home-mobile-showcase h3,
+.home-store-download h2,
+.home-store-download h3,
+.home-cta h2,
+.home-cta h3 {
+  color: var(--color-surface);
+}
+
+.home-capability-columns p,
+.home-mobile-showcase p,
+.home-store-download p,
+.home-cta p {
+  color: color-mix(in srgb, var(--color-surface) 78%, transparent);
+}
+
+.home-capability-columns .home-feature-card {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--color-text-primary));
+  border-color: color-mix(in srgb, var(--color-surface) 16%, transparent);
+  box-shadow: none;
+}
+
+.home-capability-columns .cms-section-heading__eyebrow,
+.home-capability-columns .home-feature-card__index {
+  color: var(--color-secondary);
+}
+
+.home-capability-columns .cms-link {
+  color: var(--color-secondary);
+}

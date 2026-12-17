@@ -1,0 +1,114 @@
+.summary {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  color: var(--admin-color-danger-text);
+  background: var(--admin-color-danger-bg);
+  border: 1px solid var(--admin-color-danger-border);
+  border-radius: 0.875rem;
+  scroll-margin-block-start: 7rem;
+}
+
+.summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--admin-primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.title,
+.summary p {
+  margin: 0;
+}
+
+.issueCount {
+  color: var(--admin-color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.issueList {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.issueButton {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: var(--admin-color-surface);
+  border: 1px solid var(--admin-color-danger-border);
+  border-radius: 0.625rem;
+}
+
+.issueButton:hover {
+  background: var(--admin-color-hover);
+}
+
+.issueButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--admin-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.path {
+  max-width: 45%;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--admin-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unsavedDialog {
+  border-block-start: 4px solid var(--admin-color-danger-border);
+}
+
+.warningIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 0.625rem;
+  color: var(--admin-color-danger-text);
+  background: var(--admin-color-danger-bg);
+  border-radius: 999px;
+}
+
+.changedAreas {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  background: var(--admin-color-surface-muted, var(--surface-soft));
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.changedAreas ul {
+  display: grid;
+  gap: 0.375rem;
+  padding-inline-start: 1.25rem;
+  margin: 0;
+}
+
+.changedAreas p {
+  color: var(--admin-color-text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 599px) {
+  .issueButton {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .path {
+    max-width: 100%;
+  }
+}

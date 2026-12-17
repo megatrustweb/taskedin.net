@@ -1,0 +1,154 @@
+.onboarding-tutorial__media {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--onboarding-tint);
+}
+.onboarding-featured__card .onboarding-tutorial__media {
+  border-radius: 18px;
+}
+.onboarding-tutorial__media .cms-media,
+.onboarding-tutorial__media img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+.onboarding-tutorial__play {
+  position: absolute;
+  z-index: 1;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-strong);
+  color: var(--color-on-brand);
+  border: 3px solid var(--color-on-dark);
+  border-radius: 50%;
+  box-shadow: var(--shadow-card);
+}
+.onboarding-featured__card .onboarding-tutorial__play {
+  width: 72px;
+  height: 72px;
+}
+.onboarding-media-placeholder {
+  --poster-ink: var(--color-primary);
+  --poster-glow: var(--color-secondary);
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 75% 80%,
+      color-mix(in srgb, var(--poster-glow) 28%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      130deg,
+      color-mix(in srgb, var(--poster-ink) 18%, var(--color-surface)),
+      var(--onboarding-tint)
+    );
+}
+.onboarding-media-placeholder:is(
+  [data-topic="tasks"],
+  [data-topic="reports-dashboards"],
+  [data-topic="team-performance"]
+) {
+  --poster-ink: var(--color-secondary);
+  --poster-glow: var(--color-primary);
+}
+.onboarding-media-placeholder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--poster-ink) 1px, transparent 1.3px) center / 16px 16px;
+  opacity: 0.2;
+  mask-image: linear-gradient(135deg, var(--color-on-dark), transparent 76%);
+}
+.onboarding-poster__tile,
+.onboarding-poster__chart {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 24%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: linear-gradient(155deg, var(--color-surface-elevated), var(--onboarding-tint));
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 65%, transparent);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--poster-ink) 28%, var(--color-surface)),
+    0 14px 25px color-mix(in srgb, var(--poster-ink) 24%, transparent);
+  color: var(--poster-ink);
+  transform: rotate(-9deg);
+  transition: transform 300ms ease;
+}
+.onboarding-poster__tile svg,
+.onboarding-poster__chart svg {
+  inline-size: 56%;
+  block-size: 56%;
+}
+.onboarding-poster__orbit {
+  position: absolute;
+  inline-size: 65%;
+  aspect-ratio: 2.6;
+  border: 1px solid color-mix(in srgb, var(--poster-ink) 32%, transparent);
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+.onboarding-poster__orbit::before,
+.onboarding-poster__orbit::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.onboarding-poster__orbit::before {
+  inset: 0;
+  border: 1px dashed color-mix(in srgb, var(--poster-ink) 32%, transparent);
+  transform: rotate(44deg);
+}
+.onboarding-poster__orbit::after {
+  inline-size: 7%;
+  aspect-ratio: 1;
+  inset-inline-start: 4%;
+  inset-block-start: 15%;
+  background: linear-gradient(135deg, var(--poster-glow), var(--poster-ink));
+}
+.onboarding-tutorial-card:nth-child(even) .onboarding-poster__tile,
+.onboarding-poster__chart {
+  transform: rotate(9deg);
+}
+.onboarding-poster__chart {
+  inline-size: 12%;
+  inset-block-start: 14%;
+  inset-inline-end: 18%;
+}
+.onboarding-poster__check {
+  position: absolute;
+  inline-size: 12%;
+  block-size: auto;
+  inset-inline-start: 18%;
+  inset-block-end: 17%;
+  transform: rotate(-9deg);
+}
+.onboarding-featured__card .onboarding-media-placeholder {
+  --poster-ink: var(--color-primary);
+  --poster-glow: var(--color-secondary);
+}
+.onboarding-tutorial__media:has(.onboarding-tutorial__play) .onboarding-poster__tile {
+  display: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .onboarding-widget article:hover .onboarding-poster__tile {
+    transform: translateY(-4px) rotate(0);
+  }
+  .onboarding-tutorial__play {
+    transition: transform 240ms ease;
+  }
+  .onboarding-tutorial__play:hover {
+    transform: scale(1.08);
+  }
+}

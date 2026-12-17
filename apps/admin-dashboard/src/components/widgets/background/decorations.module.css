@@ -1,0 +1,238 @@
+.info,
+.chooser,
+.row,
+.row > button[aria-expanded],
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.info {
+  justify-content: space-between;
+}
+.info button {
+  background: transparent;
+  color: var(--primary-strong);
+  border: 0;
+  padding: 12px 6px;
+  font-size: 12px;
+}
+.info button:hover {
+  text-decoration: underline;
+}
+.chooser {
+  cursor: pointer;
+  inline-size: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--primary-strong);
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.chooser svg {
+  flex: none;
+}
+.chooser span {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+}
+.row button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.gallery {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+}
+.gallery button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.gallery button:enabled:hover {
+  background: var(--admin-hover);
+}
+.gallery button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--admin-active);
+  color: var(--primary-strong);
+}
+.gallery button > svg {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  background: var(--primary);
+  color: var(--admin-color-on-primary);
+  border-radius: 50%;
+  padding: 2px;
+  inline-size: 17px;
+  block-size: 17px;
+}
+.layer {
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.row {
+  padding: 4px;
+  gap: 0;
+}
+.row button {
+  flex: none;
+}
+.row > button[aria-expanded] {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 5px 3px;
+  text-align: start;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+}
+.row > button[aria-expanded] svg {
+  flex: none;
+}
+.settings {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  border-block-start: 1px solid var(--line);
+}
+.settings label {
+  cursor: pointer;
+}
+.settings input[type="checkbox"] {
+  inline-size: 17px;
+  block-size: 17px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.pattern {
+  color: var(--primary);
+  border-radius: 5px;
+  display: block;
+  inline-size: 100%;
+  block-size: 58px;
+  background-color: var(--surface-muted);
+  --tint: color-mix(in srgb, currentColor 36%, transparent);
+}
+.row .pattern {
+  flex: none;
+  inline-size: 27px;
+  block-size: 27px;
+  border: 1px solid var(--line);
+}
+.pattern[data-pattern="gridDots"] {
+  background-image: radial-gradient(currentColor 1px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+.pattern[data-pattern="grid"] {
+  background-image:
+    linear-gradient(90deg, var(--tint) 1px, transparent 1px),
+    linear-gradient(var(--tint) 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+.pattern[data-pattern="sineGrid"] {
+  background-image:
+    repeating-radial-gradient(ellipse at 20% 150%, transparent 0 4px, var(--tint) 4px 5px),
+    repeating-linear-gradient(55deg, transparent 0 11px, var(--tint) 11px 12px);
+}
+.pattern[data-pattern="floatingShapes"] {
+  background-image:
+    radial-gradient(circle at 28% 40%, var(--tint) 23%, transparent 24%),
+    radial-gradient(circle at 70% 80%, currentColor 12%, transparent 13%);
+}
+.pattern[data-pattern="leftOrb"],
+.pattern[data-pattern="rightOrb"] {
+  background-image: radial-gradient(
+    circle at var(--orb-x, 16%) 18%,
+    currentColor,
+    var(--tint) 25%,
+    transparent 51%
+  );
+}
+.pattern[data-pattern="rightOrb"] {
+  --orb-x: 84%;
+}
+.pattern[data-pattern="gradientGlow"] {
+  background-image:
+    radial-gradient(circle at 25% 70%, currentColor, transparent 40%),
+    radial-gradient(circle at 90% 35%, var(--tint), transparent 42%);
+}
+.pattern[data-pattern="soft"] {
+  background-image: linear-gradient(var(--tint), var(--tint));
+}
+.pattern[data-pattern="magneticGlow"] {
+  background-image: radial-gradient(circle at 60% 32%, currentColor, transparent 56%);
+}
+.pattern[data-pattern="splitGlow"] {
+  background-image:
+    radial-gradient(ellipse at 22% 76%, var(--accent), transparent 46%),
+    radial-gradient(ellipse at 78% 24%, currentColor, transparent 44%);
+}
+.pattern[data-pattern="gravity"] {
+  background-image:
+    radial-gradient(circle at 45% 20%, currentColor 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 80%, var(--tint) 2px, transparent 3px);
+  background-size:
+    13px 17px,
+    21px 13px;
+}
+.pattern[data-pattern="antigravity"] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    var(--tint) 7px 9px,
+    transparent 10px 16px
+  );
+}
+.pattern[data-pattern="stars"] {
+  background-image:
+    radial-gradient(circle at 16% 30%, currentColor 0.7px, transparent 1.5px),
+    radial-gradient(circle at 60% 60%, currentColor 1px, transparent 2px);
+  background-size:
+    9px 13px,
+    23px 15px;
+}
+.pattern[data-pattern="halo"] {
+  background-image: radial-gradient(circle, transparent 20%, var(--tint) 36%, transparent 48%);
+}
+.pattern[data-pattern="rings"] {
+  background-image: repeating-radial-gradient(circle, transparent 0 6px, var(--tint) 6px 7px);
+}
+.pattern[data-pattern="mesh"] {
+  background-image:
+    radial-gradient(ellipse at top left, currentColor, transparent 65%),
+    radial-gradient(ellipse at bottom right, var(--tint), transparent 65%);
+}
+.pattern[data-pattern="fallingRays"] {
+  background-image: repeating-linear-gradient(95deg, var(--tint) 0 2px, transparent 3px 9px);
+  mask-image: linear-gradient(to bottom, currentColor, transparent);
+}
+@container background-tools (width < 280px) {
+  .row > button[aria-expanded] {
+    font-size: 12px;
+  }
+  .row button:not([aria-expanded]) {
+    inline-size: 28px;
+  }
+  .row .pattern {
+    display: none;
+  }
+}

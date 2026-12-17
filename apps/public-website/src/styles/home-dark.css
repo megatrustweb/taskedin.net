@@ -1,0 +1,232 @@
+html[data-public-color-scheme="dark"] .site-shell {
+  --home-hero-section-art:
+    radial-gradient(
+      circle at 16% 18%,
+      color-mix(in srgb, var(--color-primary) 18%, transparent),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 86% 26%,
+      color-mix(in srgb, var(--color-secondary) 12%, transparent),
+      transparent 30%
+    );
+  --home-hero-section-background: var(--home-hero-section-art), var(--color-section);
+  --home-hero-orb-opacity: 0.42;
+  --home-hero-sine-grid-opacity: 0.46;
+  --home-sine-grid-stroke: var(--color-line);
+  --home-sine-grid-glow-leading: var(--color-secondary);
+  --home-sine-grid-glow-peak: var(--color-primary);
+  --home-sine-grid-glow-trailing: var(--color-primary);
+  --home-features-card-surface: color-mix(
+    in srgb,
+    var(--color-primary) 10%,
+    var(--color-surface-elevated)
+  );
+  --home-features-card-copy-surface: color-mix(
+    in srgb,
+    var(--color-primary) 7%,
+    var(--color-surface)
+  );
+  --home-features-card-muted: var(--color-text-muted);
+  --home-features-card-border: var(--color-line-strong);
+  --home-features-card-shadow: var(--shadow-floating);
+  --home-features-panel-border: var(--color-line-strong);
+  --home-features-panel-shadow: var(--shadow-floating);
+  --home-features-index-surface: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface));
+  --home-features-index-border: color-mix(in srgb, var(--color-primary) 42%, var(--color-line));
+  --home-features-visual-surface: radial-gradient(
+    circle at 52% 46%,
+    color-mix(in srgb, var(--color-primary) 28%, var(--color-surface-elevated)),
+    color-mix(in srgb, var(--color-secondary) 14%, var(--color-surface)) 58%,
+    var(--color-surface-inset) 100%
+  );
+  --home-features-visual-line: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  --home-features-visual-orb: color-mix(in srgb, var(--color-secondary) 32%, transparent);
+  --home-features-media-shadow: color-mix(in srgb, var(--color-surface-inset) 58%, transparent);
+  --home-features-terminal-surface:
+    radial-gradient(
+      circle at 22% 22%,
+      color-mix(in srgb, var(--color-primary) 20%, transparent),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in srgb, var(--color-secondary) 16%, transparent),
+      transparent 36%
+    ),
+    var(--color-surface-elevated);
+  --home-features-noscript-surface: var(--color-surface-elevated);
+  --home-store-download-art:
+    radial-gradient(
+      ellipse at 50% -8%,
+      color-mix(in srgb, var(--color-primary) 24%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      circle at 10% 34%,
+      color-mix(in srgb, var(--color-primary) 16%, transparent),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 92% 52%,
+      color-mix(in srgb, var(--color-secondary) 14%, transparent),
+      transparent 34%
+    );
+  --home-store-download-background: var(--home-store-download-art), var(--color-section);
+  --home-store-ray-base: color-mix(in srgb, var(--color-primary) 42%, var(--color-secondary));
+  --home-store-ray-halo: color-mix(in srgb, var(--color-primary) 58%, var(--color-secondary));
+  --home-store-ray-primary: color-mix(in srgb, var(--color-primary) 78%, var(--color-on-dark));
+  --home-store-ray-secondary: color-mix(in srgb, var(--color-secondary) 86%, var(--color-on-dark));
+  --home-store-ray-canvas-opacity: 0.9;
+  --home-mobile-showcase-background:
+    radial-gradient(
+      circle at 18% 16%,
+      color-mix(in srgb, var(--color-primary) 20%, transparent),
+      transparent 38%
+    ),
+    linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--color-primary) 30%, var(--color-surface-elevated)) 0%,
+      color-mix(in srgb, var(--color-secondary) 14%, var(--color-surface)) 54%,
+      var(--color-surface-inset) 100%
+    );
+  --home-mobile-showcase-heading: var(--color-text-primary);
+  --home-mobile-showcase-copy: var(--color-text-muted);
+  --home-mobile-showcase-badge-surface: color-mix(
+    in srgb,
+    var(--color-surface-elevated) 82%,
+    transparent
+  );
+  --home-mobile-showcase-badge-shadow: var(--shadow-card);
+  --home-mobile-showcase-qr-surface: var(--color-surface-elevated);
+  --home-mobile-showcase-qr-border: var(--color-line-strong);
+  --home-mobile-showcase-qr-text: var(--color-text-primary);
+  --home-mobile-showcase-qr-muted: var(--color-text-muted);
+  --home-pricing-card-background:
+    radial-gradient(
+      circle at 14% 0%,
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      transparent 44%
+    ),
+    linear-gradient(180deg, var(--color-surface-elevated) 0%, var(--color-surface) 100%);
+  --home-pricing-card-border: color-mix(in srgb, var(--color-primary) 28%, var(--color-line));
+  --home-pricing-card-shadow: var(--shadow-card);
+  --home-pricing-plan-text: var(--color-text-primary);
+  --home-pricing-copy: var(--color-text-muted);
+  --home-pricing-price: var(--color-text-primary);
+  --home-pricing-divider: var(--color-line-strong);
+  --home-pricing-toggle-surface: color-mix(
+    in srgb,
+    var(--color-surface-inset) 72%,
+    var(--color-surface)
+  );
+  --home-pricing-toggle-indicator: var(--color-surface-elevated);
+  --home-pricing-toggle-text: var(--color-text-muted);
+  --home-pricing-toggle-active-text: var(--color-secondary);
+  --home-pricing-action-surface: var(--color-primary);
+  --home-pricing-action-text: var(--color-on-brand);
+  --home-pricing-action-border: color-mix(in srgb, var(--color-primary) 72%, var(--color-line));
+  --home-pricing-action-hover-surface: var(--color-secondary);
+  --home-pricing-action-hover-text: var(--color-on-brand);
+  --home-pricing-highlight-background:
+    radial-gradient(
+      circle at 82% 12%,
+      color-mix(in srgb, var(--color-secondary) 14%, transparent),
+      transparent 34%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-primary) 42%, var(--color-surface-elevated)) 0%,
+      color-mix(in srgb, var(--color-primary) 54%, var(--color-surface-inset)) 58%,
+      color-mix(in srgb, var(--color-secondary) 16%, var(--color-surface-inset)) 100%
+    );
+  --home-pricing-highlight-border: color-mix(
+    in srgb,
+    var(--color-secondary) 48%,
+    var(--color-line-strong)
+  );
+  --home-pricing-highlight-shadow: var(--shadow-floating);
+  --home-pricing-highlight-heading: var(--color-on-dark);
+  --home-pricing-highlight-copy: color-mix(in srgb, var(--color-on-dark) 94%, transparent);
+  --home-pricing-highlight-muted: var(--color-on-dark);
+  --home-pricing-highlight-divider: color-mix(in srgb, var(--color-on-dark) 20%, transparent);
+  --home-pricing-highlight-action-surface: var(--color-secondary);
+  --home-pricing-highlight-action-text: var(--color-on-brand);
+  --home-pricing-highlight-action-border: color-mix(
+    in srgb,
+    var(--color-secondary) 82%,
+    var(--color-on-dark)
+  );
+  --home-pricing-highlight-action-hover-surface: color-mix(
+    in srgb,
+    var(--color-secondary) 82%,
+    var(--color-on-dark)
+  );
+  --home-pricing-highlight-action-hover-text: var(--color-on-brand);
+  --home-pricing-badge-surface: var(--color-secondary);
+  --home-pricing-badge-text: var(--color-on-brand);
+  --home-pricing-badge-border: var(--color-surface-inset);
+
+  --home-cta-background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary) 58%, var(--color-surface-inset)) 0%,
+    color-mix(in srgb, var(--color-secondary) 48%, var(--color-surface-inset)) 100%
+  );
+  --home-cta-heading: var(--color-on-dark);
+  --home-cta-copy: color-mix(in srgb, var(--color-on-dark) 82%, transparent);
+  --home-cta-support: color-mix(in srgb, var(--color-on-dark) 68%, transparent);
+  --home-cta-decoration-start: color-mix(in srgb, var(--color-on-dark) 7%, transparent);
+  --home-cta-decoration-end: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+  --home-cta-aura: color-mix(in srgb, var(--color-on-dark) 5%, transparent);
+  --home-cta-action-surface: var(--color-surface-inset);
+  --home-cta-action-text: var(--color-text-primary);
+  --home-cta-action-border: var(--color-line-strong);
+  --home-cta-action-shadow: var(--shadow-card);
+  --home-cta-action-hover-surface: var(--color-surface-elevated);
+  --home-cta-action-hover-text: var(--color-secondary);
+  --home-cta-action-hover-border: var(--color-secondary);
+  --home-cta-action-hover-shadow: var(--shadow-floating);
+}
+
+html[data-public-color-scheme="dark"] .features-wheel-layout {
+  --features-wheel-panel: color-mix(
+    in srgb,
+    var(--color-primary) 14%,
+    var(--color-surface-elevated)
+  );
+  --features-wheel-surface: var(--color-surface-inset);
+}
+
+html[data-public-color-scheme="dark"] .home-showcase-rail .home-card {
+  background: color-mix(
+    in srgb,
+    var(--home-showcase-card-accent) var(--home-showcase-card-depth),
+    var(--color-surface)
+  );
+  border-color: color-mix(in srgb, var(--home-showcase-card-accent) 42%, var(--color-line));
+}
+
+html[data-public-color-scheme="dark"] .home-feature-card[data-tone] {
+  --feature-card-surface: color-mix(in srgb, var(--feature-card-accent) 18%, var(--color-surface));
+}
+
+html[data-public-color-scheme="dark"]
+  .home-use-cases-rail
+  .home-carousel__slide
+  .home-feature-card {
+  --use-case-card-gradient: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--feature-card-accent) 10%, var(--color-surface)) 0%,
+    color-mix(in srgb, var(--feature-card-accent) 18%, var(--color-surface-elevated)) 100%
+  );
+}
+
+html[data-public-color-scheme="dark"] .home-solution-panel {
+  --solution-ink: var(--color-text-primary);
+  --solution-soft: color-mix(in srgb, var(--solution-accent) 14%, var(--color-surface));
+}
+
+html[data-public-color-scheme="dark"] .home-tabs__tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--solution-tab-accent) 24%, var(--color-surface-elevated));
+  border-color: color-mix(in srgb, var(--solution-tab-accent) 72%, var(--color-line));
+}

@@ -1,0 +1,41 @@
+.visual-section-list .visual-section-row.is-dragging {
+  background: var(--admin-active);
+  border: 1px dashed var(--primary);
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.visual-section-list .visual-section-row.is-dragging > * {
+  opacity: 0;
+}
+
+.visual-section-lift {
+  cursor: grabbing;
+  pointer-events: none;
+  user-select: none;
+}
+
+.visual-section-lift .visual-section-row {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: var(--admin-shadow-md);
+  block-size: 100%;
+  opacity: 0.96;
+}
+
+body:has(.visual-section-list .is-dragging) .visual-preview-frame {
+  pointer-events: none;
+}
+
+@media (pointer: fine) {
+  .visual-section-row__main {
+    cursor: grab;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-section-list .visual-section-row,
+  .visual-section-lift {
+    transition: none !important;
+  }
+}

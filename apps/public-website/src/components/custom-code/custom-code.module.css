@@ -1,0 +1,44 @@
+.section {
+  inline-size: 100%;
+}
+
+.contained {
+  inline-size: min(100%, var(--content-max-width, 1440px));
+  margin-inline: auto;
+}
+
+.fullBleed {
+  inline-size: 100%;
+}
+
+.frame {
+  display: block;
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.placeholder,
+.unavailable {
+  display: grid;
+  min-block-size: 160px;
+  place-items: center;
+  padding: 24px;
+  border: 1px dashed var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  font: 500 14px/1.5 var(--font-body, system-ui, sans-serif);
+  text-align: center;
+}
+
+.placeholderCode {
+  display: block;
+  margin-block-end: 8px;
+  color: var(--color-primary);
+  font:
+    600 20px/1.2 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}

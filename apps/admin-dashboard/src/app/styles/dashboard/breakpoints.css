@@ -1,0 +1,162 @@
+@media (max-width: 1199px) {
+  .dashboard-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-primary-grid,
+  .dashboard-secondary-grid,
+  .dashboard-lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 839px) {
+  .dashboard-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-welcome__status {
+    align-items: start;
+    justify-items: start;
+  }
+
+  .dashboard-version-list {
+    justify-content: flex-start;
+  }
+
+  .dashboard-health-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .dashboard-overview {
+    gap: 16px;
+  }
+
+  .dashboard-kpi-grid {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-quick-action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-kpi {
+    gap: 8px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    min-block-size: 112px;
+    padding: 12px;
+    position: relative;
+  }
+
+  .dashboard-kpi__icon {
+    border-radius: 8px;
+    block-size: 34px;
+    inline-size: 34px;
+  }
+
+  .dashboard-kpi__copy {
+    gap: 2px;
+  }
+
+  .dashboard-kpi__copy > span {
+    font-size: 11px;
+    line-height: 1.3;
+    padding-inline-end: 12px;
+  }
+
+  .dashboard-kpi__copy > strong {
+    font-size: 22px;
+  }
+
+  .dashboard-kpi__copy > small {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-kpi__arrow {
+    inset-block-start: 11px;
+    inset-inline-end: 10px;
+    position: absolute;
+  }
+
+  .dashboard-welcome,
+  .dashboard-widget {
+    padding: 16px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 24px;
+  }
+
+  .dashboard-widget__heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dashboard-range-control {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-range-control button {
+    inline-size: 100%;
+  }
+
+  .dashboard-chart-canvas {
+    margin-inline: -7px;
+    min-block-size: 190px;
+  }
+
+  .dashboard-chart-axis-label--date {
+    display: none;
+  }
+
+  .dashboard-status-row {
+    gap: 7px 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dashboard-status-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .dashboard-status-row__metric {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dashboard-health-donut {
+    align-items: flex-start;
+  }
+
+  .dashboard-donut {
+    block-size: 80px;
+    flex-basis: 80px;
+    inline-size: 80px;
+  }
+
+  .dashboard-activity-list li {
+    align-items: start;
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .dashboard-activity-list time {
+    grid-column: 2;
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-kpi,
+  .dashboard-quick-action,
+  .dashboard-refresh-icon {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,35 @@
+.form {
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  align-items: start;
+  gap: 16px;
+}
+
+.fields > * {
+  min-inline-size: 0;
+}
+
+.fields input[readonly] {
+  background-color: var(--surface-soft);
+  color: var(--muted);
+}
+
+@container (min-width: 470px) {
+  .fields {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .fields > :first-child {
+    grid-column: 1 / -1;
+  }
+}

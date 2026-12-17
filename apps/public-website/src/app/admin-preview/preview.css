@@ -1,0 +1,160 @@
+/* Isolated CMS editor preview. Guest routes do not render these boundaries. */
+.admin-live-preview {
+  background: var(--color-surface-default);
+  min-block-size: 0;
+}
+
+.admin-live-preview .site-shell,
+.admin-live-preview .site-main {
+  min-block-size: 0;
+}
+
+.admin-live-preview .features-wheel-layout {
+  --features-wheel-viewport-height: var(--admin-preview-viewport-height, 900px);
+}
+
+@media (width >= 840px) {
+  .admin-live-preview
+    .features-wheel-layout--immersive[data-feature-wheel-editor-preview="true"][data-feature-wheel-ready="true"] {
+    block-size: var(--features-wheel-viewport-height);
+  }
+
+  .admin-live-preview
+    .features-wheel-layout[data-feature-wheel-editor-preview="true"]
+    .features-wheel-layout__viewport {
+    inset-block-start: 0;
+    position: relative;
+  }
+}
+
+.admin-live-preview__loading {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  justify-content: center;
+  min-block-size: 100dvh;
+  padding: 32px;
+}
+
+.admin-preview-widget-boundary {
+  display: block;
+  position: relative;
+}
+
+.admin-preview-widget-boundary > :first-child {
+  cursor: pointer;
+  isolation: isolate;
+}
+
+/* The editor wraps each section. Preserve the public gap when the article
+   rail and grid are adjacent, without merging their selection boundaries. */
+.admin-preview-widget-boundary:has(
+    + .admin-preview-widget-boundary > .blogs-index-section--blog_listing--blogsIndex
+  )
+  > .blogs-index-section--blog_listing--blogsFeatured {
+  padding-block-end: 0;
+}
+
+.admin-preview-widget-boundary:has(> .blogs-index-section--blog_listing--blogsFeatured)
+  + .admin-preview-widget-boundary
+  > .blogs-index-section--blog_listing--blogsIndex {
+  padding-block-start: clamp(28px, 3vw, 48px);
+}
+
+.admin-preview-widget-boundary:is(.is-selected, :focus-within) {
+  z-index: 6;
+}
+
+.admin-preview-widget-boundary:hover {
+  z-index: 7;
+}
+
+/* A shadow on the boundary itself is painted behind opaque section backgrounds. */
+.admin-preview-widget-boundary:is(:hover, :focus-within, .is-selected)::after {
+  border: 3px solid color-mix(in srgb, var(--color-primary) 82%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-surface);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 8;
+}
+
+.admin-preview-widget-boundary.is-selected::after {
+  border: 4px solid var(--color-primary);
+}
+
+.admin-preview-widget-boundary__actions {
+  align-items: center;
+  background: color-mix(in srgb, var(--color-surface) 96%, var(--color-primary));
+  border: 2px solid color-mix(in srgb, var(--color-primary) 48%, var(--color-line));
+  border-radius: 999px;
+  box-shadow: var(--shadow-floating);
+  display: none;
+  gap: 4px;
+  inset-block-start: 7px;
+  inset-inline-start: 50%;
+  padding: 5px;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 12;
+}
+
+.admin-preview-widget-boundary__actions[dir="rtl"] {
+  transform: translateX(50%);
+}
+
+.admin-preview-widget-boundary:is(:hover, :focus-within, .is-selected)
+  > .admin-preview-widget-boundary__actions {
+  display: flex;
+}
+
+.admin-preview-widget-boundary__actions button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-block-size: 36px;
+  min-inline-size: 36px;
+}
+
+.admin-preview-widget-boundary__actions button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+}
+
+.admin-preview-widget-boundary__actions button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.admin-preview-widget-boundary.is-hidden > :first-child {
+  filter: grayscale(0.35);
+  opacity: 0.42;
+}
+
+.admin-preview-widget-boundary__hidden-layer {
+  align-items: center;
+  background: color-mix(in srgb, var(--color-surface) 32%, transparent);
+  color: var(--color-text-primary);
+  display: flex;
+  font-size: 14px;
+  font-weight: 800;
+  inset: 0;
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  z-index: 7;
+}
+
+.admin-preview-widget-boundary__hidden-layer > span {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-card);
+  padding: 10px 14px;
+}

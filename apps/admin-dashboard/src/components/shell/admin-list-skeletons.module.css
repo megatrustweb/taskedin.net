@@ -1,0 +1,167 @@
+.contentStack {
+  display: grid;
+  gap: 22px;
+}
+
+.filters {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  gap: 16px;
+  inline-size: 100%;
+  justify-content: space-between;
+  min-block-size: 78px;
+  padding: 16px;
+}
+
+.filterControls {
+  align-items: center;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(240px, 1.5fr) repeat(4, minmax(120px, 0.7fr));
+  inline-size: min(100%, 1120px);
+}
+
+.filterActions,
+.paginationActions,
+.paginationSummary {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.panel,
+.previewGridCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.previewGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.previewGridCard {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  padding: 12px;
+}
+
+.previewGridCard > :first-child {
+  grid-column: 1 / -1;
+}
+
+.previewCardCopy {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.previewThumb {
+  aspect-ratio: 16 / 9;
+  inline-size: 100%;
+}
+
+.tableHeader,
+.tableRow {
+  align-items: center;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: var(--skeleton-table-columns);
+  padding-inline: 18px;
+}
+
+.tableHeader {
+  background: var(--surface-soft);
+  border-block-end: 1px solid var(--line);
+  min-block-size: 52px;
+}
+
+.tableRow {
+  border-block-end: 1px solid var(--line);
+  min-block-size: 68px;
+}
+
+.tableRow:last-child {
+  border-block-end: 0;
+}
+
+.pagination {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  min-block-size: 44px;
+  padding-inline: 4px;
+}
+
+.paginationSummary {
+  inline-size: min(360px, 58%);
+}
+
+.paginationSummary > :last-child,
+.paginationActions > :first-child {
+  inline-size: 110px;
+}
+
+@media (max-width: 1199px) {
+  .filterControls {
+    grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(130px, 0.8fr));
+  }
+
+  .filterControls > :nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (max-width: 839px) {
+  .filterControls {
+    grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.8fr);
+  }
+
+  .filterControls > :nth-child(n + 3) {
+    display: none;
+  }
+
+  .previewGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .filterControls,
+  .previewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .filterControls > :not(:first-child) {
+    display: none;
+  }
+
+  .tableHeader,
+  .tableRow {
+    grid-template-columns: 22px minmax(0, 1fr) 30px;
+  }
+
+  .tableHeader > :not(:first-child, :nth-child(2), :last-child),
+  .tableRow > :not(:first-child, :nth-child(2), :last-child) {
+    display: none;
+  }
+
+  .paginationSummary > :last-child,
+  .paginationActions > :first-child {
+    display: none;
+  }
+
+  .filters {
+    align-items: stretch;
+  }
+}
