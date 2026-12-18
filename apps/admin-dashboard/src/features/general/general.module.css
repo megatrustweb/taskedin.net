@@ -150,8 +150,7 @@
   justify-content: space-between;
   font-size: 0.86rem;
 }
-.route code,
-.sample strong {
+.route code {
   color: var(--primary-strong);
 }
 .code {
@@ -163,10 +162,11 @@
   color: var(--primary-strong);
   font-size: 1.18rem;
 }
+/* Keep the preview title in the authored text color and the button legible across Admin themes. */
 .sample span:last-child {
   justify-self: start;
   padding: 8px 16px;
-  color: var(--surface);
+  color: var(--admin-color-on-primary);
   font-weight: 650;
   font-size: 0.85rem;
 }
