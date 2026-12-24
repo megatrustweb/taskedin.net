@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { onPageScrollLockChange, pageScrollLocked } from "../shell/overlay-lock";
 import {
   createMotionEnvironmentStore,
   serverMotionEnvironment,
@@ -15,6 +16,7 @@ import {
 
 type MotionEnvironmentOptions = {
   allowCompactAutoplay?: boolean;
+  allowCompactContinuous?: boolean;
   autoplay?: boolean;
   focusWithin?: boolean;
   hovered?: boolean;
@@ -35,32 +37,61 @@ export function motionProfileFromElements(
   return siteShell?.dataset.motionProfile?.trim() || root.dataset.motionProfile?.trim() || "";
 }
 
+function pageVisibleForMotion() {
+  return (
+    document.visibilityState === "visible" &&
+    !pageScrollLocked() &&
+    document.documentElement.dataset.thumbnailMotion !== "paused"
+  );
+}
+
 export function readBrowserMotionEnvironment(): MotionEnvironmentSnapshot {
   const themeSource =
     document.querySelector<HTMLElement>(".site-shell") ?? document.documentElement;
   const profile = motionProfileFromElements(themeSource, document.documentElement);
   return {
-    documentVisible: document.visibilityState === "visible",
+    // A modal covers the underlying page. Pause loops without changing the
+    // visitor's stop preference or restarting completed entrance animations.
+    documentVisible: pageVisibleForMotion(),
     pointer: window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "fine" : "coarse",
-    prefersReducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    prefersReducedMotion:
+      document.documentElement.dataset.thumbnailMotion === "paused" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     profile,
     ready: true,
     width: window.innerWidth
   };
 }
 
+// Capture height before the motion controller writes section styles. Keep it
+// outside React's policy snapshot so mobile toolbar changes don't render every loop.
+let viewportHeight: number | undefined;
+export function motionViewportHeight() {
+  return viewportHeight ?? window.innerHeight;
+}
+
 export const motionEnvironmentStore = createMotionEnvironmentStore({
   read: readBrowserMotionEnvironment,
-  listen(update) {
+  listen(update, setVisible) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    window.addEventListener("resize", update);
+    viewportHeight = window.innerHeight;
+    const onResize = () => {
+      viewportHeight = window.innerHeight;
+      update();
+    };
+    window.addEventListener("resize", onResize);
+    const unsubscribeLock = onPageScrollLockChange(() => setVisible(pageVisibleForMotion()));
     document.addEventListener("visibilitychange", update);
+    window.addEventListener("taskedin:thumbnail-motion", update);
     reducedMotion.addEventListener("change", update);
     finePointer.addEventListener("change", update);
     return () => {
-      window.removeEventListener("resize", update);
+      unsubscribeLock();
+      window.removeEventListener("resize", onResize);
+      viewportHeight = undefined;
       document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("taskedin:thumbnail-motion", update);
       reducedMotion.removeEventListener("change", update);
       finePointer.removeEventListener("change", update);
     };
@@ -69,6 +100,7 @@ export const motionEnvironmentStore = createMotionEnvironmentStore({
 
 export function useMotionEnvironment({
   allowCompactAutoplay = false,
+  allowCompactContinuous = false,
   autoplay = false,
   focusWithin = false,
   hovered = false,
@@ -90,6 +122,7 @@ export function useMotionEnvironment({
       resolveMotionPolicy({
         documentVisible: environment.documentVisible && inViewport,
         allowCompactAutoplay,
+        allowCompactContinuous,
         focusWithin,
         hovered,
         intensity,
@@ -103,6 +136,7 @@ export function useMotionEnvironment({
       }),
     [
       allowCompactAutoplay,
+      allowCompactContinuous,
       autoplay,
       environment,
       focusWithin,

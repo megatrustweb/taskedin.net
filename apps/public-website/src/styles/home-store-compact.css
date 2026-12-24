@@ -1,6 +1,6 @@
 @media (width < 840px) {
   .home-showcase-rail .home-card {
-    min-block-size: 348px;
+    min-block-size: 300px;
   }
 
   .analytics-visual__metrics {
@@ -17,7 +17,7 @@
     display: block;
   }
 
-  .home-capability-selector {
+  :where(.home-section) .home-capability-selector {
     display: grid !important;
     min-block-size: 0;
   }
@@ -120,31 +120,6 @@
 
   .home-store-badges {
     justify-content: center;
-  }
-
-  .home-logo-rail__tracks {
-    gap: 18px;
-    margin-inline: calc(var(--layout-gutter) * -1);
-  }
-
-  .home-logo-marquee {
-    --home-logo-gap: 22px;
-  }
-
-  .home-logo-card .cms-media {
-    flex-basis: 36px;
-    inline-size: 36px;
-  }
-
-  .home-logo-card .cms-media img {
-    block-size: 32px;
-    inline-size: 36px;
-  }
-
-  .home-logo-card__mark {
-    block-size: 32px;
-    flex-basis: 36px;
-    inline-size: 36px;
   }
 
   .home-logo-metric {

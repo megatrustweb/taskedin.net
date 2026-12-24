@@ -198,6 +198,16 @@ describe("admin color-scheme CSS contract", () => {
     );
   });
 
+  it("keeps the branding preview title and action independent of Admin surface colors", () => {
+    const preview = stripCssComments(
+      readFileSync(resolve(adminSourceRoot, "features/general/general.module.css"), "utf8")
+    );
+    expect(preview).not.toMatch(/\.sample\s+strong\s*{[^}]*\bcolor\s*:/);
+    expect(preview).toMatch(
+      /\.sample span:last-child\s*{[^}]*color:\s*var\(--admin-color-on-primary\);/
+    );
+  });
+
   it("does not reduce table text contrast while data refreshes", () => {
     const loadingTableRule = css.match(
       /\.admin-data-table-shell\.is-loading \.admin-data-table tbody\s*{([^}]*)}/s

@@ -1,5 +1,5 @@
 import { isBlockIconKey } from "@taskedin/shared-types-validation/block-icons";
-import { blockButtonStyle, cardButtonSlot } from "@taskedin/shared-types-validation/button-styles";
+import { ArrowRight } from "lucide-react";
 
 import {
   ActionLink,
@@ -24,6 +24,7 @@ import { BlockIcon } from "../ui/block-icon";
 import { ChecklistMark } from "../ui/checklist-mark";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { LocalizedTextWithNumbers } from "../ui/localized-number";
+import { ManagedText } from "../ui/managed-text";
 
 export function BenefitsWidget(props: Readonly<WidgetBlockProps>) {
   const { bootstrap, language, mediaById, widget } = props;
@@ -42,13 +43,14 @@ export function BenefitsWidget(props: Readonly<WidgetBlockProps>) {
   const hasAction = hasSafeWidgetAction({ bootstrap, language, widget });
   const benefitItems = items.flatMap((item, index) => {
     const object = itemObject(item);
-    const title = itemText(item, "title", "label");
+    const action = resolveRepeatedItemDestination({ bootstrap, language }, item);
+    const title =
+      itemText(item, "title", "label") || (action ? itemText(item, "ctaLabel", "buttonLabel") : "");
     const description = itemText(item, "description", "body");
     const iconMediaId = configText(object, "iconMediaId");
     const iconKey = configText(object, "iconKey");
-    const actionLabel = itemText(item, "ctaLabel", "buttonLabel");
-    const action = resolveRepeatedItemDestination({ bootstrap, language }, item);
-    if (!title && !description && !(actionLabel && action)) return [];
+    if (!title && !description) return [];
+    const heading = <ManagedText intensity={intensity} sectionMotion={motion} text={title} />;
     return (
       <li key={configText(object, "id") || `${title || widget.id}-${index}`}>
         <span className="home-benefit-list__check" aria-hidden="true">
@@ -74,18 +76,28 @@ export function BenefitsWidget(props: Readonly<WidgetBlockProps>) {
           )}
         </span>
         <div>
-          {title ? <h3>{title}</h3> : null}
+          {title ? (
+            <h3>
+              {action ? (
+                <ActionLink
+                  href={action.href}
+                  label={title}
+                  newTab={action.newTab}
+                  variant="text"
+                  content={
+                    <>
+                      <span>{heading}</span>
+                      <ArrowRight aria-hidden="true" size={16} />
+                    </>
+                  }
+                />
+              ) : (
+                heading
+              )}
+            </h3>
+          ) : null}
           {description ? (
             <FormattedManagedText text={description} intensity={intensity} sectionMotion={motion} />
-          ) : null}
-          {action && actionLabel ? (
-            <ActionLink
-              buttonStyle={blockButtonStyle(widget.config, cardButtonSlot(item, index))}
-              href={action.href}
-              label={actionLabel}
-              newTab={action.newTab}
-              variant="text"
-            />
           ) : null}
         </div>
       </li>

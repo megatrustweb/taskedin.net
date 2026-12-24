@@ -50,7 +50,7 @@ for (const language of publicAboutLanguages) {
       await expectLocalizedMediaAlternatives(page, language);
       await expect(page.locator(".about-origin-timeline__rail")).toHaveAttribute("tabindex", "0");
       await expect(page.locator("[data-capability-selector]")).toHaveAttribute("role", "list");
-      await expect(page.locator('[data-capability-selector] [role="listitem"]')).toHaveCount(5);
+      await expect(page.locator('[data-capability-selector] [role="listitem"]')).toHaveCount(8);
       await expect(
         page.getByRole("list", {
           name: language === "ar" ? "مراحل تطور الفكرة" : "Origin milestones"

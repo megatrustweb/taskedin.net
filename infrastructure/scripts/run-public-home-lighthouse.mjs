@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
+import console from "node:console";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC_PAGE_LIGHTHOUSE_THRESHOLDS = Object.freeze({
@@ -147,6 +149,9 @@ export function publicHomeLighthouseArguments({ lighthouseCli, mode, reportBase,
     "--quiet"
   ];
   if (mode === "desktop") args.push("--preset=desktop");
+  if (mode === "mobile") {
+    args.push(`--config-path=${resolve(scriptDirectory, "public-mobile-lighthouse.mjs")}`);
+  }
   return args;
 }
 

@@ -19,17 +19,24 @@ import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
 import { localizeAdminError } from "../../../i18n/admin-errors";
 import type { CmsPage } from "../../../lib/types";
 import type { CompositionDraftHandle } from "../composition-editor/types";
-import type { BlockSummary, PageCompositionResponse, TemplateSummary } from "../types";
+import type { BlockSummary, TemplateSummary } from "../types";
 import { loadActiveBlocks } from "../blocks/block-options";
 import { usePrivatePagePreview } from "./use-private-page-preview";
 import { PageCompositionEditor } from "./page-composition-editor";
-import { mergeCompositionOwner, pageFormInitial } from "./page-editor-adapter";
-import { savePageDrafts } from "./page-save";
+import { pageFormInitial } from "./page-editor-adapter";
+import { DraftNotice } from "../draft-notice";
+import { sectionFailure, restorePage, type WorkingCopy } from "../editorial-draft";
+import { pageToCompositionOwner } from "./page-editor-adapter";
+import { pageSaveInput } from "./page-save-input";
+import { featureValidationKey, type FeatureDraft } from "../../../components/admin/feature-pages";
+import { validatePageDrafts } from "./page-save-validation";
+import { copyTemplate } from "../composition-editor/local-sections";
 import { PageEditorHeader } from "./page-editor-header";
-import { createPageCompositionCallbacks } from "./page-composition-callbacks";
+
 import { mapPageEditorFailure } from "../../../components/pages/page-form-validation";
 import { hasPermission } from "../../../lib/rbac";
 import { BlogPageSettings } from "./blog-page-settings";
+import { publicationError } from "../../../components/admin/blog-post-form";
 import { pageEditorHref, pageListScope, type PageListScope } from "./editorial-paths";
 import { FeaturePageSettings } from "./feature-page-settings";
 import { PageTemplateActions } from "./page-template-actions";
@@ -59,6 +66,7 @@ export function PageEditorPage({
   const [pages, setPages] = useState<CmsPage[]>([]);
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
   const canReadTemplates = hasPermission(staff, "templates.read");
+  const writable = hasPermission(staff, "pages.write");
   const canEditSections =
     hasPermission(staff, "page_builder.write") && hasPermission(staff, "blocks.read");
   const canReadSettings = hasPermission(staff, "settings.read");
@@ -75,14 +83,20 @@ export function PageEditorPage({
   } | null>(null);
   const issueTokenRef = useRef(0);
   const draftsRef = useRef<CompositionDraftHandle>(null);
-  const preview = usePrivatePagePreview(page, draftsRef);
+  const [copy, setCopy] = useState<WorkingCopy>({ version: 0 });
+  const [epoch, setEpoch] = useState(0);
+  const [replacement, setReplacement] = useState<string>();
+  const featureRef = useRef<FeatureDraft>(undefined);
+  const preview = usePrivatePagePreview(page, draftsRef, copy);
   const [isLoading, setIsLoading] = useState(true);
   const [isWorking, setIsWorking] = useState(false);
   const [metadataDirty, setMetadataDirty] = useState(false);
   const [editorialDirty, setEditorialDirty] = useState(false);
-  const [scheduleDirty, setScheduleDirty] = useState(false);
   const [sectionDirtySources, setSectionDirtySources] = useState<readonly EditorDirtySource[]>([]);
   const canSavePage =
+    editorialDirty ||
+    !!copy.version ||
+    page?.status === "DRAFT" ||
     metadataDirty ||
     sectionDirtySources.some((source) => source.dirty && source.id.startsWith("section:"));
   const dirtySources = mergePageDirtySources(
@@ -95,13 +109,10 @@ export function PageEditorPage({
               dirty: true,
               id: "editorial",
               label: t(
-                scope === "blogs" ? "content.editorial.blogSettings" : "content.features.card.title"
+                scope === "blogs" ? "content.editorial.blogListing" : "content.features.card.title"
               )
             }
           ]
-        : []),
-      ...(scheduleDirty
-        ? [{ dirty: true, id: "schedule", label: t("content.editorial.scheduleTitle") }]
         : [])
     ],
     t("pages.form.dirtySource")
@@ -121,15 +132,30 @@ export function PageEditorPage({
   }, [api, pageId]);
 
   const load = useCallback(async () => {
-    const [previewData, pageList, templateData, blockData, siteSettings] = await Promise.all([
-      api.previewPage(pageId),
-      api.pageOptions(),
-      canReadTemplates ? loadAvailableTemplates(api.pageBuilder) : [],
-      canEditSections ? loadActiveBlocks(api.pageBuilder) : [],
-      canReadSettings ? api.siteSettings().catch(() => null) : null
-    ]);
-    setPage(previewData.page);
-    setPreviewMedia(previewData.media);
+    const [previewData, pageList, templateData, blockData, siteSettings, draft] = await Promise.all(
+      [
+        api.previewPage(pageId),
+        api.pageOptions(),
+        canReadTemplates ? loadAvailableTemplates(api.pageBuilder) : [],
+        canEditSections ? loadActiveBlocks(api.pageBuilder) : [],
+        canReadSettings ? api.siteSettings().catch(() => null) : null,
+        writable
+          ? api.get<WorkingCopy>(`/cms/pages/${pageId}/editorial`)
+          : ({ version: 0 } as WorkingCopy)
+      ]
+    );
+    const restored =
+      draft.payload && draft.payload.ownerVersion !== previewData.page.version
+        ? previewData.page
+        : await restorePage(api, previewData.page, draft);
+    setCopy(draft);
+    setPage(restored);
+    setReplacement(draft.payload?.replaceWith);
+    setPreviewMedia([...previewData.media, ...(draft.media ?? [])]);
+    setSectionDirtySources([]);
+    setMetadataDirty(false);
+    setEditorialDirty(false);
+    setEpoch((n) => n + 1);
     setPages(pageList.filter((candidate) => candidate.id !== pageId));
     setTemplates(templateData);
     setBlocks(blockData);
@@ -137,7 +163,7 @@ export function PageEditorPage({
       setDefaultLanguage(siteSettings.defaultLanguage.toLowerCase() as "ar" | "en");
     }
     setIsLoading(false);
-  }, [api, canEditSections, canReadSettings, canReadTemplates, pageId]);
+  }, [api, canEditSections, canReadSettings, canReadTemplates, pageId, writable]);
 
   useEffect(() => {
     void load().catch((loadError: unknown) => {
@@ -162,48 +188,64 @@ export function PageEditorPage({
     setIssueRequest({ issue, token: issueTokenRef.current });
   }
 
-  async function savePage(value: PageFormValue, saveMetadata: boolean): Promise<void | false> {
+  async function savePage(
+    value: PageFormValue,
+    saveMetadata: boolean,
+    intent: "draft" | "publish" = "draft"
+  ): Promise<void | false> {
+    if (!page) return false;
+    const dateError = publicationError(preview.blogRef.current);
+    if (dateError) {
+      notify({ title: t(dateError), tone: "error" });
+      return false;
+    }
     const handle = draftsRef.current;
-    if (!page || !handle) return false;
-    setFailure(null);
-    const result = await savePageDrafts({
-      api,
-      page,
-      metadata: saveMetadata ? value : undefined,
-      drafts: handle.pending,
-      translator
-    });
-    setPage(result.page);
-    if (result.saved.length) handle.acknowledge(result.saved);
-    if (result.failure) {
-      showFailure(result.failure);
-      notify({ title: result.failure.title, message: result.failure.message, tone: "error" });
-      if (!result.metadataSaved) return false;
-    } else {
-      notify({
-        title: t(
-          result.saved.length || result.metadataSaved
-            ? "pageBuilder.page.save.success"
-            : "pageBuilder.page.save.unchanged"
-        ),
-        tone: result.saved.length || result.metadataSaved ? "success" : "info"
+    const issues = validatePageDrafts(handle?.pending ?? [], translator);
+    if (issues.length) {
+      showFailure({
+        title: t("pages.validation.saveTitle"),
+        message: t("pageBuilder.page.save.review"),
+        issues
       });
+      return false;
     }
-  }
-
-  async function mutateComposition(action: () => Promise<PageCompositionResponse>) {
+    const feature = featureRef.current;
+    if (feature && editorialDirty) {
+      const error = featureValidationKey(feature, value, true);
+      if (error) {
+        notify({ title: t(error), tone: "error" });
+        return false;
+      }
+    }
+    setFailure(null);
     try {
-      setIsWorking(true);
-      setFailure(null);
-      const result = await action();
-      setPage((current) => (current ? mergeCompositionOwner(current, result) : current));
-      await refreshPage();
-    } catch (actionError) {
-      showFailure(mapPageEditorFailure(actionError, "save", translator));
-      throw actionError;
-    } finally {
-      setIsWorking(false);
+      await api.post(
+        `/cms/pages/${pageId}/editorial`,
+        pageSaveInput({
+          value,
+          page,
+          handle,
+          copy,
+          replacement,
+          intent,
+          feature: editorialDirty ? feature : undefined,
+          blog: preview.blogRef.current,
+          saveMetadata
+        })
+      );
+    } catch (error) {
+      const failure = sectionFailure(error, handle, translator);
+      if (!failure) throw error;
+      showFailure(failure);
+      return false;
     }
+    await load();
+    notify({
+      title: t(
+        intent === "publish" ? "pageBuilder.page.publishedChanges" : "pageBuilder.page.unpublished"
+      ),
+      tone: "success"
+    });
   }
 
   async function runPageAction(operation: "publish" | "save", action: () => Promise<unknown>) {
@@ -227,20 +269,22 @@ export function PageEditorPage({
     return <ErrorState message={t("shell.sidebar.notPermitted")} />;
   }
 
-  const pageVersion = page.version ?? 1;
+  if (copy.payload && copy.payload.ownerVersion !== page.version)
+    return <DraftNotice stale copy={copy} reload={load} path={`/cms/pages/${pageId}/editorial`} />;
+
+  const canPublish =
+    hasPermission(staff, "pages.publish") &&
+    (scope === "general" || hasPermission(staff, domain + ".publish"));
 
   return (
     <div className="page-editor-shell">
       <div className="page-editor-overview">
         <PageEditorHeader
-          canPublish={
-            hasPermission(staff, "pages.publish") &&
-            (scope === "general" || hasPermission(staff, domain + ".publish"))
-          }
+          canPublish={canPublish}
+          hasDraft={!!copy.version}
           canSave={canSavePage}
           isDirty={dirtySources.length > 0}
           isWorking={isWorking}
-          onPublish={() => void runPageAction("publish", () => api.publishPage(pageId))}
           onUnpublish={() => void runPageAction("save", () => api.unpublishPage(pageId))}
           page={page}
           onPreview={preview.open}
@@ -249,85 +293,91 @@ export function PageEditorPage({
 
         {failure ? <EditorErrorSummary failure={failure} onIssue={requestIssue} /> : null}
 
-        <details className="page-data-disclosure" id="page-details-disclosure" open>
-          <summary>
-            <span>
-              <strong>{t("pageBuilder.page.data.title")}</strong>
-              <small>{t("pageBuilder.page.data.description")}</small>
-            </span>
-          </summary>
-          <PageForm
-            draftRef={preview.metadataRef}
-            checkSlugAvailability={checkSlugAvailability}
-            formId="page-details-form"
-            initial={pageFormInitial(page)}
-            issueRequest={issueRequest?.issue.sectionId ? null : issueRequest}
-            issues={failure?.issues.filter((issue) => !issue.sectionId) ?? []}
-            onDirtyChange={setMetadataDirty}
-            onErrorNotification={(message) =>
-              notify({ title: t("pages.validation.saveTitle"), message, tone: "error" })
-            }
-            onSubmit={savePage}
-            onSubmittingChange={setIsWorking}
-            submitDisabled={isWorking || !canSavePage}
-            pages={pages}
-            defaultLanguage={defaultLanguage}
-            pageId={pageId}
-            previewPurpose={page.purpose}
-            sourceTemplate={
-              <PageTemplateActions
-                busy={isWorking}
-                canApply={canApplyTemplates}
-                hasDrafts={dirtySources.length > 0}
-                page={page}
-                templates={templates}
-                onApply={async (templateId, mode) => {
-                  await mutateComposition(() =>
-                    api.pageBuilder.applyPageTemplate(pageId, {
-                      templateId,
-                      mode,
-                      expectedOwnerVersion: pageVersion
-                    })
-                  );
-                }}
-              />
-            }
-            showSubmitButton={false}
-            showStatus={false}
-            submitLabel={t("pageBuilder.actions.savePage")}
-            templateMode="readonly"
-            templates={templates}
+        {(!!copy.version || page.status === "DRAFT") && (
+          <DraftNotice
+            copy={copy}
+            disabled={isWorking || dirtySources.length > 0}
+            reload={load}
+            path={`/cms/pages/${pageId}/editorial`}
           />
-        </details>
-
-        {scope === "features" && (
-          <FeaturePageSettings pageId={pageId} titles={page} onDirtyChange={setEditorialDirty} />
         )}
+        <PageForm
+          key={`details-${epoch}`}
+          renderBesideBasic={
+            scope === "features"
+              ? () => (
+                  <FeaturePageSettings
+                    draftRef={featureRef}
+                    copy={copy}
+                    pageId={pageId}
+                    titles={page}
+                    onDirtyChange={setEditorialDirty}
+                  />
+                )
+              : undefined
+          }
+          draftRef={preview.metadataRef}
+          checkSlugAvailability={checkSlugAvailability}
+          formId="page-details-form"
+          initial={pageFormInitial(page)}
+          issueRequest={issueRequest?.issue.sectionId ? null : issueRequest}
+          issues={failure?.issues.filter((issue) => !issue.sectionId) ?? []}
+          onDirtyChange={setMetadataDirty}
+          onErrorNotification={(message) =>
+            notify({ title: t("pages.validation.saveTitle"), message, tone: "error" })
+          }
+          onSubmit={savePage}
+          onSubmittingChange={setIsWorking}
+          submitDisabled={isWorking || !canSavePage}
+          pages={pages}
+          defaultLanguage={defaultLanguage}
+          pageId={pageId}
+          previewPurpose={page.purpose}
+          sourceTemplate={
+            <PageTemplateActions
+              busy={isWorking}
+              canApply={canApplyTemplates}
+              hasDrafts={dirtySources.length > 0}
+              page={page}
+              templates={templates}
+              onApply={async (templateId, mode) => {
+                const template = await api.pageBuilder.template(templateId);
+                const handle = draftsRef.current;
+                if (!handle?.rows || !handle.stage) throw new Error("Editor is unavailable");
+                const added = copyTemplate(template, pageToCompositionOwner(page));
+                const next = mode === "REPLACE" ? added : [...handle.rows, ...added];
+                handle.stage(next, added[0]?.id ?? "");
+                setReplacement(mode === "REPLACE" ? template.id : undefined);
+                setPreviewMedia((current) => [...current, ...template.previewMedia]);
+              }}
+            />
+          }
+          showSubmitButton={false}
+          showStatus={false}
+          submitLabel={t("pageBuilder.actions.savePage")}
+          templateMode="readonly"
+          templates={templates}
+        />
         {scope === "blogs" && (
           <BlogPageSettings
+            key={`blog-${epoch}`}
+            copy={copy}
             draftRef={preview.blogRef}
             page={page}
             refreshPage={refreshPage}
             blocked={isWorking || metadataDirty || sectionDirtySources.length > 0}
             onDirtyChange={setEditorialDirty}
-            onScheduleDirtyChange={setScheduleDirty}
           />
         )}
       </div>
       {canEditSections && (
         <PageCompositionEditor
+          key={`blocks-${epoch}`}
+          canPublish={canPublish}
           canSave={canSavePage}
           blocks={blocks}
           draftsRef={draftsRef}
           isWorking={isWorking}
-          callbacks={createPageCompositionCallbacks({
-            api,
-            mutateComposition,
-            page,
-            pageId,
-            pageVersion,
-            translator
-          })}
           blockSource={api.pageBuilder}
           issueRequest={issueRequest?.issue.sectionId ? issueRequest : undefined}
           issues={failure?.issues.filter((issue) => Boolean(issue.sectionId)) ?? []}

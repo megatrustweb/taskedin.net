@@ -2,7 +2,7 @@ import {
   blockBackgroundDefault,
   type SectionDecoration
 } from "@taskedin/shared-types-validation/section-background";
-import { StellarBackground } from "../interaction/stellar-background.client";
+import { StellarBackground } from "../interaction/background-islands.client";
 import { SectionLayer } from "../ui/section-background";
 
 const original = blockBackgroundDefault("home.benefits.mediaSplit").decorations!;

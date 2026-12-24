@@ -1,0 +1,70 @@
+/* Shared by the directory and editorial calls to action, without borrowing
+   carousel controls or relying on Home being visited first. */
+:is(.blogs-index-cta, .features-index-cta) .action-banner {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  container: banner / inline-size;
+}
+:is(.blogs-index-cta, .features-index-cta) .action-banner .home-widget__actions {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  inline-size: 100%;
+  gap: 12px;
+  margin: 0;
+}
+:is(.blogs-index-cta, .features-index-cta) .action-banner .home-widget__actions .cms-link {
+  flex: 0 1 auto;
+  inline-size: auto;
+  min-inline-size: min(100%, 9rem);
+  max-inline-size: 100%;
+}
+.action-banner .home-cta__benefits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.action-banner .home-cta__benefits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 0;
+}
+.action-banner .home-cta__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--banner-accent, var(--color-primary));
+}
+.action-banner .home-cta__icon :is(.cms-media, img, svg) {
+  inline-size: 17px;
+  block-size: 17px;
+  object-fit: contain;
+}
+.action-banner :is(.action-banner__note, .home-cta__benefits li) {
+  color: inherit;
+  opacity: 0.9;
+  font-size: 0.875rem;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@container banner (width < 370px) {
+  :is(.blogs-index-cta, .features-index-cta) .action-banner .home-widget__actions {
+    gap: 8px;
+  }
+  :is(.blogs-index-cta, .features-index-cta) .action-banner .home-widget__actions .cms-link {
+    padding-inline: 12px;
+    min-inline-size: 0;
+    font-size: 0.84rem;
+  }
+}

@@ -47,7 +47,8 @@ export function parsePagesQuery(
   const tagId = scope === "blogs" ? taxonomyId(params.get("tagId")) : undefined;
   return {
     status: status(params.get("status"), initialStatus),
-    templateId: scope === "general" ? (params.get("templateId") ?? "") : "",
+    templateId:
+      (scope === "general" ? params.get("templateId") : taxonomyId(params.get("templateId"))) ?? "",
     parentId: scope === "general" ? (params.get("parentId") ?? "") : "",
     ...(categoryId ? { categoryId } : {}),
     ...(tagId ? { tagId } : {}),

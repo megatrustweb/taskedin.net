@@ -27,7 +27,11 @@ export interface OdooConnection {
 
 export const createPath = "/mega/v1/leads_create";
 export const refreshPath = "/mega/v1/auth/refresh";
+export const readPath = "/mega/v1/leads_read";
+export const pageSize = 20;
+export const maxPages = 10;
 const maxResponseBytes = 64 * 1024;
+const maxPageBytes = 512 * 1024;
 const maxRequestBytes = 128 * 1024;
 
 export function encodeBody(data: object) {
@@ -55,11 +59,15 @@ function discard(response: Response) {
   void response.body?.cancel().catch(() => undefined);
 }
 
-async function readJson(response: Response, signal: AbortSignal): Promise<unknown> {
+async function readJson(
+  response: Response,
+  signal: AbortSignal,
+  maxBytes: number
+): Promise<unknown> {
   if (
     response.redirected ||
     !response.body ||
-    Number(response.headers.get("content-length")) > maxResponseBytes ||
+    Number(response.headers.get("content-length")) > maxBytes ||
     !/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "")
   ) {
     discard(response);
@@ -79,7 +87,7 @@ async function readJson(response: Response, signal: AbortSignal): Promise<unknow
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > maxResponseBytes) throw new Error("Response exceeds limit");
+      if (bytes > maxBytes) throw new Error("Response exceeds limit");
       text += decoder.decode(value, { stream: true });
     }
     return JSON.parse(text + decoder.decode());
@@ -92,7 +100,7 @@ async function readJson(response: Response, signal: AbortSignal): Promise<unknow
   }
 }
 
-export function createPoster({ trustedOrigin, database, transport }: OdooConnection) {
+export function createRequester({ trustedOrigin, database, transport }: OdooConnection) {
   if (
     !trustedEndpoint(trustedOrigin) ||
     typeof database !== "string" ||
@@ -100,26 +108,38 @@ export function createPoster({ trustedOrigin, database, transport }: OdooConnect
     typeof transport !== "function"
   )
     throw new Error("Invalid Odoo configuration");
-  return async function post(
+  return async function send(
     signal: AbortSignal,
     operation:
       | { path: typeof createPath; accessToken: string; body: string; localKey: string }
+      | { path: typeof readPath; accessToken: string; page: number }
       | { path: typeof refreshPath; refreshToken: string }
   ) {
     signal.throwIfAborted();
     const headers = new Headers({
-      "Content-Type": "application/json",
       Accept: "application/json",
       "X-Odoo-Database": database
     });
     const create = operation.path === createPath;
-    if (create) headers.set("Authorization", "Bearer " + operation.accessToken);
-    const body = create
-      ? operation.body
-      : encodeBody({ database, refresh_token: operation.refreshToken });
-    if (!body) throw new Error("Request exceeds limit");
-    const request = new Request(trustedOrigin + operation.path, {
-      method: "POST",
+    const read = operation.path === readPath;
+    const url = new URL(operation.path, trustedOrigin);
+    if (operation.path !== refreshPath)
+      headers.set("Authorization", "Bearer " + operation.accessToken);
+    let body: string | undefined;
+    if (read) {
+      if (!Number.isSafeInteger(operation.page) || operation.page < 1 || operation.page > maxPages)
+        throw new Error("Invalid page");
+      url.searchParams.set("page", String(operation.page));
+      url.searchParams.set("page_size", String(pageSize));
+    } else {
+      headers.set("Content-Type", "application/json");
+      body = create
+        ? operation.body
+        : encodeBody({ database, refresh_token: operation.refreshToken });
+      if (!body) throw new Error("Request exceeds limit");
+    }
+    const request = new Request(url, {
+      method: read ? "GET" : "POST",
       headers,
       body,
       signal,
@@ -134,7 +154,10 @@ export function createPoster({ trustedOrigin, database, transport }: OdooConnect
     }
     const status = response.status;
     if (status === (create ? 201 : 200)) {
-      return { status, json: await readJson(response, signal) };
+      return {
+        status,
+        json: await readJson(response, signal, read ? maxPageBytes : maxResponseBytes)
+      };
     }
     discard(response);
     return { status, retryAfter: response.headers.get("retry-after") };

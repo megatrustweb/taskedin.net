@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
+import { colorTone, logoColors, solutionColors, toneColor } from "./home-tone-presets";
 import {
   createEmptySolutionSlide,
   createEmptySolutionTab,
@@ -53,6 +54,18 @@ const value: WidgetEditorValue = {
 };
 
 describe("solution tabs editor state", () => {
+  it("keeps named presets and round trips a custom color in both languages", () => {
+    expect(colorTone(solutionColors, "#7C3AED")).toBe("purple");
+    expect(toneColor(logoColors, "cyan")).toBe("#1887a0");
+    const edited = readSolutionTabs(value);
+    edited[0]!.tone = colorTone(solutionColors, "#BC8767");
+    const next = writeSolutionTabs(value, edited);
+    for (const locale of [next.contentAr, next.contentEn]) {
+      expect(locale.solutions).toMatchObject([{ tone: "#bc8767" }]);
+    }
+    expect(readSolutionTabs(next)[0]?.tone).toBe("#bc8767");
+  });
+
   it("pairs bilingual tabs and nested slides by stable IDs", () => {
     expect(readSolutionTabs(value)).toEqual([
       expect.objectContaining({

@@ -6,6 +6,7 @@ const administrationCodeKeys = {
   MFA_ROLE_REQUIRED: "system.access.roleRequired",
   MFA_STAFF_REQUIRED: "system.access.roleStaffRequired",
   ODOO_VERSION_CONFLICT: "odoo.errors.stale",
+  ODOO_MAPPING_INCOMPATIBLE: "odoo.errors.incompatible",
   STAFF_SETUP_REQUIRED: "administration.staff.setupRequired",
   STAFF_INVITATION_PENDING: "system.access.invitationPartial",
   ODOO_SIMULATION_DISABLED: "odoo.errors.disabled",

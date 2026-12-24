@@ -1,4 +1,4 @@
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -55,6 +55,19 @@ export class SectionVersionPreconditionsDto {
   @IsInt()
   @Min(1)
   expectedSectionVersion!: number;
+}
+
+const queryVersion = ({ value }: { value: unknown }) =>
+  typeof value === "string" && /^\d{1,10}$/u.test(value) && Number(value) <= 2_147_483_647
+    ? Number(value)
+    : value;
+
+export class RemoveTemplateSectionQueryDto extends SectionVersionPreconditionsDto {
+  @Transform(queryVersion)
+  declare expectedOwnerVersion: number;
+
+  @Transform(queryVersion)
+  declare expectedSectionVersion: number;
 }
 
 export class SetSectionVisibilityDto extends SectionVersionPreconditionsDto {

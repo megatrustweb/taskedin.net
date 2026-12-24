@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { originalUploadPath } from "@taskedin/shared-types-validation/public-url-sanitizers";
 
 const imagePath = /^\/uploads\/(public-design\/[a-f0-9]{64}\.(png|jpe?g|webp|avif|svg))$/u;
 const maximumImageBytes = 25 * 1024 * 1024;
@@ -49,7 +50,7 @@ function artworkHeaders(request: NextRequest, response: Response) {
 // External Next rewrites discard headers() rules. Stream only local, content-addressed
 // artwork here. Ordinary uploads and the API-backed gateway keep their existing paths.
 export async function publicDesignProxy(request: NextRequest) {
-  const match = imagePath.exec(request.nextUrl.pathname);
+  const match = imagePath.exec(originalUploadPath(request.nextUrl.pathname));
   const bucket = localBucket();
   if (
     !bucket ||

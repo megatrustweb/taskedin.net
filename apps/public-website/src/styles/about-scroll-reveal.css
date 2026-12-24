@@ -109,9 +109,8 @@
   animation-delay: var(--about-reveal-delay);
 }
 
-html:is([data-motion-bootstrap="enabled"], [data-motion-bootstrap="ready"]):has(
-    .site-shell:not([data-motion-profile="off"])
-  )
+html:is([data-motion-bootstrap="enabled"], [data-motion-bootstrap="ready"])
+  .site-shell:not([data-motion-profile="off"])
   .about-section
   [data-motion-boundary][data-motion-staged="true"][data-motion-state="hero-prepared"]
   .about-hero

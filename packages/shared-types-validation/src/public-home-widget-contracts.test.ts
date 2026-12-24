@@ -4,12 +4,14 @@ import type { z } from "zod";
 type RuntimeSchema = z.ZodType<Record<string, unknown>>;
 
 const publicContracts = (await import("./index.ts")) as unknown as {
+  publicDeviceHeroContentSchema?: RuntimeSchema;
   publicHomeHeroConfigSchema?: RuntimeSchema;
   publicHomeBlogListingConfigSchema?: RuntimeSchema;
   publicHomeFaqAccordionConfigSchema?: RuntimeSchema;
   publicFeaturesWheelV2ConfigSchema?: RuntimeSchema;
   publicIntegrationsContentSchema?: RuntimeSchema;
   publicPlatformCapabilitiesContentSchema?: RuntimeSchema;
+  publicBackdropCarouselContentSchema?: RuntimeSchema;
   publicSolutionTabsConfigSchema?: RuntimeSchema;
   publicSolutionTabsContentSchema?: RuntimeSchema;
   publicShowcaseSliderConfigSchema?: RuntimeSchema;
@@ -133,6 +135,61 @@ describe("public Home widget contracts", () => {
     };
     expect(schema.parse(legacy)).toEqual(devices);
     expect(legacy.leftOrbMediaId).toBe("left");
+  });
+
+  it("stores a complete unique hero group order and drops superseded switches", () => {
+    const schema = requiredSchema(
+      publicContracts.publicHomeHeroConfigSchema,
+      "publicHomeHeroConfigSchema"
+    );
+    const heroGroupOrder = ["evidence", "trustpilot", "benefits"];
+    expect(
+      schema.parse({
+        heroGroupOrder,
+        trustpilotFirst: true,
+        trustpilotDemo: true,
+        evidenceDemo: true
+      })
+    ).toEqual({ heroGroupOrder });
+    expect(schema.parse({ trustpilotFirst: true })).toEqual({ trustpilotFirst: true });
+    for (const order of [
+      ["benefits"],
+      ["benefits", "trustpilot", "trustpilot"],
+      ["other", "benefits", "evidence"]
+    ]) {
+      expect(() => schema.parse({ heroGroupOrder: order })).toThrow();
+    }
+  });
+
+  it("keeps image fitting optional and separate for each endorsement image", () => {
+    const schema = requiredSchema(
+      publicContracts.publicDeviceHeroContentSchema,
+      "publicDeviceHeroContentSchema"
+    );
+    const legacy = { id: "logo", mediaId: "image-one" };
+    const mixed = {
+      evidenceLogos: [legacy, { id: "photo", mediaId: "image-two", fillCircle: true }]
+    };
+    expect(schema.parse(mixed)).toEqual(mixed);
+    expect(() => schema.parse({ evidenceLogos: [{ ...legacy, fillCircle: "yes" }] })).toThrow();
+  });
+
+  it("validates optional slider pause policies independently from autoplay", () => {
+    for (const schema of [
+      publicContracts.publicSolutionTabsConfigSchema,
+      publicContracts.publicShowcaseSliderConfigSchema
+    ]) {
+      const config = requiredSchema(schema, "carousel playback");
+      const settings = {
+        pauseOnHover: true,
+        pauseOnHold: false,
+        loop: false,
+        autoplayIntervalMs: 3501
+      };
+      expect(config.parse(settings)).toMatchObject(settings);
+      expect(() => config.parse({ pauseOnHover: "false" })).toThrow();
+      expect(() => config.parse({ pauseOnHold: 0 })).toThrow();
+    }
   });
 
   it("validates bounded solution-tab autoplay and structured per-tab media", () => {
@@ -383,6 +440,16 @@ describe("public Home widget contracts", () => {
       publicContracts.publicPlatformCapabilitiesContentSchema,
       "publicPlatformCapabilitiesContentSchema"
     );
+    const valid = { featureHighlights: [{ id: "custom", tone: "#8e5Be4" }] };
+    expect(schema.parse(valid)).toEqual(valid);
+    const backdrop = requiredSchema(
+      publicContracts.publicBackdropCarouselContentSchema,
+      "publicBackdropCarouselContentSchema"
+    );
+    expect(() => backdrop.parse(valid)).toThrow();
+    for (const tone of ["#123", "url(asset)", "#aabbcc;", "coffee"]) {
+      expect(() => schema.parse({ featureHighlights: [{ id: "custom", tone }] })).toThrow();
+    }
 
     expect(() =>
       schema.parse({

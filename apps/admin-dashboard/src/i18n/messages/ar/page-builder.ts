@@ -101,6 +101,16 @@ export const arPageBuilderMessages = {
   "pageBuilder.actions.resizeSidebar": "تغيير عرض لوحة الأقسام",
   "pageBuilder.actions.retryPreview": "إعادة تحميل المعاينة",
   "pageBuilder.actions.saveMetadata": "حفظ البيانات التعريفية",
+  "pageBuilder.page.staleDraft":
+    "تغيّرت النسخة المنشورة بعد حفظ هذه المسودة. راجع التغييرات قبل حذفها.",
+  "pageBuilder.page.discardDraft": "حذف المسودة المحفوظة",
+  "pageBuilder.page.discardExplanation":
+    "سيتم حذف المسودة المحفوظة نهائيًا. ستظل النسخة المنشورة متاحة.",
+  "pageBuilder.actions.draft": "حفظ كمسودة",
+  "pageBuilder.actions.publishChanges": "حفظ ونشر",
+  "pageBuilder.page.unpublished": "مسودة محفوظة · التغييرات غير منشورة",
+  "pageBuilder.page.publishedChanges": "تم نشر التغييرات",
+  "pageBuilder.page.draftFallback": "تم حفظ مسودة. راجع المحتوى قبل النشر.",
   "pageBuilder.actions.savePage": "حفظ الصفحة",
   "pageBuilder.actions.saveSection": "حفظ القسم",
   "pageBuilder.actions.selectNamed": "تحديد {name}",
@@ -182,6 +192,9 @@ export const arPageBuilderMessages = {
   "pageBuilder.composition.blocksAvailable.two": "قسمان متاحان",
   "pageBuilder.composition.blocksAvailable.zero": "لا توجد أقسام متاحة",
   "pageBuilder.composition.defaultNoticeLabel": "قيم افتراضية للإضافات المستقبلية",
+  "pageBuilder.composition.delete.draft":
+    "سيختفي القسم من المعاينة. يمكنك التراجع أو الإعادة قبل حفظ الصفحة. يظل الموقع دون تغيير حتى تضغط على حفظ.",
+  "pageBuilder.composition.saveStructure": "احفظ تغييرات أقسام الصفحة أولاً لإتمام هذه العملية.",
   "pageBuilder.composition.delete.description":
     "سيُحذف القسم من هذا التكوين نهائيًا، ولا يمكن التراجع عن هذا الإجراء.",
   "pageBuilder.composition.delete.title": "حذف {name}؟",
@@ -281,6 +294,11 @@ export const arPageBuilderMessages = {
   "pageBuilder.preview.viewport.mobile": "هاتف",
   "pageBuilder.preview.viewport.tablet": "جهاز لوحي",
   "pageBuilder.preview.viewport.wide": "شاشة عريضة",
+  "pageBuilder.preview.viewport.responsive": "متجاوب",
+  "pageBuilder.preview.matchWide": "مطابقة النافذة العريضة أو محاكاة شاشة بعرض 1728 بكسل",
+  "pageBuilder.preview.customWidth": "عرض المعاينة بالبكسل",
+  "pageBuilder.preview.customHeight": "ارتفاع المعاينة بالبكسل",
+  "pageBuilder.preview.matchWindow": "مطابقة أبعاد نافذة المتصفح أو تحديد المقاس يدويًا",
   "pageBuilder.preview.width": "عرض المعاينة",
   "pageBuilder.preview.zoom": "تكبير المعاينة",
   "pageBuilder.preview.zoomIn": "تكبير",

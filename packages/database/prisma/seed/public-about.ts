@@ -1,3 +1,12 @@
+import {
+  aboutBadges,
+  aboutBrands,
+  aboutCapabilities,
+  aboutResults,
+  aboutStory,
+  heroAccents
+} from "./public-about-sections.ts";
+
 type JsonObject = Record<string, unknown>;
 
 export const publicAboutWidgetKeys = [
@@ -5,7 +14,7 @@ export const publicAboutWidgetKeys = [
   "cards_grid",
   "how_it_works",
   "rich_text",
-  "media_gallery",
+  "benefits",
   "logo_grid",
   "cta_banner"
 ] as const;
@@ -16,7 +25,7 @@ export const publicAboutDefaultWidgetKeys = [
   "how_it_works",
   "rich_text",
   "cards_grid",
-  "media_gallery",
+  "benefits",
   "cards_grid",
   "cards_grid",
   "logo_grid",
@@ -108,7 +117,7 @@ const aboutPresentationDefaults: Record<string, AboutPresentationDefaults> = {
     mediaPosition: "none",
     motion: "reveal"
   },
-  "media_gallery:aboutProductSpotlight": {
+  "benefits:mediaSplit": {
     alignment: "start",
     background: "soft",
     density: "spacious",
@@ -122,7 +131,7 @@ const aboutPresentationDefaults: Record<string, AboutPresentationDefaults> = {
     }
   },
   "cards_grid:aboutCapabilities": {
-    alignment: "center",
+    alignment: "start",
     background: "none",
     density: "spacious",
     intensity: 35,
@@ -194,13 +203,6 @@ function aboutWidget(
   };
 }
 
-function iconCards(
-  iconMediaId: string,
-  cards: Array<{ id: string; title: string; description: string }>
-) {
-  return cards.map((card) => ({ ...card, iconMediaId }));
-}
-
 export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAboutWidgetSeed[] {
   const dashboardMediaId = mediaIds["about-product-dashboard"]?.trim();
   const iconMediaId = mediaIds["about-section-icon"]?.trim();
@@ -216,6 +218,7 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
       "aboutHero",
       0,
       {
+        accents: heroAccents,
         eyebrow: "About Taskedin",
         title: "A Work Management Platform Built for Real Teams",
         description:
@@ -225,6 +228,7 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
         mediaAlt: "Taskedin work management dashboard preview."
       },
       {
+        accents: heroAccents,
         eyebrow: "عن Taskedin",
         title: "منصة لإدارة العمل صُممت لفرق العمل الحقيقية",
         description:
@@ -244,60 +248,96 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
       "aboutReasons",
       1,
       {
+        primaryCtaLabel: "Explore features",
         eyebrow: "WHY TASKEDIN",
         title: "Made for the way Arabic-speaking teams work",
         description:
           "A practical operating system that helps teams start clearly, follow progress, and stay accountable.",
-        cards_grid: iconCards(iconMediaId, [
+        cards_grid: [
           {
             id: "arabic-first",
+            iconKey: "globe",
             title: "Arabic-first",
             description: "Clear Arabic and English workspaces, managed independently."
           },
           {
             id: "start-fast",
+            iconKey: "flag",
             title: "Start in minutes",
             description: "Organize work without adding unnecessary process."
           },
           {
             id: "goals-progress",
+            iconKey: "target",
             title: "Goals and progress",
             description: "Connect daily responsibilities to the outcomes that matter."
           },
           {
             id: "save-time",
+            iconKey: "clock",
             title: "Save follow-up time",
             description: "Keep decisions, updates, and ownership visible in one place."
+          },
+          {
+            id: "meeting-actions",
+            iconKey: "clipboard-list",
+            title: "Turn decisions into tasks",
+            description: "Give each meeting action an owner and a deadline before everyone leaves."
+          },
+          {
+            id: "workload-balance",
+            iconKey: "users",
+            title: "Balance the workload",
+            description:
+              "See who has room for the next task and reassign work before deadlines slip."
           }
-        ])
+        ]
       },
       {
+        primaryCtaLabel: "استكشف المميزات",
         eyebrow: "لماذا Taskedin",
         title: "مصمم لطريقة عمل الفرق الناطقة بالعربية",
         description: "نظام تشغيلي عملي يساعد الفرق على البدء بوضوح ومتابعة التقدم وتعزيز المساءلة.",
-        cards_grid: iconCards(iconMediaId, [
+        cards_grid: [
           {
             id: "arabic-first",
+            iconKey: "globe",
             title: "عربي أولاً",
             description: "مساحات عمل عربية وإنجليزية واضحة تُدار كل منها بصورة مستقلة."
           },
           {
             id: "start-fast",
+            iconKey: "flag",
             title: "ابدأ خلال دقائق",
             description: "نظّم العمل دون إضافة إجراءات غير ضرورية."
           },
           {
             id: "goals-progress",
+            iconKey: "target",
             title: "الأهداف والتقدم",
             description: "اربط المسؤوليات اليومية بالنتائج المهمة."
           },
           {
             id: "save-time",
+            iconKey: "clock",
             title: "وقت أقل للمتابعة",
             description: "اجمع القرارات والتحديثات والمسؤوليات في مكان واحد واضح."
+          },
+          {
+            id: "meeting-actions",
+            iconKey: "clipboard-list",
+            title: "من الاجتماع إلى التنفيذ",
+            description: "حوّل كل قرار إلى مهمة لها مسؤول وموعد تسليم قبل انتهاء الاجتماع."
+          },
+          {
+            id: "workload-balance",
+            iconKey: "users",
+            title: "وزّع العمل بتوازن",
+            description: "تعرّف على من يمكنه تولّي المهمة التالية وأعد توزيع المهام قبل تأخّرها."
           }
-        ])
-      }
+        ]
+      },
+      { primaryCtaLink: "/features" }
     ),
     aboutWidget(
       "how_it_works",
@@ -482,55 +522,16 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
         ]
       }
     ),
-    aboutWidget(
-      "rich_text",
-      "aboutStory",
-      3,
-      {
-        eyebrow: "OUR STORY",
-        title: "From scattered follow-up to one clear operating rhythm",
-        description:
-          "Taskedin brings the moving parts of daily work together so people know what is expected, managers can see progress, and decisions lead to action.",
-        bullets: [
-          { id: "ownership", label: "Clear ownership for every responsibility" },
-          { id: "meetings", label: "Meetings documented as decisions and actions" },
-          { id: "reporting", label: "Dashboards and reports connected to daily work" }
-        ],
-        steps: [
-          { id: "clarify", label: "Clarify", description: "Define the work and its owner." },
-          { id: "execute", label: "Execute", description: "Follow progress with shared context." },
-          {
-            id: "improve",
-            label: "Improve",
-            description: "Use reporting to guide the next decision."
-          }
-        ]
-      },
-      {
-        eyebrow: "قصتنا",
-        title: "من متابعة متفرقة إلى إيقاع تشغيلي واضح",
-        description:
-          "يجمع Taskedin عناصر العمل اليومي حتى يعرف كل شخص ما هو متوقع منه، ويرى المديرون التقدم، وتتحول القرارات إلى تنفيذ.",
-        bullets: [
-          { id: "ownership", label: "مسؤولية واضحة لكل مهمة" },
-          { id: "meetings", label: "توثيق الاجتماعات كقرارات وإجراءات" },
-          { id: "reporting", label: "لوحات وتقارير مرتبطة بالعمل اليومي" }
-        ],
-        steps: [
-          { id: "clarify", label: "وضّح", description: "حدّد العمل والمسؤول عنه." },
-          { id: "execute", label: "نفّذ", description: "تابع التقدم في سياق مشترك." },
-          { id: "improve", label: "طوّر", description: "استخدم التقارير لتوجيه القرار التالي." }
-        ]
-      }
-    ),
+    aboutWidget("rich_text", "aboutStory", 3, aboutStory("en"), aboutStory("ar")),
     aboutWidget(
       "cards_grid",
       "aboutPrinciples",
       4,
       {
+        primaryCtaLabel: "Compare plans",
         eyebrow: "OUR PRINCIPLES",
         title: "What We Stand For",
-        cards_grid: iconCards(iconMediaId, [
+        cards_grid: [
           {
             id: "visible-work",
             title: "Make work visible",
@@ -561,12 +562,13 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
             title: "Scale with clarity",
             description: "Processes remain understandable as teams and responsibilities grow."
           }
-        ])
+        ]
       },
       {
+        primaryCtaLabel: "قارن الباقات",
         eyebrow: "مبادئنا",
         title: "ما نؤمن به",
-        cards_grid: iconCards(iconMediaId, [
+        cards_grid: [
           {
             id: "visible-work",
             title: "اجعل العمل واضحًا",
@@ -597,22 +599,23 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
             title: "توسّع بوضوح",
             description: "تبقى العمليات مفهومة مع نمو الفرق والمسؤوليات."
           }
-        ])
-      }
+        ]
+      },
+      { primaryCtaLink: "/pricing" }
     ),
     aboutWidget(
-      "media_gallery",
-      "aboutProductSpotlight",
+      "benefits",
+      "mediaSplit",
       5,
       {
         eyebrow: "PRODUCT CLARITY",
         title: "A clearer roadmap for daily execution",
         description:
           "See responsibilities, progress, workload, meetings, and reports in one connected view built for practical follow-up.",
-        bullets: [
-          { id: "work-visibility", label: "A shared view of ownership and progress" },
-          { id: "meeting-actions", label: "Decisions connected to accountable actions" },
-          { id: "reporting-context", label: "Reporting grounded in daily work" }
+        benefits: [
+          { id: "work-visibility", title: "A shared view of ownership and progress" },
+          { id: "meeting-actions", title: "Decisions connected to accountable actions" },
+          { id: "reporting-context", title: "Reporting grounded in daily work" }
         ],
         primaryCtaLabel: "Explore Features",
         secondaryCtaLabel: "Contact Us",
@@ -623,10 +626,10 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
         title: "خريطة أوضح للتنفيذ اليومي",
         description:
           "شاهد المسؤوليات والتقدم وأحمال العمل والاجتماعات والتقارير في رؤية مترابطة صُممت للمتابعة العملية.",
-        bullets: [
-          { id: "work-visibility", label: "رؤية مشتركة للمسؤوليات والتقدم" },
-          { id: "meeting-actions", label: "قرارات مرتبطة بإجراءات ومسؤولين واضحين" },
-          { id: "reporting-context", label: "تقارير تستند إلى العمل اليومي" }
+        benefits: [
+          { id: "work-visibility", title: "رؤية مشتركة للمسؤوليات والتقدم" },
+          { id: "meeting-actions", title: "قرارات مرتبطة بإجراءات ومسؤولين واضحين" },
+          { id: "reporting-context", title: "تقارير تستند إلى العمل اليومي" }
         ],
         primaryCtaLabel: "استكشف المميزات",
         secondaryCtaLabel: "تواصل معنا",
@@ -640,208 +643,123 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
       6,
       {
         eyebrow: "A CONNECTED OPERATING SYSTEM",
-        title: "Five capabilities, one clear operating rhythm",
         description:
           "Move across the work that matters while keeping ownership, context, and progress connected.",
         primaryCtaLabel: "Explore All Features",
-        cards_grid: [
-          {
-            id: "task-management",
-            title: "Task Management",
-            heading: "Plan work with visible ownership",
-            description:
-              "Assign priorities, due dates, dependencies, and owners while keeping execution easy to follow.",
-            iconMediaId,
-            mediaId: mediaFor("home-showcase-card-1"),
-            tone: "purple"
-          },
-          {
-            id: "meeting-intelligence",
-            title: "Meeting Intelligence",
-            heading: "Turn every decision into a next step",
-            description:
-              "Document outcomes, assign actions, and preserve the meeting context behind the work.",
-            iconMediaId,
-            mediaId: mediaFor("home-showcase-card-4"),
-            tone: "teal"
-          },
-          {
-            id: "performance-reports",
-            title: "Performance Reports",
-            heading: "See progress without rebuilding the report",
-            description:
-              "Bring activity, completion, workload, and operational indicators into a shared management view.",
-            iconMediaId,
-            mediaId: mediaFor("home-platform-capabilities", "about-product-dashboard"),
-            tone: "orange"
-          },
-          {
-            id: "accountability-engine",
-            title: "Accountability Engine",
-            heading: "Keep commitments visible after the handoff",
-            description:
-              "Connect owners, deadlines, status, and evidence so follow-up stays grounded in the work itself.",
-            iconMediaId,
-            mediaId: mediaFor("home-decision-clarity", "about-product-dashboard"),
-            tone: "green"
-          },
-          {
-            id: "workflow-coordination",
-            title: "Workflow Coordination",
-            heading: "Keep repeatable operations moving",
-            description:
-              "Coordinate requests, approvals, recurring work, and team handoffs with the context kept intact.",
-            iconMediaId,
-            mediaId: mediaFor("home-solution-slide-operations", "about-product-dashboard"),
-            tone: "lavender"
-          }
-        ]
+        ...aboutCapabilities(
+          "en",
+          [
+            {
+              id: "task-management",
+              title: "Task Management",
+              heading: "Plan work with visible ownership",
+              description:
+                "Assign priorities, due dates, dependencies, and owners while keeping execution easy to follow.",
+              mediaId: mediaFor("home-showcase-card-3"),
+              tone: "purple"
+            },
+            {
+              id: "meeting-intelligence",
+              title: "Meeting Intelligence",
+              heading: "Turn every decision into a next step",
+              description:
+                "Document outcomes, assign actions, and preserve the meeting context behind the work.",
+              mediaId: mediaFor("home-showcase-card-4"),
+              tone: "teal"
+            },
+            {
+              id: "performance-reports",
+              title: "Performance Reports",
+              heading: "See progress without rebuilding the report",
+              description:
+                "Bring activity, completion, workload, and operational indicators into a shared management view.",
+              mediaId: mediaFor("home-showcase-card-6", "home-decision-clarity"),
+              tone: "orange"
+            },
+            {
+              id: "accountability-engine",
+              title: "Accountability Engine",
+              heading: "Keep commitments visible after the handoff",
+              description:
+                "Connect owners, deadlines, status, and evidence so follow-up stays grounded in the work itself.",
+              mediaId: mediaFor("home-showcase-card-8", "home-decision-clarity"),
+              tone: "green"
+            },
+            {
+              id: "workflow-coordination",
+              title: "Workflow Coordination",
+              heading: "Keep repeatable operations moving",
+              description:
+                "Coordinate requests, approvals, recurring work, and team handoffs with the context kept intact.",
+              mediaId: mediaFor("home-solution-slide-operations", "about-product-dashboard"),
+              tone: "lavender"
+            }
+          ],
+          mediaFor
+        )
       },
       {
         eyebrow: "نظام تشغيل مترابط",
-        title: "خمس قدرات ضمن إيقاع تشغيلي واحد واضح",
         description: "انتقل بين الأعمال المهمة مع الحفاظ على ترابط المسؤولية والسياق والتقدم.",
         primaryCtaLabel: "استكشف كل المميزات",
-        cards_grid: [
-          {
-            id: "task-management",
-            title: "إدارة المهام",
-            heading: "خطط للعمل بمسؤوليات واضحة",
-            description:
-              "حدّد الأولويات والمواعيد والاعتماديات والمسؤولين مع إبقاء التنفيذ سهل المتابعة.",
-            iconMediaId,
-            mediaId: mediaFor("home-showcase-card-1"),
-            tone: "purple"
-          },
-          {
-            id: "meeting-intelligence",
-            title: "ذكاء الاجتماعات",
-            heading: "حوّل كل قرار إلى خطوة تالية",
-            description: "وثّق النتائج وأسند الإجراءات واحتفظ بسياق الاجتماع خلف العمل.",
-            iconMediaId,
-            mediaId: mediaFor("home-showcase-card-4"),
-            tone: "teal"
-          },
-          {
-            id: "performance-reports",
-            title: "تقارير الأداء",
-            heading: "شاهد التقدم دون إعادة بناء التقرير",
-            description: "اجمع النشاط والإنجاز والأحمال والمؤشرات التشغيلية في رؤية إدارية مشتركة.",
-            iconMediaId,
-            mediaId: mediaFor("home-platform-capabilities", "about-product-dashboard"),
-            tone: "orange"
-          },
-          {
-            id: "accountability-engine",
-            title: "محرك المساءلة",
-            heading: "أبقِ الالتزامات واضحة بعد التسليم",
-            description:
-              "اربط المسؤولين والمواعيد والحالة والأدلة لتظل المتابعة مستندة إلى العمل نفسه.",
-            iconMediaId,
-            mediaId: mediaFor("home-decision-clarity", "about-product-dashboard"),
-            tone: "green"
-          },
-          {
-            id: "workflow-coordination",
-            title: "تنسيق سير العمل",
-            heading: "حافظ على حركة العمليات المتكررة",
-            description:
-              "نسّق الطلبات والموافقات والأعمال المتكررة وتسليمات الفرق مع بقاء السياق كاملاً.",
-            iconMediaId,
-            mediaId: mediaFor("home-solution-slide-operations", "about-product-dashboard"),
-            tone: "lavender"
-          }
-        ]
+        ...aboutCapabilities(
+          "ar",
+          [
+            {
+              id: "task-management",
+              title: "إدارة المهام",
+              heading: "خطط للعمل بمسؤوليات واضحة",
+              description:
+                "حدّد الأولويات والمواعيد والاعتماديات والمسؤولين مع إبقاء التنفيذ سهل المتابعة.",
+              mediaId: mediaFor("home-showcase-card-3"),
+              tone: "purple"
+            },
+            {
+              id: "meeting-intelligence",
+              title: "ذكاء الاجتماعات",
+              heading: "حوّل كل قرار إلى خطوة تالية",
+              description: "وثّق النتائج وأسند الإجراءات واحتفظ بسياق الاجتماع خلف العمل.",
+              mediaId: mediaFor("home-showcase-card-4"),
+              tone: "teal"
+            },
+            {
+              id: "performance-reports",
+              title: "تقارير الأداء",
+              heading: "شاهد التقدم دون إعادة بناء التقرير",
+              description:
+                "اجمع النشاط والإنجاز والأحمال والمؤشرات التشغيلية في رؤية إدارية مشتركة.",
+              mediaId: mediaFor("home-showcase-card-6", "home-decision-clarity"),
+              tone: "orange"
+            },
+            {
+              id: "accountability-engine",
+              title: "محرك المساءلة",
+              heading: "أبقِ الالتزامات واضحة بعد التسليم",
+              description:
+                "اربط المسؤولين والمواعيد والحالة والأدلة لتظل المتابعة مستندة إلى العمل نفسه.",
+              mediaId: mediaFor("home-showcase-card-8", "home-decision-clarity"),
+              tone: "green"
+            },
+            {
+              id: "workflow-coordination",
+              title: "تنسيق سير العمل",
+              heading: "حافظ على حركة العمليات المتكررة",
+              description:
+                "نسّق الطلبات والموافقات والأعمال المتكررة وتسليمات الفرق مع بقاء السياق كاملاً.",
+              mediaId: mediaFor("home-solution-slide-operations", "about-product-dashboard"),
+              tone: "lavender"
+            }
+          ],
+          mediaFor
+        )
       },
-      { autoplay: false, primaryCtaLink: "/features" }
+      { autoplay: true, loop: true, autoplayIntervalMs: 5000, primaryCtaLink: "/features" }
     ),
-    aboutWidget(
-      "cards_grid",
-      "aboutResults",
-      7,
-      {
-        eyebrow: "OPERATIONAL OUTCOMES",
-        title: "The change teams can feel in daily work",
-        description:
-          "A clearer operating rhythm makes ownership, follow-up, context, and decisions easier to understand.",
-        cards_grid: [
-          {
-            id: "visible-ownership",
-            value: "01",
-            title: "Ownership stays visible",
-            description: "Responsibilities, deadlines, and current status remain clear to the team."
-          },
-          {
-            id: "decision-action",
-            value: "02",
-            title: "Decisions become action",
-            description: "Meeting outcomes continue as assigned, trackable next steps."
-          },
-          {
-            id: "progress-context",
-            value: "03",
-            title: "Progress has context",
-            description: "Updates, blockers, and supporting details stay close to the work."
-          },
-          {
-            id: "next-move",
-            value: "04",
-            title: "Leaders see the next move",
-            description: "Dashboards and reports turn live work into a clearer management view."
-          }
-        ]
-      },
-      {
-        eyebrow: "نتائج تشغيلية",
-        title: "تغيير تلمسه الفرق في العمل اليومي",
-        description:
-          "يجعل الإيقاع التشغيلي الأوضح المسؤولية والمتابعة والسياق والقرارات أسهل في الفهم.",
-        cards_grid: [
-          {
-            id: "visible-ownership",
-            value: "01",
-            title: "تبقى المسؤولية واضحة",
-            description: "تظل المسؤوليات والمواعيد والحالة الحالية واضحة أمام الفريق."
-          },
-          {
-            id: "decision-action",
-            value: "02",
-            title: "تتحول القرارات إلى تنفيذ",
-            description: "تستمر نتائج الاجتماعات كخطوات تالية مسندة وقابلة للتتبع."
-          },
-          {
-            id: "progress-context",
-            value: "03",
-            title: "يحافظ التقدم على سياقه",
-            description: "تبقى التحديثات والمعوقات والتفاصيل الداعمة قريبة من العمل."
-          },
-          {
-            id: "next-move",
-            value: "04",
-            title: "يرى القادة الخطوة التالية",
-            description: "تحول اللوحات والتقارير العمل الحي إلى رؤية إدارية أوضح."
-          }
-        ]
-      }
-    ),
-    aboutWidget(
-      "logo_grid",
-      "aboutBrands",
-      8,
-      {
-        eyebrow: "TRUST, SHOWN RESPONSIBLY",
-        title: "Trusted relationships deserve verified representation",
-        description:
-          "Approved customer and partner identities will appear here once they are supplied through the Media Library.",
-        logos: []
-      },
-      {
-        eyebrow: "ثقة نعرضها بمسؤولية",
-        title: "العلاقات الموثوقة تستحق تمثيلاً معتمدًا",
-        description: "ستظهر هويات العملاء والشركاء المعتمدة هنا بعد توفيرها عبر مكتبة الوسائط.",
-        logos: []
-      }
-    ),
+    aboutWidget("cards_grid", "aboutResults", 7, aboutResults("en"), aboutResults("ar")),
+    aboutWidget("logo_grid", "aboutBrands", 8, aboutBrands("en"), aboutBrands("ar"), {
+      logoGap: 56,
+      showLogoLabels: true
+    }),
     aboutWidget(
       "cta_banner",
       "aboutCta",
@@ -852,14 +770,14 @@ export function buildPublicAboutSeed(mediaIds: Record<string, string>): PublicAb
           "Bring tasks, meetings, responsibilities, and reports into one connected operating system.",
         primaryCtaLabel: "Start Free Trial",
         secondaryCtaLabel: "Contact Us",
-        badges: []
+        badges: aboutBadges("en")
       },
       {
         title: "هل أنت مستعد لجعل العمل اليومي أكثر وضوحًا؟",
         description: "اجمع المهام والاجتماعات والمسؤوليات والتقارير في نظام تشغيلي واحد مترابط.",
         primaryCtaLabel: "ابدأ التجربة المجانية",
         secondaryCtaLabel: "تواصل معنا",
-        badges: []
+        badges: aboutBadges("ar")
       },
       { primaryCtaExternalLinkKey: "free_trial", secondaryCtaLink: "/contact-us" }
     )

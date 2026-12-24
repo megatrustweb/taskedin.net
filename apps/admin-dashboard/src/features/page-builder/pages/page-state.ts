@@ -1,3 +1,5 @@
+import { featureDetailTemplates } from "@taskedin/shared-types-validation";
+import { editorialDefaults, type EditorialScope } from "./editorial-paths";
 import type { PageCompositionMode, PagePurpose, TemplateSummary } from "../types";
 import type { PageBuilderApi } from "../api";
 import { createAdminTranslator, type AdminTranslator } from "../../../i18n/translator";
@@ -20,6 +22,25 @@ export async function loadAvailableTemplates(api: Pick<PageBuilderApi, "listTemp
     if (!next.pagination.hasNextPage) break;
   }
   return Array.from(templates.values());
+}
+
+export function editorialTemplateOptions(
+  templates: readonly TemplateSummary[],
+  scope: EditorialScope,
+  canApplyTemplates: boolean
+) {
+  const defaults = editorialDefaults[scope];
+  const active = templates.filter((template) => template.status === "ACTIVE" && template.purpose);
+  const keys =
+    scope === "features" ? featureDetailTemplates.map(({ key }) => key) : [defaults.template];
+  const originals = keys.flatMap((key) => {
+    return active.filter(
+      (template) =>
+        template.isSystem && template.key === key && template.purpose === defaults.purpose
+    );
+  });
+  if (scope === "blogs" || !canApplyTemplates) return originals;
+  return [...originals, ...active.filter((template) => !originals.includes(template))];
 }
 
 export function compatibleTemplateOptions(

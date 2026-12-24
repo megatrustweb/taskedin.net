@@ -1,7 +1,7 @@
 "use client";
 
 import { ImagePlus, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { mediaCategories, resolveMediaUrl, type MediaCategory } from "../../lib/media-picker";
 import type { MediaFile } from "../../lib/types";
 import { useAuth } from "../../lib/auth-context";
@@ -10,6 +10,9 @@ import { BidiIsolate } from "../bidi-isolate";
 import { Button } from "../ui";
 import { TableIconButton } from "../data-table/admin-data-table";
 import { MediaLibraryDialog } from "./media-library-dialog";
+import { SectionImages } from "../../features/page-builder/composition-editor/localized-image-control";
+import { selectedText } from "../../features/page-builder/composition-editor/section-media-text";
+import { SectionMediaFields } from "./section-media-fields";
 import { MediaThumbnail } from "./media-thumbnail";
 
 export function recommendedImageSize(label: string) {
@@ -23,6 +26,7 @@ export function recommendedImageSize(label: string) {
 
 export function MediaPicker({
   label,
+  controls,
   recommendedSize,
   value,
   onChange,
@@ -33,6 +37,7 @@ export function MediaPicker({
   allowedCategories = mediaCategories
 }: Readonly<{
   label: string;
+  controls?: ReactNode;
   recommendedSize?: string;
   value?: string;
   values?: readonly string[];
@@ -44,7 +49,14 @@ export function MediaPicker({
 }>) {
   const { locale, t } = useAdminI18n();
   const { api } = useAuth();
-  const [selectedItems, setSelectedItems] = useState<MediaFile[]>([]);
+  const section = useContext(SectionImages);
+  const [loadedItems, setSelectedItems] = useState<MediaFile[]>([]);
+  // A locale change or an Undo can switch the requested file before the library
+  // resolves. Never allow actions on the previous language's thumbnail.
+  const selectedItems = useMemo(
+    () => (multiple ? loadedItems : loadedItems.filter((item) => item.id === value)),
+    [loadedItems, multiple, value]
+  );
   const [isOpen, setIsOpen] = useState(false);
   const requestedKey = useMemo(
     () => (multiple ? (values ?? []).join("\u0000") : (value ?? "")),
@@ -79,12 +91,21 @@ export function MediaPicker({
   function applySelection(items: MediaFile[]) {
     setSelectedItems(items);
     if (multiple) onChangeMany?.(items.map((item) => item.id));
+    else if (section && items[0])
+      section.select(selectedText(items[0]), () => onChange?.(items[0].id));
     else onChange?.(items[0]?.id ?? "");
   }
 
   return (
     <div className="field media-picker-field">
-      <label>{label}</label>
+      {controls ? (
+        <div className="media-picker-heading">
+          <label>{label}</label>
+          {controls}
+        </div>
+      ) : (
+        <label>{label}</label>
+      )}
       {allowedCategories.some((key) =>
         ["IMAGE", "OG_IMAGE", "LOGO", "ICON", "FAVICON"].includes(key)
       ) ? (
@@ -119,6 +140,7 @@ export function MediaPicker({
           />
         </div>
       ))}
+      {section && !multiple && selectedItems[0] && <SectionMediaFields file={selectedItems[0]} />}
       <Button onClick={() => setIsOpen(true)} type="button" variant="secondary">
         <ImagePlus aria-hidden="true" size={18} />
         {selectedItems.length ? t("media.actions.replace") : t("media.actions.choose")}

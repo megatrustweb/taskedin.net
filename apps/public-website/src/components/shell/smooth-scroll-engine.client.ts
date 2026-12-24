@@ -1,4 +1,4 @@
-import { onPageScrollLocked, pageScrollLocked } from "./overlay-lock";
+import { onPageScrollLockChange, pageScrollLocked } from "./overlay-lock";
 import { PageScrollAnimator, type PageScrollAnimationOutcome } from "./page-scroll-animator";
 import { PageScrollWheelListener } from "./page-scroll-wheel-listener";
 import {
@@ -222,8 +222,8 @@ export function mountSmoothScrollEngine() {
   const themeSource = document.querySelector<HTMLElement>(".site-shell");
   const observer = themeSource ? new MutationObserver(syncMode) : null;
   // overflow:hidden blocks native input but not an existing scrollTo animation.
-  const unsubscribe = onPageScrollLocked(() => {
-    if (animator.active) animator.cancel();
+  const unsubscribe = onPageScrollLockChange((locked) => {
+    if (locked && animator.active) animator.cancel();
   });
 
   syncMode();

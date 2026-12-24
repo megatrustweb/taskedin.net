@@ -18,6 +18,7 @@ const CONSTRAINT_CODES: Readonly<Record<string, string>> = {
   isObject: "INVALID_TYPE",
   isArray: "INVALID_TYPE",
   isIn: "INVALID_CHOICE",
+  isPastPublicationDate: "PAST_TIMESTAMP_REQUIRED",
   isUuid: "INVALID_ID",
   isUrl: "INVALID_URL"
 };

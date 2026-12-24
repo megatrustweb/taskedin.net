@@ -87,6 +87,7 @@ html[data-public-color-scheme="dark"] .blogs-index-section {
 }
 
 [lang="ar"] .blogs-index-hero h1,
+[lang="ar"] .blogs-index-related h2,
 [lang="ar"] .blogs-index-cta h2 {
   line-height: 1.5;
 }
@@ -196,6 +197,25 @@ html[data-public-color-scheme="dark"] .blogs-index-section {
 }
 
 .blogs-index-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(38px, 5vi, 76px) clamp(15px, 4vi, 56px);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  color: var(--color-text-primary);
+  background:
+    radial-gradient(
+      ellipse at 0% 85%,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--color-secondary) 17%, transparent),
+      transparent 47%
+    ),
+    var(--color-surface-elevated);
   text-align: center;
 }
 
@@ -247,5 +267,40 @@ html[data-public-color-scheme="dark"] .blogs-index-section {
 
   .blogs-index-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.blogs-index-cta::before,
+.blogs-index-cta::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline-start: -16%;
+  inset-block-start: -65%;
+  inline-size: 42%;
+  aspect-ratio: 1;
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 14px,
+    var(--color-primary) 15px,
+    transparent 16px
+  );
+  opacity: 0.16;
+  mask-image: radial-gradient(ellipse, currentColor, transparent 71%);
+  z-index: -1;
+}
+.blogs-index-cta::after {
+  inset: auto;
+  inset-inline-end: -16%;
+  inset-block-end: -65%;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .site-shell:not([data-motion-profile="off"]) .blogs-index-cta::before,
+  .site-shell:not([data-motion-profile="off"]) .blogs-index-cta::after {
+    transition: scale 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-shell:not([data-motion-profile="off"]) .blogs-index-cta:is(:hover, :focus-within)::before,
+  .site-shell:not([data-motion-profile="off"]) .blogs-index-cta:is(:hover, :focus-within)::after {
+    scale: 1.16;
   }
 }

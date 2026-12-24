@@ -5,6 +5,7 @@ import { SystemSecurityModule } from "../system-security/system-security.module.
 import { EmailController } from "./email.controller.js";
 import { EmailSettings } from "./email-settings.js";
 import { SystemMailer } from "./system-mailer.js";
+import { SmtpProvider } from "./smtp-provider.js";
 import { StaffInvitations } from "./staff-invitations.js";
 import { InvitationsController } from "./invitations.controller.js";
 
@@ -12,7 +13,7 @@ import { InvitationsController } from "./invitations.controller.js";
 @Module({
   imports: [AuditModule, SystemSecurityModule],
   controllers: [EmailController, InvitationsController],
-  providers: [EmailSettings, SystemMailer, StaffInvitations, TrustedAdminOriginGuard],
+  providers: [EmailSettings, SmtpProvider, SystemMailer, StaffInvitations, TrustedAdminOriginGuard],
   exports: [SystemMailer, StaffInvitations]
 })
 export class SystemMailModule {}

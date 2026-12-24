@@ -24,6 +24,37 @@ function requiredExport<T>(value: T | undefined, name: string): T {
 }
 
 describe("publicHeaderConfigSchema", () => {
+  it("accepts only optional opaque hex announcement colors", () => {
+    const schema = requiredExport(
+      publicContracts.publicHeaderConfigSchema,
+      "publicHeaderConfigSchema"
+    );
+    const colors = { bannerTextColor: "#FFFfff", bannerBackgroundColor: "#30203f" };
+    expect(schema.parse(colors)).toMatchObject(colors);
+    expect(schema.parse({})).not.toHaveProperty("bannerTextColor");
+    for (const field of Object.keys(colors)) {
+      for (const value of ["red", "#abc", "#ffffff00", "url(/image)", "#ff0000; opacity:0"]) {
+        expect(schema.safeParse({ [field]: value }).success).toBe(false);
+      }
+    }
+  });
+  it("accepts the shared CTA presets only and keeps existing actions valid", () => {
+    const schema = requiredExport(
+      publicContracts.publicHeaderConfigSchema,
+      "publicHeaderConfigSchema"
+    );
+    const action = { id: "start", label: { ar: "ابدأ", en: "Start" }, link: "/features" };
+    expect(schema.safeParse({ actions: [action] }).success).toBe(true);
+    expect(schema.safeParse({ actions: [{ ...action, buttonStyle: "heroPrimary" }] }).success).toBe(
+      true
+    );
+    expect(
+      schema.safeParse({ actions: [{ ...action, buttonStyle: "unknown-style" }] }).success
+    ).toBe(false);
+    expect(
+      schema.safeParse({ actions: [{ ...action, buttonStyle: { background: "red" } }] }).success
+    ).toBe(false);
+  });
   it("accepts optional manually authored marketing-banner text and actions keyed to external links", () => {
     const schema = requiredExport(
       publicContracts.publicHeaderConfigSchema,
@@ -131,6 +162,28 @@ describe("publicNavigationMetadataSchema", () => {
 });
 
 describe("publicFooterContentSchema", () => {
+  it("allows exactly one safe destination per navigation and policy link", () => {
+    const schema = requiredExport(
+      publicContracts.publicFooterContentSchema,
+      "publicFooterContentSchema"
+    );
+    const label = { ar: "المميزات", en: "Features" };
+    const valid = (fields: Record<string, unknown>) =>
+      schema.safeParse({
+        navigationGroups: [{ id: "group", title: label, items: [{ id: "item", label, ...fields }] }]
+      }).success;
+    expect(valid({ externalLinkKey: "help_center" })).toBe(true);
+    expect(valid({ url: "/features#start" })).toBe(true);
+    expect(valid({ url: "https://example.com", openInNewTab: true })).toBe(true);
+    expect(valid({ url: "/features", openInNewTab: true })).toBe(false);
+    expect(valid({ url: "javascript:bad" })).toBe(false);
+    expect(valid({ url: "//example.com" })).toBe(false);
+    expect(valid({ url: "/features", label: { ar: "", en: "" } })).toBe(false);
+    expect(valid({ url: "/features", navigationItemId: "features" })).toBe(false);
+    expect(valid({ navigationItemId: "features", externalLinkKey: "help_center" })).toBe(false);
+    expect(valid({})).toBe(false);
+  });
+
   it("accepts localized groups, display-only contacts, external-link keys, and profile media", () => {
     const schema = requiredExport(
       publicContracts.publicFooterContentSchema,

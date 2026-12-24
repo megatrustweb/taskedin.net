@@ -94,7 +94,7 @@ test("Admin manages Block defaults, Template presets, and copied Page compositio
   await page.getByLabel("Name in Arabic").fill(`قالب ${runKey}`);
   await page.locator('.template-metadata-form input[pattern="[A-Za-z0-9_-]+"]').fill(runKey);
   await page.locator(".template-metadata-form select").last().selectOption("ABOUT");
-  await page.getByRole("button", { name: "Create Template" }).click();
+  await page.getByRole("button", { name: "Save as draft" }).click();
   await page.waitForURL(/\/pages\/templates\/[0-9a-f-]+$/);
   await expect(page.getByRole("heading", { name: templateName })).toBeVisible();
 
@@ -152,9 +152,12 @@ test("Admin manages Block defaults, Template presets, and copied Page compositio
   const templateContent = `${templateName} section content`;
   await templateField.fill(templateContent);
   await expect(page.getByText("Unsaved", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Save Section" }).click();
+  await page
+    .locator(".template-metadata-actions")
+    .getByRole("button", { name: "Save as draft" })
+    .click();
   await expect(page.getByText("Unsaved", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to Sections" }).click();
+  await expect(templateRows).toHaveCount(2);
 
   const firstBlockName = blockOptions[0]!;
   await page.getByRole("button", { name: `Hide ${firstBlockName}` }).click();
@@ -162,6 +165,11 @@ test("Admin manages Block defaults, Template presets, and copied Page compositio
   await page.getByRole("button", { name: `Show ${firstBlockName}` }).click();
   await expect(page.getByRole("button", { name: `Hide ${firstBlockName}` })).toBeVisible();
   await keyboardReorder(page.getByRole("button", { name: `Drag ${firstBlockName}` }), "ArrowDown");
+  await page
+    .locator(".template-metadata-actions")
+    .getByRole("button", { name: "Save as draft" })
+    .click();
+  await expect(page.getByText("Unsaved", { exact: true })).toHaveCount(0);
 
   await page.goto(`${adminBaseUrl()}/pages/templates`);
   await searchTemplates(page, runKey);
@@ -178,7 +186,7 @@ test("Admin manages Block defaults, Template presets, and copied Page compositio
   await fillLocalized(page, "Slug", runKey, runKey);
   const templateSelect = page.locator(".page-form-grid--settings select").first();
   await selectOptionStartingWith(templateSelect, templateName);
-  await page.getByRole("button", { name: "Create and open visual editor" }).click();
+  await page.getByRole("button", { name: "Save as draft" }).click();
   await page.waitForURL(/\/pages\/[0-9a-f-]+$/);
   await expect(page.getByRole("heading", { name: pageName })).toBeVisible();
   const pageEditorUrl = page.url();
@@ -196,19 +204,24 @@ test("Admin manages Block defaults, Template presets, and copied Page compositio
   await page
     .locator(".page-visual-editor__workspace")
     .evaluate((workspace) => workspace.scrollIntoView({ block: "start", behavior: "instant" }));
-  const sidebarSave = page.locator(".page-save-footer").getByRole("button", { name: "Save Page" });
+  const sidebarSave = page
+    .locator(".page-save-footer")
+    .getByRole("button", { name: "Save as draft" });
   await expect(sidebarSave).toBeInViewport();
   await sidebarSave.click();
   await expect(page.getByText("Unsaved", { exact: true })).toHaveCount(0);
   await expect(page.getByText(`Custom — based on ${templateName}`, { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to Sections" }).click();
+  await expect(pageRows).toHaveCount(2);
 
   await page.getByRole("button", { name: `Hide ${firstBlockName}` }).click();
   await expect(page.getByRole("button", { name: `Show ${firstBlockName}` })).toBeVisible();
   // Page visibility is a draft until Save Page commits the structural change.
   await expect(sourceTemplate).toHaveText(templateName);
-  await expect(sidebarSave).toBeEnabled();
-  await sidebarSave.click();
+  // Hiding the selected section closes the inspector. Save from the persistent header.
+  const headerDraft = page.locator(".page-editor-header [value=draft]");
+  await expect(headerDraft).toBeVisible();
+  await expect(headerDraft).toBeEnabled();
+  await headerDraft.click();
   await expect(sourceTemplate).toContainText(`Custom — based on ${templateName}`);
   const picker = page.getByRole("dialog", { name: "Source template" });
   const confirm = page.getByRole("alertdialog");
@@ -225,10 +238,14 @@ test("Admin manages Block defaults, Template presets, and copied Page compositio
   await chooseTemplate("Append sections from");
   await confirm.getByRole("button", { name: "Append Sections" }).click();
   await expect(pageRows).toHaveCount(4);
+  await headerDraft.click();
+  await expect(page.getByText("Unsaved", { exact: true })).toHaveCount(0);
   await expect(sourceTemplate).toContainText(`Custom — based on ${templateName}`);
   await chooseTemplate("Replace sections with");
   await confirm.getByRole("button", { name: "Replace all Sections" }).click();
   await expect(pageRows).toHaveCount(2);
+  await headerDraft.click();
+  await expect(page.getByText("Unsaved", { exact: true })).toHaveCount(0);
   await expect(sourceTemplate).toBeVisible();
   await expect(sourceTemplate).toHaveText(templateName);
   await expect(page.getByText(`Custom — based on ${templateName}`, { exact: true })).toHaveCount(0);

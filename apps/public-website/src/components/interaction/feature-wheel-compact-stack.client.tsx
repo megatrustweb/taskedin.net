@@ -19,9 +19,19 @@ export function featureWheelCompactStackTarget(
     itemDistance: number;
     nextCardTop: number;
     stackTop: number;
+    followingCardTop?: number;
   }>
 ): FeatureWheelStackState {
-  return capabilityStackTarget(input);
+  const front = capabilityStackTarget(input);
+  if (input.followingCardTop === undefined) return front;
+  // Like Expanding Cards, retreat as the next card approaches. Only the
+  // last two layers can contribute depth, even for a long catalogue.
+  const back = capabilityStackTarget({ ...input, nextCardTop: input.followingCardTop });
+  return {
+    brightness: front.brightness,
+    lift: front.lift + back.lift,
+    scale: front.scale * back.scale
+  };
 }
 
 export function featureWheelCompactStackRestState(): FeatureWheelStackState {
@@ -126,7 +136,7 @@ export function FeatureWheelCompactStack({
     const compactWindow = window.matchMedia("(width < 840px)");
     let animationFrame = 0;
     let inViewport = typeof IntersectionObserver === "undefined";
-    let stackTops: number[] = [];
+    let metrics: { top: number; gap: number; start: number; end: number } | undefined;
     let cardHeight = 0;
     let headerLocked = false;
     const current = cards.map(featureWheelCompactStackRestState);
@@ -148,6 +158,8 @@ export function FeatureWheelCompactStack({
     const reset = () => {
       cards.forEach((card, index) => {
         const state = featureWheelCompactStackRestState();
+        delete card.dataset.stackPast;
+        delete card.dataset.stackNear;
         current[index] = state;
         writeState(card, state);
       });
@@ -159,31 +171,54 @@ export function FeatureWheelCompactStack({
         return;
       }
       const listBounds = list.getBoundingClientRect();
-      if (stackTops.length !== cards.length) {
-        stackTops = cards.map((card) => Number.parseFloat(getComputedStyle(card).top) || 0);
+      // The last card always remains sticky, even on resize late in the list.
+      const anchor = cards.at(-1);
+      if (!metrics && anchor) {
+        const style = getComputedStyle(list);
+        metrics = {
+          top: Number.parseFloat(getComputedStyle(anchor).top) || 0,
+          gap: Number.parseFloat(style.rowGap) || 0,
+          start: Number.parseFloat(style.paddingBlockStart) || 0,
+          end: Number.parseFloat(style.paddingBlockEnd) || 0
+        };
       }
+      if (!metrics) return;
+      const { top: stackTop, gap, start, end } = metrics;
       setHeaderLocked(
         featureWheelCompactStackHeaderLocked({
           compact: compactWindow.matches,
           stackBottom: listBounds.bottom,
           stackTop: listBounds.top,
-          stickyTop: stackTops[0] ?? 0,
+          stickyTop: stackTop,
           viewportHeight: window.innerHeight
         })
       );
       const itemDistance = Math.max(104, Math.min(164, window.innerHeight * 0.18));
-      // Measure the sticky anchors without feeding the previous lift into the next frame.
-      const cardTops = cards.map(
-        (card, index) => card.getBoundingClientRect().top - (current[index]?.lift ?? 0)
-      );
+      // Equal grid tracks let us measure the list once. Avoid reading every
+      // transformed card during each touch move or browser toolbar resize.
+      const stride = (listBounds.height - start - end + gap) / cards.length;
+      const cardTop = (i: number) => listBounds.top + start + i * stride;
+      const approachLine = window.innerHeight + stride * 1.5;
       let needsAnotherFrame = false;
       cards.forEach((card, index) => {
+        // Return fully covered cards to normal flow, well above the screen.
+        // Keep one extra card mounted at the anchor for a fast reverse swipe.
+        const past = index + 4 < cards.length && cardTop(index + 4) <= stackTop;
+        const near = !past && cardTop(index) < approachLine;
+        if (near !== card.hasAttribute("data-stack-near"))
+          card.toggleAttribute("data-stack-near", near);
+        if (past) {
+          if (!card.dataset.stackPast) card.dataset.stackPast = "true";
+          return;
+        }
+        if (card.dataset.stackPast) delete card.dataset.stackPast;
         const nextCard = cards[index + 1];
         const target = nextCard
           ? featureWheelCompactStackTarget({
               itemDistance,
-              nextCardTop: cardTops[index + 1] ?? 0,
-              stackTop: stackTops[index] ?? 0
+              nextCardTop: cardTop(index + 1),
+              followingCardTop: cards[index + 2] ? cardTop(index + 2) : undefined,
+              stackTop
             })
           : featureWheelCompactStackRestState();
         const previous = current[index] ?? featureWheelCompactStackRestState();
@@ -213,8 +248,19 @@ export function FeatureWheelCompactStack({
         cardHeight = height;
         list.style.setProperty("--features-wheel-card-height", `${height}px`);
       }
-      stackTops = [];
+      metrics = undefined;
       scheduleIfActive();
+    };
+    const revealFocus = (event: FocusEvent) => {
+      if (!compactWindow.matches || !metrics || !(event.target instanceof HTMLElement)) return;
+      const card = event.target.closest<HTMLElement>("[data-feature-wheel-stack-index]");
+      if (!card || !event.target.matches(":focus-visible")) return;
+      const index = cards.indexOf(card);
+      const bounds = list.getBoundingClientRect();
+      const { top, start, end, gap } = metrics;
+      const stride = (bounds.height - start - end + gap) / cards.length;
+      const offset = bounds.top + start + index * stride - Math.max(0, top);
+      if (offset < -1) window.scrollBy({ top: offset, behavior: "instant" });
     };
     const scheduleLayoutRefresh = () => {
       if (!compactWindow.matches) setHeaderLocked(false);
@@ -235,6 +281,7 @@ export function FeatureWheelCompactStack({
               }
               window.cancelAnimationFrame(animationFrame);
               animationFrame = 0;
+              for (const card of cards) delete card.dataset.stackNear;
               setHeaderLocked(false);
             },
             { rootMargin: "200px 0px", threshold: 0 }
@@ -249,6 +296,7 @@ export function FeatureWheelCompactStack({
     if (cards[0]) sizes?.observe(cards[0]);
     if (!observer) refreshLayout();
     observer?.observe(list);
+    list.addEventListener("focusin", revealFocus);
     compactWindow.addEventListener("change", scheduleLayoutRefresh);
     window.addEventListener("resize", scheduleLayoutRefresh);
     window.addEventListener("scroll", scheduleIfActive, { passive: true });
@@ -257,6 +305,7 @@ export function FeatureWheelCompactStack({
       window.cancelAnimationFrame(animationFrame);
       observer?.disconnect();
       sizes?.disconnect();
+      list.removeEventListener("focusin", revealFocus);
       list.style.removeProperty("--features-wheel-card-height");
       compactWindow.removeEventListener("change", scheduleLayoutRefresh);
       window.removeEventListener("resize", scheduleLayoutRefresh);

@@ -1,6 +1,6 @@
 import { defaultPublicHeaderConfig, defaultPublicTheme } from "@taskedin/shared-types-validation";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type {
   JsonObject,
   PublicBlogPost,
@@ -9,7 +9,18 @@ import type {
   SupportedLanguage
 } from "../../../lib/types";
 import { PublicPageRenderer } from "../../public-page-renderer";
+import { isLeadingPublicWidget } from "../../ui/public-image-preload";
 import { publicStyleFamilies } from "../../public-family-styles";
+import { preloadPolicyTableOfContentsIsland } from "../../interaction/policy-toc-island.client";
+import { preloadArticleMotion, preloadCopyArticleLink } from "./article-islands.client";
+
+beforeAll(async () => {
+  await Promise.all([
+    preloadArticleMotion(),
+    preloadCopyArticleLink(),
+    preloadPolicyTableOfContentsIsland()
+  ]);
+});
 
 const facet = { id: "work", nameAr: "عمل", nameEn: "Work", slugAr: "work-ar", slugEn: "work" };
 const post: PublicBlogPost = {
@@ -110,7 +121,11 @@ function render(
         faqs: [],
         features: [],
         featureCategories: [],
-        media: [media("cover"), media("figure")],
+        media: [
+          media("cover"),
+          media("figure"),
+          { ...media("clip"), mimeType: "video/mp4", url: "/uploads/clip.mp4" }
+        ],
         requestTypes: [],
         onboarding: { categories: [], items: [], media: [] },
         pricing: { comparisonRows: [], media: [], modules: [], plans: [] }
@@ -120,6 +135,54 @@ function render(
 }
 
 describe("standalone feature guides", () => {
+  it.each(["feature_guide", "blog_post_content"])(
+    "renders contiguous and separated %s rows without hiding text or leaking missing files",
+    (key) => {
+      const flow: JsonObject = {
+        html: "<p>Intro</p>",
+        figures: [
+          {
+            mediaId: "clip",
+            alt: "Walkthrough",
+            caption: "Demo",
+            companions: [
+              { mediaId: "figure", caption: "Detail" },
+              { mediaId: "cover" },
+              { mediaId: "clip" }
+            ]
+          },
+          {
+            mediaId: "missing",
+            companions: [{ mediaId: "figure" }],
+            caption: "Orphan",
+            html: "<p>Between</p>"
+          },
+          {
+            mediaId: "figure",
+            companions: [{ mediaId: "clip", caption: "Closing clip" }],
+            html: "<p>After</p>"
+          }
+        ]
+      };
+      const html = render("en", {
+        purpose: key === "feature_guide" ? "FEATURE_DETAIL" : "BLOG_POST",
+        widgets: [section(key, {}, flow)]
+      });
+      expect(html.match(/class="article-media-row"/g)).toHaveLength(3);
+      expect(html.match(/data-columns="[124]"/g)).toEqual([
+        'data-columns="4"',
+        'data-columns="1"',
+        'data-columns="2"'
+      ]);
+      expect(html.match(/<video /g)).toHaveLength(3);
+      expect(html).toContain('aria-label="Walkthrough"');
+      expect(html).toContain('preload="none"');
+      expect(html).toContain('controls=""');
+      expect(html).not.toContain("Orphan");
+      expect(html.indexOf("Between")).toBeLessThan(html.indexOf("Closing clip"));
+      expect(html.indexOf("Closing clip")).toBeLessThan(html.indexOf("After"));
+    }
+  );
   it.each(["ar", "en"] as const)(
     "renders a managed %s reading flow without post data",
     (language) => {
@@ -156,6 +219,41 @@ describe("standalone feature guides", () => {
 });
 
 describe("blog post V2", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("uses the localized fallback from the article body when no explicit cover is set", () => {
+    const fallback = {
+      blogPost: { ...post, coverMediaId: null },
+      widgets: [
+        hero,
+        {
+          ...body,
+          config: {
+            coverMediaId: "cover",
+            localizedImages: [{ path: ["coverMediaId"], mediaIdAr: "figure" }]
+          }
+        }
+      ]
+    };
+    expect(render("ar", fallback, true)).toContain('data-media-id="figure"');
+    expect(render("en", fallback, true)).toContain('data-media-id="cover"');
+  });
+
+  it("hints only the first visible public section's cover", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "/api/v1");
+    const duplicate = { ...hero, id: "second-hero", config: { mediaId: "figure" } };
+    const hidden = { ...duplicate, id: "hidden-hero", status: "DRAFT" as const };
+    const html = render("en", { widgets: [hidden, hero, duplicate, body] });
+    const hints = html.match(/<link\b[^>]*\bas="image"[^>]*>/gu);
+    expect(hints).toHaveLength(1);
+    expect(hints?.[0]).toContain("/uploads/cover.webp");
+    expect(render("en", { widgets: [body, hero] })).not.toContain('as="image"');
+    expect(render("en", {}, true)).not.toContain('as="image"');
+    expect(isLeadingPublicWidget({ page, widget: hero, privatePreview: true })).toBe(false);
+  });
+
   it.each(["ar", "en"] as const)(
     "previews each isolated %s article block with its own data",
     (language) => {

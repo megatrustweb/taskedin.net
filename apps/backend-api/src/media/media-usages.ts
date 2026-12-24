@@ -1,5 +1,5 @@
 import type { PrismaService } from "../database/prisma.service.js";
-import { featureCategoryImageUsages } from "./linked-image-usage.js";
+import { featureCategoryImageUsages, pricingFeatureImageUsages } from "./linked-image-usage.js";
 
 function jsonContainsMediaId(value: unknown, mediaId: string): boolean {
   if (value === mediaId) return true;
@@ -16,6 +16,7 @@ export async function collectMediaUsages(prisma: PrismaService, id: string) {
     branding,
     blogPosts,
     pricingModules,
+    pricingPlans,
     featureCategories,
     onboardingVideos,
     popupCampaigns,
@@ -34,19 +35,31 @@ export async function collectMediaUsages(prisma: PrismaService, id: string) {
     prisma.brandingSettings.findMany(),
     prisma.blogPost.findMany(),
     prisma.pricingModule.findMany({ where: { iconMediaId: id } }),
+    pricingFeatureImageUsages(prisma, [id]),
     featureCategoryImageUsages(prisma, [id]),
     prisma.onboardingVideo.findMany(),
     prisma.popupCampaign.findMany({
       where: {
-        OR: [{ sharedMediaId: id }, { mediaIdAr: id }, { mediaIdEn: id }]
+        OR: [
+          { sharedMediaId: id },
+          { mediaIdAr: id },
+          { mediaIdEn: id },
+          { contentAr: { path: ["benefits"], array_contains: [{ iconMediaId: id }] } },
+          { contentEn: { path: ["benefits"], array_contains: [{ iconMediaId: id }] } }
+        ]
       },
       select: { id: true, nameAr: true, nameEn: true }
     }),
     prisma.popupTypeDefaults.findMany({
       where: {
-        OR: ["sharedMediaId", "mediaIdAr", "mediaIdEn"].map((key) => ({
-          defaults: { path: [key], equals: id }
-        }))
+        OR: [
+          ...["sharedMediaId", "mediaIdAr", "mediaIdEn"].map((key) => ({
+            defaults: { path: [key], equals: id }
+          })),
+          ...["contentAr", "contentEn"].map((locale) => ({
+            defaults: { path: [locale, "benefits"], array_contains: [{ iconMediaId: id }] }
+          }))
+        ]
       },
       select: { kind: true }
     }),
@@ -90,12 +103,20 @@ export async function collectMediaUsages(prisma: PrismaService, id: string) {
       add("Blog post", post.id, post.titleEn || post.titleAr, `/content/blog/posts/${post.id}`);
     }
   }
+  for (const plan of pricingPlans) {
+    add(
+      "Pricing plan",
+      plan.id,
+      plan.nameEn || plan.nameAr,
+      `/pricing/plans/${encodeURIComponent(plan.id)}`
+    );
+  }
   for (const module of pricingModules) {
     add(
       "Pricing module",
       module.id,
       module.nameEn || module.nameAr,
-      `/pricing/modules/${module.id}`
+      `/pricing/modules?edit=${encodeURIComponent(module.id)}`
     );
   }
   for (const category of featureCategories) {

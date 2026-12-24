@@ -1,6 +1,8 @@
 "use client";
 
-import { publicFeatureIconKeys } from "@taskedin/shared-types-validation";
+import { featureDetailItemLimit } from "@taskedin/shared-types-validation";
+import { isBlockIconKey } from "@taskedin/shared-types-validation/block-icons";
+import { sectionColorPresets } from "@taskedin/shared-types-validation/section-background";
 import { SortableItemCards } from "./sortable-item-cards";
 
 import { CompositionImagePicker } from "../../features/page-builder/composition-editor/composition-image-picker";
@@ -9,11 +11,14 @@ import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useAuth } from "../../lib/auth-context";
 import { CtaEditor } from "../cta/cta-editor";
 import { useCmsDestinationOptions } from "../cta/use-cms-destination-options";
+import { FeatureActionLabel, FeatureTourControls } from "./feature-tour-controls";
 import { BlockIconPicker } from "./block-icon-picker";
-import { arabicNames } from "./block-icon-catalog";
+import { ColorInput } from "./background/color-input";
 import { LocalizedField } from "../localized-field";
 import { Field, SelectInput } from "../ui";
 import {
+  emptyFeatureDetailItem,
+  hasFlexibleItems,
   moveFeatureDetailItem,
   readFeatureDetailEditorState,
   writeFeatureDetailEditorState,
@@ -48,18 +53,35 @@ function FeatureDetailItemEditor({
   return (
     <article className="showcase-card-editor" data-feature-detail-item={item.id}>
       {showIcon ? (
-        <BlockIconPicker
-          label={t("widgets.featureDetail.icon")}
-          value={item.iconKey}
-          options={publicFeatureIconKeys.map((value) => ({
-            value,
-            label: locale === "ar" ? arabicNames[value] : value.replaceAll("-", " ")
-          }))}
-          onChange={(value) => {
-            const iconKey = publicFeatureIconKeys.find((key) => key === value);
-            if (iconKey) onChange({ ...item, iconKey });
-          }}
-        />
+        <>
+          <BlockIconPicker
+            label={t("widgets.featureDetail.icon")}
+            value={item.iconKey}
+            onChange={(iconKey) => {
+              if (isBlockIconKey(iconKey)) onChange({ ...item, iconKey });
+            }}
+          />
+          {preset !== "featureDetailBenefits" && (
+            <ColorInput
+              color={item.iconColor || sectionColorPresets[trustItem ? 1 : 0]}
+              label={t("widgets.benefits.color")}
+              onChange={(iconColor) => onChange({ ...item, iconColor })}
+              onReset={item.iconColor ? () => onChange({ ...item, iconColor: "" }) : undefined}
+            />
+          )}
+          {preset === "featureDetailProblem" && (
+            <label className="editor-checkbox">
+              <input
+                type="checkbox"
+                checked={item.showBorderGlow}
+                onChange={(event) =>
+                  onChange({ ...item, showBorderGlow: event.currentTarget.checked })
+                }
+              />
+              <span>{t("widgets.common.borderGlow")}</span>
+            </label>
+          )}
+        </>
       ) : null}
 
       {trustItem ? (
@@ -75,7 +97,10 @@ function FeatureDetailItemEditor({
         <>
           <LocalizedField
             initialLanguage={locale}
-            label={t("widgets.featureDetail.itemTitle")}
+            kind="textarea"
+            label={t(
+              mediaItem ? "widgets.featureDetail.optionalTitle" : "widgets.featureDetail.itemTitle"
+            )}
             onChange={(language, next) =>
               onChange({ ...item, title: { ...item.title, [language]: next } })
             }
@@ -84,7 +109,11 @@ function FeatureDetailItemEditor({
           <LocalizedField
             initialLanguage={locale}
             kind="formattedText"
-            label={t("widgets.featureDetail.itemDescription")}
+            label={t(
+              mediaItem
+                ? "widgets.featureDetail.optionalDescription"
+                : "widgets.featureDetail.itemDescription"
+            )}
             onChange={(language, next) =>
               onChange({
                 ...item,
@@ -99,6 +128,8 @@ function FeatureDetailItemEditor({
       {mediaItem ? (
         <>
           <CompositionImagePicker
+            allowVideo
+            mediaPath={["mediaItems", item.id, "mediaId"]}
             label={t("widgets.featureDetail.media")}
             onChange={(mediaId) => onChange({ ...item, mediaId })}
             value={item.mediaId}
@@ -165,12 +196,39 @@ export function FeatureDetailWidgetEditor({
 
   const renderGroup = (group: ItemGroup, title: string) => {
     const items = state[group];
+    const flexible = hasFlexibleItems(preset);
     return items.length ? (
       <SortableItemCards
         items={items}
-        minimum={items.length}
-        labels={{ title, item: t("widgets.featureDetail.item") }}
-        titleFor={(item) => item.label?.[locale]}
+        minimum={flexible ? 1 : items.length}
+        maximum={flexible ? featureDetailItemLimit : items.length}
+        create={
+          flexible
+            ? () => ({
+                ...emptyFeatureDetailItem(
+                  `detail-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`
+                ),
+                title:
+                  preset === "featureDetailMedia"
+                    ? { ar: "", en: "" }
+                    : preset === "featureDetailProcess"
+                      ? { ar: "خطوة جديدة", en: "New step" }
+                      : { ar: "عنصر جديد", en: "New item" }
+              })
+            : undefined
+        }
+        labels={{
+          title,
+          item: t("widgets.featureDetail.item"),
+          add: t("widgets.actions.addItem"),
+          description: flexible
+            ? t("widgets.featureDetail.count", {
+                count: translator.number(items.length),
+                limit: translator.number(featureDetailItemLimit)
+              })
+            : undefined
+        }}
+        titleFor={(item) => item.label?.[locale] || item.title?.[locale]}
         commit={(next) => commit({ ...state, [group]: next })}
         move={moveFeatureDetailItem}
       >
@@ -193,16 +251,23 @@ export function FeatureDetailWidgetEditor({
 
   return (
     <section className="stack feature-detail-editor" data-feature-detail-preset={preset}>
+      {preset === "featureDetailHero" && (
+        <FeatureTourControls value={value} options={options} onChange={onChange} />
+      )}
       {preset === "featureDetailHero" && value.config.featureDetailLayout === "v3" ? (
         <small>{t("widgets.featureDetail.tourMedia")}</small>
       ) : preset === "featureDetailHero" ? (
         <CompositionImagePicker
+          mediaPath={["featureDetail", "mediaId"]}
           label={t("widgets.featureDetail.heroMedia")}
           onChange={(heroMediaId) => commit({ ...state, heroMediaId })}
           value={state.heroMediaId}
         />
       ) : null}
 
+      {preset === "featureDetailRelated" && (
+        <FeatureActionLabel value={value} field="allFeaturesLabel" onChange={onChange} />
+      )}
       {preset === "featureDetailRelated" ? (
         <SortableItemCards
           items={state.relatedFeaturePageIds.map((selectedId, index) => ({

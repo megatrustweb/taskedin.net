@@ -100,7 +100,8 @@ export function StoreFallingRaysLoader({ intensity, sectionMotion }: StoreFallin
   const requestPreloadRef = useRef<(urgent?: boolean) => void>(() => undefined);
   const inViewport = useStoreFallingRaysVisibility(canvasRef, requestPreloadRef);
   const { policy, ready } = useMotionEnvironment({
-    allowCompactAutoplay: false,
+    allowCompactAutoplay: true,
+    allowCompactContinuous: true,
     autoplay: true,
     inViewport,
     intensity,

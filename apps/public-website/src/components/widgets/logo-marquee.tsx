@@ -11,12 +11,14 @@ import {
   Waves,
   type LucideIcon
 } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import { LogoMetricCounter } from "../interaction/logo-metric-counter.client";
 import { WidgetMedia } from "./home-widget-helpers";
 import type { WidgetBlockProps } from "./widget-types";
 
 export type LogoMarqueeItem = {
+  hideLabel?: boolean;
   iconKey: string;
   key: string;
   label: string;
@@ -56,11 +58,18 @@ function LogoCard({
   logo: LogoMarqueeItem;
   mediaById: WidgetBlockProps["mediaById"];
 }>) {
-  const Icon = logoIcons[logo.iconKey];
+  const Icon = Object.hasOwn(logoIcons, logo.iconKey) ? logoIcons[logo.iconKey] : undefined;
+  const imageOnly = logo.hideLabel && Boolean(logo.mediaId);
   return (
     <div
       className="home-logo-card"
+      data-image-only={imageOnly || undefined}
       data-logo-tone={logo.tone || undefined}
+      style={
+        /^#[0-9a-f]{6}$/i.test(logo.tone)
+          ? ({ "--home-logo-mark": logo.tone } as CSSProperties)
+          : undefined
+      }
       role={duplicate ? undefined : "listitem"}
     >
       {logo.mediaId ? (
@@ -69,12 +78,16 @@ function LogoCard({
           language={language}
           mediaById={mediaById}
           mediaId={logo.mediaId}
-          sizes="44px"
+          sizes={imageOnly ? "188px" : "44px"}
         />
       ) : Icon ? (
         <Icon aria-hidden="true" className="home-logo-card__mark" strokeWidth={1.8} />
       ) : null}
-      {logo.label ? <span className="home-logo-card__name">{logo.label}</span> : null}
+      {logo.label && !imageOnly ? (
+        <span className={logo.hideLabel && Icon ? "sr-only" : "home-logo-card__name"}>
+          {logo.label}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -129,6 +142,7 @@ function LogoMarqueeRow({
 
 export function LogoMarquee({
   language,
+  logoGap,
   logos,
   mediaById,
   metrics,
@@ -138,6 +152,7 @@ export function LogoMarquee({
   logos: LogoMarqueeItem[];
   mediaById: WidgetBlockProps["mediaById"];
   metrics: LogoMarqueeMetric[];
+  logoGap?: number;
   metricsLabel: string;
 }>) {
   const splitIndex = Math.max(1, Math.ceil(logos.length / 2));
@@ -148,7 +163,10 @@ export function LogoMarquee({
       : ["First organization logo row", "Second organization logo row"];
 
   return (
-    <div className="home-logo-rail__tracks">
+    <div
+      className="home-logo-rail__tracks"
+      style={logoGap ? ({ "--logo-rail-gap": `${logoGap}px` } as CSSProperties) : undefined}
+    >
       {rows[0]!.length > 0 ? (
         <LogoMarqueeRow
           label={labels[0]!}

@@ -96,9 +96,17 @@
   inline-size: 100%;
 }
 
-@media (width >= 600px) {
-  .shell-footer-legal {
-    padding-inline: max(80px, var(--layout-gutter));
+@media (max-width: 599px) {
+  .shell-scroll-top {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .site-shell:has(.site-main form :is(input, textarea, select, [role="combobox"]):focus)
+    > :is([data-contact-dock], .shell-scroll-top[data-visible]) {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
   }
 }
 

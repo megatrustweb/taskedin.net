@@ -3,6 +3,7 @@ import type { Prisma } from "@taskedin/database/client";
 
 import { AuditService } from "../audit/audit.service.js";
 import { PrismaService } from "../database/prisma.service.js";
+import { simulationCount, withOdooMode } from "../forms/submission-odoo-mode.js";
 import type { SearchPopupLeadsDto, UpdatePopupLeadStatusDto } from "./dto/admin-popup-leads.dto.js";
 
 const leadSelect = {
@@ -21,12 +22,17 @@ const leadSelect = {
   companyName: true,
   role: true,
   status: true,
+  repeatCount: true,
+  lastRepeatAt: true,
+  odooSyncStatus: true,
+  _count: simulationCount,
   version: true,
   createdAt: true,
   updatedAt: true
 } satisfies Prisma.PopupLeadSubmissionSelect;
 
 type LeadRow = Prisma.PopupLeadSubmissionGetPayload<{ select: typeof leadSelect }>;
+type LeadView = ReturnType<typeof withOdooMode<LeadRow>>;
 
 @Injectable()
 export class PopupLeadsAdminService {
@@ -59,7 +65,7 @@ export class PopupLeadsAdminService {
     });
 
     return {
-      items,
+      items: items.map(withOdooMode),
       pagination: {
         page,
         pageSize: query.pageSize,
@@ -72,16 +78,16 @@ export class PopupLeadsAdminService {
     };
   }
 
-  async get(id: string): Promise<LeadRow> {
+  async get(id: string): Promise<LeadView> {
     const row = await this.prisma.popupLeadSubmission.findUnique({
       where: { id },
       select: leadSelect
     });
     if (!row) throw notFound();
-    return row;
+    return withOdooMode(row);
   }
 
-  updateStatus(id: string, dto: UpdatePopupLeadStatusDto, actorId?: string): Promise<LeadRow> {
+  updateStatus(id: string, dto: UpdatePopupLeadStatusDto, actorId?: string): Promise<LeadView> {
     return this.prisma.$transaction(async (transaction) => {
       const current = await transaction.popupLeadSubmission.findUnique({
         where: { id },
@@ -91,7 +97,7 @@ export class PopupLeadsAdminService {
       if (current.version !== dto.expectedVersion) {
         throw optimisticConflict(dto.expectedVersion, current.version);
       }
-      if (current.status === dto.status) return current;
+      if (current.status === dto.status) return withOdooMode(current);
 
       const updated = await transaction.popupLeadSubmission.updateMany({
         where: { id, version: dto.expectedVersion },
@@ -120,7 +126,7 @@ export class PopupLeadsAdminService {
         select: leadSelect
       });
       if (!result) throw notFound();
-      return result;
+      return withOdooMode(result);
     });
   }
 }

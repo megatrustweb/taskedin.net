@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import type { EditorDirtySource } from "../../editor-safety/editor-dirty-state";
 import { dirtySectionSources, sameDirtySectionSources } from "./composition-drafts";
@@ -9,11 +9,13 @@ import type { CompositionEditorProps, CompositionState } from "./types";
 export function useCompositionDirtyReporting({
   collectionDirtySource,
   drafts,
+  structureLabel,
   locale,
   onDirtySectionsChange,
   sections
 }: Readonly<{
   collectionDirtySource?: EditorDirtySource | null;
+  structureLabel?: string;
   drafts: CompositionState["drafts"];
   locale: "ar" | "en";
   onDirtySectionsChange: CompositionEditorProps["onDirtySectionsChange"];
@@ -23,13 +25,16 @@ export function useCompositionDirtyReporting({
   const reportedSourcesRef = useRef<readonly EditorDirtySource[]>([]);
   callbackRef.current = onDirtySectionsChange;
 
-  useEffect(() => {
-    const sectionSources = dirtySectionSources(sections, drafts, locale);
+  // Arm the exit guard before the next keyboard event after the first draft.
+  useLayoutEffect(() => {
+    const sectionSources = [...dirtySectionSources(sections, drafts, locale)];
+    if (structureLabel)
+      sectionSources.push({ dirty: true, id: "section:structure", label: structureLabel });
     const nextSources = collectionDirtySource
       ? [...sectionSources, collectionDirtySource]
       : sectionSources;
     if (sameDirtySectionSources(nextSources, reportedSourcesRef.current)) return;
     reportedSourcesRef.current = nextSources;
     callbackRef.current?.(nextSources);
-  }, [collectionDirtySource, drafts, locale, sections]);
+  }, [collectionDirtySource, drafts, locale, sections, structureLabel]);
 }

@@ -11,6 +11,8 @@ import type {
 import { formatLocalizedNumber } from "../../lib/localized-number";
 import { CmsLink } from "../ui/cms-link";
 import { CmsMedia } from "../ui/cms-media";
+import { DiscoveryEmpty } from "../ui/discovery-empty";
+import { PointerGlowGrid } from "./pointer-glow-grid.client";
 import { FeatureIcon } from "../ui/feature-icon";
 import type { SelectedPublicMedia } from "../../lib/public-media";
 
@@ -177,23 +179,30 @@ export function FeatureFilter({
         </div>
       </div>
       {visibleItems.length ? (
-        <div className="features-card-grid" id={gridId} role="list">
+        <PointerGlowGrid
+          selector=".features-card"
+          className="features-card-grid"
+          id={gridId}
+          role="list"
+        >
           {visibleItems.map((item) => {
             return (
               <article className="features-card" key={item.id} role="listitem">
-                {display.showCardIcon ? (
-                  <span aria-hidden="true" className="features-card__icon">
-                    {item.icon ? (
-                      <span style={{ inlineSize: 22 }}>
-                        <CmsMedia media={item.icon} sizes="22px" />
+                {display.showCardIcon || display.showCardTitle ? (
+                  <div className="features-card__heading">
+                    {display.showCardIcon ? (
+                      <span aria-hidden="true" className="features-card__icon">
+                        {item.icon ? (
+                          <CmsMedia media={item.icon} sizes="42px" />
+                        ) : (
+                          <FeatureIcon iconKey={item.iconKey} size={42} strokeWidth={1.6} />
+                        )}
                       </span>
-                    ) : (
-                      <FeatureIcon iconKey={item.iconKey} size={22} strokeWidth={1.8} />
-                    )}
-                  </span>
-                ) : null}
-                {display.showCardTitle ? (
-                  <CardHeading className="features-card__title">{item.title}</CardHeading>
+                    ) : null}
+                    {display.showCardTitle ? (
+                      <CardHeading className="features-card__title">{item.title}</CardHeading>
+                    ) : null}
+                  </div>
                 ) : null}
                 {display.showCardCategory && item.categoryLabel ? (
                   <span className="features-card__category">{item.categoryLabel}</span>
@@ -225,16 +234,19 @@ export function FeatureFilter({
               </article>
             );
           })}
-        </div>
+        </PointerGlowGrid>
       ) : (
-        <div className="features-listing__empty">
-          <p>
-            {terms.length
+        <DiscoveryEmpty
+          kind="features"
+          language={isArabic ? "ar" : "en"}
+          message={
+            terms.length
               ? isArabic
                 ? "لا توجد مميزات مطابقة لبحثك."
                 : "No features match your search."
-              : emptyLabel}
-          </p>
+              : emptyLabel
+          }
+        >
           {isFiltering ? (
             <button
               className="features-filter__action"
@@ -248,7 +260,7 @@ export function FeatureFilter({
               {isArabic ? "امسح البحث والفلاتر" : "Clear search and filters"}
             </button>
           ) : null}
-        </div>
+        </DiscoveryEmpty>
       )}
     </div>
   );

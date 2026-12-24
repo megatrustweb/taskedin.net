@@ -1,12 +1,40 @@
+:is(.site-shell, .admin-live-preview) {
+  --action-violet: color-mix(
+    in srgb,
+    var(--public-theme-light-primary, var(--color-primary)) 76%,
+    var(--color-inverse-surface)
+  );
+  --action-lilac: color-mix(
+    in srgb,
+    var(--public-theme-light-primary, var(--color-primary)) 28%,
+    var(--color-on-dark)
+  );
+  --action-height: 48px;
+}
+
 /* Only explicitly styled actions opt in. The block still owns placement and available width. */
+:where(
+  .block-button--main1,
+  .block-button--main2,
+  .block-button--secondary1,
+  .block-button--secondary2,
+  .block-button--slideArrow,
+  .block-button--cardAccent
+) {
+  --button-radius: var(--radius-pill);
+  --button-size: var(--type-label-size);
+  --button-x: 18px;
+  --button-y: 6px;
+}
+
 .block-button--main1 {
   --button-fill: var(--color-primary);
   --button-ink: var(--color-on-brand);
 }
 
 .block-button--main2 {
-  --button-fill: var(--color-secondary);
-  --button-ink: var(--public-theme-light-text-primary, var(--color-text-primary));
+  --button-fill: var(--action-violet);
+  --button-ink: var(--color-on-dark);
 }
 
 .block-button--secondary1 {
@@ -16,8 +44,8 @@
 }
 
 .block-button--secondary2 {
-  --button-fill: color-mix(in srgb, var(--color-secondary) 16%, var(--color-surface));
-  --button-line: var(--color-secondary);
+  --button-fill: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  --button-line: var(--color-primary);
   --button-ink: var(--color-text-primary);
 }
 
@@ -25,12 +53,13 @@
   --button-fill: var(--color-surface);
   --button-ink: var(--color-primary-strong);
   --button-line: var(--color-line-strong);
+  --button-y: 8px;
   --button-end: 10px;
 }
 
 .block-button--cardAccent {
-  --button-line: var(--feature-card-accent, var(--color-secondary));
-  --button-fill: color-mix(in srgb, var(--button-line) 42%, var(--color-surface));
+  --button-line: var(--color-primary);
+  --button-fill: color-mix(in srgb, var(--button-line) 22%, var(--color-surface));
   --button-ink: var(--color-text-primary);
   --button-radius: var(--radius-small);
 }
@@ -40,34 +69,31 @@
 :is(.site-shell, .admin-live-preview) :is(a, button, span).block-button {
   align-items: center;
   background: var(--button-fill) !important;
-  border: 1px solid var(--button-line, var(--button-fill)) !important;
-  border-radius: var(--button-radius, var(--radius-pill)) !important;
+  border: var(--button-stroke, 1px) solid var(--button-line, var(--button-fill)) !important;
+  border-radius: var(--button-radius, var(--radius-control)) !important;
+  block-size: auto !important;
+  box-shadow: var(--button-shadow, none) !important;
   box-sizing: border-box;
   color: var(--button-ink) !important;
   display: inline-flex;
-  font-size: var(--type-label-size);
-  font-weight: 700;
-  gap: 8px;
+  font-size: var(--button-size, 1rem) !important;
+  font-weight: var(--button-weight, 700) !important;
+  gap: var(--button-gap, 8px);
   justify-content: center;
-  line-height: 1.35;
+  line-height: var(--button-leading, 1.35);
   max-inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: var(--button-height, var(--action-height)) !important;
+  min-inline-size: 0;
   overflow-wrap: anywhere;
-  padding-block: 6px !important;
-  padding-inline: 18px var(--button-end, 18px) !important;
+  padding-block: var(--button-y, 10px) !important;
+  padding-inline: var(--button-x, 16px) var(--button-end, var(--button-x, 16px)) !important;
   text-align: center;
-  text-decoration: none;
+  text-decoration: none !important;
 }
 
 :is(.site-shell, .admin-live-preview) .block-button .cms-link__letter-swap {
   min-inline-size: 0;
   white-space: pre-wrap;
-}
-
-:is(.site-shell, .admin-live-preview)
-  .home-feature-card__action
-  .block-button:not(.block-button--slideArrow)::after {
-  content: none;
 }
 
 :is(.site-shell, .admin-live-preview) .block-button--slideArrow::after {
@@ -100,7 +126,10 @@
 @media (hover: hover) and (pointer: fine) {
   :is(.site-shell, .admin-live-preview) button.block-button:enabled:hover,
   :is(.site-shell, .admin-live-preview) a.block-button:hover {
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 24%, transparent);
+    --button-shadow: var(
+      --button-hover-shadow,
+      0 6px 18px color-mix(in srgb, var(--color-primary) 24%, transparent)
+    );
   }
 }
 

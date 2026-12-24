@@ -4,6 +4,8 @@ The Media Library stores file metadata in `MediaFile` and bytes behind the `@tas
 
 ## Upload and delivery
 
+For 1.1.0, follow the [one-time transfer guide](content-release.md) for the private media package. Verify checksums before accepting the imported content.
+
 ```mermaid
 sequenceDiagram
     participant Editor as Admin
@@ -54,9 +56,23 @@ Use same-origin `/uploads` for browser URLs. In direct development, Next.js prox
 
 ### Local public design images
 
-The public site's [local artwork proxy](../../apps/public-website/src/lib/public-design-proxy.ts) streams ordinary GET and HEAD requests for `/uploads/public-design/<64 lowercase hex characters>.<image extension>` from the configured local MinIO bucket. This restores the public image response headers that the API provides for local files. Next.js external rewrites pass through the storage response without applying the site's header rules.
+The public site's [local artwork proxy](../../apps/public-website/src/lib/public-design-proxy.ts) streams ordinary GET and HEAD requests for `/uploads/public-design/<64 lowercase hex characters>.<image extension>` and its [named aliases](#filename-changes-and-existing-links) from the configured local MinIO bucket. This restores the public image response headers that the API provides for local files. Next.js external rewrites pass through the storage response without applying the site's header rules.
 
 The branch runs only when `APP_ENV` is `local` or `development` and `MEDIA_PROXY_TARGET` matches the local S3 endpoint and bucket. It sends no credentials and follows no redirects. Matching images use `Cross-Origin-Resource-Policy: cross-origin` and immutable browser caching. Cross-origin reads require an exact origin in `CORS_ORIGINS` and receive no credential grant. An upstream failure returns an empty, non-cacheable response. Queries, byte ranges, ordinary library uploads, API-backed storage and deployed environments retain the existing rewrite path.
+
+## Responsive images and artwork preparation
+
+Before creating an image, identify the real display slots at mobile and desktop widths. Account for the crop, overlaid devices, focal point, text size, safe margins and transparency. Preserve the original master and its source references outside Git. Use a clean high-resolution master for the library, preferably WebP for large generated illustrations. Keep enough pixels for the largest useful display density. Avoid enlarging small originals or repeatedly recompressing an already optimized file. Supply actual dimensions and localized descriptive alt text.
+
+The public site uses the [responsive raster helper](../../apps/public-website/src/lib/responsive-public-raster.ts). It prefers existing CMS variants. For an eligible local PNG, JPEG, WebP or AVIF without variants it offers WebP sizes on demand. The API supplies an `imageRevision` derived from the media record update time. The optimizer reads a named alias such as `/uploads/media/<uuid>/v-<revision>.<ext>` or `/uploads/public-design/<checksum>/v-<revision>.<ext>`. Each alias resolves to the original storage object. A later edit changes the cache key, including a metadata-only edit. Legacy checksum artwork without a revision can still use its original path. Editors keep their current media IDs, source filenames, original URLs and uploaded bytes. No separate derivative records or backfill are required.
+
+The Next optimizer accepts only the configured local paths and formats. The helper skips arbitrary paths, remote URLs, queries, fragments, SVG and unversioned library files. Keep the original as the browser fallback. When changing a slot, update its `sizes` alongside the layout. Keep non-critical images lazy. Check both languages with an empty browser cache, including high-density screens. Inspect the actual selected resource, dimensions, legibility, response type and transferred bytes. A filename alone does not establish efficient delivery.
+
+For Device Hero the two images are visible together. Measure the combined transfer, confirm a single matching preload for the lead device and exclude duplicate full-size requests. Compare the LCP element, timing and layout shift using the same build mode and device profile. Follow the [performance checks](testing.md#performance) and record outstanding budget misses independently of image savings.
+
+### About CTA badges
+
+Each Badge Banner row can use an optional Media Library image in `badges[].iconMediaId`. Both languages share the base image. A [localized image selection](page-builder.md) uses the path `["badges", "<row-id>", "iconMediaId"]`. The CMS validates image references on save. The public banner shows a decorative 19 px image beside the label and falls back to the selected gallery icon or a check mark if the image is unavailable.
 
 ## Upload flow
 
@@ -83,7 +99,17 @@ The library supports filtered pagination, folder hierarchy, localized alt/title/
 
 The library and inline picker share [MediaGrid](../../apps/admin-dashboard/src/components/media/media-grid.tsx). The layout measures the grid's content width and column gap, then chooses a readable column count that minimizes empty cells for the selected page size. A partial page or a single search result keeps the same tracks. Images use containment inside equal previews. Enter or Space selects a focused picker card without changing the behavior of the nested action menu.
 
-Keep the short display filename separate from the storage key and its variants. Use concise localized titles for scanning, describe the visible image in alternative text and explain its Taskedin context in the caption and description. Changing this copy must preserve media IDs, public URLs and derivative keys.
+Use concise localized titles for scanning, describe the visible image in alternative text and explain its Taskedin context in the caption and description. Those fields do not affect file URLs.
+
+### Filename changes and existing links
+
+Saving the Media Library **File name** updates the readable part of the URL in public projections and Admin library responses. The [shared URL helpers](../../packages/shared-types-validation/src/public-url-sanitizers.ts) normalize the name to a bounded, URL-encoded label, retain Arabic letters, and use the stored object's extension. For example, a 320 px WebP derivative of `Team Logo.png` becomes `/uploads/public-design/<checksum>/team-logo-320w.webp`. Regular uploads use `/uploads/media/<uuid>/team-logo.png`. The identifier keeps duplicate filenames independent. Equivalent normalized names can share the same label. A name without usable letters or numbers falls back to the original URL.
+
+Only the two managed path formats receive aliases. External CDN URLs, signed queries, custom paths and missing URLs retain their previous behavior. The database keeps its original URL, media ID, storage key and variant metadata. Existing links, including older names, continue to address the same public object. Renaming does not revoke access to a previous link.
+
+A managed alias adds one display label after the key. Resolve `/uploads/media/<uuid>/<label>.<ext>` to `/uploads/media/<uuid>.<ext>` and `/uploads/public-design/<checksum>/<label>.<ext>` to `/uploads/public-design/<checksum>.<ext>`. A label can be a normalized filename or a revision such as `v-123`. Preserve the original extension, require the exact allowlisted key format and never treat a client-supplied label as a storage key. Keep ordinary upload paths unchanged.
+
+The [same-origin rewrites](../../infrastructure/scripts/same-origin-proxy-config.mjs) and [API static handler](../../apps/backend-api/src/media/local-media-static.ts) resolve the alias without a database lookup or copying bytes. Checksum-based artwork remains eligible for immutable caching. Editable uploads retain their normal revalidation policy. After a rename, check the picker and published page, compare the original and variant bytes on both origins, and test a prior URL. A rollback requires no storage migration.
 
 Soft deletion records `deletedAt` and removes the file from normal available-media queries. Permanent deletion removes bytes and metadata subject to service guards. Folder deletion has explicit policies for contents and destinations; it is not equivalent to hiding a folder. Do not delete storage bytes directly to simulate an Admin action.
 

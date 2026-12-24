@@ -100,7 +100,13 @@ export function Field({
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const fieldControlId = useContext(FieldControlIdContext);
-  return <input {...props} id={props.id ?? fieldControlId} />;
+  return (
+    <input
+      {...props}
+      step={props.type === "number" ? 1 : props.step}
+      id={props.id ?? fieldControlId}
+    />
+  );
 }
 
 export function SelectInput(props: SelectHTMLAttributes<HTMLSelectElement>) {

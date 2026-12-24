@@ -1,0 +1,47 @@
+.running-border {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) svg.running-border {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--running-color, var(--color-primary));
+    stroke-linecap: round;
+  }
+
+  .running-border rect {
+    rx: var(--running-radius, var(--radius-card));
+    stroke-width: 1.9;
+    opacity: 0.12;
+    animation: running-border-trace 7s linear infinite;
+    animation-delay: calc(var(--running-offset) * -7s);
+  }
+
+  .running-border rect:nth-last-child(-n + 4) {
+    stroke-width: 2.4;
+    opacity: 0.24;
+  }
+
+  .running-border rect:last-child {
+    stroke-width: 3;
+    opacity: 1;
+    filter: drop-shadow(0 0 2px var(--running-color)) drop-shadow(0 0 5px var(--running-color));
+  }
+}
+
+@keyframes running-border-trace {
+  from {
+    stroke-dashoffset: calc(var(--trail-start) * 1px);
+  }
+  to {
+    stroke-dashoffset: calc((var(--trail-start) - 100) * 1px);
+  }
+}

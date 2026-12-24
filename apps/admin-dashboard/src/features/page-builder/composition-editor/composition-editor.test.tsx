@@ -22,6 +22,8 @@ import { AuthProvider } from "../../../lib/auth-context";
 import { AdminI18nTestProvider } from "../../../i18n/test-utils";
 import { createAdminTranslator } from "../../../i18n/translator";
 import { AdminColorSchemeProvider } from "../../../components/shell/admin-color-scheme-provider";
+import { LocalizedField } from "../../../components/localized-field";
+import { PreviewFieldLanguage } from "../../../components/preview-field-language";
 
 const owner: CompositionOwner = {
   id: "block-1",
@@ -50,9 +52,28 @@ const section: SectionEditorSubject = {
 };
 
 describe("CompositionEditor", () => {
+  it("selects preview language over nested field defaults without changing the Admin locale", () => {
+    const markup = renderToStaticMarkup(
+      <AdminI18nTestProvider locale="en">
+        <PreviewFieldLanguage.Provider value={{ language: "ar" }}>
+          <LocalizedField
+            id="preview-label"
+            initialLanguage="en"
+            label="Action"
+            onChange={vi.fn()}
+            value={{ en: "English action", ar: "إجراء عربي" }}
+          />
+        </PreviewFieldLanguage.Provider>
+      </AdminI18nTestProvider>
+    );
+    expect(markup).toContain('dir="rtl"');
+    expect(markup).toContain("إجراء عربي");
+    expect(markup).not.toContain("English action");
+  });
+
   it.each([
-    ["en", "sections", "Save Page", "Save Section"],
-    ["ar", "inspector", "حفظ الصفحة", "حفظ القسم"]
+    ["en", "sections", "Save as draft", "Save Section"],
+    ["ar", "inspector", "حفظ كمسودة", "حفظ القسم"]
   ] as const)("uses only the page form in the %s %s sidebar", (locale, mode, save, separate) => {
     const markup = renderToStaticMarkup(
       <AdminI18nTestProvider locale={locale}>

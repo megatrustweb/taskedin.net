@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { Prisma } from "@taskedin/database/client";
 import { CUSTOM_CODE_BLOCK_KEY } from "@taskedin/shared-types-validation";
-import { launchChecklist } from "../../../../../packages/database/prisma/seed/cms/custom-code-example.ts";
+import { productLanding } from "../../../../../packages/database/prisma/seed/cms/custom-code-example.ts";
 import { SectionWriteValidationService } from "../../cms/shared/section-write-validation.service.js";
 import { presentationPreset } from "../../cms/shared/section-config-validation.js";
 import type { PrismaService } from "../../database/prisma.service.js";
@@ -140,7 +140,7 @@ export async function adoptDefaults(
           )
             throw Error("Unexpected embed template.");
           desired.push({
-            ...launchChecklist,
+            ...productLanding,
             sourceTemplateSectionId: null,
             status: "ACTIVE",
             blockDefinitionId: embed.id

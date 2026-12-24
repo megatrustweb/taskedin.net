@@ -60,7 +60,6 @@ export const aboutCapablePublicWidgetPresets = [
   { preset: "aboutOriginTimeline", widgetKey: "how_it_works" },
   { preset: "aboutStory", widgetKey: "rich_text" },
   { preset: "aboutPrinciples", widgetKey: "cards_grid" },
-  { preset: "aboutProductSpotlight", widgetKey: "media_gallery" },
   { preset: "aboutCapabilities", widgetKey: "cards_grid" },
   { preset: "aboutResults", widgetKey: "cards_grid" },
   { preset: "aboutBrands", widgetKey: "logo_grid" },
@@ -144,6 +143,7 @@ export const blogsCapablePublicWidgetPresets = [
   { preset: "blogsIndexHero", widgetKey: "inner_hero" },
   { preset: "blogsFeatured", widgetKey: "blog_listing" },
   { preset: "blogsIndex", widgetKey: "blog_listing" },
+  { preset: "blogsRelated", widgetKey: "blog_listing" },
   { preset: "blogsIndexCta", widgetKey: "cta_banner" }
 ] as const satisfies readonly PresentationPresetReference[];
 
@@ -179,7 +179,6 @@ export function isOnboardingCapablePublicWidgetPresentation(
 }
 
 export const faqsCapablePublicWidgetPresets = [
-  { preset: "faqsHero", widgetKey: "inner_hero" },
   { preset: "faqsDirectory", widgetKey: "faq_accordion" },
   { preset: "faqsNextSteps", widgetKey: "cards_grid" },
   { preset: "faqsCta", widgetKey: "cta_banner" }

@@ -29,14 +29,16 @@ export function IntegrationOrbit({
   const currentRef = useRef<MotionPoint>({ x: 0, y: 0 });
   const scheduleRef = useRef<(() => void) | null>(null);
   const { policy, ready } = useMotionEnvironment({
-    allowCompactAutoplay: false,
+    allowCompactAutoplay: true,
+    allowCompactContinuous: true,
     autoplay: true,
     inViewport,
     intensity,
     sectionMotion
   });
   const pointerEnabled = ready && inViewport && policy.motionEnabled && policy.pointer === "fine";
-  const running = ready && policy.autoplayState === "playing";
+  const running =
+    ready && (policy.autoplayState === "playing" || policy.continuousState === "running");
 
   useEffect(() => {
     const element = ref.current;

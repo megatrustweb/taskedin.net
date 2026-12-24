@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createDocumentSecurityContext } from "@taskedin/shared-types-validation";
 import { getApiBaseUrl } from "./lib/api-base-url";
+import { DOWNLOAD_LANGUAGE_COOKIE, downloadLanguage } from "./lib/download-language";
 import { defaultLanguageFromEnv, normalizeSupportedLanguage } from "./lib/i18n";
 import { publicDesignProxy } from "./lib/public-design-proxy";
 import { decodeCmsPathname, shouldProbeCmsRoute } from "./lib/public-route-proxy";
@@ -32,11 +33,18 @@ export async function proxy(request: NextRequest) {
   const cmsPathname = decodeCmsPathname(request.nextUrl.pathname);
   const firstSegment = cmsPathname.split("/").filter(Boolean)[0];
   const isPrivatePreview = cmsPathname === "/admin-preview/private";
-  const language = isPrivatePreview
-    ? normalizeSupportedLanguage(request.nextUrl.searchParams.get("lang"))
-    : firstSegment === "ar" || firstSegment === "en"
-      ? normalizeSupportedLanguage(firstSegment)
-      : defaultLanguage;
+  const language =
+    firstSegment === "app-download"
+      ? downloadLanguage(
+          request.nextUrl.searchParams.get("lang"),
+          request.cookies.get(DOWNLOAD_LANGUAGE_COOKIE)?.value,
+          request.headers.get("accept-language")
+        )
+      : isPrivatePreview
+        ? normalizeSupportedLanguage(request.nextUrl.searchParams.get("lang"))
+        : firstSegment === "ar" || firstSegment === "en"
+          ? normalizeSupportedLanguage(firstSegment)
+          : defaultLanguage;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("x-taskedin-not-found-rewrite");
   requestHeaders.set("content-security-policy", security.contentSecurityPolicy);
@@ -111,6 +119,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/((?!api|uploads|_next/static|_next/image|_taskedin|__sandbox|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest).*)",
-    "/uploads/public-design/:file"
+    "/uploads/public-design/:file",
+    "/uploads/public-design/:key([a-f0-9]{64})/:file"
   ]
 };

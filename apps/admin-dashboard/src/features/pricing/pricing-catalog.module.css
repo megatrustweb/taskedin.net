@@ -1,0 +1,178 @@
+.icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--primary) 9%, transparent);
+}
+.icon img {
+  object-fit: contain;
+}
+.pair,
+.modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 14px;
+  align-items: start;
+  min-inline-size: 0;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.pair > *,
+.modules > *,
+.modules span {
+  min-inline-size: 0;
+}
+.modules small {
+  color: var(--muted);
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.modules > label {
+  height: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.modules > label:has(:checked) {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--line));
+  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+}
+.modules > label:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.help {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.pair .help {
+  margin-block-start: 8px;
+}
+.choices,
+.listItem,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.choices > :first-child:not(button),
+.listItem > :first-child {
+  flex: 1 1 245px;
+  min-inline-size: 0;
+}
+.controls {
+  gap: 5px;
+}
+.controls button {
+  padding-inline: 9px;
+  min-inline-size: 38px;
+}
+.listItem textarea[rows] {
+  min-height: 68px;
+}
+.listItem {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modules > label {
+    transition: none;
+  }
+}
+
+.planEditor {
+  container: plan-editor / inline-size;
+  min-inline-size: 0;
+}
+.planColumns,
+.planColumn {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-inline-size: 0;
+}
+.planColumn {
+  align-content: start;
+}
+.planEditor :global(.field .formatted-text-editor__input[rows="3"]) {
+  line-height: 1.55;
+  min-block-size: calc(3lh + 24px);
+  padding: 12px;
+}
+@container plan-editor (min-width: 730px) {
+  .planColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.planColumn .modules {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 8px;
+}
+.planColumn .modules label {
+  padding: 10px;
+  gap: 8px;
+}
+
+.featureArt {
+  flex: 1 0 100%;
+  min-inline-size: 0;
+}
+.featureArt > button {
+  padding: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--primary-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.featureArt > button::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin-block-end: 3px;
+}
+.featureArt > button[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+  margin-block: 3px 0;
+}
+.featureArt > button[aria-expanded="true"] {
+  margin-block-end: 12px;
+}
+.moduleTable table :is(th, td)[data-column="image"] {
+  inline-size: 80px;
+  min-inline-size: 80px;
+  padding-inline: 12px;
+  text-align: center;
+  white-space: normal;
+}
+
+.moduleTable table td[data-column="image"] > :is(span, div) {
+  margin-inline: auto;
+}
+
+.moduleTable table :is(th, td)[data-column="image"] + [data-column="name"] {
+  padding-inline-start: 8px;
+  overflow-wrap: anywhere;
+}

@@ -28,6 +28,56 @@ function fakeApi() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Odoo managers", () => {
+  it("separates CRM trial creation from record verification and limits proof fields", async () => {
+    const { api, fetch } = fakeApi();
+    const requestId = "00000000-1111-4444-aaaa-bbbbbbbbbbbb";
+    const proof = { password: "fixture-only", code: "000000", extra: "not-allowed" };
+    await api.campaigns();
+    await api.trial(9, requestId, proof);
+    await api.verify({ id: "log/1", version: 4 }, proof);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/odoo/campaigns",
+      "/api/v1/odoo/connection/trial",
+      "/api/v1/odoo/sync-logs/log%2F1/verify"
+    ]);
+    const safeProof = { password: "fixture-only", code: "000000" };
+    expect(fetch.mock.calls.slice(1).map(([, init]) => JSON.parse(String(init.body)))).toEqual([
+      { version: 9, requestId, proof: safeProof },
+      { version: 4, proof: safeProof }
+    ]);
+  });
+
+  it("saves bounded duplicate windows, popup selection and retry overrides", async () => {
+    const { api, fetch } = fakeApi();
+    const id = "00000000-1111-4444-aaaa-bbbbbbbbbbbb";
+    const policy: OdooSettingsView = {
+      ...settings,
+      routes: ["popup_lead"],
+      popupCampaignIds: [id],
+      dedupeMinutes: 0,
+      repeatHours: 168,
+      maxAttempts: null,
+      backoffMs: 300_000
+    };
+    await api.save(policy);
+    const body = JSON.parse(String(fetch.mock.calls[0]?.[1].body));
+    expect(body).toEqual({ ...policy, mode: undefined });
+    for (const change of [
+      { dedupeMinutes: -1 },
+      { dedupeMinutes: 61 },
+      { repeatHours: 169 },
+      { repeatHours: 1.5 },
+      { maxAttempts: 11 },
+      { maxAttempts: 0 },
+      { backoffMs: 300_001 },
+      { backoffMs: 0 },
+      { popupCampaignIds: ["bad"] },
+      { popupCampaignIds: [id, id] }
+    ]) {
+      expect(() => api.save({ ...policy, ...change })).toThrow();
+    }
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it("applies pagination and the failed queue filter on the server", async () => {
     const { api, fetch } = fakeApi();
     await api.logs(2, 20, "FAILED");
@@ -68,6 +118,20 @@ describe("Odoo managers", () => {
     expect(fetch.mock.calls[1]?.[1]).toMatchObject({ method: "POST", body: '{"version":8}' });
   });
 
+  it("only adds explicit step-up proof to the current write", async () => {
+    const { api, fetch } = fakeApi();
+    const proof = { password: "fixture-only", code: "000000", extra: "not-allowed" };
+    await api.save({ ...settings, enabled: false }, proof);
+    await api.save(settings);
+    const [verified, ordinary] = fetch.mock.calls;
+    expect(verified?.[0]).toBe("/api/v1/odoo/settings");
+    expect(JSON.parse(String(verified?.[1].body)).proof).toEqual({
+      password: "fixture-only",
+      code: "000000"
+    });
+    expect(JSON.parse(String(ordinary?.[1].body))).not.toHaveProperty("proof");
+  });
+
   it.each(["en", "ar"] as const)(
     "localizes audit activity and uses safe failures in %s",
     (locale) => {
@@ -88,6 +152,13 @@ describe("Odoo managers", () => {
           "odoo.errors.save"
         )
       ).toBe(i18n.t("odoo.errors.stale"));
+      expect(
+        localizeAdminError(
+          { status: 400, body: { code: "ODOO_MAPPING_INCOMPATIBLE" } },
+          i18n,
+          "odoo.errors.save"
+        )
+      ).toBe(i18n.t("odoo.errors.incompatible"));
       expect(
         localizeAdminError({ status: 500, message: "untrusted" }, i18n, "odoo.errors.retry")
       ).toBe(i18n.t("odoo.errors.retry"));

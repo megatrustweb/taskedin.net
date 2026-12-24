@@ -72,6 +72,31 @@ const expectedCapabilities = {
 } as const;
 
 describe("buildPublicWidgetViewModel", () => {
+  it("resolves only the active language's artwork for SSR and the editor preview", () => {
+    const logos = [{ id: "organization", mediaId: "logo" }];
+    const widget = widgetFixture("hero", {
+      contentAr: { evidenceLogos: logos },
+      contentEn: { evidenceLogos: logos },
+      config: {
+        desktopMediaId: "shared-device",
+        localizedImages: [
+          { path: ["desktopMediaId"], mediaIdAr: "arabic-device" },
+          { path: ["evidenceLogos", "organization", "mediaId"], mediaIdEn: "english-logo" }
+        ]
+      }
+    });
+    expect(buildPublicWidgetViewModel(widget, "ar")).toMatchObject({
+      config: { desktopMediaId: "arabic-device" },
+      content: { evidenceLogos: logos }
+    });
+    const english = buildPublicWidgetViewModel(widget, "en");
+    expect(english).toMatchObject({
+      config: { desktopMediaId: "shared-device" },
+      content: { evidenceLogos: [{ id: "organization", mediaId: "english-logo" }] }
+    });
+    expect(english?.config).not.toHaveProperty("localizedImages");
+    expect(widget.contentEn).toEqual({ evidenceLogos: logos });
+  });
   it("normalizes all registered keys and declares every dispatch capability", () => {
     const defaultHomeKeys = new Set([
       "blog_listing",
@@ -88,7 +113,10 @@ describe("buildPublicWidgetViewModel", () => {
       const model = buildPublicWidgetViewModel(widgetFixture(key), "en");
       expect(model, key).not.toBeNull();
       expect(model?.key, key).toBe(key);
-      expect(model?.presentation.dispatch, key).toBe(defaultHomeKeys.has(key) ? "home" : "legacy");
+      const pricing = key === "pricing_plans" || key === "comparison_table";
+      expect(model?.presentation.dispatch, key).toBe(
+        pricing ? "pricing" : defaultHomeKeys.has(key) ? "home" : "legacy"
+      );
     }
   });
 
@@ -176,11 +204,12 @@ describe("buildPublicWidgetViewModel", () => {
     }
   });
 
-  it("dispatches the four Blogs index presets without changing Home defaults", () => {
+  it("dispatches the Blog index and related articles without changing Home defaults", () => {
     expect(blogsCapablePublicWidgetPresets).toEqual([
       { preset: "blogsIndexHero", widgetKey: "inner_hero" },
       { preset: "blogsFeatured", widgetKey: "blog_listing" },
       { preset: "blogsIndex", widgetKey: "blog_listing" },
+      { preset: "blogsRelated", widgetKey: "blog_listing" },
       { preset: "blogsIndexCta", widgetKey: "cta_banner" }
     ]);
     for (const presentation of blogsCapablePublicWidgetPresets) {
@@ -208,9 +237,8 @@ describe("buildPublicWidgetViewModel", () => {
     }
   });
 
-  it("dispatches the four approved FAQs presets", () => {
+  it("dispatches the three dedicated FAQs presets", () => {
     expect(faqsCapablePublicWidgetPresets).toEqual([
-      { preset: "faqsHero", widgetKey: "inner_hero" },
       { preset: "faqsDirectory", widgetKey: "faq_accordion" },
       { preset: "faqsNextSteps", widgetKey: "cards_grid" },
       { preset: "faqsCta", widgetKey: "cta_banner" }
@@ -247,7 +275,6 @@ describe("buildPublicWidgetViewModel", () => {
       { preset: "aboutOriginTimeline", widgetKey: "how_it_works" },
       { preset: "aboutStory", widgetKey: "rich_text" },
       { preset: "aboutPrinciples", widgetKey: "cards_grid" },
-      { preset: "aboutProductSpotlight", widgetKey: "media_gallery" },
       { preset: "aboutCapabilities", widgetKey: "cards_grid" },
       { preset: "aboutResults", widgetKey: "cards_grid" },
       { preset: "aboutBrands", widgetKey: "logo_grid" },

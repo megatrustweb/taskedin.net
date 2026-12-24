@@ -1,4 +1,12 @@
 /* Contained surfaces work inside the narrow inspector and the wider library. */
+.media-picker-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  align-items: center;
+  min-inline-size: 0;
+}
 .structured-block-fields,
 .widget-style-settings,
 .about-widget-editor {
@@ -66,7 +74,7 @@
   min-inline-size: 0;
 }
 .cta-editor > .localized-field-frame .field-label-row {
-  padding-inline-end: 84px;
+  padding-inline-end: 78px;
   min-block-size: 28px;
 }
 .cta-editor__clear {

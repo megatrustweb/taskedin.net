@@ -1,0 +1,69 @@
+/* Shared scroll timeline. Only the branded reveal includes this layer. */
+@supports (view-timeline-name: --store-visit) and (animation-range: contain 0% contain 90%) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .store-scroll-track .section-scroll-mask__sky {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: color-mix(in srgb, var(--color-secondary) 36%, var(--color-on-dark));
+      background:
+        radial-gradient(circle at 34% 68%, currentColor 1px, transparent 2px),
+        radial-gradient(circle at 87% 37%, currentColor 1.5px, transparent 2px),
+        radial-gradient(circle at 20% 34%, currentColor 1px, transparent 2px),
+        radial-gradient(circle at 64% 18%, currentColor 1.5px, transparent 2px);
+      animation: store-sky-expand linear both;
+      animation-timeline: --store-visit;
+      animation-range: contain 0% contain var(--store-run);
+    }
+
+    .store-scroll-track [data-reverse] > .section-scroll-mask__sky {
+      animation-direction: reverse;
+    }
+
+    .section-scroll-mask__sky i {
+      position: absolute;
+      inset: 23% auto auto 15%;
+      inline-size: clamp(15px, 2.5vi, 32px);
+      aspect-ratio: 1;
+      border-radius: 28%;
+      border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, currentColor 32%, transparent),
+        transparent
+      );
+      animation: store-sky-float 6s ease-in-out infinite alternate;
+    }
+
+    .section-scroll-mask__sky i:nth-child(2) {
+      inset: 64% 14% auto auto;
+      border-radius: 50%;
+      animation-delay: -3s;
+      animation-duration: 5s;
+    }
+
+    .section-scroll-mask__sky i:nth-child(3) {
+      inset: 16% 24% auto auto;
+      inline-size: clamp(12px, 1.4vi, 22px);
+      rotate: 42deg;
+      animation-delay: -5s;
+      animation-duration: 8s;
+    }
+  }
+}
+
+@keyframes store-sky-expand {
+  to {
+    scale: 1.9;
+    rotate: -12deg;
+  }
+}
+
+@keyframes store-sky-float {
+  from {
+    transform: translate(-20%, 38%) rotate(-10deg);
+  }
+  to {
+    transform: translate(36%, -50%) rotate(24deg);
+  }
+}

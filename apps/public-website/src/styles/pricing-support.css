@@ -136,7 +136,25 @@
 }
 
 .section-shell.pricing-page-section--cta_banner--pricingCta[data-background="brand"] {
+  --banner-accent: var(--color-on-dark);
   background:
+    repeating-radial-gradient(
+      ellipse 62% 180% at 86% 200%,
+      transparent 0 21px,
+      color-mix(in srgb, var(--color-on-dark) 9%, transparent) 22px,
+      transparent 23px 32px
+    ),
+    radial-gradient(
+      ellipse 31% 180% at 88% 0%,
+      color-mix(in srgb, var(--color-secondary) 23%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      122deg,
+      transparent 31%,
+      color-mix(in srgb, var(--color-on-dark) 5%, transparent) 31% 41%,
+      transparent 41%
+    ),
     linear-gradient(
       110deg,
       var(--pricing-deep),
@@ -164,7 +182,16 @@
   color: inherit;
 }
 
+.pricing-page-cta .action-banner {
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: min(100%, 34rem);
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+}
 .pricing-page-cta .home-widget__actions {
+  justify-content: center;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -246,6 +273,7 @@
 }
 
 @media (max-width: 599px) {
+  .pricing-page-cta .action-banner,
   .pricing-page-cta .home-widget__actions,
   .pricing-page-cta .cms-link {
     inline-size: 100%;

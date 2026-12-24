@@ -38,10 +38,10 @@ export function HeaderMotionController() {
     if (!header) return;
 
     const banner = header.querySelector<HTMLElement>("[data-marketing-banner]");
-    const measure = () => ({ height: header.offsetHeight, banner: banner?.offsetHeight ?? 0 });
-    let bounds = measure();
-    let previousY = Math.max(0, window.scrollY);
-    let state: HeaderScrollState = previousY < bounds.height ? "top" : "nav";
+    const bounds = { height: 0, banner: 0 };
+    let measured = false;
+    let previousY = 0;
+    let state: HeaderScrollState = "top";
     let frame = 0;
     let stableLayoutUntil = 0;
     const focusedFeatureWheels = new Set<string>();
@@ -52,10 +52,9 @@ export function HeaderMotionController() {
       state = next;
       header.dataset.scrollState = next;
     };
-    applyState(state);
-
     const update = () => {
       frame = 0;
+      if (!measured) return;
       const currentY = Math.max(0, window.scrollY);
       const layoutShiftSuppressed = performance.now() < stableLayoutUntil;
       const next = nextHeaderScrollState(
@@ -84,12 +83,22 @@ export function HeaderMotionController() {
       if (event.target instanceof Element && event.target.matches(":focus-visible"))
         showNavigation();
     };
-    const observer = new ResizeObserver(() => {
-      bounds = measure();
-      onScroll();
+    // ResizeObserver delivers both initial sizes after layout. Reading offsets
+    // while the other islands hydrate would synchronously lay out the page.
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const size = entry.borderBoxSize?.[0]?.blockSize;
+        const key = entry.target === header ? "height" : "banner";
+        bounds[key] = Math.round(size ?? (entry.target as HTMLElement).offsetHeight);
+      }
+      if (measured) return onScroll();
+      measured = true;
+      previousY = Math.max(0, window.scrollY);
+      if (previousY < bounds.height) applyState("top");
+      else applyState(focusedFeatureWheels.size ? "hidden" : "nav");
     });
-    observer.observe(header);
-    if (banner) observer.observe(banner);
+    observer.observe(header, { box: "border-box" });
+    if (banner) observer.observe(banner, { box: "border-box" });
     const onFeatureWheelFocus = (event: Event) => {
       if (!(event instanceof CustomEvent) || !event.detail || typeof event.detail !== "object") {
         return;
@@ -98,6 +107,7 @@ export function HeaderMotionController() {
       if (typeof detail.sourceId !== "string" || typeof detail.active !== "boolean") return;
       if (detail.active) focusedFeatureWheels.add(detail.sourceId);
       else focusedFeatureWheels.delete(detail.sourceId);
+      if (!measured) return;
       previousY = Math.max(0, window.scrollY);
       if (focusedFeatureWheels.size > 0 && previousY >= bounds.height) applyState("hidden");
       else if (state !== "top") showNavigation();

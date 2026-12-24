@@ -5,8 +5,8 @@ import {
   useCallback,
   useContext,
   useMemo,
-  useState,
   type ComponentProps,
+  type ComponentType,
   type ReactNode
 } from "react";
 import egyptFlag from "../../public/flags/egypt.png";
@@ -14,6 +14,7 @@ import ukFlag from "../../public/flags/united-kingdom.png";
 import { useEditorTargetRegistration } from "../features/editor-safety/editor-target-registry";
 import { useOptionalAdminI18n } from "../i18n/admin-i18n-provider";
 import { FormattedTextEditor } from "./formatted-text-editor";
+import { useFieldLanguage } from "./preview-field-language";
 import { RichTextEditor } from "./rich-text-editor";
 import { Field, TextInput, TextareaInput } from "./ui";
 
@@ -65,6 +66,7 @@ export function LocalizedLanguageSelect({
     <button
       aria-label={t("common.localized.switch", { label, language: nextLanguageLabel })}
       className="localized-language-select"
+      data-history-language={language}
       data-language-segment="centered"
       data-other-language-error={otherLanguageHasError ? "true" : undefined}
       onClick={() => onChange(nextLanguage)}
@@ -110,6 +112,7 @@ export function LocalizedField({
   maxLength,
   onChange,
   onLanguageChange,
+  richTextEditor: RichEditor = RichTextEditor,
   required,
   rows,
   value
@@ -127,13 +130,14 @@ export function LocalizedField({
   maxLength?: number;
   onChange: (language: LocalizedFieldLanguage, value: string) => void;
   onLanguageChange?: (language: LocalizedFieldLanguage) => void;
+  richTextEditor?: ComponentType<ComponentProps<typeof RichTextEditor>>;
   required?: boolean;
   rows?: number;
   value: LocalizedFieldValue;
 }>) {
   const { t } = useOptionalAdminI18n();
   const initial = useContext(InitialFieldLanguage);
-  const [uncontrolledLanguage, setUncontrolledLanguage] = useState<LocalizedFieldLanguage>(
+  const [uncontrolledLanguage, setUncontrolledLanguage] = useFieldLanguage(
     initialLanguage ?? initial
   );
   const language = controlledLanguage ?? uncontrolledLanguage;
@@ -151,7 +155,7 @@ export function LocalizedField({
       if (controlledLanguage === undefined) setUncontrolledLanguage(next);
       onLanguageChange?.(next);
     },
-    [controlledLanguage, onLanguageChange]
+    [controlledLanguage, onLanguageChange, setUncontrolledLanguage]
   );
   const target = useMemo(
     () =>
@@ -180,7 +184,7 @@ export function LocalizedField({
 
   if (kind === "richText") {
     return (
-      <RichTextEditor
+      <RichEditor
         key={insertImage ? language : undefined}
         insertImage={insertImage}
         direction={inputDirection}

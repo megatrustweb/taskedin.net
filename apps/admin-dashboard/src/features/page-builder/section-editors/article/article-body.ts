@@ -1,11 +1,26 @@
-import type { PageBuilderJsonObject } from "../../types";
+import {
+  articleMediaLimit,
+  articleRowSize,
+  type PublicMedia
+} from "@taskedin/shared-types-validation";
+import type { PageBuilderJsonObject, PageBuilderJsonValue } from "../../types";
 
-export const figureLimit = 20;
+export const figureLimit = articleMediaLimit;
 
-export type ArticleFigure = {
+export type ArticleAsset = {
   mediaId: string;
   alt?: string;
   caption?: string;
+};
+
+export function articleAsset(image: PublicMedia, language: "ar" | "en"): ArticleAsset {
+  const alt = language === "ar" ? image.altTextAr : image.altTextEn;
+  const caption = language === "ar" ? image.captionAr : image.captionEn;
+  return { mediaId: image.id, ...(alt && { alt }), ...(caption && { caption }) };
+}
+
+export type ArticleFigure = ArticleAsset & {
+  companions?: ArticleAsset[];
   html?: string;
 };
 
@@ -14,22 +29,31 @@ export type ArticleBody = {
   figures: ArticleFigure[];
 };
 
+function readAsset(item: PageBuilderJsonValue): ArticleAsset | null {
+  if (!item || typeof item !== "object" || Array.isArray(item) || typeof item.mediaId !== "string")
+    return null;
+  const { mediaId, alt, caption } = item;
+  return {
+    mediaId,
+    ...(typeof alt === "string" && { alt }),
+    ...(typeof caption === "string" && { caption })
+  };
+}
+
 export function readArticleBody(content: PageBuilderJsonObject): ArticleBody {
   const figures: ArticleFigure[] = [];
   if (Array.isArray(content.figures)) {
     for (const item of content.figures) {
-      if (
-        !item ||
-        typeof item !== "object" ||
-        Array.isArray(item) ||
-        typeof item.mediaId !== "string"
-      )
-        continue;
-      const { mediaId, alt, caption, html } = item;
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const asset = readAsset(item);
+      if (!asset) continue;
+      const { companions, html } = item;
+      const rest = Array.isArray(companions)
+        ? companions.slice(0, articleRowSize - 1).flatMap((entry) => readAsset(entry) ?? [])
+        : [];
       figures.push({
-        mediaId,
-        ...(typeof alt === "string" && { alt }),
-        ...(typeof caption === "string" && { caption }),
+        ...asset,
+        ...(rest.length > 0 && { companions: rest }),
         ...(typeof html === "string" && { html })
       });
     }
@@ -37,7 +61,35 @@ export function readArticleBody(content: PageBuilderJsonObject): ArticleBody {
   return { html: typeof content.html === "string" ? content.html : "", figures };
 }
 
-// The editor stores source offsets. Keep compound structures (lists, tables, links)
+export function figureAssets({ companions, mediaId, alt, caption }: ArticleFigure): ArticleAsset[] {
+  const first = {
+    mediaId,
+    ...(alt !== undefined && { alt }),
+    ...(caption !== undefined && { caption })
+  };
+  return [first, ...(companions ?? [])];
+}
+
+export function mediaCount(body: ArticleBody) {
+  return body.figures.reduce((count, item) => count + 1 + (item.companions?.length ?? 0), 0);
+}
+
+export function replaceRow(body: ArticleBody, index: number, assets: ArticleAsset[]): ArticleBody {
+  const previous = body.figures[index];
+  if (!previous || assets.length > articleRowSize || assets.some((asset) => !asset.mediaId))
+    return body;
+  if (assets.length === 0) return removeFigure(body, index);
+  if (mediaCount(body) + assets.length - figureAssets(previous).length > figureLimit) return body;
+  const [first, ...companions] = assets;
+  const row = {
+    ...first,
+    ...(companions.length && { companions }),
+    ...(previous.html !== undefined && { html: previous.html })
+  };
+  return { ...body, figures: body.figures.map((item, i) => (i === index ? row : item)) };
+}
+
+// Source-based editors supply offsets. Keep compound structures (lists, tables, links)
 // together and split plain paragraphs only at a text boundary. Never parse into a DOM.
 export function splitArticleText(html: string, offset: number): [string, string] {
   if (offset <= 0) return ["", html];
@@ -79,21 +131,73 @@ export function updateFigure(
   };
 }
 
+// Preserve authored text in each language. Add library defaults at the same
+// position, or append it after the last paragraph when the other article is shorter.
+export function reuseFigureImage(
+  body: ArticleBody,
+  index: number,
+  mediaId: string,
+  slot = 0,
+  defaults?: ArticleAsset
+): ArticleBody {
+  if (!mediaId || index < 0 || index >= figureLimit) return body;
+  if (body.figures[index]) {
+    const assets = figureAssets(body.figures[index]);
+    const target = Math.min(slot, assets.length);
+    assets[target] = { ...defaults, ...assets[target], mediaId };
+    return replaceRow(body, index, assets);
+  }
+  if (mediaCount(body) >= figureLimit) return body;
+  return { ...body, figures: [...body.figures, { ...defaults, mediaId }] };
+}
+
 // Index 0 is the introduction. Each subsequent text follows the preceding figure.
 export function insertFigure(
   body: ArticleBody,
   index: number,
-  offset: number,
+  position: number | readonly [string, string],
   mediaId: string
 ): ArticleBody {
-  if (!mediaId || body.figures.length >= figureLimit || index < 0 || index > body.figures.length)
+  if (!mediaId || mediaCount(body) >= figureLimit || index < 0 || index > body.figures.length)
     return body;
   const source = index === 0 ? body.html : (body.figures[index - 1].html ?? "");
-  const [before, after] = splitArticleText(source, offset);
+  // Visual selections can split nested inline formatting into two valid fragments.
+  const [before, after] =
+    typeof position === "number" ? splitArticleText(source, position) : position;
   const figures = [...body.figures];
   if (index > 0) figures[index - 1] = { ...figures[index - 1], html: before };
   figures.splice(index, 0, { mediaId, html: after });
   return { html: index === 0 ? before : body.html, figures };
+}
+
+// A multi-selection adds consecutive rows at the caret. Only the last
+// row owns the trailing paragraph. Undo returns the whole selection at once.
+export function insertRows(
+  body: ArticleBody,
+  index: number,
+  position: number | readonly [string, string],
+  input: (string | ArticleAsset)[]
+) {
+  const mediaIds = input.map((item) => (typeof item === "string" ? { mediaId: item } : item));
+  if (
+    !mediaIds.length ||
+    mediaIds.some(({ mediaId }) => !mediaId) ||
+    mediaCount(body) + mediaIds.length > figureLimit
+  )
+    return body;
+  const next = insertFigure(body, index, position, mediaIds[0].mediaId);
+  if (next === body) return next;
+  const rows: ArticleFigure[] = [];
+  for (let start = 0; start < mediaIds.length; start += articleRowSize) {
+    const [asset, ...rest] = mediaIds.slice(start, start + articleRowSize);
+    rows.push({
+      ...asset,
+      ...(rest.length > 0 && { companions: rest })
+    });
+  }
+  rows[rows.length - 1].html = next.figures[index].html ?? "";
+  next.figures.splice(index, 1, ...rows);
+  return next;
 }
 
 export function removeFigure(body: ArticleBody, index: number): ArticleBody {

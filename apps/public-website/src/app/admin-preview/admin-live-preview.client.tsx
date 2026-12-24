@@ -16,7 +16,7 @@ import {
   preparePublicThemeReveal,
   shouldAnimatePublicColorScheme
 } from "../../lib/public-color-scheme";
-import { publicThemeStyle } from "../../lib/public-theme";
+import { brandTypeOverrides, publicThemeStyle } from "../../lib/public-theme";
 import type { PublicBootstrap, PublicCollections, SupportedLanguage } from "../../lib/types";
 import {
   customCodeDiagnosticsMessage,
@@ -53,8 +53,9 @@ const previewFrameLabels = {
   }
 } as const;
 
+import { MaintenancePreview } from "./maintenance-preview";
 import { SiteShellPreview } from "./shell-preview";
-export type AdminPreviewMode = "composition" | "popup" | "thumbnail" | "shell";
+export type AdminPreviewMode = "composition" | "popup" | "thumbnail" | "shell" | "maintenance";
 
 interface PreviewViewportState {
   dragBounds?: unknown;
@@ -115,7 +116,7 @@ function isPreviewViewportState(value: unknown): value is PreviewViewportState {
     typeof record.viewportHeight === "number" &&
     Number.isFinite(record.viewportHeight) &&
     record.viewportHeight >= 1 &&
-    record.viewportHeight <= 1200
+    record.viewportHeight <= 3840
   );
 }
 
@@ -154,10 +155,42 @@ export function AdminLivePreview({
       const message = event.data as Record<string, unknown>;
       if (message.type === previewParentReadyType) {
         parentOriginRef.current = event.origin;
-        notifyParent({ type: previewReadyType });
+        notifyParent({ type: previewReadyType, documentTime: window.performance.timeOrigin });
         return;
       }
       if (parentOriginRef.current && event.origin !== parentOriginRef.current) return;
+      if (
+        message.type === "taskedin:thumbnail-motion" &&
+        typeof message.playing === "boolean" &&
+        parentOriginRef.current === event.origin
+      ) {
+        const root = document.documentElement;
+        if (root.dataset.thumbnailMotion) {
+          root.dataset.thumbnailMotion = message.playing ? "playing" : "paused";
+          window.dispatchEvent(new Event("taskedin:thumbnail-motion"));
+        }
+        return;
+      }
+      if (message.type === "taskedin:preview-solution-tab") {
+        const { index, widgetId } = message;
+        if (
+          typeof widgetId !== "string" ||
+          typeof index !== "number" ||
+          !Number.isInteger(index) ||
+          index < 0 ||
+          index >= 8
+        )
+          return;
+        const sections = rootRef.current?.querySelectorAll<HTMLElement>("[data-page-widget-id]");
+        const section = Array.from(sections ?? []).find(
+          (node) => node.dataset.pageWidgetId === widgetId
+        );
+        const tabs = section?.querySelectorAll<HTMLButtonElement>(
+          'button.home-tabs__tab[role="tab"]'
+        );
+        tabs?.[index]?.click();
+        return;
+      }
       if (
         message.type === "taskedin:preview-list-sort" &&
         typeof message.activeId === "string" &&
@@ -180,6 +213,11 @@ export function AdminLivePreview({
         return;
       }
       if (message.type === previewMessageType && isPreviewState(message.payload)) {
+        const root = document.documentElement;
+        if (message.payload.mode === "thumbnail") {
+          parentOriginRef.current ??= event.origin;
+          root.dataset.thumbnailMotion ??= "paused";
+        } else delete root.dataset.thumbnailMotion;
         setPreview(message.payload);
       }
     };
@@ -190,7 +228,7 @@ export function AdminLivePreview({
     };
     window.addEventListener("message", receivePreview);
     window.addEventListener(previewWheelReleaseEvent, releasePreviewWheel);
-    notifyParent({ type: previewReadyType });
+    notifyParent({ type: previewReadyType, documentTime: window.performance.timeOrigin });
     return () => {
       window.removeEventListener("message", receivePreview);
       window.removeEventListener(previewWheelReleaseEvent, releasePreviewWheel);
@@ -307,7 +345,7 @@ export function AdminLivePreview({
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || !preview || preview.mode === "thumbnail") return;
     let layoutTimer = 0;
     const sendLayout = () => {
       window.clearTimeout(layoutTimer);
@@ -344,7 +382,7 @@ export function AdminLivePreview({
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || !preview || preview.mode === "thumbnail") return;
     const loadPreviewImages = (scope: ParentNode) => {
       if (scope instanceof HTMLImageElement && scope.loading === "lazy") {
         scope.loading = "eager";
@@ -373,7 +411,7 @@ export function AdminLivePreview({
   }
 
   function captureClick(event: MouseEvent<HTMLDivElement>) {
-    if (preview?.mode === "shell") {
+    if (preview?.mode === "shell" || preview?.mode === "maintenance") {
       if (event.target instanceof Element && event.target.closest("a[href]")) {
         event.preventDefault();
         event.stopPropagation();
@@ -404,6 +442,15 @@ export function AdminLivePreview({
         selectFromTarget(event.target);
       }
     }
+    // Allow only local carousel controls through the editor's navigation guard.
+    if (
+      preview?.mode === "composition" &&
+      event.target instanceof Element &&
+      event.target.closest(
+        '.home-tabs button.home-tabs__tab[role="tab"], .home-tabs .home-solution-slider__controls button, .about-capabilities__controls button, .about-capability-card > summary, .about-origin-timeline__marker'
+      )
+    )
+      return;
     event.preventDefault();
     event.stopPropagation();
   }
@@ -443,7 +490,12 @@ export function AdminLivePreview({
 
   return (
     <div
-      className="admin-live-preview"
+      className={
+        preview?.mode === "composition" || preview?.mode === "thumbnail"
+          ? "admin-live-preview site-shell"
+          : "admin-live-preview"
+      }
+      data-brand-type={brandTypeOverrides(bootstrap.theme, language)}
       data-admin-locale={adminLocale}
       data-admin-preview="true"
       data-admin-preview-mode={preview?.mode}
@@ -502,6 +554,14 @@ export function AdminPreviewContent({
   ) => void;
   preview: PreviewState;
 }>) {
+  if (preview.mode === "maintenance")
+    return (
+      <MaintenancePreview
+        bootstrap={bootstrap}
+        language={preview.language}
+        block={preview.maintenance}
+      />
+    );
   if (preview.mode === "shell")
     return (
       <SiteShellPreview

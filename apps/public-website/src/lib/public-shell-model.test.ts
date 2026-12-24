@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { buildPublicMediaMap } from "./public-media";
 import { buildPublicShellModel } from "./public-shell-model";
 import type {
+  JsonValue,
   PublicBootstrap,
   PublicExternalLink,
   PublicNavigationItem,
@@ -86,6 +87,52 @@ function model(
 }
 
 describe("buildPublicShellModel navigation", () => {
+  it.each(["ar", "en"] as const)(
+    "keeps footer-only destinations out of the %s header and forwards announcement colors",
+    (language) => {
+      const content = {
+        version: 1,
+        navigationGroups: [
+          {
+            id: "links",
+            title: { ar: "روابط", en: "Links" },
+            items: [
+              { id: "link", label: { ar: "عن الشركة", en: "About" }, navigationItemId: "about" }
+            ]
+          }
+        ]
+      };
+      const colors = { bannerTextColor: "#fffcff", bannerBackgroundColor: "#30203f" };
+      const data = bootstrap({
+        header: {
+          ...defaultPublicHeaderConfig,
+          ...colors,
+          bannerText: { ar: "مرحبًا", en: "Welcome" }
+        },
+        navigation: [
+          navigationItem("about", {
+            url: "/about",
+            metadata: { ...defaultPublicNavigationMetadata, footerOnly: true }
+          }),
+          navigationItem("home", { url: "/" })
+        ],
+        footer: [
+          {
+            id: "footer",
+            titleAr: "روابط",
+            titleEn: "Links",
+            ordering: 1,
+            contentAr: content,
+            contentEn: content
+          }
+        ]
+      });
+      const result = model(data, language);
+      expect(result.header).toMatchObject(colors);
+      expect(result.navigation.map((item) => item.id)).toEqual(["home"]);
+      expect(result.footer.groups[0]?.links[0]).toMatchObject({ href: "/about" });
+    }
+  );
   it("marks the current page and its owning navigation branch", () => {
     const data = bootstrap({
       navigation: [
@@ -381,6 +428,7 @@ describe("buildPublicShellModel header", () => {
           {
             emphasis: "secondary",
             id: "page-action",
+            buttonStyle: "slideArrow",
             label: { ar: "التقارير", en: "Reports" },
             pageId: "reports",
             visibility: { ar: true, en: true }
@@ -396,6 +444,7 @@ describe("buildPublicShellModel header", () => {
             emphasis: "primary",
             externalLinkKey: "free_trial",
             id: "external-action",
+            buttonStyle: "sectionPrimary",
             label: { ar: "تجربة", en: "Trial" },
             visibility: { ar: true, en: true }
           }
@@ -407,6 +456,7 @@ describe("buildPublicShellModel header", () => {
       {
         href: "/features/reports",
         id: "page-action",
+        buttonStyle: "slideArrow",
         kind: "internal",
         openInNewTab: false
       },
@@ -415,6 +465,7 @@ describe("buildPublicShellModel header", () => {
         externalLinkKey: "free_trial",
         href: "https://example.com/free_trial",
         id: "external-action",
+        buttonStyle: "sectionPrimary",
         kind: "external",
         openInNewTab: true
       }
@@ -591,6 +642,56 @@ describe("buildPublicShellModel localization", () => {
 });
 
 describe("buildPublicShellModel footer", () => {
+  it("localizes manual footer paths and keeps managed destinations and tab preferences separate", () => {
+    const label = { ar: "المميزات", en: "Features" };
+    const content: JsonValue = {
+      version: 1,
+      navigationGroups: [
+        {
+          id: "product",
+          title: label,
+          items: [
+            { id: "manual", label, url: "/features#list" },
+            { id: "absolute", label, url: "https://example.com/help", openInNewTab: true },
+            { id: "managed", label, externalLinkKey: "support" },
+            { id: "missing", label, externalLinkKey: "unavailable" }
+          ]
+        }
+      ]
+    };
+    const data = bootstrap({
+      routeCatalogue: [{ id: "features", parentId: null, slugAr: "المميزات", slugEn: "features" }],
+      externalLinks: [externalLink("help", "support")],
+      footer: [
+        {
+          id: "footer",
+          ordering: 0,
+          titleAr: "التذييل",
+          titleEn: "Footer",
+          contentAr: content,
+          contentEn: content
+        }
+      ]
+    });
+    const links = model(data, "ar").footer.groups[0]?.links;
+    expect(links).toHaveLength(3);
+    expect(decodeURI(links?.[0]?.href ?? "")).toBe("/ar/المميزات#list");
+    expect(links?.[0]).toMatchObject({ label: "المميزات", openInNewTab: false, kind: "internal" });
+    expect(links?.[1]).toMatchObject({
+      href: "https://example.com/help",
+      openInNewTab: true,
+      kind: "external"
+    });
+    expect(links?.[2]).toMatchObject({
+      href: "https://example.com/support",
+      tracking: { eventParams: { externalLinkKey: "support", placement: "footer" } }
+    });
+    expect(model(data).footer.groups[0]?.links[0]).toMatchObject({
+      label: "Features",
+      href: "/features#list"
+    });
+  });
+
   it("normalizes the full structured footer with recursive nav, policies, contact, media, and tracked external keys", () => {
     const media: PublicMedia[] = [
       {

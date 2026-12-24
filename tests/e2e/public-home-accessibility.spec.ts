@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expectPlanModes } from "./helpers/public-pricing";
+import { expectedPlanRows, expectPlanModes } from "./helpers/public-pricing";
 import { expect, test, type Page } from "@playwright/test";
 
 import { publicBlockingAxeViolations } from "../../apps/public-website/src/testing/public-accessibility-policy";
@@ -205,11 +205,11 @@ for (const language of publicHomeLanguages) {
       await openPublicHome(page, language, width);
       const section = page.locator(".home-pricing");
       await section.scrollIntoViewIfNeeded();
-      const cards = section.locator(".home-pricing__card");
-      await expect(cards).toHaveCount(3);
+      const { cards, hasPrices, toggle } = await expectPlanModes(section);
+      const count = await cards.count();
+      await expect(section.locator(".home-pricing__card")).toHaveCount(count);
       await expectNoHorizontalOverflow(page);
 
-      const { hasPrices, toggle } = await expectPlanModes(section);
       if (hasPrices) {
         const toggleGeometry = await toggle.evaluate((toggle) => {
           const indicator = window.getComputedStyle(toggle, "::before");
@@ -223,14 +223,15 @@ for (const language of publicHomeLanguages) {
         expect(toggleGeometry.indicatorRadius).toBe(toggleGeometry.outerRadius);
       }
 
-      if (width >= 840) {
+      if (width >= 840 || (count >= 4 && width >= 600)) {
         const geometry = await cards.evaluateAll((nodes) =>
           nodes.map((card) => {
+            const bounds = card.getBoundingClientRect();
             const features =
-              card.querySelector("[data-plan-modules]") ??
+              card.querySelector(".home-pricing__modules") ??
               card.querySelector(".home-pricing__features");
             const action = card.querySelector(":scope > .cms-link");
-            const footer = card.querySelector(":scope > div:last-child:has(> .cms-link)") ?? action;
+            const footer = action ?? card.querySelector(":scope > [data-plan-trial] > .cms-link");
             return {
               footerBottom: footer ? footer.getBoundingClientRect().bottom : null,
               actionGap:
@@ -239,16 +240,24 @@ for (const language of publicHomeLanguages) {
                       action.getBoundingClientRect().top - features.getBoundingClientRect().bottom
                     )
                   : null,
-              height: Math.round(card.getBoundingClientRect().height)
+              top: Math.round(bounds.top),
+              height: Math.round(bounds.height)
             };
           })
         );
-        expect(new Set(geometry.map(({ height }) => height)).size).toBe(1);
-        const bottoms = geometry.flatMap(({ footerBottom }) =>
-          footerBottom === null ? [] : [footerBottom]
-        );
-        if (bottoms.length > 1)
-          expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(1);
+        const rows = expectedPlanRows(count, width);
+        const tops = [...new Set(geometry.map(({ top }) => top))];
+        expect(tops).toHaveLength(rows.length);
+        for (const [i, top] of tops.entries()) {
+          const row = geometry.filter((card) => card.top === top);
+          expect(row).toHaveLength(rows[i]!);
+          expect(new Set(row.map(({ height }) => height)).size).toBe(1);
+          const bottoms = row.flatMap(({ footerBottom }) =>
+            footerBottom === null ? [] : [footerBottom]
+          );
+          if (bottoms.length > 1)
+            expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(1);
+        }
         for (const { actionGap } of geometry) {
           if (actionGap !== null) expect(actionGap).toBeGreaterThanOrEqual(17);
         }

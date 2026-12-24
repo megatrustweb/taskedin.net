@@ -24,6 +24,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/forms/export", destination: "/forms/requests?export=csv", permanent: false },
+      { source: "/odoo", destination: "/forms/odoo", permanent: false },
+      { source: "/odoo/logs", destination: "/forms/odoo", permanent: false },
+      { source: "/odoo/failed-queue", destination: "/forms/odoo?status=FAILED", permanent: false },
+      { source: "/odoo/field-mapping", destination: "/forms/odoo/settings", permanent: false },
+      { source: "/odoo/settings", destination: "/forms/odoo/settings", permanent: false },
       { source: "/pages/popups/:path*", destination: "/popups/:path*", permanent: false },
       { source: "/forms/popup-leads/:path*", destination: "/popups/leads/:path*", permanent: false }
     ];

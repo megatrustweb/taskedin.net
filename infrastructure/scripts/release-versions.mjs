@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifests = {
   public: "apps/public-website/package.json",
   admin: "apps/admin-dashboard/package.json",
@@ -62,26 +63,42 @@ export function checkVersions(current, previous, paths = []) {
 }
 
 function git(...args) {
-  return execFileSync("git", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+  return execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 8 * 1024 * 1024,
+    timeout: 15_000
+  });
 }
 
 function versionsAt(revision) {
   return Object.fromEntries(
     Object.entries(manifests).map(([app, path]) => {
-      const json = revision ? git("show", revision + ":" + path) : readFileSync(path, "utf8");
+      const json = revision
+        ? git("show", revision + ":" + path)
+        : readFileSync(new URL("../../" + path, import.meta.url), "utf8");
       return [app, JSON.parse(json).version];
     })
   );
 }
 
+export function releaseBaseline(argument, fallback, runGit = git) {
+  // An explicit staging comparison must fail if the local tracking ref is missing.
+  const baseline =
+    argument === "--staging"
+      ? runGit("rev-parse", "--verify", "refs/remotes/origin/staging^{commit}").trim()
+      : (argument ?? fallback);
+  if (argument !== "--staging" && (!baseline || /^0{40}$/u.test(baseline))) return undefined;
+  if (!/^[a-f0-9]{40}$/u.test(baseline)) throw new Error("Use a full base commit SHA.");
+  return baseline;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const baseline = process.argv[2] || process.env.RELEASE_BASE_SHA;
-  if (baseline && !/^[a-f0-9]{40}$/u.test(baseline)) throw new Error("Use a full base commit SHA.");
-  const initial = !baseline || /^0{40}$/u.test(baseline);
+  const baseline = releaseBaseline(process.argv[2], process.env.RELEASE_BASE_SHA);
   const current = versionsAt();
-  const changed = initial
-    ? []
-    : git("diff", "--no-renames", "--name-only", "-z", baseline, "--").split("\0");
-  checkVersions(current, initial ? undefined : versionsAt(baseline), changed);
-  console.log(initial ? "Validated release versions" : "Compared with " + baseline, current);
+  const changed = baseline
+    ? git("diff", "--no-renames", "--name-only", "-z", baseline, "--").split("\0")
+    : [];
+  checkVersions(current, baseline ? versionsAt(baseline) : undefined, changed);
+  console.log(baseline ? "Compared with " + baseline : "Validated release versions", current);
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { AlertTriangle, X } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { useOptionalAdminI18n } from "../i18n/admin-i18n-provider";
 import { Button } from "./ui";
 
 export function ConfirmationDialog({
+  dialogRef,
   cancelLabel,
   children,
   confirmLabel,
@@ -18,6 +19,7 @@ export function ConfirmationDialog({
   title,
   tone = "danger"
 }: Readonly<{
+  dialogRef?: Ref<HTMLElement>;
   cancelLabel?: string;
   children?: ReactNode;
   confirmLabel: string;
@@ -35,6 +37,7 @@ export function ConfirmationDialog({
   return (
     <div className="admin-dialog-backdrop">
       <section
+        ref={dialogRef}
         aria-describedby="confirmation-dialog-description"
         aria-labelledby="confirmation-dialog-title"
         aria-modal="true"
@@ -50,6 +53,7 @@ export function ConfirmationDialog({
             </div>
           </div>
           <button
+            data-dialog-autofocus={dialogRef ? true : undefined}
             aria-label={t("common.dialog.close")}
             disabled={isBusy}
             onClick={onCancel}

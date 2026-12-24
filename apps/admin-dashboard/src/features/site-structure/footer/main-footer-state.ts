@@ -1,4 +1,5 @@
 import {
+  floatingContactItemSchema,
   legacyPublicFooterContentSchema,
   publicFooterContentSchema,
   resolvePublicMedia,
@@ -13,10 +14,9 @@ export type FooterPanelKey =
   | "overview"
   | "navigationGroups"
   | "policyGroups"
-  | "contactValues"
   | "socialLinks"
+  | "floatingContact"
   | "platformLinks"
-  | "companyProfile"
   | "links";
 
 export interface FooterTarget {
@@ -48,10 +48,9 @@ function panelForIssue(field: PropertyKey | undefined, structured: boolean): Foo
   switch (field) {
     case "navigationGroups":
     case "policyGroups":
-    case "contactValues":
     case "socialLinks":
+    case "floatingContact":
     case "platformLinks":
-    case "companyProfile":
       return field;
     default:
       return "overview";
@@ -148,17 +147,34 @@ export function footerPreviewMedia(item: MediaFile): PublicMedia | null {
   return compositionPreviewImage(item, ["IMAGE", "ICON", "LOGO"]);
 }
 
+// Exclude unfinished channels only from the preview. The complete draft still
+// goes through footerIssue before save, including the other language.
+function previewContent(doc: FooterSection["contentAr"]) {
+  const dock = doc.floatingContact;
+  if (!dock || typeof dock !== "object" || Array.isArray(dock) || !Array.isArray(dock.items))
+    return doc;
+  const items = dock.items.filter((item) => floatingContactItemSchema.safeParse(item).success);
+  return items.length === dock.items.length ? doc : { ...doc, floatingContact: { ...dock, items } };
+}
+
 export function footerPreviewDraft(
-  footer: FooterSection[],
+  draft: FooterSection[],
   selected: PublicMedia[],
   language: FooterLanguage
 ) {
+  const footer = draft.map((section) => ({
+    ...section,
+    contentAr: previewContent(section.contentAr),
+    contentEn: previewContent(section.contentEn)
+  }));
   if (!selected.length) return { footer };
   const ids = new Set<string>();
   for (const section of footer) {
     const document = footerDocument(section, language);
-    for (const key of ["socialLinks", "platformLinks"]) {
-      for (const row of footerRows(document[key])) {
+    const dock = document.floatingContact;
+    const items = dock && typeof dock === "object" && !Array.isArray(dock) ? dock.items : undefined;
+    for (const group of [document.socialLinks, document.platformLinks, items]) {
+      for (const row of footerRows(group)) {
         if (typeof row.iconMediaId === "string") ids.add(row.iconMediaId);
       }
     }

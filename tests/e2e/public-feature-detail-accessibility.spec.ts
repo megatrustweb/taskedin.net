@@ -32,7 +32,7 @@ for (const language of publicFeatureDetailLanguages) {
         await expect(page.getByRole("main")).toHaveCount(1);
         await expect(page.getByRole("contentinfo")).toHaveCount(1);
         await expectPublicFeatureDetailSectionOrder(page, guide);
-        await expectPublicFeatureDetailCounts(page, guide);
+        const heroImages = await expectPublicFeatureDetailCounts(page, guide);
         await expect(page.locator(".feature-detail-related-grid [role='listitem']")).toHaveCount(4);
         if (guide) {
           const toc = page.locator(".feature-guide nav.article-toc");
@@ -51,7 +51,7 @@ for (const language of publicFeatureDetailLanguages) {
           await expect(page.locator(".feature-detail-media-grid [role='listitem']")).toHaveCount(3);
         }
         const meaningfulImages = page.locator("main img[alt]:not([alt=''])");
-        expect(await meaningfulImages.count()).toBeGreaterThanOrEqual(guide ? 2 : 4);
+        expect(await meaningfulImages.count()).toBeGreaterThanOrEqual((guide ? 1 : 3) + heroImages);
         const focusTarget = page
           .locator(guide ? ".feature-guide .article-toc a" : ".feature-detail-related-card a")
           .first();

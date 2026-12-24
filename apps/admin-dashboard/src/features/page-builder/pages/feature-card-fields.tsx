@@ -3,13 +3,11 @@
 import type { FeatureDraft } from "../../../components/admin/feature-pages";
 import { LocalizedField } from "../../../components/localized-field";
 import { MediaPicker } from "../../../components/media/media-picker";
-import { Button, Field, SelectInput } from "../../../components/ui";
+import { Button } from "../../../components/ui";
+import { BlockIconPicker } from "../../../components/widgets/block-icon-picker";
 import { useAdminI18n } from "../../../i18n/admin-i18n-provider";
 import type { FeatureCategory } from "../../../lib/types";
-import {
-  publicFeatureIconKeys,
-  type PublicFeatureIconKey
-} from "@taskedin/shared-types-validation";
+import { isBlockIconKey } from "@taskedin/shared-types-validation/block-icons";
 import { EditorialCategoryField } from "./editorial-taxonomy-fields";
 
 export function FeatureCardFields({
@@ -78,23 +76,13 @@ export function FeatureCardFields({
           feature
           required={!allowUnassigned}
         />
-        {!draft.iconMediaId ? (
-          <Field label={t("content.features.fields.icon")} htmlFor="feature-card-icon">
-            <SelectInput
-              id="feature-card-icon"
-              onChange={(event) =>
-                onChange({ iconKey: event.target.value as PublicFeatureIconKey })
-              }
-              value={draft.iconKey}
-            >
-              {publicFeatureIconKeys.map((icon) => (
-                <option key={icon} value={icon}>
-                  {icon}
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
-        ) : null}
+        <BlockIconPicker
+          label={t("content.features.fields.icon")}
+          value={draft.iconMediaId ? "" : draft.iconKey}
+          onChange={(iconKey) => {
+            if (isBlockIconKey(iconKey)) onChange({ iconKey, iconMediaId: "" });
+          }}
+        />
       </div>
       <LocalizedField
         initialLanguage={locale}

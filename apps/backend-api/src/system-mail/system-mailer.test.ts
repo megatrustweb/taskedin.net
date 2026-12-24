@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SystemMailer } from "./system-mailer.js";
+import { SmtpProvider } from "./smtp-provider.js";
 import { defaults, events, validateCopy, eventPermission } from "./mail-templates.js";
 
 const sendMail = vi.hoisted(() => vi.fn());
@@ -17,11 +18,16 @@ function fixture(enabled = true) {
   };
   const store = { findUnique: async () => null };
   const log = { create: vi.fn().mockResolvedValue({ id: "entry" }), update: vi.fn() };
-  const db = { systemEmailPolicy: store, systemEmailTemplate: store, systemEmailLog: log };
+  const db = {
+    integrationProfile: { findUnique: async () => ({ version: 1, sealed: null }) },
+    systemEmailPolicy: store,
+    systemEmailTemplate: store,
+    systemEmailLog: log
+  };
   type Inputs = ConstructorParameters<typeof SystemMailer>;
   const service = new SystemMailer(
     db as unknown as Inputs[0],
-    { get: (k: string) => settings[k] } as unknown as Inputs[1]
+    new SmtpProvider(db as never, { get: (k: string) => settings[k] } as never, {} as never)
   );
   return { service, log };
 }
@@ -64,7 +70,9 @@ describe("system delivery", () => {
     const { service, log } = fixture();
     sendMail.mockResolvedValueOnce({ accepted: [] }).mockRejectedValueOnce(new Error(reset.token));
     for (let index = 0; index < 2; index++)
-      await expect(service.test(reset.to, "ar")).rejects.toThrow("could not be confirmed");
+      await expect(
+        service.test(reset.to, "ar", { providerVersion: 1, policyVersion: 0 })
+      ).rejects.toThrow("could not be confirmed");
     expect(log.update).toHaveBeenCalledWith({
       where: { id: "entry" },
       data: { status: "FAILED", reason: "SMTP_ERROR" }

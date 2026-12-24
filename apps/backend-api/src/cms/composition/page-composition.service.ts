@@ -15,6 +15,8 @@ import { compositionConflict } from "../shared/optimistic-update.js";
 import { SectionWriteValidationService } from "../shared/section-write-validation.service.js";
 import { CompositionSnapshotService } from "./composition-snapshot.service.js";
 import { assertCustomCodeInstanceLimit } from "./custom-code-instance-limit.js";
+import type { SectionHistoryDto } from "./dto/section-history.dto.js";
+import { applySectionHistory } from "./section-history.js";
 import {
   addPageSection,
   duplicatePageSection,
@@ -100,6 +102,15 @@ export class PageCompositionService {
         mode: "CUSTOM"
       }),
       sectionId
+    );
+  }
+
+  history(pageId: string, dto: SectionHistoryDto, actorId?: string) {
+    return applySectionHistory(
+      { prisma: this.prisma, validation: this.validation, audit: this.audit },
+      { ownerType: "page", ownerId: pageId },
+      dto,
+      actorId
     );
   }
 

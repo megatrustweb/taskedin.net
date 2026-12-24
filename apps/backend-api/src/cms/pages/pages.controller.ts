@@ -19,6 +19,7 @@ import {
 } from "../../common/decorators/current-staff.decorator.js";
 import { RequirePermissions } from "../../common/decorators/permissions.decorator.js";
 import { strictValidationPipe } from "../../common/validation/strict-validation-pipe.js";
+import { SectionHistoryDto } from "../composition/dto/section-history.dto.js";
 import { PageCompositionService } from "../composition/page-composition.service.js";
 import {
   AddPageSectionDto,
@@ -104,10 +105,14 @@ export class PagesController {
     @Body(strictValidationPipe(CreateFeaturePageDto)) input: CreateFeaturePageDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
-    return this.pages.createEditorial({ scope: "features", input }, actor?.id);
+    const canApplyTemplates =
+      actor?.permissions.includes("templates.read") &&
+      actor.permissions.includes("page_builder.write");
+    return this.pages.createEditorial({ scope: "features", input, canApplyTemplates }, actor?.id);
   }
 
   @Post("blogs")
+  @ApiBody({ type: CreateBlogPageDto })
   @RequirePermissions("pages.write", "blog.write")
   createBlog(
     @Body(strictValidationPipe(CreateBlogPageDto)) input: CreateBlogPageDto,
@@ -123,6 +128,7 @@ export class PagesController {
   }
 
   @Patch("blogs/:id/taxonomy")
+  @ApiBody({ type: UpdateBlogPageTaxonomyDto })
   @RequirePermissions("pages.write", "blog.write")
   editBlogTaxonomy(
     @Param(pageIdPipe) params: PageIdParamDto,
@@ -194,6 +200,17 @@ export class PagesController {
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
     return this.composition.add(params.id, dto, actor?.id);
+  }
+
+  @Post(":id/sections/history")
+  @ApiBody({ type: SectionHistoryDto })
+  @RequirePermissions("page_builder.write")
+  restoreSectionHistory(
+    @Param(pageIdPipe) params: PageIdParamDto,
+    @Body(strictValidationPipe(SectionHistoryDto)) dto: SectionHistoryDto,
+    @CurrentStaff() actor?: AuthenticatedStaff
+  ) {
+    return this.composition.history(params.id, dto, actor?.id);
   }
 
   @Patch(":id/sections/reorder")

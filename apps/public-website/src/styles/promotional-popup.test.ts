@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 
+const dialogCss = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
+const leadCss = readFileSync(new URL("./promotional-popup-lead.css", import.meta.url), "utf8");
+const css = `${dialogCss}\n${leadCss}`;
+
 function declarationsFor(css: string, selector: string) {
   const declarations = new Map<string, string>();
   postcss.parse(css).walkRules((rule) => {
@@ -15,8 +19,33 @@ function declarationsFor(css: string, selector: string) {
 }
 
 describe("promotional popup CSS contract", () => {
+  it("keeps the form stylesheet in the lazy form bundle", () => {
+    const form = readFileSync(
+      new URL("../components/popup/popup-lead-form.tsx", import.meta.url),
+      "utf8"
+    );
+    expect(form).toContain('import "../../styles/promotional-popup-lead.css"');
+    expect(dialogCss).not.toContain("promotional-popup__lead-grid");
+    expect(leadCss).toContain("promotional-popup__lead-grid");
+  });
+
+  it("keeps compact artwork uncropped and clear of the close control", () => {
+    const phone = dialogCss.split("@media (width < 600px)")[1]!.split("@media")[0]!;
+    const art = declarationsFor(phone, ".promotional-popup__media img");
+    const box = declarationsFor(phone, ".promotional-popup__media");
+    const banner = declarationsFor(phone, ".promotional-popup__media[data-wide]");
+    expect(box.get("padding-inline")).toBe("64px");
+    expect(banner.get("padding-inline")).toBe("16px");
+    expect(banner.get("padding-block-start")).toBe("68px");
+    expect(declarationsFor(phone, ".promotional-popup__media picture").get("inline-size")).toBe(
+      "min(100%, var(--popup-art-width, 100%))"
+    );
+    expect(art.get("max-block-size")).toBe("clamp(144px, 24svh, 224px)");
+    expect(art.get("max-inline-size")).toBe("100%");
+    expect(art.get("object-fit")).toBe("contain");
+  });
+
   it("is viewport-safe, direction-safe, responsive at Material 3 widths, and reduced-motion aware", () => {
-    const css = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
     expect(css).toMatch(/inset-inline|padding-inline|margin-inline|max-inline-size/);
     expect(css).toContain("@media (width < 600px)");
     expect(css).toContain("@media (600px <= width < 840px)");
@@ -29,7 +58,6 @@ describe("promotional popup CSS contract", () => {
   });
 
   it("uses the adaptive Taskedin brand tokens for popup highlights and actions", () => {
-    const css = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
     const leadButtonHover = declarationsFor(
       css,
       ".promotional-popup__lead-form > button:not(:disabled):is(:hover, :focus-visible)"
@@ -63,7 +91,6 @@ describe("promotional popup CSS contract", () => {
   });
 
   it("keeps popup typography compact while preserving readable controls", () => {
-    const css = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
     const title = declarationsFor(css, ".promotional-popup__copy h2");
     const description = declarationsFor(css, ".promotional-popup__description");
     const benefits = declarationsFor(css, ".promotional-popup__benefits > li");
@@ -80,7 +107,6 @@ describe("promotional popup CSS contract", () => {
   });
 
   it("keeps contact forms scroll-safe and preview reopening centered", () => {
-    const css = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
     expect(css).toMatch(/promotional-popup__dialog--contact[\s\S]*max-inline-size/);
     expect(css).toMatch(/promotional-popup__contact-form[\s\S]*min-inline-size:\s*0/);
     expect(css).toMatch(/promotional-popup__content[\s\S]*overflow-y:\s*auto/);
@@ -90,7 +116,6 @@ describe("promotional popup CSS contract", () => {
   });
 
   it("stacks lead fields by default and uses two columns only in a wide desktop container", () => {
-    const css = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
     expect(css).toMatch(
       /promotional-popup__lead-grid[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/
     );
@@ -101,7 +126,6 @@ describe("promotional popup CSS contract", () => {
   });
 
   it("uses adaptive dialog, scrim, form, validation, and preview colors", () => {
-    const css = readFileSync(new URL("./promotional-popup.css", import.meta.url), "utf8");
     expect(css).not.toContain('html[data-public-color-scheme="dark"] .promotional-popup');
     expect(css).not.toContain('html[data-public-color-scheme="system"] .promotional-popup');
     expect(css).toContain("background: var(--color-overlay)");

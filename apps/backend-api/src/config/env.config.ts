@@ -54,6 +54,13 @@ export const envSchema = z
     SWAGGER_ENABLED: z.enum(["true", "false"]).default("false"),
     MAIL_TRANSPORT: z.enum(["disabled", "smtp"]).default("disabled"),
     SMTP_TLS_MODE: z.enum(["tls", "starttls", "capture"]).default("starttls"),
+    INTEGRATION_ENCRYPTION_KEY: z
+      .string()
+      .regex(/^[a-fA-F0-9]{64}$/)
+      .optional(),
+    ODOO_ALLOWED_ORIGINS: optionalEnvironmentString,
+    ODOO_ADMIN_HOSTS_ENABLED: z.enum(["true", "false"]).optional(),
+    SMTP_ALLOWED_HOSTS: optionalEnvironmentString,
     SMTP_HOST: optionalEnvironmentString,
     SMTP_PORT: optionalEnvironmentPort,
     SMTP_USERNAME: optionalEnvironmentString,

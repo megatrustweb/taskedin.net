@@ -32,11 +32,13 @@ export interface SelectedPublicMediaSource {
 
 export interface ReadyPublicMedia {
   alt: string;
+  caption?: string;
   aspectRatio: string;
   decorative: boolean;
   focalPoint?: PublicMedia["focalPoint"];
   height: number;
   id: string;
+  imageRevision?: number;
   mimeType: PublicMedia["mimeType"];
   sources: SelectedPublicMediaSource[];
   src: string;
@@ -255,11 +257,15 @@ export function selectPublicMedia(
 
   return {
     alt: selectedAlt(media, options.language, options.usage, options.fallbackAlt),
+    ...(options.usage !== "decorative" && {
+      caption: (options.language === "ar" ? media.captionAr : media.captionEn)?.trim() || undefined
+    }),
     aspectRatio: `${width} / ${height}`,
     decorative: options.usage === "decorative",
     ...(media.focalPoint ? { focalPoint: media.focalPoint } : {}),
     height,
     id: media.id,
+    ...(media.imageRevision && { imageRevision: media.imageRevision }),
     mimeType: media.mimeType,
     sources: responsiveSources(media.variants, apiBaseUrl),
     src,

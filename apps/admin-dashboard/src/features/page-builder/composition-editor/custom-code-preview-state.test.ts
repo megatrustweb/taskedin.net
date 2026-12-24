@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   applyCustomCodePreviewCommand,
+  hasPendingCustomCodePreview,
   initializeCustomCodePreviewStates,
   invalidateCustomCodePreview,
   reconcileCustomCodePreviewStates,
@@ -50,6 +51,24 @@ describe("custom-code preview state", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("waits for unsaved embeds and starts restored drafts with fresh, stopped runtimes", () => {
+    const base = [section("body", "rich_text")];
+    const draft = [...base, section("draft")];
+    const pending = hasPendingCustomCodePreview;
+    expect(pending(base, undefined)).toBe(false);
+    expect(pending(draft, {})).toBe(true);
+    const initial = initializeCustomCodePreviewStates(draft);
+    expect(pending(draft, initial)).toBe(false);
+
+    const running = applyCustomCodePreviewCommand(initial, "draft", "run");
+    const removed = reconcileCustomCodePreviewStates(running, base);
+    expect(pending(draft, removed)).toBe(true);
+    const restored = reconcileCustomCodePreviewStates(removed, draft);
+    expect(pending(draft, restored)).toBe(false);
+    expect(restored.draft?.instanceToken).not.toBe(running.draft?.instanceToken);
+    expect(restored.draft?.executeJavaScript).toBe(false);
   });
 
   it("initializes only custom-code Sections with JavaScript stopped", () => {

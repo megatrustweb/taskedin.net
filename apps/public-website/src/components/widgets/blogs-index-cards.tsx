@@ -109,6 +109,23 @@ export function BlogCard(
   const localized = localizedPost(post, language);
   const href = postHref(post, language, bootstrap.defaultLanguage);
   const actionLabel = postActionLabel(post, language, props.widget);
+  const footer = (
+    <>
+      <PostMeta language={language} post={post} />
+      {href && actionLabel ? (
+        <Link
+          className={withButtonStyle(
+            "blogs-index-card__link",
+            blockButtonStyle(props.widget.config, "cards")
+          )}
+          href={href}
+        >
+          {actionLabel} <span aria-hidden="true">→</span>
+        </Link>
+      ) : null}
+    </>
+  );
+  const title = <ManagedText intensity={0} sectionMotion="none" text={localized.title} />;
   return (
     <article className={cardClass}>
       <BlogCover {...props} />
@@ -117,7 +134,13 @@ export function BlogCard(
           <p className="blogs-index-card__category">{localized.category}</p>
         ) : null}
         <h3>
-          <ManagedText intensity={0} sectionMotion="none" text={localized.title} />
+          {!featured && href && localized.title ? (
+            <Link href={href} prefetch={false} className="blogs-index-card__title">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h3>
         {localized.excerpt ? (
           <FormattedManagedText
@@ -127,18 +150,7 @@ export function BlogCard(
             text={localized.excerpt}
           />
         ) : null}
-        <PostMeta language={language} post={post} />
-        {href && actionLabel ? (
-          <Link
-            className={withButtonStyle(
-              "blogs-index-card__link",
-              blockButtonStyle(props.widget.config, "cards")
-            )}
-            href={href}
-          >
-            {actionLabel} <span aria-hidden="true">→</span>
-          </Link>
-        ) : null}
+        {featured ? footer : <div className="blogs-index-card__footer">{footer}</div>}
       </div>
     </article>
   );
@@ -150,13 +162,20 @@ export function FeaturedArticles({
 }: Readonly<WidgetBlockProps & { posts: PublicBlogPost[] }>) {
   const { language, widget } = props;
   if (!posts.length || widget.presentation.dispatch !== "blogs") return null;
+  // Existing Blog sections use a reveal entrance. The nested rail has its own
+  // slider policy, still subject to reduced motion, off and zero intensity.
+  const railMotion = widget.presentation.value.motion === "none" ? "none" : "slider";
   return (
     <div className="blogs-index-featured">
       <p className="blogs-index-featured__label">
         {contentText(widget, "featuredLabel") || (language === "ar" ? "مميز" : "Featured")}
       </p>
       <CardCarousel
-        autoplay={false}
+        autoplay={widget.config.autoplay !== false}
+        pauseOnHover={widget.config.pauseOnHover === true}
+        pauseOnHold={widget.config.pauseOnHold !== false}
+        autoplayAtCompact
+        autoplayIntervalMs={Number(widget.config.autoplayIntervalMs ?? 3500)}
         className="blogs-index-featured__rail"
         direction={language === "ar" ? "rtl" : "ltr"}
         draggable
@@ -169,10 +188,11 @@ export function FeaturedArticles({
           start: language === "ar" ? "تشغيل" : "Start",
           stop: language === "ar" ? "إيقاف" : "Stop"
         }}
-        loop={false}
-        sectionMotion={widget.presentation.value.motion}
+        loop={widget.config.loop !== false}
+        sectionMotion={railMotion}
         showArrows={false}
         showAutoplayControl={false}
+        stopAutoplayOnInteraction={false}
         showPagination
         widgetId={`${widget.id}-featured`}
       >

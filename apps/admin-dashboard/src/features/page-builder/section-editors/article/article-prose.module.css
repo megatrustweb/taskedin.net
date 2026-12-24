@@ -1,0 +1,280 @@
+.shell {
+  container-type: inline-size;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.shell:focus-within {
+  border-color: var(--focus);
+}
+
+.shell:has(.editor[aria-invalid="true"]) {
+  border-color: var(--admin-color-danger-text);
+}
+
+.shell .toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-block-size: 44px;
+  background: var(--admin-color-surface-soft);
+}
+
+.toolbar :global(.rich-text-toolbar__tools) {
+  order: 0;
+  padding: 5px;
+  gap: 2px;
+}
+
+.toolbar :global(.rich-text-toolbar__end) {
+  order: 0;
+  border-block-end: 0;
+  border-inline-start: 1px solid var(--line);
+}
+
+.toolbar :global(.rich-text-toolbar__tools) button {
+  min-inline-size: 32px;
+  max-inline-size: 100%;
+  min-block-size: 34px;
+  padding: 5px;
+  gap: 5px;
+  border-radius: var(--admin-button-radius);
+  font-size: 0.8125rem;
+  color: var(--admin-color-text);
+  background: transparent;
+}
+
+.toolbar :global(.rich-text-toolbar__tools) button:hover:enabled {
+  transform: none;
+  box-shadow: none;
+  background: var(--admin-color-hover);
+  color: var(--primary-strong);
+}
+
+.shell
+  .toolbar
+  :global(.rich-text-toolbar__tools)
+  button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--admin-color-active);
+  color: var(--primary-strong);
+  box-shadow: inset 0 0 0 1px var(--primary-strong);
+}
+
+.toolbar button:focus-visible,
+.linkPanel :is(button, input):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* The inspector can be narrow even on a desktop, especially inside a figure. */
+@container (width < 310px) {
+  .shell .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar :global(.rich-text-toolbar__end) {
+    order: -1;
+    border-inline-start: 0;
+    border-block-end: 1px solid var(--line);
+  }
+}
+
+@media (pointer: coarse) {
+  .toolbar :global(.rich-text-toolbar__tools) button {
+    min-block-size: 42px;
+    min-inline-size: 42px;
+  }
+}
+
+.linkPanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-block-end: 1px solid var(--line);
+}
+
+.linkPanel input {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  direction: ltr;
+  color: var(--admin-color-text);
+}
+
+.linkPanel button {
+  max-inline-size: 100%;
+  padding-inline: 12px;
+  font-size: 0.875rem;
+}
+
+.linkPanel small {
+  flex-basis: 100%;
+}
+
+.shell .editor[contenteditable] {
+  overflow: auto;
+  min-inline-size: 0;
+  min-block-size: clamp(160px, 30dvh, 260px);
+  max-block-size: clamp(220px, 44dvh, 520px);
+  padding: clamp(12px, 4cqi, 22px);
+  scroll-padding-block: 1em;
+  color: var(--admin-color-text);
+  caret-color: var(--primary-strong);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.78;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
+.shell .editor[contenteditable]:focus {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.shell .editor[dir="rtl"] {
+  line-height: 1.95;
+}
+
+.editor :is(h2, h3) {
+  color: var(--primary-strong);
+  font-weight: 700;
+  line-height: 1.5;
+  margin-block: 1.6em 0.55em;
+}
+
+.editor h2 {
+  font-size: clamp(1.3125rem, 5cqi, 1.6875rem);
+}
+
+.editor h3 {
+  font-size: clamp(1.125rem, 4cqi, 1.375rem);
+}
+
+.editor :is(p, blockquote, ul, ol) {
+  margin: 0 0 1.15em;
+}
+
+.editor a {
+  color: var(--primary-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: text;
+}
+
+.editor blockquote {
+  background: var(--admin-color-surface-soft);
+  border-inline-start: 4px solid var(--primary);
+  border-start-end-radius: 12px;
+  border-end-end-radius: 12px;
+  padding: 0.85em;
+}
+
+.editor ul {
+  background: color-mix(in srgb, var(--admin-secondary) 10%, var(--admin-color-surface));
+  border-radius: 12px;
+  padding: 0.85em;
+  list-style: none;
+}
+
+.editor ul > li {
+  position: relative;
+  padding-inline-start: 2em;
+}
+
+.editor ul > li::before {
+  content: "✓";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.15em;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  line-height: 1;
+  font-weight: 700;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--admin-secondary) 23%, transparent);
+  user-select: none;
+}
+
+.editor li + li {
+  margin-block-start: 0.55em;
+}
+
+.editor ol {
+  padding-inline-start: 1.7em;
+}
+
+.editor ol > li::marker {
+  color: var(--primary-strong);
+  font-weight: 700;
+}
+
+/* Override the Admin data table minimum and scroll wide tables inside the article. */
+.editor table {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  margin-block: 1.5em;
+  white-space: normal;
+}
+
+.editor caption {
+  text-align: start;
+  color: var(--admin-color-text-muted);
+  padding-block-end: 8px;
+}
+
+.editor :is(th, td) {
+  min-inline-size: 8em;
+  padding: 8px;
+  border: 1px solid var(--admin-color-border-strong);
+  font-size: 0.875em;
+  white-space: pre-wrap;
+}
+
+.editor th {
+  text-transform: none;
+  color: inherit;
+  background: var(--admin-color-surface-soft);
+}
+
+.editor > :first-child {
+  margin-block-start: 0;
+}
+
+.editor > :last-child,
+.editor :is(blockquote, li) > :last-child {
+  margin-block-end: 0;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  border-block-start: 1px solid var(--line);
+  padding: 7px 12px;
+  background: var(--admin-color-surface-soft);
+  color: var(--admin-color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.status small {
+  color: var(--admin-color-warning-text);
+  font-size: inherit;
+}
+
+@media (forced-colors: active) {
+  .shell .editor[contenteditable]:focus,
+  .toolbar button:is([aria-pressed="true"], [aria-expanded="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

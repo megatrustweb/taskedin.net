@@ -3,7 +3,8 @@
 import { SortableItemCards } from "./sortable-item-cards";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
-import { localizedWidgetOption } from "../../features/page-builder/section-editors/widget-localization";
+import { ColorInput } from "./background/background-inputs";
+import { colorTone, solutionColors, toneColor } from "./home-tone-presets";
 import { managedTextInputHintForField } from "../../features/page-builder/section-editors/registry-core";
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
 import { useAuth } from "../../lib/auth-context";
@@ -16,10 +17,8 @@ import {
   createEmptySolutionTab,
   moveSolutionItem,
   readSolutionTabs,
-  solutionTabTones,
   writeSolutionTabs,
-  type SolutionTabEditorItem,
-  type SolutionTabTone
+  type SolutionTabEditorItem
 } from "./solution-tabs-editor-state";
 
 function newTabId() {
@@ -63,6 +62,9 @@ export function SolutionTabsEditor({
   return (
     <SortableItemCards
       items={tabs}
+      onActivate={(_, index) =>
+        window.dispatchEvent(new CustomEvent("taskedin:preview-solution-tab", { detail: index }))
+      }
       maximum={8}
       labels={{
         title: t("widgets.solutions.title"),
@@ -90,23 +92,17 @@ export function SolutionTabsEditor({
               }
               value={tab.tabLabel}
             />
-            <Field label={t("widgets.solutions.colorTone")}>
-              <SelectInput
-                onChange={(event) =>
-                  update(index, (current) => ({
-                    ...current,
-                    tone: event.target.value as SolutionTabTone
-                  }))
-                }
-                value={tab.tone}
-              >
-                {solutionTabTones.map((tone) => (
-                  <option key={tone} value={tone}>
-                    {localizedWidgetOption(tone, translator)}
-                  </option>
-                ))}
-              </SelectInput>
-            </Field>
+            <ColorInput
+              label={t("widgets.solutions.colorTone")}
+              color={toneColor(solutionColors, tab.tone)}
+              presets={Object.values(solutionColors)}
+              onChange={(hex) =>
+                update(index, (current) => ({
+                  ...current,
+                  tone: colorTone(solutionColors, hex)
+                }))
+              }
+            />
             <LocalizedField
               label={t("widgets.solutions.eyebrow")}
               onChange={(language, next) =>

@@ -1,145 +1,98 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { defaultPublicHeaderConfig } from "@taskedin/shared-types-validation";
-
+import {
+  defaultHeaderButtonStyle,
+  defaultPublicHeaderConfig
+} from "@taskedin/shared-types-validation";
+import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { addHeaderAction, type PublicHeaderAction } from "../../lib/branding-header-config";
 import { CtaEditor, type CtaEditorValue } from "../cta/cta-editor";
 import type { CmsDestinationOptions } from "../cta/use-cms-destination-options";
-import { Button, Field, SelectInput } from "../ui";
-import { useAdminI18n } from "../../i18n/admin-i18n-provider";
+import { Field, SelectInput } from "../ui";
+import { ButtonStylePicker } from "../widgets/button-style-editor";
+import { SortableItemCards } from "../widgets/sortable-item-cards";
+import styles from "./header-actions-editor.module.css";
 
-function actionFromEditorValue(
-  action: PublicHeaderAction,
-  value: CtaEditorValue
-): PublicHeaderAction {
+function replaceDestination(action: PublicHeaderAction, value: CtaEditorValue): PublicHeaderAction {
+  const { id, emphasis, buttonStyle, visibility } = action;
   return {
-    id: action.id,
+    id,
+    emphasis,
+    visibility,
+    ...(buttonStyle ? { buttonStyle } : {}),
     label: { ar: value.labelAr, en: value.labelEn },
     ...(value.pageId ? { pageId: value.pageId } : {}),
     ...(value.link ? { link: value.link } : {}),
-    ...(value.externalLinkKey ? { externalLinkKey: value.externalLinkKey } : {}),
-    emphasis: action.emphasis,
-    visibility: { ...action.visibility }
+    ...(value.externalLinkKey ? { externalLinkKey: value.externalLinkKey } : {})
   };
-}
-
-function moveAction(
-  actions: readonly PublicHeaderAction[],
-  currentIndex: number,
-  nextIndex: number
-): PublicHeaderAction[] {
-  if (nextIndex < 0 || nextIndex >= actions.length) return [...actions];
-  const next = [...actions];
-  [next[currentIndex], next[nextIndex]] = [next[nextIndex]!, next[currentIndex]!];
-  return next;
 }
 
 export function HeaderActionsEditor({
   actions,
   error,
   isLoading,
+  language,
+  setLanguage,
   onChange,
   options
 }: Readonly<{
   actions: readonly PublicHeaderAction[];
   error?: string | null;
   isLoading?: boolean;
+  language?: "ar" | "en";
+  setLanguage?: (language: "ar" | "en") => void;
   onChange: (actions: PublicHeaderAction[]) => void;
   options: CmsDestinationOptions;
 }>) {
-  const i18n = useAdminI18n();
-  const { t } = i18n;
-  const updateAction = (
-    actionId: string,
-    update: (action: PublicHeaderAction) => PublicHeaderAction
-  ) => onChange(actions.map((action) => (action.id === actionId ? update(action) : action)));
-
+  const { locale, t, number } = useAdminI18n();
   return (
-    <section aria-label={t("settings.header.title")} className="stack">
-      <div className="row between">
-        <div>
-          <h2>{t("settings.header.heading")}</h2>
-          <p className="muted">{t("settings.header.description")}</p>
-        </div>
-        <Button
-          aria-label={t("settings.header.addLabel")}
-          disabled={actions.length >= 6}
-          onClick={() => {
-            const added = addHeaderAction(defaultPublicHeaderConfig).actions[0];
-            if (added) onChange([...actions, added]);
-          }}
-          type="button"
-          variant="secondary"
-        >
-          <Plus aria-hidden size={16} />
-          {t("settings.header.add")}
-        </Button>
-      </div>
-
-      {actions.length === 0 ? <p className="muted">{t("settings.header.empty")}</p> : null}
-
-      {actions.map((action, index) => (
-        <article className="card stack" key={action.id}>
-          <div className="row between">
-            <strong>{t("settings.header.action", { number: i18n.number(index + 1) })}</strong>
-            <div className="row">
-              <Button
-                aria-label={t("settings.header.moveUp", { id: action.id })}
-                disabled={index === 0}
-                onClick={() => onChange(moveAction(actions, index, index - 1))}
-                type="button"
-                variant="secondary"
-              >
-                <ArrowUp aria-hidden size={16} />
-              </Button>
-              <Button
-                aria-label={t("settings.header.moveDown", { id: action.id })}
-                disabled={index === actions.length - 1}
-                onClick={() => onChange(moveAction(actions, index, index + 1))}
-                type="button"
-                variant="secondary"
-              >
-                <ArrowDown aria-hidden size={16} />
-              </Button>
-              <Button
-                aria-label={t("settings.header.delete", { id: action.id })}
-                onClick={() => onChange(actions.filter((candidate) => candidate.id !== action.id))}
-                type="button"
-                variant="danger"
-              >
-                <Trash2 aria-hidden size={16} />
-              </Button>
-            </div>
-          </div>
-
-          <CtaEditor
-            error={error}
-            id={action.id}
-            isLoading={isLoading}
-            label={t("settings.header.action", { number: i18n.number(index + 1) })}
-            onChange={(value) =>
-              updateAction(action.id, (current) => actionFromEditorValue(current, value))
-            }
-            options={options}
-            value={{
-              externalLinkKey: action.externalLinkKey ?? "",
-              labelAr: action.label.ar,
-              labelEn: action.label.en,
-              link: action.link ?? "",
-              pageId: action.pageId ?? ""
-            }}
-          />
-
-          <div className="grid cols-2">
+    <SortableItemCards<PublicHeaderAction>
+      items={[...actions]}
+      commit={onChange}
+      maximum={6}
+      create={() => addHeaderAction(defaultPublicHeaderConfig).actions[0]!}
+      labels={{
+        ariaLabel: t("settings.header.title"),
+        title: t("settings.header.heading"),
+        description: t("structure.shell.actionHint"),
+        item: t("structure.shell.action"),
+        add: t("settings.header.addLabel"),
+        empty: t("settings.header.empty")
+      }}
+      titleFor={(action) => action.label[language ?? locale] || action.label.en || action.label.ar}
+    >
+      {(action, index) => {
+        const label = t("settings.header.action", { number: number(index + 1) });
+        const update = (next: PublicHeaderAction) =>
+          onChange(actions.map((current) => (current.id === next.id ? next : current)));
+        const { buttonStyle, ...base } = action;
+        return (
+          <div className={styles.fields}>
+            <CtaEditor
+              error={error}
+              id={action.id}
+              isLoading={isLoading}
+              label={label}
+              language={language}
+              onLanguageChange={setLanguage}
+              onChange={(value) => update(replaceDestination(action, value))}
+              options={options}
+              value={{
+                externalLinkKey: action.externalLinkKey ?? "",
+                labelAr: action.label.ar,
+                labelEn: action.label.en,
+                link: action.link ?? "",
+                pageId: action.pageId ?? ""
+              }}
+            />
             <Field label={t("settings.header.emphasis")}>
               <SelectInput
-                aria-label={t("settings.header.emphasisLabel", { id: action.id })}
+                aria-label={t("settings.header.emphasisLabel", { id: label })}
                 onChange={(event) =>
-                  updateAction(action.id, (current) => ({
-                    ...current,
+                  update({
+                    ...action,
                     emphasis: event.target.value as PublicHeaderAction["emphasis"]
-                  }))
+                  })
                 }
                 value={action.emphasis}
               >
@@ -148,40 +101,40 @@ export function HeaderActionsEditor({
                 <option value="text">{t("settings.header.emphasis.text")}</option>
               </SelectInput>
             </Field>
-            <fieldset className="field">
+            <ButtonStylePicker
+              label={t("structure.shell.actionDesign")}
+              slot={`header:${action.id}`}
+              inherited={defaultHeaderButtonStyle(action.emphasis)}
+              selected={buttonStyle}
+              resetLabel={t("structure.shell.actionDefault")}
+              onSelect={(style) => update(style ? { ...action, buttonStyle: style } : base)}
+            />
+            <fieldset className={styles.visibility}>
               <legend>{t("settings.header.visibility")}</legend>
-              <label className="row">
-                <input
-                  aria-label={t("settings.header.visibleAr", { id: action.id })}
-                  checked={action.visibility.ar}
-                  onChange={(event) =>
-                    updateAction(action.id, (current) => ({
-                      ...current,
-                      visibility: { ...current.visibility, ar: event.target.checked }
-                    }))
-                  }
-                  type="checkbox"
-                />
-                {t("settings.header.arabic")}
-              </label>
-              <label className="row">
-                <input
-                  aria-label={t("settings.header.visibleEn", { id: action.id })}
-                  checked={action.visibility.en}
-                  onChange={(event) =>
-                    updateAction(action.id, (current) => ({
-                      ...current,
-                      visibility: { ...current.visibility, en: event.target.checked }
-                    }))
-                  }
-                  type="checkbox"
-                />
-                {t("settings.header.english")}
-              </label>
+              {(["ar", "en"] as const).map((lang) => (
+                <label key={lang}>
+                  <input
+                    className="admin-table-checkbox"
+                    aria-label={t(
+                      lang === "ar" ? "settings.header.visibleAr" : "settings.header.visibleEn",
+                      { id: label }
+                    )}
+                    checked={action.visibility[lang]}
+                    onChange={(event) =>
+                      update({
+                        ...action,
+                        visibility: { ...action.visibility, [lang]: event.target.checked }
+                      })
+                    }
+                    type="checkbox"
+                  />
+                  {t(lang === "ar" ? "settings.header.arabic" : "settings.header.english")}
+                </label>
+              ))}
             </fieldset>
           </div>
-        </article>
-      ))}
-    </section>
+        );
+      }}
+    </SortableItemCards>
   );
 }

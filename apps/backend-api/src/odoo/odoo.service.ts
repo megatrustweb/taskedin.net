@@ -6,7 +6,13 @@ import {
   NotFoundException
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { odooSettingsInputSchema } from "@taskedin/shared-types-validation";
+import {
+  integrationProof,
+  odooLiveEnabled,
+  odooSettingsInputSchema
+} from "@taskedin/shared-types-validation";
+import { MfaService } from "../system-security/mfa.service.js";
+import { requiredFields } from "./connection-probe.js";
 import { z } from "zod";
 import { AuditService } from "../audit/audit.service.js";
 import { PrismaService } from "../database/prisma.service.js";
@@ -27,10 +33,21 @@ export class OdooService {
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
-    @Inject(OdooQueueService) private readonly queue: OdooQueueService
+    @Inject(OdooQueueService) private readonly queue: OdooQueueService,
+    @Inject(MfaService) private readonly mfa?: MfaService
   ) {}
 
   async configure(body: unknown, actorId: string) {
+    const live = odooLiveEnabled(process.env);
+    if (live) {
+      const input = z
+        .strictObject({ ...odooSettingsInputSchema.shape, proof: integrationProof })
+        .safeParse(body);
+      if (!input.success || !this.mfa) throw new BadRequestException("Verification required.");
+      const { proof, ...policy } = input.data;
+      await this.mfa.stepUp(actorId, proof);
+      body = policy;
+    }
     const result = odooSettingsInputSchema.safeParse(body);
     if (!result.success) throw new BadRequestException("Invalid Odoo settings.");
     const { version, ...data } = result.data;
@@ -38,12 +55,31 @@ export class OdooService {
       const previous = await currentPolicy(tx);
       if (previous.version !== version) throw conflict();
       if (data.enabled && previous.mode !== "SIMULATION") throw unavailable();
+      if (
+        data.popupCampaignIds?.length &&
+        (await tx.popupCampaign.count({
+          where: { kind: "CONTACT_FORM", id: { in: data.popupCampaignIds } }
+        })) !== data.popupCampaignIds.length
+      )
+        throw new BadRequestException("Check the selected campaigns.");
       const changed = await tx.odooSettings.updateMany({
         where: { id: "odoo", version },
         data: { ...data, version: { increment: 1 } }
       });
       if (changed.count !== 1) throw conflict();
-      const changedFields = (["enabled", "routes", "mapping"] as const).filter(
+      if (live) {
+        const profile = await tx.integrationProfile.findUniqueOrThrow({ where: { id: "odoo" } });
+        if (
+          profile.active &&
+          (!data.routes.length ||
+            !requiredFields(data.mapping).every((k) => profile.fields.includes(k)))
+        )
+          throw new BadRequestException({
+            code: "ODOO_MAPPING_INCOMPATIBLE",
+            message: "Check the active routes and available fields."
+          });
+      }
+      const changedFields = (Object.keys(data) as (keyof typeof data)[]).filter(
         (key) => JSON.stringify(previous[key]) !== JSON.stringify(data[key])
       );
       await this.audit.write(
@@ -131,8 +167,12 @@ export class OdooService {
           routeKey: true,
           needsReview: true,
           simulation: true,
+          liveBinding: true,
           externalRecordId: true,
           formSubmissionId: true,
+          formSubmission: { select: { odooTest: true } },
+          popupLeadSubmissionId: true,
+          popupLeadSubmission: { select: { popupCampaignId: true } },
           targetObject: true,
           idempotencyKey: true
         }
@@ -151,21 +191,30 @@ export class OdooService {
           version,
           status: "FAILED",
           externalRecordId: null,
-          simulation: true,
+          simulation: log.simulation,
+          liveBinding: log.liveBinding,
           needsReview: false,
           leaseUntil: null
         },
         data: { version: { increment: 1 }, retryAt: new Date(), status: "PENDING", lastError: null }
       });
       if (update.count !== 1) throw conflict();
-      const request = await tx.formSubmission.updateMany({
-        where: {
-          id: log.formSubmissionId,
-          odooSyncStatus: "FAILED",
-          idempotencyKey: log.idempotencyKey
-        },
-        data: { odooSyncStatus: "PENDING" }
-      });
+      const source = {
+        odooSyncStatus: "FAILED" as const,
+        idempotencyKey: log.popupLeadSubmissionId
+          ? log.idempotencyKey.replace(/^popup-lead-/, "")
+          : log.idempotencyKey
+      };
+      const data = { odooSyncStatus: "PENDING" as const };
+      const request = log.popupLeadSubmissionId
+        ? await tx.popupLeadSubmission.updateMany({
+            where: { ...source, id: log.popupLeadSubmissionId },
+            data
+          })
+        : await tx.formSubmission.updateMany({
+            where: { ...source, id: log.formSubmissionId ?? "" },
+            data
+          });
       if (request.count !== 1) throw conflict();
       await this.audit.write(
         {
@@ -180,6 +229,7 @@ export class OdooService {
       return {
         syncLogId: id,
         formSubmissionId: log.formSubmissionId,
+        ...(log.popupLeadSubmissionId && { popupLeadSubmissionId: log.popupLeadSubmissionId }),
         targetObject: log.targetObject,
         version: version + 1,
         idempotencyKey: log.idempotencyKey,

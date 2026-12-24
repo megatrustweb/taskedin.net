@@ -32,6 +32,35 @@ const input: CreatePrivatePreviewDto = {
 };
 
 describe("private page snapshots", () => {
+  it("projects the manual date only into the private article and page snapshot", async () => {
+    const current = new Date("2021-01-12T10:00:00Z");
+    const source = {
+      id,
+      version: 3,
+      purpose: "BLOG_POST",
+      publishedAt: current,
+      widgets: [],
+      blogPost: { publishedAt: current }
+    };
+    const issue = vi.fn();
+    const service = new PrivatePreviewService(
+      { page: { findUnique: vi.fn().mockResolvedValue(source) } } as never,
+      {} as never,
+      { forSections: vi.fn().mockResolvedValue(new Map()) } as never,
+      { issue } as never
+    );
+    const blog = { expectedVersion: 3, publishedAt: "2020-11-24T18:45:00+02:00" };
+    await service.create(id, { ...input, drafts: [], blog }, [
+      ...permissions,
+      "blog.read",
+      "blog.write"
+    ]);
+    const publishedAt = new Date("2020-11-24T16:45:00Z");
+    expect(issue.mock.calls[0]?.[0]).toMatchObject({
+      page: { publishedAt, blogPost: { publishedAt } }
+    });
+    expect(source).toMatchObject({ publishedAt: current, blogPost: { publishedAt: current } });
+  });
   it("requires staff permissions, the page domain and a matching trusted origin", () => {
     expect(Reflect.getMetadata(PERMISSIONS_KEY, PrivatePreviewController.prototype.create)).toEqual(
       ["pages.read", "pages.write"]

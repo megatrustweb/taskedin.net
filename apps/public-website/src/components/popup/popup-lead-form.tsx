@@ -1,5 +1,7 @@
 "use client";
 
+import "../../styles/promotional-popup-lead.css";
+
 import type { PopupLeadFields, PopupLeadFormLabels } from "@taskedin/shared-types-validation";
 import { parsePopupLeadFields } from "@taskedin/shared-types-validation/public-form-runtime";
 import { useRef, useState, type FormEvent } from "react";
@@ -7,6 +9,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { submitPopupLead } from "../../lib/public-form-api-client";
 import { trackFormResult } from "../../lib/analytics";
 import type { SupportedLanguage } from "../../lib/types";
+import { publicRequestId } from "../interaction/pricing-quote-input";
 import {
   createPopupLeadIdempotencyKeyStore,
   runPopupLeadSubmission
@@ -49,9 +52,7 @@ export function PopupLeadForm({
 }>) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const idempotencyKeyRef = useRef(
-    createPopupLeadIdempotencyKeyStore(() => globalThis.crypto.randomUUID())
-  );
+  const idempotencyKeyRef = useRef(createPopupLeadIdempotencyKeyStore(publicRequestId));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,20 +87,22 @@ export function PopupLeadForm({
     setFieldErrors({});
     setStatus("submitting");
     try {
-      const command =
-        context.mode === "preview"
-          ? ({ mode: "preview" } as const)
-          : {
-              mode: "live" as const,
-              input: {
-                ...parsed.data,
-                popupCampaignId: context.campaignId,
-                campaignPublicRevision: context.campaignPublicRevision,
-                pageId: context.pageId,
-                language: context.language,
-                idempotencyKey: idempotencyKeyRef.current.current()
-              }
-            };
+      const fields =
+        context.mode === "live"
+          ? {
+              ...parsed.data,
+              popupCampaignId: context.campaignId,
+              campaignPublicRevision: context.campaignPublicRevision,
+              pageId: context.pageId,
+              language: context.language
+            }
+          : undefined;
+      const command = fields
+        ? {
+            mode: "live" as const,
+            input: { ...fields, idempotencyKey: idempotencyKeyRef.current.current(fields) }
+          }
+        : { mode: "preview" as const };
       await runPopupLeadSubmission(command, submitPopupLead);
       if (command.mode === "live") trackFormResult("popup", true);
       form.reset();

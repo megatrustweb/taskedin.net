@@ -51,9 +51,14 @@ export class SettingsService {
       const expected = dto.expectedUpdatedAt;
       if (
         !expected &&
-        [dto.landingPageId, dto.analyticsEvents, dto.siteUrl, dto.adminUrl, dto.apiUrl].some(
-          (value) => value !== undefined
-        )
+        [
+          dto.landingPageId,
+          dto.maintenanceBlock,
+          dto.analyticsEvents,
+          dto.siteUrl,
+          dto.adminUrl,
+          dto.apiUrl
+        ].some((value) => value !== undefined)
       )
         throw new BadRequestException("Reload current settings first.");
       const patch = sitePatch(dto, row);

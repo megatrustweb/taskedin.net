@@ -20,7 +20,7 @@ type Drag = SectionMove & { source: "list" | "preview" | "drop"; baseline: Secti
 export function useSectionDrag(
   sections: SectionEditorSubject[],
   enabled: boolean,
-  save: (order: ReturnType<typeof denseSectionOrder>) => Promise<boolean>
+  save: (order: ReturnType<typeof denseSectionOrder>, activeId: string) => Promise<boolean>
 ) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const current = drag?.baseline === sections ? drag : null;
@@ -43,7 +43,7 @@ export function useSectionDrag(
     // succeeds. On failure, the existing editor retains both drafts and order.
     setDrag(move);
     try {
-      await save(denseSectionOrder(sections, activeId, overId));
+      await save(denseSectionOrder(sections, activeId, overId), activeId);
     } finally {
       setDrag((previous) => (previous === move ? null : previous));
     }

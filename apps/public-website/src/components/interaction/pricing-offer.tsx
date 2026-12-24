@@ -6,9 +6,10 @@ import { lazy, Suspense, useCallback, useId, useRef, useState } from "react";
 import { trackEvent } from "../../lib/analytics";
 import type { SupportedLanguage } from "../../lib/types";
 import { CmsLink, PrimaryLetterSwapLabel, withButtonStyle } from "../ui/cms-link";
+import { buttonLabel } from "../ui/button-style";
 import { CmsMedia } from "../ui/cms-media";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
-import type { PricingPlanView, QuotePlan } from "../widgets/pricing-plan-view";
+import type { PricingPlanView, QuoteModule, QuotePlan } from "../widgets/pricing-plan-view";
 import styles from "./pricing-offer.module.css";
 
 const loadQuoteForm = () => import("./pricing-quote-form");
@@ -36,17 +37,10 @@ export function QuoteSummary({ quote }: Readonly<{ quote: QuotePlan }>) {
   );
 }
 
-export function PlanModules({
-  modules,
-  title
-}: Readonly<{
-  modules: PricingPlanView["modules"];
-  title?: string;
-}>) {
+export function PlanModules({ modules }: Readonly<{ modules: PricingPlanView["modules"] }>) {
   if (!modules.length) return null;
   return (
-    <div className={title ? "pricing-plan-card__modules" : styles.modules} data-plan-modules>
-      {title ? <h4>{title}</h4> : null}
+    <div className={styles.modules} data-plan-modules>
       <div>
         {modules.map((module) => (
           <span key={module.id} title={module.tooltip || undefined}>
@@ -74,7 +68,20 @@ export function PlanLimits({ limits }: Readonly<{ limits: string[] }>) {
   );
 }
 
-type QuoteContext = Pick<PricingPlanView, "key" | "name" | "modules" | "planButtonStyle">;
+type QuoteContext = Pick<PricingPlanView, "key" | "name" | "planButtonStyle"> & {
+  modules: QuoteModule[];
+};
+
+function quoteLink(plan: QuoteContext, quote: QuotePlan) {
+  return quote.href ? (
+    <a
+      className={withButtonStyle("cms-link cms-link--primary", plan.planButtonStyle)}
+      href={quote.href}
+    >
+      {buttonLabel(quote.button, plan.planButtonStyle)}
+    </a>
+  ) : null;
+}
 
 function QuoteAction({
   language,
@@ -125,18 +132,9 @@ function QuoteAction({
           if (!quote.preview) trackEvent("pricing_plan_cta_click", { planKey: plan.key });
         }}
       >
-        <PrimaryLetterSwapLabel label={quote.button} />
+        <PrimaryLetterSwapLabel label={buttonLabel(quote.button, plan.planButtonStyle)} />
       </button>
-      {quote.href ? (
-        <noscript>
-          <a
-            className={withButtonStyle("cms-link cms-link--primary", plan.planButtonStyle)}
-            href={quote.href}
-          >
-            {quote.button}
-          </a>
-        </noscript>
-      ) : null}
+      {quote.href ? <noscript>{quoteLink(plan, quote)}</noscript> : null}
       <dialog
         id={dialogId}
         className={styles.dialog}
@@ -177,38 +175,53 @@ function QuoteAction({
 export function PlanActions({
   plan,
   language,
+  staticCatalogue,
   period
 }: Readonly<{
-  plan: PricingPlanView;
+  staticCatalogue?: boolean;
+  plan: QuoteContext & Pick<PricingPlanView, "cta" | "quote" | "trial" | "trialButtonStyle">;
   language: SupportedLanguage;
   period: "monthly" | "yearly";
 }>) {
-  const { cta, quote } = plan;
-  const action = cta?.destination ? (
-    <CmsLink
-      buttonStyle={quote ? plan.trialButtonStyle : plan.planButtonStyle}
-      href={cta.destination.href}
-      kind="external"
-      newTab={cta.destination.newTab}
-      state="enabled"
-      tracking={{
-        eventName: "pricing_plan_cta_click",
-        eventParams: { ...(!quote ? { billingPeriod: period } : {}), planKey: plan.key }
-      }}
-      variant={quote ? "text" : "primary"}
-    >
-      {cta.label}
-    </CmsLink>
-  ) : cta ? (
-    <CmsLink buttonStyle={plan.planButtonStyle} state="disabled" variant="primary">
-      {cta.label}
-    </CmsLink>
-  ) : null;
-  if (!quote) return action;
+  const { cta, quote, trial } = plan;
+  function link(action: PricingPlanView["cta"], secondary: boolean) {
+    if (!action) return null;
+    const { destination, label } = action;
+    return destination ? (
+      <CmsLink
+        buttonStyle={secondary ? plan.trialButtonStyle : plan.planButtonStyle}
+        {...destination}
+        state="enabled"
+        tracking={{
+          eventName: "pricing_plan_cta_click",
+          eventParams: { ...(!secondary ? { billingPeriod: period } : {}), planKey: plan.key }
+        }}
+        variant={secondary ? "text" : "primary"}
+      >
+        {label}
+      </CmsLink>
+    ) : (
+      <CmsLink buttonStyle={plan.planButtonStyle} state="disabled" variant="primary">
+        {label}
+      </CmsLink>
+    );
+  }
   return (
     <>
-      <QuoteAction plan={plan} language={language} quote={quote} />
-      {action ? <div className={styles.trial}>{action}</div> : null}
+      {quote ? (
+        staticCatalogue ? (
+          quoteLink(plan, quote)
+        ) : (
+          <QuoteAction plan={plan} language={language} quote={quote} />
+        )
+      ) : (
+        link(cta, false)
+      )}
+      {trial ? (
+        <div className={styles.trial} data-plan-trial>
+          {link(trial, true)}
+        </div>
+      ) : null}
     </>
   );
 }

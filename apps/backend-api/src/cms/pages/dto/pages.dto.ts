@@ -17,7 +17,8 @@ import {
   MinLength,
   ValidateNested
 } from "class-validator";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional, IntersectionType } from "@nestjs/swagger";
+import { IsPastPublicationDate } from "../../../content/blog-publication-date.js";
 import { FeatureCardDetailsDto } from "../../../content/dto/content.dto.js";
 import { AddSectionDto } from "../../shared/add-section.dto.js";
 
@@ -109,10 +110,28 @@ export class OpenGraphMetadataDto {
 }
 
 export class PageMetadataDto {
-  @Transform(trim) @IsString() @MinLength(1) titleAr!: string;
-  @Transform(trim) @IsString() @MinLength(1) titleEn!: string;
-  @Transform(trim) @IsString() @MinLength(1) @MaxLength(200) slugAr!: string;
-  @Transform(trim) @IsString() @MinLength(1) @MaxLength(200) slugEn!: string;
+  @ApiProperty({ type: String, minLength: 1 })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  titleAr!: string;
+  @ApiProperty({ type: String, minLength: 1 })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  titleEn!: string;
+  @ApiProperty({ type: String, minLength: 1, maxLength: 200 })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  slugAr!: string;
+  @ApiProperty({ type: String, minLength: 1, maxLength: 200 })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  slugEn!: string;
 
   @IsOptional() @IsUUID() parentId?: string;
   @IsOptional() @ValidateNested() @Type(() => SeoMetadataDto) seo?: SeoMetadataDto;
@@ -157,23 +176,15 @@ export class BlogPageTaxonomyDto {
   tagIds?: string[];
 }
 
-export class CreateBlogPageDto extends PageMetadataDto {
-  @IsOptional()
-  @IsUUID()
-  categoryId?: string | null;
-
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(100)
-  @IsUUID(undefined, { each: true })
-  tagIds?: string[];
-}
-
-export class UpdateBlogPageTaxonomyDto extends BlogPageTaxonomyDto {
-  @IsInt()
-  @Min(1)
-  expectedVersion!: number;
+export class BlogListingDto extends BlogPageTaxonomyDto {
+  @ApiPropertyOptional({
+    type: String,
+    format: "date-time",
+    description:
+      "Past publication instant with a UTC offset. Does not publish or schedule the post."
+  })
+  @IsPastPublicationDate()
+  publishedAt?: string;
 
   @IsOptional()
   @IsString()
@@ -220,6 +231,15 @@ export class UpdateBlogPageTaxonomyDto extends BlogPageTaxonomyDto {
   @Min(0)
   @Max(9999)
   featuredOrder?: number;
+}
+
+export class CreateBlogPageDto extends IntersectionType(PageMetadataDto, BlogListingDto) {}
+
+export class UpdateBlogPageTaxonomyDto extends BlogListingDto {
+  @ApiProperty({ type: Number, minimum: 1 })
+  @IsInt()
+  @Min(1)
+  expectedVersion!: number;
 }
 
 export class UpdatePageDto extends PageMetadataDto {

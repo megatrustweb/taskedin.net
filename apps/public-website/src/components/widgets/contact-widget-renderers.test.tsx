@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { PublicCollections, PublicPage, SupportedLanguage } from "../../lib/types";
+import type { JsonObject, PublicCollections, PublicPage, SupportedLanguage } from "../../lib/types";
 import { bootstrap, collections, contactWidget, widgets } from "./contact-widget.fixtures";
 import { PublicPageRenderer } from "../public-page-renderer";
 import PricingQuoteForm from "../interaction/pricing-quote-form";
@@ -82,6 +82,39 @@ describe("Contact widget renderers", () => {
     expect(markup).not.toContain("challenges.cloudflare.com");
   });
 
+  it.each(["ar", "en"] as const)(
+    "shares floating symbols, respects empty lists and limits rendering to five (%s)",
+    (language) => {
+      const hero = widgets[0]!;
+      const renderHero = (accents?: JsonObject[], withImage = true) => {
+        const content = { title: "Hero", ...(accents ? { accents } : {}) };
+        return renderContact(language, collections, bootstrap, [
+          {
+            ...hero,
+            contentEn: content,
+            contentAr: content,
+            config: {
+              ...(hero.config as JsonObject),
+              mediaId: withImage ? "contact-hero-media" : ""
+            }
+          }
+        ]);
+      };
+      expect(renderHero()).toContain('class="hero-accents" aria-hidden="true" data-count="2"');
+      expect(renderHero([])).not.toContain("hero-accents");
+      expect(renderHero(undefined, false)).not.toContain("hero-accents");
+      const markup = renderHero([
+        { id: "a", iconKey: "headset", showBackground: false, iconColor: "#8040cc" },
+        { id: "b", iconMediaId: "contact-hero-media", backgroundColor: "#f5f3fa" },
+        ...["c", "d", "e", "f"].map((id) => ({ id, iconKey: "help" }))
+      ]);
+      expect(markup.match(/class="hero-accents__icon"/g)).toHaveLength(5);
+      expect(markup).toContain('data-transparent="true"');
+      expect(markup).toContain("color:#8040cc");
+      expect(markup).toContain("background-color:#f5f3fa");
+      expect(markup.match(/<img\b/g)).toHaveLength(2);
+    }
+  );
   it("routes the Contact Hero action through the managed section resolver", () => {
     const managed = contactWidget(
       "inner_hero",
@@ -155,6 +188,44 @@ describe("Contact widget renderers", () => {
     expect(markup).toContain("Attachments are not available yet.");
     expect(markup).not.toContain('type="file"');
   });
+
+  it.each(["ar", "en"] as const)(
+    "shortens only untouched tips, preserves staff edits and omits empty guidance (%s)",
+    (language) => {
+      const original =
+        language === "ar"
+          ? {
+              id: "bilingual",
+              title: "حجم الفريق",
+              description: "لطلب عرض سعر، حدّد عدد الأشخاص الذين سيستخدمون تاسكدين."
+            }
+          : {
+              id: "bilingual",
+              title: "Team size",
+              description: "For a quote, tell us how many people will use Taskedin."
+            };
+      const compact =
+        language === "ar"
+          ? "لعرض السعر، حدّد عدد المستخدمين."
+          : "For a quote, include the number of users.";
+      const renderGuide = (cards: JsonObject[], privacyNotice = "") => {
+        const content = { title: "Contact", trustTitle: "Guide", cards, privacyNotice };
+        return renderContact(language, collections, bootstrap, [
+          contactWidget("service_request_form", "contactServiceRequest", 0, content, content)
+        ]);
+      };
+      const markup = renderGuide([original]);
+      expect(markup).toContain(compact);
+      expect(markup).not.toContain(original.description);
+      const edited = renderGuide([{ ...original, description: "**Custom**" }], "Private note");
+      expect(edited).toContain("<strong>Custom</strong>");
+      expect(edited).toContain("Private note");
+      expect(edited).not.toContain(compact);
+      expect(renderGuide([{ ...original, title: "Custom" }])).toContain(original.description);
+      expect(renderGuide([])).not.toContain("contact-service__trust");
+      expect(renderGuide([])).toContain('class="contact-form"');
+    }
+  );
 
   it("localizes content and internal destinations without mirroring product or social media", () => {
     const markup = renderContact("ar");
@@ -247,7 +318,10 @@ describe("Contact widget renderers", () => {
     expect(css).toContain('html[data-public-color-scheme="dark"] .contact-section');
     expect(css).toContain('html[data-public-color-scheme="system"] .contact-section');
     expect(css).toContain("background: var(--color-surface-elevated)");
-    expect(css).toContain("box-shadow: var(--shadow-card)");
+    const accents = readFileSync(new URL("../../styles/hero-accents.css", import.meta.url), "utf8");
+    expect(css).toContain('@import "./hero-accents.css"');
+    expect(accents).toContain("var(--shadow-card)");
+    expect(accents).toContain("@media (prefers-reduced-motion: no-preference)");
     expect(css).toContain("outline: 3px solid var(--color-focus-ring)");
   });
 });

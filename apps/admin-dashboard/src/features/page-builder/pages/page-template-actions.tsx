@@ -110,7 +110,8 @@ export function PageTemplateActions({
           <TemplatePicker
             id={listId}
             trigger={trigger}
-            busy={busy || !canApply}
+            busy={busy}
+            canApply={canApply}
             hasDrafts={hasDrafts}
             currentId={page.sourceTemplateId}
             purpose={page.purpose}

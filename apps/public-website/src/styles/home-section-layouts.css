@@ -1,0 +1,229 @@
+/* The stored Image Carousel gradient was authored for light surfaces. Keep its
+   direction and tint below the night palette, without dimming product artwork. */
+html[data-public-color-scheme="dark"] .site-shell {
+  --showcase-shade: color-mix(in srgb, var(--color-section) 96%, transparent);
+  --capability-accent-weight: 55%;
+  --card-readable-ink: color-mix(in srgb, var(--color-text-primary) 55%, var(--color-text-muted));
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-public-color-scheme="system"] .site-shell {
+    --showcase-shade: color-mix(in srgb, var(--color-section) 96%, transparent);
+    --capability-accent-weight: 55%;
+    --card-readable-ink: color-mix(in srgb, var(--color-text-primary) 55%, var(--color-text-muted));
+  }
+}
+
+.home-section--cards_grid--showcaseSlider[data-section-fill] {
+  --section-native-art: linear-gradient(
+    var(--showcase-shade, transparent),
+    var(--showcase-shade, transparent)
+  );
+}
+
+.home-showcase-rail .home-card__body p {
+  color: var(--card-readable-ink, var(--home-ui-text-flc28s));
+}
+
+.home-capability-columns .home-feature-card__copy > .home-feature-card__description,
+.home-capability-columns .home-feature-card__description p {
+  color: var(--card-readable-ink, var(--home-brand-text-wzsm2l));
+}
+
+.home-capability-columns .home-feature-card[data-capability-state] .home-feature-card__label,
+.home-capability-columns .home-feature-card__action .cms-link:not(.block-button) {
+  color: color-mix(
+    in srgb,
+    var(--feature-card-accent, var(--color-primary)) var(--capability-accent-weight, 100%),
+    var(--color-text-primary)
+  );
+}
+
+/* Preserve the selected border and glow. Lift dark custom text on the deep card surface. */
+.home-capability-columns .home-feature-card[data-tone^="#"] {
+  --feature-card-ink: color-mix(in srgb, var(--feature-card-accent) 38%, var(--color-on-dark));
+}
+@supports (color: oklch(from red l c h)) {
+  .home-capability-columns .home-feature-card[data-tone^="#"] {
+    --feature-card-ink: oklch(from var(--feature-card-accent) max(l, 0.72) c h);
+  }
+}
+.home-capability-columns .home-feature-card[data-tone^="#"] .home-feature-card__label,
+.home-capability-columns
+  .home-feature-card[data-tone^="#"]
+  .home-feature-card__action
+  .cms-link:not(.block-button) {
+  color: var(--feature-card-ink);
+}
+
+.home-store-download .home-app-layout--store-download {
+  gap: clamp(20px, 3vw, 40px);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-store-download__intro .cms-section-heading__description {
+  margin-inline: auto;
+  max-inline-size: 64ch;
+  text-wrap: pretty;
+}
+
+.home-store-download__intro .home-widget__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-block-start: clamp(18px, 2vw, 26px);
+  max-inline-size: 100%;
+}
+
+.home-store-download__intro .cms-link:not(.block-button) {
+  border-radius: 999px;
+  font-weight: 700;
+  min-block-size: 48px;
+  padding-inline: 26px;
+}
+
+.home-store-download__intro .cms-link--primary:not(.block-button) {
+  background: var(--color-primary);
+  color: var(--color-on-brand);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--color-primary) 48%, transparent);
+}
+
+.home-store-download__intro .cms-link--secondary:not(.block-button) {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 52%, var(--color-line));
+  color: var(--color-text-primary);
+}
+
+.home-app-layout--store-download .home-app-layout__media {
+  isolation: isolate;
+  position: relative;
+}
+
+.home-app-layout--store-download .home-app-layout__media::before {
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--color-secondary) 20%, transparent),
+    color-mix(in srgb, var(--color-primary) 14%, transparent) 65%,
+    transparent
+  );
+  content: "";
+  inset: -8% -10% 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+@media (width < 840px) {
+  .home-company-profile .home-company-profile__content,
+  .home-company-profile .home-company-profile__intro {
+    flex-direction: column;
+    inline-size: 100%;
+    text-align: center;
+  }
+
+  .section-shell .home-company-profile__intro > .cms-section-heading,
+  .section-shell .home-faq__intro > .cms-section-heading {
+    align-items: center;
+    inline-size: 100%;
+    justify-items: center !important;
+    margin-block-end: 0;
+    text-align: center !important;
+  }
+
+  .section-shell
+    :is(.home-faq__intro, .home-company-profile__intro)
+    .cms-section-heading
+    :is(h2, .cms-section-heading__description, p) {
+    margin-inline: auto;
+    max-inline-size: 100%;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .section-shell :is(.home-faq__intro, .home-company-profile__intro) .cms-section-heading__eyebrow {
+    justify-content: center !important;
+  }
+
+  .home-faq {
+    --home-faq-card-radius: 16px;
+    --home-faq-card-shadow: 0 4px 14px -8px var(--color-line-strong);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+
+  .home-faq__intro > .home-widget__actions {
+    margin-block-start: 16px;
+  }
+
+  .home-faq .home-faq__list--two-columns {
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .home-faq .home-faq__question {
+    gap: 12px;
+    min-block-size: 58px;
+    overflow-wrap: anywhere;
+    padding-block: 14px;
+    padding-inline: 22px 14px;
+    text-align: start;
+  }
+
+  .home-faq .home-faq__question::before {
+    inset-block: 16px;
+    inset-inline-start: 10px;
+    width: 2px;
+  }
+
+  .home-faq .home-faq__indicator {
+    background: var(--color-surface-soft);
+    border-radius: 50%;
+    flex: 0 0 28px;
+    block-size: 28px;
+    inline-size: 28px;
+  }
+
+  .home-faq .home-faq__question[aria-expanded="true"] .home-faq__indicator {
+    background: var(--color-primary);
+    color: var(--color-on-brand);
+  }
+
+  .home-faq .home-faq__answer-inner {
+    padding: 12px 16px;
+  }
+}
+
+@media (width < 600px) {
+  .home-store-download__intro .home-widget__actions {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: min(100%, 320px);
+  }
+
+  .home-store-download__intro .home-widget__actions .cms-link {
+    inline-size: 100%;
+  }
+}
+
+/* Fill the complete pinned stage, including gutters beyond the shell. */
+.store-scroll-track .home-store-download .home-store-download__backdrop {
+  inset-inline: auto;
+  inset-block: auto 0;
+  left: 50%;
+  translate: -50% 0;
+  inline-size: 100vw;
+  block-size: max(100%, var(--store-height));
+  pointer-events: none;
+}
+.store-scroll-track .home-store-download .home-app-layout__media,
+.store-scroll-track .home-store-download .home-app-layout__media .cms-media {
+  align-self: end;
+  margin-block-end: 0;
+  line-height: 0;
+}
+.store-scroll-track .home-store-download .home-app-layout__media img {
+  object-position: center bottom;
+}

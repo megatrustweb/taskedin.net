@@ -116,6 +116,10 @@ export const enPopupsMessages = {
   "popups.form.delay": "Delay after full load (seconds)",
   "popups.form.priority": "Priority",
   "popups.form.targeting": "Targeting",
+  "popups.benefits.copy": "Benefit text",
+  "popups.benefits.drag": "Drag to reorder",
+  "popups.benefits.empty":
+    "Add a benefit to highlight what visitors get. Leave this list empty for a centered message.",
   "popups.benefits.add": "Add benefit",
   "popups.benefits.label": "Benefit {number}",
   "popups.benefits.moveDown": "Move down",

@@ -1,5 +1,5 @@
 @media (min-width: 1200px) {
-  .home-capability-selector {
+  :where(.home-section) .home-capability-selector {
     align-items: stretch;
     block-size: 460px;
     container-type: inline-size;
@@ -30,15 +30,27 @@
     padding: 0;
   }
 
+  .home-capability-columns .home-feature-card__label {
+    align-self: flex-start;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    line-height: 1.5;
+    transition:
+      transform var(--capability-transition-duration, 750ms) cubic-bezier(0.22, 1, 0.36, 1),
+      font-size 320ms ease;
+  }
   .home-capability-columns
     .home-feature-card[data-capability-state="condensed"]
-    .home-feature-card__label--condensed {
+    .home-feature-card__label {
     font-size: 9px;
-    inline-size: 100%;
-    inset-block-start: 16px;
-    padding-inline: 6px;
-    position: absolute;
     text-align: center;
+    max-inline-size: 108px;
+    transform: translate(calc(39px - 50%), -6px);
+  }
+  .home-capability-columns
+    .home-feature-card[data-capability-state="condensed"]:dir(rtl)
+    .home-feature-card__label {
+    transform: translate(calc(50% - 39px), -6px);
   }
 
   .home-capability-columns .home-feature-card__expanded-panel {
@@ -60,12 +72,6 @@
     .home-feature-card[data-capability-state="expanded"]
     .home-feature-card__expanded-panel {
     pointer-events: auto;
-  }
-
-  .home-capability-columns .home-feature-card__label--expanded {
-    display: block;
-    line-height: 1.5;
-    margin-block-end: 14px;
   }
 
   .home-capability-columns .home-feature-card__copy {
@@ -109,11 +115,11 @@
   }
 
   .home-capability-columns .home-feature-card__copy > .home-feature-card__description {
-    --capability-copy-delay: 140ms;
+    --capability-copy-delay: 45ms;
   }
 
   .home-capability-columns .home-feature-card__copy > .home-feature-card__action {
-    --capability-copy-delay: 210ms;
+    --capability-copy-delay: 95ms;
   }
 
   .home-capability-columns
@@ -122,8 +128,8 @@
     filter: blur(0);
     opacity: 1;
     transform: translateY(0);
-    transition-delay: calc(650ms + var(--capability-copy-delay));
-    transition-duration: 480ms;
+    transition-delay: calc(170ms + var(--capability-copy-delay));
+    transition-duration: 320ms;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 

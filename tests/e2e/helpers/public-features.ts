@@ -1,4 +1,7 @@
 import { expect, type Page } from "@playwright/test";
+import { asObject, configText, pagePath } from "../../../apps/public-website/src/lib/i18n";
+import type { PublicFeature, PublicPageResponse } from "../../../apps/public-website/src/lib/types";
+import { publishedIndexPath, publishedPage } from "./published-page";
 
 import {
   defaultPublicHomeLanguage,
@@ -17,6 +20,8 @@ export const publicFeaturesLanguages = [
 export const publicFeaturesSectionOrder = [
   ["inner_hero", "featuresIndexHero"],
   ["feature_listing", "featuresIndexGrid"],
+  ["rich_text", "aboutStory"],
+  ["app_store_links", "storeDownload"],
   ["cta_banner", "featuresIndex"]
 ] as const;
 
@@ -35,7 +40,9 @@ export async function openPublicFeatures(
   height = 1_000
 ) {
   await page.setViewportSize({ width, height });
-  const response = await page.goto(featuresPath(language), { waitUntil: "domcontentloaded" });
+  const response = await page.goto(await publishedIndexPath(page, language, "features"), {
+    waitUntil: "domcontentloaded"
+  });
   expect(response?.ok(), `Features ${language} returned ${response?.status()}`).toBe(true);
   await expect(page.locator(".site-shell")).toHaveAttribute("lang", language);
   await expect(page.locator(".site-shell")).toHaveAttribute("dir", featuresDirection(language));
@@ -57,16 +64,36 @@ export async function openPublicFeatures(
 }
 
 export async function expectPublicFeaturesSectionOrder(page: Page) {
-  const actual = await page.locator("main .features-index-section").evaluateAll((sections) =>
+  const actual = await page.locator("main .section-shell").evaluateAll((sections) =>
     sections.map((section) => {
-      const widget = section.querySelector<HTMLElement>(".features-index-widget");
+      const widget = section.querySelector<HTMLElement>("[data-widget-key][data-widget-preset]");
       return [widget?.dataset.widgetKey ?? "", widget?.dataset.widgetPreset ?? ""];
     })
   );
-  expect(actual).toEqual(publicFeaturesSectionOrder);
+  // The seed includes Wide Device View. Editors can remove it from the live
+  // page. Check its presence and position against the API, never the DOM.
+  const published = await publishedPage(page);
+  expect(published.page.purpose).toBe("FEATURES_INDEX");
+  const hasStore = published.page.widgets?.some(
+    (widget) => widget.widgetDefinition?.key === "app_store_links"
+  );
+  const expected = publicFeaturesSectionOrder.filter(
+    ([, preset]) => preset !== "storeDownload" || hasStore
+  );
+  expect(actual).toEqual(expected);
+  await expect(page.locator(".section-scroll-mask")).toHaveCount(hasStore ? 1 : 0);
+  return published;
 }
 
-export async function expectFeatureActionsSafe(page: Page, language: PublicHomeLanguage) {
+export async function publishedDirectory(page: Page) {
+  const response = await page.request.get("/api/v1/public/features");
+  expect(response.ok()).toBe(true);
+  const { items }: { items: PublicFeature[] } = await response.json();
+  return items.filter((feature) => feature.showOnIndex);
+}
+
+export async function expectFeatureActionsSafe(page: Page, published: PublicPageResponse) {
+  const { language, defaultLanguage } = published;
   const prefix = language === defaultPublicHomeLanguage ? "" : `/${language}`;
   const contact = `main a[href="${prefix}/contact-us"]`;
   await expect(
@@ -86,10 +113,25 @@ export async function expectFeatureActionsSafe(page: Page, language: PublicHomeL
 
   const cardActions = page.locator(".features-card__action a");
   await expect(cardActions).toHaveCount(12);
-  const expectedLabel = language === "ar" ? "اعرف المزيد" : "Learn More";
-  expect(
-    (await cardActions.locator("span:not(.sr-only)").allTextContents()).map((label) => label.trim())
-  ).toEqual(Array.from({ length: 12 }, () => expectedLabel));
+  const listing = published.page.widgets?.find(
+    (widget) => widget.widgetDefinition?.key === "feature_listing"
+  );
+  const fallback = configText(
+    asObject(language === "ar" ? listing?.contentAr : listing?.contentEn),
+    "learnMoreLabel"
+  );
+  const expected = (await publishedDirectory(page)).map((feature) => ({
+    href: pagePath(feature.page, language, defaultLanguage),
+    label: (language === "ar" ? feature.ctaLabelAr : feature.ctaLabelEn)?.trim() || fallback
+  }));
+  const actual = await cardActions.evaluateAll((links) =>
+    links.map((link) => ({
+      href: decodeURIComponent(link.getAttribute("href") ?? ""),
+      label: link.querySelector("span:not(.sr-only)")?.textContent?.trim()
+    }))
+  );
+  expect(actual).toHaveLength(expected.length);
+  expect(actual).toEqual(expect.arrayContaining(expected));
   await expectNoUnsafePublicCtas(page);
 }
 

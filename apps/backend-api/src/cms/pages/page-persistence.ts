@@ -1,5 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import type { Prisma } from "@taskedin/database/client";
+import { blockIdentityUpdate } from "../shared/block-identity.js";
 import type { PageMetadataDto } from "./dto/pages.dto.js";
 
 export const pageEditorInclude = {
@@ -70,6 +71,14 @@ export function normalizePage<
     sections:
       widgets?.map(({ widgetDefinitionId, widgetDefinition, ...section }) => ({
         ...section,
+        ...(section.blockDefinition && typeof section.blockDefinition === "object"
+          ? {
+              blockDefinition: {
+                ...section.blockDefinition,
+                ...blockIdentityUpdate(section.blockDefinition)
+              }
+            }
+          : {}),
         rendererDefinitionId: widgetDefinitionId,
         renderer: widgetDefinition
       })) ??

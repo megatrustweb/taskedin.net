@@ -69,55 +69,17 @@
   font-size: clamp(34px, 3.5vw, 48px);
 }
 
-.feature-detail-section--v2
-  :is(.feature-detail-problem-grid, .feature-detail-related-grid, .feature-detail-benefits-grid) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.feature-detail-section--v2 .feature-detail-problem-card:nth-child(n) {
-  grid-column: auto;
-}
-
-.feature-detail-section--v2 :is(.feature-detail-problem-card, .feature-detail-related-card) {
-  background: transparent;
-  border-width: 0 0 1px;
-  border-radius: 0;
-  min-block-size: 0;
-  padding: 14px 0 22px;
-}
-
-.feature-detail-section--v2 .feature-detail-process-list {
-  gap: 18px;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.feature-detail-section--v2 .feature-detail-process-step {
-  min-block-size: 62px;
-  padding: 0;
-  padding-inline-start: 52px;
-}
-
-.feature-detail-section--v2 .feature-detail-process-step__number {
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  position: absolute;
-}
-
-.feature-detail-section--v2 .feature-detail-process-step:not(:last-child)::after {
-  border: 0;
-  background: var(--feature-detail-border);
-  block-size: calc(100% - 18px);
-  inline-size: 1px;
-  inset-block-start: 36px;
-  inset-inline-start: 18px;
-}
-
 .feature-detail-section--v2 .feature-detail-media-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  --gallery-columns: 2;
 }
 
-.feature-detail-section--v2 .feature-detail-media-card:first-child {
-  grid-column: 1 / -1;
+@media (max-width: 839px) {
+  .feature-detail-section--v2 .feature-detail-media-grid {
+    --gallery-columns: 1;
+  }
+}
+.feature-detail-section--v2 .feature-detail-media-grid > .feature-detail-media-card:first-child {
+  flex-basis: 100%;
 }
 
 .feature-detail-section--v3 .feature-detail-hero__layout {
@@ -174,21 +136,6 @@
 .feature-detail-tour .feature-detail-media-card__media img {
   max-block-size: min(65vh, 720px);
   object-fit: contain;
-}
-
-.feature-detail-section--v3.feature-detail-section--featureDetailCta .feature-detail-cta {
-  padding: clamp(22px, 4vw, 60px);
-  border-radius: var(--radius-card);
-  --feature-cta-ink: var(--color-text-primary);
-  --feature-cta-accent: var(--color-primary);
-  background: var(--feature-detail-soft);
-  border: 1px solid var(--feature-detail-border);
-}
-
-.feature-detail-section--v3 .feature-detail-cta .cms-link--primary:not(.block-button) {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-brand);
 }
 
 @media (min-width: 1024px) {

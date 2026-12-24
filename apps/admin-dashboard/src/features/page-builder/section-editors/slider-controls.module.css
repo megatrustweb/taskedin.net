@@ -1,0 +1,47 @@
+.settings {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  min-inline-size: 0;
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.settings legend {
+  padding-inline: 5px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 6px;
+}
+.options label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 42px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  line-height: 1.5;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.options label:has(:checked) {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--line));
+}
+.options input[type="checkbox"] {
+  inline-size: 17px;
+  block-size: 17px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.options label span {
+  grid-column: 1/-1;
+}

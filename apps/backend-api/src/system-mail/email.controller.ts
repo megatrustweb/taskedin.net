@@ -4,6 +4,7 @@ import {
   Get,
   Header,
   Inject,
+  Patch,
   Post,
   Query,
   Req,
@@ -21,6 +22,7 @@ import {
   IsEmail,
   IsIn,
   IsInt,
+  IsObject,
   IsOptional,
   IsString,
   Matches,
@@ -37,6 +39,7 @@ import { TrustedAdminOriginGuard } from "../auth/trusted-admin-origin.guard.js";
 import { MfaService } from "../system-security/mfa.service.js";
 import { ProofDto } from "../system-security/security.controller.js";
 import { EmailSettings } from "./email-settings.js";
+import { SmtpProvider } from "./smtp-provider.js";
 import { events, type MailEvent } from "./mail-templates.js";
 
 class MailPolicyDto extends ProofDto {
@@ -45,10 +48,18 @@ class MailPolicyDto extends ProofDto {
   @IsString() @MaxLength(80) @Matches(/^[^<>\p{Cc}]*$/u) senderName!: string;
   @ValidateIf((_dto, value) => value !== "") @IsEmail() @MaxLength(254) replyTo!: string;
 }
-class EmailTestDto extends ProofDto {
+export class SmtpProviderDto extends ProofDto {
+  @IsInt() @Min(1) @Max(2147483646) version!: number;
+  @ValidateIf((_dto, value) => value !== null) @IsObject() settings!: object | null;
+}
+class LanguageDto extends ProofDto {
   @IsIn(["ar", "en"]) language!: string;
 }
-class TemplateDto extends EmailTestDto {
+export class EmailTestDto extends LanguageDto {
+  @IsInt() @Min(1) providerVersion!: number;
+  @IsInt() @Min(0) policyVersion!: number;
+}
+class TemplateDto extends LanguageDto {
   @IsIn([...events]) event!: MailEvent;
   @IsInt() @Min(0) version!: number;
   @IsBoolean() enabled!: boolean;
@@ -73,8 +84,28 @@ class LogsDto {
 export class EmailController {
   constructor(
     @Inject(EmailSettings) private readonly service: EmailSettings,
-    @Inject(MfaService) private readonly mfa: MfaService
+    @Inject(MfaService) private readonly mfa: MfaService,
+    @Inject(SmtpProvider) private readonly smtp: SmtpProvider
   ) {}
+  @Get("provider")
+  @RequirePermissions("system.read", "system.write", "system.email.configure")
+  @Header("Cache-Control", "private, no-store")
+  provider() {
+    return this.smtp.get();
+  }
+  @Patch("provider")
+  @UseGuards(TrustedAdminOriginGuard)
+  @RequirePermissions("system.read", "system.write", "system.email.configure")
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Header("Cache-Control", "private, no-store")
+  async updateProvider(
+    @Req() req: StaffRequest,
+    @Body(strictValidationPipe(SmtpProviderDto)) dto: SmtpProviderDto
+  ) {
+    const id = req.staff!.id;
+    await this.mfa.stepUp(id, dto);
+    return this.smtp.update(dto.version, dto.settings, id);
+  }
   @Get()
   @RequirePermissions("system.read")
   @Header("Cache-Control", "private, no-store")
@@ -145,6 +176,6 @@ export class EmailController {
   ) {
     const id = req.staff!.id;
     const { email } = await this.mfa.stepUp(id, dto);
-    return this.service.test(id, email, dto.language);
+    return this.service.test(id, email, dto.language, dto.providerVersion, dto.policyVersion);
   }
 }

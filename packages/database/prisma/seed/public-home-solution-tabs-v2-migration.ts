@@ -76,10 +76,17 @@ const solutionSeeds = [
     en: {
       tabLabel: "Marketing",
       eyebrow: "CAMPAIGN OPERATIONS",
-      title: "Move every campaign from brief to launch in one shared workspace",
+      title: "Launch every campaign with clear deadlines and shared priorities",
       description:
-        "Coordinate plans, creative reviews, approvals, budgets, and launch calendars without losing the context behind each decision.",
-      tags: ["Campaign plans", "Content calendar", "Creative reviews", "Approvals"],
+        "Coordinate briefs, creative reviews, and approvals so everyone knows what needs to go live next.",
+      tags: [
+        "Campaign plans",
+        "Content calendars",
+        "Creative briefs",
+        "Asset reviews",
+        "Team approvals",
+        "Launch dates"
+      ],
       slideLabels: [
         "Marketing analytics overview",
         "Campaign operations overview",
@@ -89,10 +96,17 @@ const solutionSeeds = [
     ar: {
       tabLabel: "التسويق",
       eyebrow: "عمليات الحملات",
-      title: "انقل كل حملة من الموجز إلى الإطلاق في مساحة عمل مشتركة",
+      title: "أطلق حملاتك في موعدها ونسّق العمل بين الفرق",
       description:
-        "نسّق الخطط والمراجعات الإبداعية والموافقات والميزانيات ومواعيد الإطلاق دون فقدان سياق القرارات.",
-      tags: ["خطط الحملات", "تقويم المحتوى", "المراجعات الإبداعية", "الموافقات"],
+        "اجمع خطط الحملات ومواعيد النشر وملاحظات المراجعين ليتابع فريقك كل مادة حتى اعتمادها ونشرها.",
+      tags: [
+        "خطط الحملات",
+        "تقويم المحتوى",
+        "موجز الحملة",
+        "مراجعة التصاميم",
+        "اعتماد المواد",
+        "مواعيد الإطلاق"
+      ],
       slideLabels: [
         "نظرة على تحليلات التسويق",
         "نظرة على عمليات الحملات",
@@ -111,10 +125,17 @@ const solutionSeeds = [
     en: {
       tabLabel: "Sales & Revenue",
       eyebrow: "REVENUE OPERATIONS",
-      title: "Keep opportunities, handoffs, and forecasts visible from first touch to close",
+      title: "Keep every sales conversation moving toward its next step",
       description:
-        "Give revenue teams one place to coordinate follow-ups, qualify opportunities, and understand pipeline health.",
-      tags: ["Pipeline", "Forecasts", "Follow-ups", "Team handoffs"],
+        "Track opportunities, assign follow-ups, and share forecasts so every handoff keeps the customer in view.",
+      tags: [
+        "Sales pipeline",
+        "Customer notes",
+        "Follow-up tasks",
+        "Deal stages",
+        "Revenue forecasts",
+        "Team handoffs"
+      ],
       slideLabels: [
         "Sales pipeline overview",
         "Marketing contribution overview",
@@ -124,10 +145,17 @@ const solutionSeeds = [
     ar: {
       tabLabel: "المبيعات والإيرادات",
       eyebrow: "عمليات الإيرادات",
-      title: "اجعل الفرص والتسليمات والتوقعات واضحة من أول تواصل حتى الإغلاق",
+      title: "حدّد الخطوة التالية لكل فرصة بيع مع فريقك",
       description:
-        "امنح فرق الإيرادات مكانًا واحدًا لتنسيق المتابعات وتأهيل الفرص وفهم سلامة مسار المبيعات.",
-      tags: ["مسار المبيعات", "التوقعات", "المتابعات", "تسليمات الفرق"],
+        "سجّل تفاصيل كل فرصة وحدّد مسؤول المتابعة وشارك التوقعات مع فريقك قبل اجتماع المبيعات.",
+      tags: [
+        "مسار المبيعات",
+        "ملاحظات العملاء",
+        "مهام المتابعة",
+        "مراحل الصفقة",
+        "توقعات الإيرادات",
+        "تسليم الفرص"
+      ],
       slideLabels: [
         "نظرة على مسار المبيعات",
         "نظرة على مساهمة التسويق",
@@ -146,10 +174,17 @@ const solutionSeeds = [
     en: {
       tabLabel: "IT & Support",
       eyebrow: "SERVICE OPERATIONS",
-      title: "Resolve requests faster with clear ownership and service priorities",
+      title: "Route urgent requests to the right people without delay",
       description:
-        "Route requests, prioritize incidents, track service commitments, and keep stakeholders informed from one queue.",
-      tags: ["Requests", "Incidents", "SLAs", "Escalations"],
+        "Organize incoming tickets, prioritize incidents, and track response times so critical issues get attention first.",
+      tags: [
+        "Service requests",
+        "Incident priorities",
+        "Ticket owners",
+        "Response times",
+        "Service levels",
+        "Resolution notes"
+      ],
       slideLabels: [
         "Service operations overview",
         "Technical delivery overview",
@@ -159,10 +194,17 @@ const solutionSeeds = [
     ar: {
       tabLabel: "تقنية المعلومات والدعم",
       eyebrow: "عمليات الخدمة",
-      title: "حل الطلبات أسرع مع مسؤولية واضحة وأولويات خدمة دقيقة",
+      title: "وجّه طلبات الدعم العاجلة إلى المسؤول المناسب فورًا",
       description:
-        "وجّه الطلبات ورتّب الحوادث وتابع التزامات الخدمة وأبقِ أصحاب المصلحة على اطلاع من قائمة واحدة.",
-      tags: ["الطلبات", "الحوادث", "اتفاقيات الخدمة", "التصعيدات"],
+        "رتّب التذاكر حسب الأولوية وحدّد المسؤول عن كل طلب وتابع وقت الاستجابة حتى الحل.",
+      tags: [
+        "طلبات الدعم",
+        "أولوية الحوادث",
+        "توزيع التذاكر",
+        "وقت الاستجابة",
+        "مستويات الخدمة",
+        "ملاحظات الحل"
+      ],
       slideLabels: ["نظرة على عمليات الخدمة", "نظرة على التسليم التقني", "نظرة على طلبات الدعم"]
     }
   },
@@ -177,10 +219,17 @@ const solutionSeeds = [
     en: {
       tabLabel: "Product & Engineering",
       eyebrow: "PRODUCT DELIVERY",
-      title: "Connect roadmaps, sprints, dependencies, and releases with shared context",
+      title: "Bring product plans and engineering work together before release",
       description:
-        "Turn product priorities into visible delivery plans while keeping teams aligned on risks, decisions, and launch readiness.",
-      tags: ["Roadmaps", "Sprints", "Dependencies", "Releases"],
+        "Connect roadmap priorities with sprint tasks, spot dependencies early, and coordinate releases across product teams.",
+      tags: [
+        "Product roadmaps",
+        "Sprint planning",
+        "Task dependencies",
+        "Bug reports",
+        "Release dates",
+        "Team reviews"
+      ],
       slideLabels: [
         "Product sprint overview",
         "Delivery operations overview",
@@ -190,10 +239,17 @@ const solutionSeeds = [
     ar: {
       tabLabel: "المنتج والهندسة",
       eyebrow: "تسليم المنتج",
-      title: "اربط خرائط الطريق والسباقات والاعتماديات والإصدارات بسياق مشترك",
+      title: "اربط خطط المنتج بعمل المطورين قبل كل إصدار",
       description:
-        "حوّل أولويات المنتج إلى خطط تسليم واضحة مع اتساق الفرق حول المخاطر والقرارات وجاهزية الإطلاق.",
-      tags: ["خرائط الطريق", "السباقات", "الاعتماديات", "الإصدارات"],
+        "حوّل أولويات المنتج إلى مهام واضحة واكشف الاعتماديات مبكرًا ونسّق مواعيد الإصدارات مع فريقك.",
+      tags: [
+        "خارطة المنتج",
+        "تخطيط الدورات",
+        "ترابط المهام",
+        "تقارير الأخطاء",
+        "مواعيد الإصدارات",
+        "مراجعات الفريق"
+      ],
       slideLabels: ["نظرة على سباق المنتج", "نظرة على عمليات التسليم", "نظرة على تحليلات الإطلاق"]
     }
   }

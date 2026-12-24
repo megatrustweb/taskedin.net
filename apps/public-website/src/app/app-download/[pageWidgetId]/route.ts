@@ -14,7 +14,9 @@ export async function GET(request: Request, context: AppDownloadRouteContext) {
       request.headers.get("user-agent") ?? undefined
     );
     if (scan.platform === "other") {
-      const chooser = `/app-download/${encodeURIComponent(pageWidgetId)}/options`;
+      const lang = new URL(request.url).searchParams.get("lang");
+      const locale = lang === "ar" || lang === "en" ? "?lang=" + lang : "";
+      const chooser = `/app-download/${encodeURIComponent(pageWidgetId)}/options${locale}`;
       return appDownloadRedirectResponse(chooser);
     }
     if (!scan.destinationUrl) return appDownloadFailureResponse(503);

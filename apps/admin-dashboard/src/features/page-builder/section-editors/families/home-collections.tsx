@@ -1,5 +1,9 @@
-import type { AboutCollectionConfig } from "../../../../components/widgets/about-widget-editor-config";
+import {
+  heroAccentsCollection,
+  type AboutCollectionConfig
+} from "../../../../components/widgets/about-widget-editor-config";
 import { WidgetCollectionEditor } from "../../../../components/widgets/about-widget-editor";
+import { InlineBenefitsEditor } from "../../../../components/widgets/inline-benefits-editor";
 import type { WidgetEditorValue } from "../types";
 
 const logos = {
@@ -44,7 +48,9 @@ const testimonials = {
     { key: "name", label: "Name" },
     { key: "role", label: "Job title" },
     { key: "rating", label: "Rating out of 5" }
-  ]
+  ],
+  sharedFields: ["mediaId"],
+  sharedFieldConfigs: [{ key: "mediaId", label: "Speaker photo", kind: "speakerPhoto" }]
 } as const satisfies AboutCollectionConfig;
 
 const benefits = {
@@ -58,6 +64,7 @@ const benefits = {
 } as const satisfies AboutCollectionConfig;
 
 export const homeCollections = {
+  contactHero: [heroAccentsCollection],
   logo_grid: [logos, metrics],
   testimonialCarousel: [testimonials],
   cta_banner: [benefits]
@@ -72,6 +79,9 @@ export function HomeCollectionFields({
   value: WidgetEditorValue;
   onChange: (next: WidgetEditorValue) => void;
 }>) {
+  if (group === "cta_banner") {
+    return <InlineBenefitsEditor placement="banner" value={value} onChange={onChange} />;
+  }
   return (
     <>
       {homeCollections[group].map((collection) => (

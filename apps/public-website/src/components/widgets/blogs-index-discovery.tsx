@@ -1,10 +1,9 @@
-import { blockButtonStyle } from "@taskedin/shared-types-validation/button-styles";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { blogQueryHref } from "../../lib/blog-query-href";
 import { localizedString } from "../../lib/i18n";
 import type { PublicBlogEnvelope, SupportedLanguage } from "../../lib/types";
 import { contentText } from "./home-widget-helpers";
-import { withButtonStyle } from "../ui/cms-link";
 import type { PublicWidgetViewModel } from "./widget-types";
 
 export { blogQueryHref };
@@ -35,6 +34,9 @@ export function BlogFilters({
   const query = envelope.query;
   const searchEnabled = widget.config.searchEnabled !== false;
   const tagFilterEnabled = widget.config.tagFilterEnabled !== false && envelope.tags.length > 0;
+  const categoriesEnabled =
+    widget.config.categoriesEnabled !== false && envelope.categories.length > 0;
+  if (!categoriesEnabled && !tagFilterEnabled && !searchEnabled) return null;
   const allLabel = contentText(widget, "allLabel") || (language === "ar" ? "الكل" : "All");
   return (
     <div className="blogs-index-filters">
@@ -48,6 +50,8 @@ export function BlogFilters({
               }
               defaultValue={query.q}
               name="q"
+              dir="auto"
+              maxLength={120}
               placeholder={
                 contentText(widget, "searchPlaceholder") ||
                 (language === "ar" ? "ابحث في المدونة" : "Search the blog")
@@ -55,7 +59,9 @@ export function BlogFilters({
               type="search"
             />
           ) : null}
-          {query.category ? <input name="category" type="hidden" value={query.category} /> : null}
+          {categoriesEnabled && query.category ? (
+            <input name="category" type="hidden" value={query.category} />
+          ) : null}
           {tagFilterEnabled ? (
             <label className="blogs-index-tag-filter">
               <span>
@@ -71,37 +77,38 @@ export function BlogFilters({
               </select>
             </label>
           ) : null}
-          <button
-            className={withButtonStyle("button", blockButtonStyle(widget.config, "primary"))}
-            type="submit"
-          >
-            {contentText(widget, "applyLabel") || (language === "ar" ? "تطبيق" : "Apply")}
-          </button>
+          <noscript>
+            <button className="button" type="submit">
+              {language === "ar" ? "بحث" : "Search"}
+            </button>
+          </noscript>
         </form>
       ) : null}
-      <nav
-        aria-label={language === "ar" ? "تصنيفات المدونة" : "Blog categories"}
-        className="blogs-index-categories"
-      >
-        <Link
-          aria-current={!query.category ? "page" : undefined}
-          href={blogQueryHref(basePath, { q: query.q, tag: query.tag })}
+      {categoriesEnabled && (
+        <nav
+          aria-label={language === "ar" ? "تصنيفات المدونة" : "Blog categories"}
+          className="blogs-index-categories"
         >
-          {allLabel}
-        </Link>
-        {envelope.categories.map((category) => {
-          const slug = language === "ar" ? category.slugAr : category.slugEn;
-          return (
-            <Link
-              aria-current={query.category === slug ? "page" : undefined}
-              href={blogQueryHref(basePath, { category: slug, q: query.q, tag: query.tag })}
-              key={category.id}
-            >
-              {localizedString(language, { ar: category.nameAr, en: category.nameEn })}
-            </Link>
-          );
-        })}
-      </nav>
+          <Link
+            aria-current={!query.category ? "page" : undefined}
+            href={blogQueryHref(basePath, { q: query.q, tag: query.tag })}
+          >
+            {allLabel}
+          </Link>
+          {envelope.categories.map((category) => {
+            const slug = language === "ar" ? category.slugAr : category.slugEn;
+            return (
+              <Link
+                aria-current={query.category === slug ? "page" : undefined}
+                href={blogQueryHref(basePath, { category: slug, q: query.q, tag: query.tag })}
+                key={category.id}
+              >
+                {localizedString(language, { ar: category.nameAr, en: category.nameEn })}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </div>
   );
 }
@@ -124,6 +131,20 @@ export function Pagination({
   const previousLabel =
     contentText(widget, "previousLabel") || (language === "ar" ? "السابق" : "Previous");
   const nextLabel = contentText(widget, "nextLabel") || (language === "ar" ? "التالي" : "Next");
+  const Prev = language === "ar" ? ArrowRight : ArrowLeft;
+  const Next = language === "ar" ? ArrowLeft : ArrowRight;
+  const previous = (
+      <>
+        <Prev size={17} aria-hidden />
+        {previousLabel}
+      </>
+    ),
+    next = (
+      <>
+        {nextLabel}
+        <Next size={17} aria-hidden />
+      </>
+    );
   const pageLabel = contentText(widget, "pageLabel") || (language === "ar" ? "صفحة" : "Page");
   return (
     <nav
@@ -132,10 +153,10 @@ export function Pagination({
     >
       {page > 1 ? (
         <Link href={href(page - 1)} rel="prev">
-          {previousLabel}
+          {previous}
         </Link>
       ) : (
-        <span aria-disabled="true">{previousLabel}</span>
+        <span aria-disabled="true">{previous}</span>
       )}
       <div>
         {items.map((item, index) =>
@@ -157,10 +178,10 @@ export function Pagination({
       </div>
       {page < totalPages ? (
         <Link href={href(page + 1)} rel="next">
-          {nextLabel}
+          {next}
         </Link>
       ) : (
-        <span aria-disabled="true">{nextLabel}</span>
+        <span aria-disabled="true">{next}</span>
       )}
     </nav>
   );

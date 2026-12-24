@@ -1,5 +1,9 @@
 /* The overview bounds the sticky header. As the canvas reaches it, the
    viewport toolbar takes the same slot below the global navigation. */
+.content:has(.page-editor-shell > .page-editor-overview) {
+  padding-block-end: 0;
+}
+
 .page-editor-overview {
   display: grid;
   gap: 16px;
@@ -53,7 +57,7 @@
   }
 }
 
-@container page-overview (width < 790px) {
+@container page-overview (width < 940px) {
   .page-editor-overview .page-editor-header__actions .button {
     min-inline-size: 38px;
     padding-inline: 8px;
@@ -93,6 +97,14 @@
 }
 
 /* A resizable inspector means canvas width and window width are independent. */
+.page-visual-editor[data-direction] > .composition-default-notice {
+  position: static;
+  transform: none;
+  max-inline-size: 100%;
+  inline-size: 100%;
+  margin-block-end: 10px;
+}
+
 .page-visual-editor[data-direction] .visual-canvas-column {
   container: preview-column / inline-size;
 }
@@ -128,13 +140,40 @@
   display: inline;
 }
 
-@container preview-column (width < 1060px) {
+@container preview-column (width < 1320px) {
   .page-visual-editor[data-direction] .visual-viewport-switcher button span {
     display: none;
   }
 }
 
-@container preview-column (width < 708px) {
+.visual-viewport-dimensions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.visual-viewport-dimensions input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  inline-size: 80px;
+  block-size: 34px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@container preview-column (width < 940px) {
+  .visual-viewport-dimensions {
+    grid-row: 3;
+  }
+
   .page-visual-editor[data-direction] .page-visual-editor__toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 8px;
@@ -148,6 +187,13 @@
 
   .page-visual-editor[data-direction] .page-visual-editor__identity h2 {
     font-size: 15px;
+  }
+}
+
+@container preview-column (width < 400px) {
+  .page-visual-editor[data-direction] .visual-preview-controls:has([data-visual-history]) {
+    justify-content: center;
+    flex-wrap: wrap;
   }
 }
 
@@ -168,6 +214,9 @@
 
   .page-visual-editor[data-direction] .visual-viewport-switcher {
     grid-row: 1;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .page-visual-editor[data-direction] .visual-preview-controls {
@@ -261,4 +310,18 @@
     :is(.page-visual-editor__workspace, .visual-editor-sidebar, .visual-editor-sidebar__content) {
     transition: none;
   }
+}
+
+.visual-section-inspector__footer.page-save-footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+}
+.visual-section-inspector__footer.page-save-footer .button {
+  justify-content: center;
+  flex: 1 1 138px;
+  min-inline-size: 0;
+  font-size: 13px;
+  padding-inline: 8px;
 }

@@ -1,4 +1,5 @@
 import { isOdooErrorCode, type OdooSyncResult } from "@taskedin/odoo";
+import { odooLiveEnabled } from "@taskedin/shared-types-validation";
 
 export interface DeliveryOutcome {
   status: "FAILED" | "RETRYING" | "SUCCESS";
@@ -13,10 +14,20 @@ function boundedInteger(input: string | undefined, ceiling: number, fallback: nu
   return Number.isInteger(value) && value > 0 && value <= ceiling ? value : fallback;
 }
 
-export function loadWorkerRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
+export interface RetryPolicy {
+  maxAttempts?: number | null;
+  backoffMs?: number | null;
+}
+
+export function loadWorkerRuntimeConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  policy: RetryPolicy = {}
+) {
+  const attempts = boundedInteger(env.ODOO_SYNC_MAX_ATTEMPTS, 10, 3);
+  const delay = boundedInteger(env.ODOO_SYNC_BACKOFF_MS, 300_000, 30_000);
   return {
-    maxAttempts: boundedInteger(env.ODOO_SYNC_MAX_ATTEMPTS, 10, 3),
-    backoffMs: boundedInteger(env.ODOO_SYNC_BACKOFF_MS, 300_000, 30_000)
+    maxAttempts: boundedInteger(String(policy.maxAttempts), 10, attempts),
+    backoffMs: boundedInteger(String(policy.backoffMs), 300_000, delay)
   };
 }
 
@@ -34,12 +45,34 @@ export function deliveryOutcome(
   result: OdooSyncResult,
   attempt: number,
   env: NodeJS.ProcessEnv,
-  now: Date
+  now: Date,
+  policy?: RetryPolicy
 ): DeliveryOutcome {
-  if (result.targetObject !== "crm_lead" || result.uncertain) return unknownOutcome();
+  if (result.targetObject !== "crm_lead") return unknownOutcome();
+  const id = result.externalRecordId;
+  const live = odooLiveEnabled(env);
+  const valid = live ? /^[1-9]\d{0,15}$/ : /^SIM-[1-9][0-9]{0,14}$/;
+  if (
+    id !== undefined &&
+    (typeof id !== "string" || !valid.test(id) || (live && !Number.isSafeInteger(Number(id))))
+  )
+    return unknownOutcome();
+
+  if (
+    result.uncertain ||
+    (id !== undefined && (result.status !== "success" || result.retryable || result.message)) ||
+    result.message === "ODOO_VERIFICATION_FAILED" ||
+    result.message === "ODOO_RECORD_NOT_FOUND" ||
+    result.message === "ODOO_RECORD_MISMATCH"
+  ) {
+    return {
+      ...unknownOutcome(),
+      externalRecordId: id ?? null,
+      lastError: isOdooErrorCode(result.message) ? result.message : "ODOO_OUTCOME_UNKNOWN"
+    };
+  }
   if (result.status === "success") {
-    const id = result.externalRecordId;
-    if (typeof id !== "string" || !/^SIM-[1-9][0-9]{0,14}$/.test(id)) return unknownOutcome();
+    if (!id) return unknownOutcome();
     return {
       status: "SUCCESS",
       needsReview: false,
@@ -51,12 +84,11 @@ export function deliveryOutcome(
   if (
     result.status !== "failed" ||
     !isOdooErrorCode(result.message) ||
-    result.message === "ODOO_OUTCOME_UNKNOWN" ||
-    result.externalRecordId !== undefined
+    result.message === "ODOO_OUTCOME_UNKNOWN"
   )
     return unknownOutcome();
 
-  const { maxAttempts, backoffMs } = loadWorkerRuntimeConfig(env);
+  const { maxAttempts, backoffMs } = loadWorkerRuntimeConfig(env, policy);
   const retryAfter = result.retryAfterMs ?? 0;
   const needsReview =
     result.message === "ODOO_CONFLICT" ||

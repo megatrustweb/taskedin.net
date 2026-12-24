@@ -66,6 +66,20 @@ export function blockIdentityKey(input: {
   rendererKey: string;
   preset: string;
 }): string {
+  if (input.rendererKey === "inner_hero" && input.preset === "contactHero")
+    return "contact.inner_hero.contactHero";
+  if (
+    input.purpose === "ABOUT" &&
+    input.rendererKey === "benefits" &&
+    input.preset === "mediaSplit"
+  )
+    return "home.benefits.mediaSplit";
+  if (input.purpose === "FEATURES_INDEX") {
+    if (input.rendererKey === "rich_text" && input.preset === "aboutStory")
+      return "about.rich_text.aboutStory";
+    if (input.rendererKey === "app_store_links" && input.preset === "storeDownload")
+      return "home.app_store_links.storeDownload";
+  }
   return `${input.purpose.toLowerCase()}.${input.rendererKey}.${input.preset}`;
 }
 

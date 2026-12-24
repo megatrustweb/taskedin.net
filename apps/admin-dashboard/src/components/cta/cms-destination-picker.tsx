@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { FileText, Link2, ExternalLink } from "lucide-react";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { formatAdminDomainLabel, type AdminDomainLabel } from "../../i18n/domain-labels";
@@ -11,12 +12,18 @@ import {
   selectDestination,
   type CtaFieldBindings
 } from "./destination-picker-state";
-import type { CmsDestinationOptions } from "./use-cms-destination-options";
+import { cmsExternalLinkTypes, type CmsDestinationOptions } from "./use-cms-destination-options";
+import { ManagedExternalLinkFieldView } from "./managed-external-link-field";
 
 export type CmsDestinationKind = "page" | "path" | "external";
 type EditableDestinationKind = "none" | CmsDestinationKind;
 
 const destinationKinds = ["page", "path", "external"] as const;
+const destinationIcons = { page: FileText, path: Link2, external: ExternalLink };
+
+function destinationSnapshot(value: CtaFieldBindings) {
+  return JSON.stringify([value.pageId, value.link, value.externalLinkKey]);
+}
 
 function initialEditableKind(
   value: CtaFieldBindings,
@@ -30,6 +37,13 @@ function initialEditableKind(
   ) {
     return state.kind;
   }
+  if (
+    (state.kind === "invalid" || state.kind === "legacy") &&
+    value.link &&
+    allowedKinds.includes("path")
+  ) {
+    return "path";
+  }
   return allowedKinds.length === 1 ? (allowedKinds[0] ?? "none") : "none";
 }
 
@@ -40,6 +54,7 @@ export function CmsDestinationPicker({
   id,
   isLoading = false,
   hideClear = false,
+  actionLabel,
   label,
   onChange,
   options,
@@ -51,6 +66,7 @@ export function CmsDestinationPicker({
   id?: string;
   isLoading?: boolean;
   hideClear?: boolean;
+  actionLabel?: { ar: string; en: string };
   label: string;
   onChange: (value: CtaFieldBindings) => void;
   options: CmsDestinationOptions;
@@ -60,9 +76,12 @@ export function CmsDestinationPicker({
   const { locale, t } = i18n;
   const generatedId = useId();
   const controlId = id ?? `cta-destination-${generatedId.replaceAll(":", "")}`;
-  const [selectedKind, setSelectedKind] = useState<EditableDestinationKind>(() =>
-    initialEditableKind(value, allowedKinds, allowDirectHttp)
-  );
+  const [choice, setChoice] = useState<{ kind: CmsDestinationKind; baseline: string }>();
+  const baseline = destinationSnapshot(value);
+  const selectedKind =
+    choice?.baseline === baseline && allowedKinds.includes(choice.kind)
+      ? choice.kind
+      : initialEditableKind(value, allowedKinds, allowDirectHttp);
   const state = inferDestinationState(value, { allowDirectHttp });
   const warning =
     state.kind === "legacy" || state.kind === "invalid" || state.kind === "conflict"
@@ -70,8 +89,14 @@ export function CmsDestinationPicker({
       : error;
   const warningId = `${controlId}-warning`;
   const describedBy = warning ? warningId : undefined;
-  const chooseKind = (kind: Exclude<EditableDestinationKind, "none">) => {
-    setSelectedKind(kind);
+  const chooseKind = (kind: CmsDestinationKind) => {
+    setChoice({ kind, baseline });
+  };
+  const commit = (kind: CmsDestinationKind, next: string) => {
+    const fields = selectDestination(value, { kind, value: next });
+    // Editing a blank field keeps it open. Undoing a committed change restores the saved kind.
+    setChoice(next.trim() ? undefined : { kind, baseline: destinationSnapshot(fields) });
+    onChange(fields);
   };
   const bilingualLabel = (english?: string | null, arabic?: string | null) =>
     (locale === "ar" ? [arabic?.trim(), english?.trim()] : [english?.trim(), arabic?.trim()])
@@ -87,13 +112,14 @@ export function CmsDestinationPicker({
       id={controlId}
       tabIndex={-1}
     >
-      <div className="cms-destination-picker__heading">
-        <legend>{label}</legend>
-        {!hideClear ? (
+      <legend className="sr-only">{label}</legend>
+      {!hideClear && (
+        <div className="cms-destination-picker__heading">
+          <strong>{label}</strong>
           <Button
             aria-label={t("common.cta.clearDestination", { label })}
             onClick={() => {
-              setSelectedKind("none");
+              setChoice(undefined);
               onChange(selectDestination(value, { kind: "none" }));
             }}
             type="button"
@@ -101,58 +127,69 @@ export function CmsDestinationPicker({
           >
             {t("common.actions.clear")}
           </Button>
-        ) : null}
-      </div>
+        </div>
+      )}
 
-      <div
-        aria-label={t("common.cta.kind", { label })}
-        className="cms-destination-picker__kinds"
-        role="radiogroup"
-      >
-        {destinationKinds
-          .filter((kind) => allowedKinds.includes(kind))
-          .map((kind) => (
-            <label className="cms-destination-picker__kind" key={kind}>
-              <input
-                checked={selectedKind === kind}
-                name={`${controlId}-kind`}
-                onChange={() => chooseKind(kind)}
-                type="radio"
-                value={kind}
-              />
-              <span>
-                {kind === "path" && allowDirectHttp
+      {allowedKinds.length > 1 && (
+        <div
+          aria-label={t("common.cta.kind", { label })}
+          className="cms-destination-picker__kinds"
+          style={{ gridTemplateColumns: `repeat(${allowedKinds.length},minmax(0,1fr))` }}
+          role="radiogroup"
+        >
+          {destinationKinds
+            .filter((kind) => allowedKinds.includes(kind))
+            .map((kind) => {
+              const Icon = destinationIcons[kind];
+              const caption =
+                kind === "path" && allowDirectHttp
                   ? t("common.cta.kind.pathWithHttp")
-                  : t(`common.cta.kind.${kind}`)}
-              </span>
-            </label>
-          ))}
-      </div>
+                  : t(`common.cta.kind.${kind}`);
+              return (
+                <label className="cms-destination-picker__kind" key={kind} title={caption}>
+                  <input
+                    className="sr-only"
+                    aria-label={caption}
+                    checked={selectedKind === kind}
+                    name={`${controlId}-kind`}
+                    onChange={() => chooseKind(kind)}
+                    type="radio"
+                    value={kind}
+                  />
+                  <Icon size={14} aria-hidden />
+                  <span aria-hidden>
+                    {kind === "path" && allowDirectHttp
+                      ? t("common.cta.manual")
+                      : t(`common.cta.compact.${kind}`)}
+                  </span>
+                </label>
+              );
+            })}
+        </div>
+      )}
 
       {selectedKind === "page" ? (
-        <Field htmlFor={`${controlId}-page`} label={t("common.cta.kind.page")}>
-          <SearchableSelect
-            hideLabel
-            label={t("common.cta.kind.page")}
-            describedBy={describedBy}
-            disabled={isLoading}
-            id={`${controlId}-page`}
-            value={value.pageId}
-            onChange={(next) => onChange(selectDestination(value, { kind: "page", value: next }))}
-            options={[
-              { value: "", label: t("common.cta.page.select") },
-              ...options.pages.map((page) => ({
-                value: page.id,
-                label: bilingualLabel(page.titleEn, page.titleAr),
-                detail: [
-                  domainLabel(`status.${page.status}` as AdminDomainLabel),
-                  domainLabel(`pagePurpose.${page.purpose}` as AdminDomainLabel)
-                ].join(" — "),
-                keywords: [page.status, page.purpose].join(" ")
-              }))
-            ]}
-          />
-        </Field>
+        <SearchableSelect
+          hideLabel
+          label={t("common.cta.kind.page")}
+          describedBy={describedBy}
+          disabled={isLoading}
+          id={`${controlId}-page`}
+          value={value.pageId}
+          onChange={(next) => commit("page", next)}
+          options={[
+            { value: "", label: t("common.cta.page.select") },
+            ...options.pages.map((page) => ({
+              value: page.id,
+              label: bilingualLabel(page.titleEn, page.titleAr),
+              detail: [
+                domainLabel(`status.${page.status}` as AdminDomainLabel),
+                domainLabel(`pagePurpose.${page.purpose}` as AdminDomainLabel)
+              ].join(" — "),
+              keywords: [page.status, page.purpose].join(" ")
+            }))
+          ]}
+        />
       ) : null}
 
       {selectedKind === "path" ? (
@@ -163,10 +200,11 @@ export function CmsDestinationPicker({
         >
           <TextInput
             aria-describedby={describedBy}
+            aria-invalid={state.kind === "invalid" || state.kind === "legacy"}
+            dir="ltr"
+            maxLength={2048}
             id={`${controlId}-path`}
-            onChange={(event) =>
-              onChange(selectDestination(value, { kind: "path", value: event.target.value }))
-            }
+            onChange={(event) => commit("path", event.target.value)}
             placeholder={
               allowDirectHttp
                 ? t("common.cta.path.placeholderWithHttp")
@@ -178,30 +216,22 @@ export function CmsDestinationPicker({
       ) : null}
 
       {selectedKind === "external" ? (
-        <Field htmlFor={`${controlId}-external`} label={t("common.cta.kind.external")}>
-          <SearchableSelect
-            hideLabel
-            label={t("common.cta.kind.external")}
-            describedBy={describedBy}
-            disabled={isLoading}
-            id={`${controlId}-external`}
-            value={value.externalLinkKey}
-            onChange={(next) =>
-              onChange(selectDestination(value, { kind: "external", value: next }))
-            }
-            options={[
-              { value: "", label: t("common.cta.external.select") },
-              ...options.externalLinks.map((link) => ({
-                value: link.key,
-                label: bilingualLabel(link.labelEn, link.labelAr),
-                detail: [link.key, domainLabel(`status.${link.status}` as AdminDomainLabel)].join(
-                  " — "
-                ),
-                keywords: [link.status, link.type].join(" ")
-              }))
-            ]}
-          />
-        </Field>
+        <ManagedExternalLinkFieldView
+          hideLabel
+          label={t("common.cta.kind.external")}
+          describedBy={describedBy}
+          isLoading={isLoading}
+          id={`${controlId}-external`}
+          value={value.externalLinkKey}
+          onChange={(next) => commit("external", next)}
+          placeholder={t("common.cta.external.select")}
+          externalLinkTypes={cmsExternalLinkTypes}
+          links={options.externalLinks}
+          actionLabel={actionLabel}
+          onManual={
+            allowDirectHttp && allowedKinds.includes("path") ? () => chooseKind("path") : undefined
+          }
+        />
       ) : null}
 
       {isLoading ? <p className="muted">{t("common.cta.loadingDestinations")}</p> : null}

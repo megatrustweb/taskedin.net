@@ -77,6 +77,7 @@ function sameJson(left: unknown, right: unknown) {
 
 type NavigationMigration = {
   legacyNavigationGroups: unknown;
+  earlierNavigationGroups?: unknown;
   previousRefinedNavigationGroups?: unknown;
   refinedNavigationGroups: unknown;
 };
@@ -91,6 +92,8 @@ export function migratePublicFooterContentV2(value: unknown, navigation?: Naviga
   const migrateNavigation =
     navigation !== undefined &&
     (sameJson(value.navigationGroups, navigation.legacyNavigationGroups) ||
+      (navigation.earlierNavigationGroups !== undefined &&
+        sameJson(value.navigationGroups, navigation.earlierNavigationGroups)) ||
       (navigation.previousRefinedNavigationGroups !== undefined &&
         sameJson(value.navigationGroups, navigation.previousRefinedNavigationGroups)));
   if (!migrateSocials && !migratePlatforms && !migrateNavigation) {

@@ -1,0 +1,67 @@
+/* Keep both controls within the offer block and follow the shell as it returns on scroll up. */
+@media (width < 600px) {
+  .shell-header[data-scroll-state="nav"] ~ .site-main .home-pricing[data-plan-dock] {
+    --plan-inset: var(--plan-nav-height);
+  }
+
+  .home-pricing[data-plan-dock] {
+    --plan-inset: 0px;
+    --plan-dock-fill: var(--color-surface);
+  }
+
+  .home-pricing[data-plan-dock="title"] > .cms-section-heading {
+    /* Let the title use the whole block as its sticky boundary. */
+    display: contents;
+  }
+
+  .home-pricing[data-plan-dock="title"] > .cms-section-heading > :last-child {
+    margin-block-end: 28px;
+  }
+
+  .home-pricing[data-plan-dock="title"] > .cms-section-heading > :is(h1, h2, h3, h4, h5, h6) {
+    position: sticky;
+    inset-block-start: calc(var(--plan-inset) + 8px);
+    z-index: 6;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    isolation: isolate;
+  }
+
+  .home-pricing[data-plan-dock="title"]
+    > .cms-section-heading
+    > :is(h1, h2, h3, h4, h5, h6)::before {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: var(--plan-halo, 0);
+    inline-size: min(100%, var(--plan-ink-width, 100%));
+    margin-inline: auto;
+    border-radius: 36%;
+    background: var(--plan-dock-fill);
+    filter: blur(7px);
+    box-shadow: 0 0 13px 5px var(--plan-dock-fill);
+  }
+
+  .home-pricing[data-plan-dock] .home-pricing__billing {
+    position: sticky;
+    inset-block-start: calc(var(--plan-inset) + var(--plan-title-height) + 20px);
+    z-index: 5;
+    box-shadow:
+      0 0 0 7px var(--plan-dock-fill),
+      0 10px 16px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
+
+  .home-pricing[data-plan-dock] .home-pricing__grid :is(a, button) {
+    scroll-margin-block-start: calc(var(--plan-nav-height) + var(--plan-title-height) + 74px);
+  }
+}
+
+@media (width < 600px) and (prefers-reduced-motion: no-preference) {
+  .home-pricing[data-plan-dock]
+    :is(.cms-section-heading > :is(h1, h2, h3, h4, h5, h6), .home-pricing__billing) {
+    transition: inset-block-start 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

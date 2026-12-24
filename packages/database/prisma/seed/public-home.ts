@@ -432,6 +432,11 @@ function homeWidget(
 
 export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): PublicHomeWidgetSeed[] {
   const mediaIds = requireMediaRoles(mediaIdsInput);
+  const heroPhotos = () => [
+    { id: "workflow", mediaId: mediaIds["home-use-case-card-3"], fillCircle: true },
+    { id: "deadlines", mediaId: mediaIds["home-use-case-card-4"], fillCircle: true },
+    { id: "reports", mediaId: mediaIds["home-use-case-card-5"], fillCircle: true }
+  ];
   const showcaseMediaIds = [
     mediaIds["home-showcase-card-1"],
     mediaIds["home-showcase-card-2"],
@@ -473,6 +478,13 @@ export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): Publ
       0,
       {
         eyebrow: "New: AI-Powered Automations",
+        evidenceText: "Trusted by 3,000+ organizations.",
+        evidenceLogos: heroPhotos(),
+        benefits: [
+          { id: "tasks", label: "Task planning", iconKey: "clipboard-list" },
+          { id: "teams", label: "Team collaboration", iconKey: "users" },
+          { id: "reports", label: "Progress reports", iconKey: "bar-chart-2" }
+        ],
         title:
           "Build [clearer plans / smarter tasks / focused teams / aligned goals] with real-time visibility, accountability, and control.",
         description:
@@ -491,6 +503,13 @@ export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): Publ
       },
       {
         eyebrow: "جديد: أتمتة مدعومة بالذكاء الاصطناعي",
+        evidenceText: "موثوق من قبل +3000 جهة وشركة",
+        evidenceLogos: heroPhotos(),
+        benefits: [
+          { id: "tasks", label: "تخطيط المهام", iconKey: "clipboard-list" },
+          { id: "teams", label: "تعاون الفريق", iconKey: "users" },
+          { id: "reports", label: "تقارير التقدم", iconKey: "bar-chart-2" }
+        ],
         title:
           "نظّم عمل فريقك [بلوحات معلومات واضحة. / ومتابعة يومية. / ومساءلة للفريق. / وقرارات أذكى.]",
         description:
@@ -509,6 +528,11 @@ export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): Publ
       },
       {
         desktopMediaId: mediaIds["home-hero-browser"],
+        showBenefits: true,
+        showTrustpilot: true,
+        heroGroupOrder: ["benefits", "trustpilot", "evidence"],
+        showEvidence: true,
+        evidenceStars: 5,
         mobileMediaId: mediaIds["home-hero-mobile"],
         primaryCtaExternalLinkKey: "free_trial",
         secondaryCtaLink: "/contact-us"
@@ -1237,7 +1261,7 @@ export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): Publ
         testimonials: buildPublicHomeTestimonials("ar")
       },
       {
-        autoplay: false,
+        autoplay: true,
         autoplayIntervalMs: 6_000,
         loop: true,
         seedMigrations: { [publicHomeTestimonialsV1MigrationKey]: true }
@@ -1314,11 +1338,15 @@ export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): Publ
       16,
       {
         title: "Take Taskedin Everywhere",
+        primaryCtaLabel: "Download for iOS",
+        secondaryCtaLabel: "Get it on Android",
         description: "Available on iOS and Android. Manage your team on the go.",
         mediaAlt: "Taskedin workspace shown across desktop, laptop, tablet, and mobile devices."
       },
       {
         title: "خذ Taskedin معك في كل مكان",
+        primaryCtaLabel: "تحميل للآيفون",
+        secondaryCtaLabel: "تحميل لأندرويد",
         description: "متاح على iOS وAndroid لإدارة فريقك أثناء التنقل بعد توفير الروابط الرسمية.",
         mediaAlt: "مساحة عمل Taskedin معروضة على سطح المكتب والحاسوب والجهاز اللوحي والجوال."
       },
@@ -1326,6 +1354,8 @@ export function buildPublicHomeSeed(mediaIdsInput: Record<string, string>): Publ
         googlePlayExternalLinkKey: "google_play",
         appStoreExternalLinkKey: "app_store",
         mediaId: mediaIds["home-store-download-devices"],
+        primaryCtaExternalLinkKey: "app_store",
+        secondaryCtaExternalLinkKey: "google_play",
         seedMigrations: { [publicHomeDownloadCtaV2MigrationKey]: true }
       }
     ),

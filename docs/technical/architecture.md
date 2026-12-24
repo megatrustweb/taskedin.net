@@ -7,7 +7,7 @@ The workspace separates content authoring, public rendering, persistence, and ex
 | [Public website](../../apps/public-website/README.md)                   | Next.js server-rendered marketing pages with small interactive components        | Public read APIs, same-origin form endpoints, Media URLs |
 | [Admin dashboard](../../apps/admin-dashboard/README.md)                 | Next.js staff application for content, composition, settings, and administration | Authenticated REST API and live preview                  |
 | [Backend API](../../apps/backend-api/README.md)                         | NestJS validation, authorization, domain mutations, read models, and audit       | `/api/v1`, Prisma, storage, queue producer               |
-| [Background worker](../../apps/background-worker/README.md)             | Dispatch and consume eligible local Odoo simulations                             | Versioned Redis jobs, PostgreSQL sync logs               |
+| [Background worker](../../apps/background-worker/README.md)             | Dispatch eligible CRM requests on separate simulation and live queues            | Versioned Redis jobs, PostgreSQL sync logs               |
 | [Database](../../packages/database/README.md)                           | Schema, generated Prisma client, migrations, and development seed                | `@taskedin/database/client`                              |
 | [Validation](../../packages/shared-types-validation/README.md)          | Shared allowlisted schemas, types, permission catalogue, and public contracts    | Zod schemas and focused runtime exports                  |
 | [Page builder engine](../../packages/cms-page-builder-engine/README.md) | Routing utilities, content checks, policy rich text, isolated Custom Code policy | Framework-independent functions                          |
@@ -26,9 +26,12 @@ flowchart LR
     API --> DB[(PostgreSQL)]
     API --> Media[(Media storage)]
     API --> Redis[(Redis)]
-    Redis -. Local simulation .-> Worker[BullMQ worker]
+    Redis -->|Delivery references| Worker[BullMQ worker]
     Worker --> DB
-    Worker --> Odoo[Local Odoo CRM simulator]
+    Worker --> Simulator[Local CRM simulator]
+    Worker -. Active binding .-> Odoo[Approved Odoo origin]
+    API -. Connection checks .-> Odoo
+    API -. Delivery policy .-> SMTP[SMTP provider or capture]
 ```
 
 ### Shared contracts
@@ -44,7 +47,7 @@ flowchart TD
     Database[Prisma client] --> API
     Database --> Worker
     Media[Storage adapters] --> API
-    CRM[Odoo simulation adapter] --> Worker
+    CRM[Odoo CRM adapter] --> Worker
 ```
 
 Arrows show the applications consuming each package. A change to [a shared schema](../../packages/shared-types-validation/README.md) can affect saved records, form controls, API responses and presentation. Check each consumer and apply the corresponding [version changes](versioning.md). Keep secret-bearing storage and database clients in server processes.
@@ -75,7 +78,9 @@ Templates and Blocks are authoring inputs. A Page owns copied section content an
 
 ## Service request flow
 
-Contact and Pricing requests pass validation, rate limits and optional CAPTCHA. The API commits the `FormSubmission` and `OdooSyncLog` together. Runtime and staff policy determine which new requests enter a local CRM simulation. The worker recovers due jobs, claims a version before reading customer data and commits each result with both statuses and an audit event. A simulation receipt confirms only the local exercise. External Odoo transport is unwired.
+Contact and Pricing requests pass validation, rate limits and optional CAPTCHA. The API commits the `FormSubmission` and `OdooSyncLog` together. The log captures eligibility, route, field mapping and either a simulation marker or the active provider binding. The worker recovers due jobs, claims a version before reading customer data and commits each result with both statuses and an audit event. Simulation and live delivery use separate queues. A `SIM-` receipt confirms only a local exercise.
+
+The API stores encrypted SMTP and Odoo configurations in versioned [provider profiles](database.md#integration-profiles). The API owns SMTP delivery and Odoo connection checks. The worker retrieves only the Odoo configuration for the active binding and handles automatic token renewal. [Runtime settings](configuration.md#odoo) and staff activation gate external CRM delivery. Both staging and production remain disabled.
 
 Popup lead submissions use a separate record and Admin workflow. They do not enter the Odoo worker. See [Integrations and jobs](integrations-and-jobs.md).
 

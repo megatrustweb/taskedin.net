@@ -59,6 +59,8 @@ function serviceFor(pages: RoutePage[]) {
     createdAt: new Date("2026-09-30T00:00:00.000Z")
   });
   const transaction = {
+    $queryRaw: vi.fn().mockResolvedValue([{ now: new Date() }]),
+    intakeRepeat: { findUnique: vi.fn().mockResolvedValue(null) },
     popupCampaign: {
       findUnique: vi.fn().mockResolvedValue({
         id: campaignId,

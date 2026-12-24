@@ -1,0 +1,104 @@
+.artwork {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  color: var(--color-primary);
+}
+.artwork::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, currentColor 19%, transparent) 1px,
+      transparent 1.3px
+    )
+    center / 26px 26px;
+  mask-image: linear-gradient(
+    to right,
+    currentColor,
+    transparent 39%,
+    transparent 61%,
+    currentColor
+  );
+}
+.start,
+.end {
+  position: absolute;
+  width: clamp(260px, 43vw, 850px);
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mask-image: linear-gradient(to right, currentColor 40%, transparent);
+}
+.start {
+  left: -7%;
+  top: -9%;
+}
+.end {
+  right: -7%;
+  bottom: -9%;
+  rotate: 180deg;
+  color: var(--color-secondary);
+}
+.artwork svg > path {
+  opacity: 0.17;
+}
+.artwork svg .pulse {
+  stroke-dasharray: 48 684;
+  stroke-width: 3;
+  opacity: 0.72;
+}
+.nodes {
+  fill: var(--color-surface-elevated);
+  stroke-width: 2;
+}
+.nodes path {
+  fill: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell:not([data-motion-profile="off"])) .artwork {
+    & svg {
+      translate: calc((var(--card-light-x, 50%) - 50%) * 0.08)
+        calc((var(--card-light-y, 50%) - 50%) * 0.08);
+      transition: translate 550ms ease-out;
+      animation: drift 13s ease-in-out infinite alternate;
+    }
+    & .end {
+      animation-delay: -5s;
+    }
+    & .pulse {
+      animation: travel 7s linear infinite;
+    }
+    & .pulse:nth-of-type(even) {
+      animation-delay: -4s;
+    }
+  }
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: -732;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(3%, 7%);
+  }
+}
+@media (max-width: 839px) {
+  .start,
+  .end {
+    width: 65vw;
+  }
+  .start {
+    left: -14%;
+    top: -5vw;
+  }
+  .end {
+    right: -14%;
+    bottom: -6vw;
+  }
+}

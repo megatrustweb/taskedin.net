@@ -3,7 +3,9 @@ import { readStylesheet } from "../../styles/read-stylesheet";
 import postcss, { type Declaration } from "postcss";
 import { describe, expect, it } from "vitest";
 
-const figmaCss = readStylesheet(new URL("../../styles/home-figma.css", import.meta.url));
+const figmaCss = ["home-figma.css", "logo-marquee.css"]
+  .map((file) => readStylesheet(new URL(`../../styles/${file}`, import.meta.url)))
+  .join("\n");
 const root = postcss.parse(figmaCss);
 
 function declarations(selector: string) {
@@ -19,6 +21,17 @@ function declarations(selector: string) {
 }
 
 describe("Home logo marquee CSS", () => {
+  it("loads the shared rail in both families with only one negative gutter", () => {
+    for (const family of ["home-figma.css", "about-experience.css"]) {
+      const source = readStylesheet(new URL(`../../styles/${family}`, import.meta.url));
+      expect(source).toContain('@import "./logo-marquee.css"');
+      expect(source).not.toMatch(/\.about-brands__marquee\s*\{[^}]*margin-inline:/);
+    }
+    expect(declarations(".home-logo-rail__tracks").get("margin-inline")).toBe(
+      "calc(var(--layout-gutter) * -1)"
+    );
+  });
+
   it("uses transparent compact logo rows with static motion fallbacks", () => {
     const marquee = declarations(".home-logo-marquee");
     const card = declarations(".home-logo-card");
@@ -36,6 +49,14 @@ describe("Home logo marquee CSS", () => {
     expect(track.get("animation")).toContain("home-logo-marquee-forward");
     expect(reverseTrack.get("animation-name")).toBe("home-logo-marquee-reverse");
     expect(metrics.get("inline-size")).toContain("720px");
+    expect(metrics.get("flex-wrap")).toBe("wrap");
+    expect(metrics.get("justify-content")).toBe("center");
+    expect(
+      declarations(".home-logo-metrics:has(> :nth-child(4)) .home-logo-metric").get("flex-basis")
+    ).toBe("25%");
+    expect(
+      declarations(".home-section--logo_grid--default .home-logo-marquee").get("--home-logo-gap")
+    ).toBe("var(--logo-rail-gap, 56px)");
     expect(metricValue.get("font-size")).toBe("clamp(1.55rem, 3vw, 2.35rem)");
     expect(metricValue.get("font-family")).toBe("var(--font-body)");
     expect(figmaCss).toContain("@keyframes home-logo-marquee-forward");

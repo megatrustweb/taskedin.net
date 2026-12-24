@@ -88,13 +88,15 @@
   font-size: 40px;
   line-height: 1.08;
   margin-block: 0 20px;
-  max-inline-size: 700px;
+  max-inline-size: min(100%, var(--content-max-width), 700px);
+  white-space: pre-line;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 [lang="en"] .status-message h1 {
   font-size: 18px;
-  max-inline-size: none;
-  white-space: nowrap;
+  max-inline-size: min(100%, var(--content-max-width));
 }
 
 [lang="ar"] .status-message h1 {

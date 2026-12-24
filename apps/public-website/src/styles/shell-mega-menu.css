@@ -32,6 +32,40 @@
 }
 
 @media (min-width: 1200px) {
+  /* Reserve room for navigation while allowing longer labels and extra actions to wrap. */
+  .shell-header-end {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .shell-actions--desktop {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-inline-size: 0;
+    padding-block: var(--space-xs);
+  }
+
+  .shell-actions--desktop .shell-action {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .shell-actions--desktop .shell-action .cms-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    block-size: auto;
+    max-inline-size: 100%;
+  }
+
+  .shell-header-row:has(.shell-action:nth-child(3)) {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 34%);
+  }
+  .shell-header-row:has(.shell-action:nth-child(3)) .shell-nav-list {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
   .shell-header .shell-container,
   .shell-header-container {
     max-inline-size: calc(var(--content-max-width) + (var(--layout-gutter) * 2));
@@ -93,6 +127,20 @@
 
   .shell-actions--desktop .cms-link {
     padding-inline: 10px;
+  }
+}
+
+/* Grow the navigation gutters only as the two outer columns gain enough
+   space for the brand, appearance controls and both localized actions. */
+@media (1360px <= width < 1560px) {
+  .shell-nav-list {
+    gap: var(--space-xs);
+  }
+
+  .shell-nav-item > .cms-link,
+  .shell-navigation-group-heading > .cms-link,
+  .shell-group-trigger {
+    padding-inline: clamp(4px, 4vw - 50px, 12px);
   }
 }
 

@@ -9,6 +9,9 @@ import type { AdminMessageKey } from "../../../i18n/messages/catalog";
 import { useAuth } from "../../../lib/auth-context";
 import { hasPermission } from "../../../lib/rbac";
 import type { FooterSection, MediaFile } from "../../../lib/types";
+import { sameEditorBaseline } from "../../editor-safety/editor-dirty-state";
+import { useVisualHistory } from "../../editor-safety/visual-history";
+import { restoreSiteRows } from "../site-history";
 import { isStructureConflict } from "../structure-shared";
 import { SiteVisualEditor } from "../site-visual-editor";
 import { useStructureData } from "../use-structure-data";
@@ -83,6 +86,16 @@ function MainFooterWorkspace({
     [draft, language, media]
   );
   const bars = baseline.filter((row) => footerDocument(row, language).placement === "policy");
+  const location = { active, language };
+  const history = useVisualHistory<typeof location & { draft: FooterSection[] }>(
+    `footer:${staff?.id}:${canWrite}`,
+    (entry) => {
+      setActive(entry.active);
+      setLanguage(entry.language);
+      applyDraft(restoreSiteRows(entry.draft, baseline));
+    },
+    busy || !canWrite
+  );
 
   function onSelectMedia(item: MediaFile) {
     if (!canReadMedia || !canWrite || saving.current) return;
@@ -93,10 +106,24 @@ function MainFooterWorkspace({
 
   function change(item: FooterSection) {
     if (!canWrite || saving.current) return;
+    const previous = draft.find((row) => row.id === item.id);
+    if (!previous || sameEditorBaseline(previous, item)) return;
+    const next = replaceFooterSection(draft, item);
+    history.record(
+      { ...location, draft },
+      { ...location, draft: next },
+      {
+        group: [item.id, active?.panel, language].join(":")
+      }
+    );
+    applyDraft(next);
+  }
+
+  function applyDraft(next: FooterSection[]) {
     setIssue(undefined);
     setMessage(undefined);
     setPartial(false);
-    setDraft((current) => replaceFooterSection(current, item));
+    setDraft(next);
   }
 
   async function save() {
@@ -137,6 +164,7 @@ function MainFooterWorkspace({
   return (
     <SiteVisualEditor
       kind="footer"
+      history={history}
       language={language}
       onLanguageChange={setLanguage}
       draft={preview}

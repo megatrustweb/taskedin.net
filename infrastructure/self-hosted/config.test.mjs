@@ -533,8 +533,8 @@ test("Docker build pins the native ABI inputs and exposes all image targets", ()
     dockerfile,
     /node:22\.23\.2-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5/
   );
-  assert.match(dockerfile, /LIBVIPS_VERSION=8\.18\.7/);
-  assert.match(nativeBuild, /5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94/);
+  assert.match(dockerfile, /LIBVIPS_VERSION=8\.18\.8/);
+  assert.match(nativeBuild, /7871fc98498d90879d866b7de46cb52209dc859de7662dd6f596e7b0ff95014b/);
   assert.match(dockerfile, /SHARP_FORCE_GLOBAL_LIBVIPS=1/);
   assert.match(dockerfile, /node infrastructure\/self-hosted\/build-sharp-from-source\.mjs/);
   assert.doesNotMatch(dockerfile, /pnpm (?:--recursive )?rebuild sharp/);
@@ -573,8 +573,8 @@ test("Docker build pins the native ABI inputs and exposes all image targets", ()
 test("functional probes rasterize SVG and identify the worker behind init", () => {
   assert.match(runtimeProbe, /const loadedAddon = sourceAddonFromCache\(/);
   assert.match(runtimeProbe, /execFileSync\("ldd"/);
-  assert.match(runtimeProbe, /\/usr\/local\/lib/);
-  assert.match(runtimeProbe, /resolveSharpSourceContract\(apiRequire\)/);
+  assert.match(runtimeProbe, /resolveSharedSharpContract\(apiRequire\)/);
+  assert.match(runtimeProbe, /await probeNextImages\(sharp\)/);
   assert.match(runtimeProbe, /sharp\(svg\)\.png\(\)\.toBuffer\(\)/);
   assert.match(runtimeProbe, /svgPng/);
   assert.match(healthcheck, /\/proc/);

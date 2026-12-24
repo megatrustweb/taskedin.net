@@ -28,6 +28,7 @@ corepack pnpm release:check
 corepack pnpm local:qa
 corepack pnpm deployment:readiness
 corepack pnpm security:audit
+corepack pnpm security:audit:all
 corepack pnpm repo:policy --history
 corepack pnpm repo:commits
 ```
@@ -35,5 +36,7 @@ corepack pnpm repo:commits
 For subsequent releases pass the previous deployment's full commit ID to `release:check`. Run the host-specific checks on Linux with the prerequisites in [Testing](testing.md). The publication policy scans the history reachable from the selected revision. The commit-title check accepts `--range <git-range>` for multiple commits.
 
 ## Hand over to IT
+
+For 1.1.0, follow the [upgrade checklist](upgrade-1.1.md) and [one-time editorial transfer](content-release.md). Deliver approved content, media and checksums through a separate private channel. Git contains the transfer tooling and documentation.
 
 Record the approved commit, application versions, test results, database migration set and image digests. IT supplies host configuration, secrets and the recovery point. Follow the [production runbook](production.md) and [container procedure](production-runtime.md) before changing traffic. Verify the dashboard versions and public routes after activation.

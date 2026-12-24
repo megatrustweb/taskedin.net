@@ -1,0 +1,193 @@
+.uploads {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.uploads section {
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.heading,
+.kind,
+.checks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.heading {
+  justify-content: space-between;
+}
+
+.limit {
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.limit small,
+.values dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.formats {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  unicode-bidi: isolate;
+}
+
+.checks,
+.values > div {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--admin-surface-soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.checks {
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.checks svg {
+  flex: none;
+  color: var(--primary-strong);
+  margin-block-start: 2px;
+}
+
+.values {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.values dd {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.uploads :global(.admin-data-table) {
+  min-inline-size: 0;
+}
+
+.uploads :global(.admin-data-table) th {
+  white-space: normal;
+}
+
+.uploads :global(.admin-data-table) :is(th, td)[data-column="actions"] {
+  position: static;
+  inline-size: 80px;
+}
+
+.uploads th:is([data-column="formats"], [data-column="fileName"], [data-column="mime"]) {
+  inline-size: 38%;
+}
+
+.uploads td[data-column="uses"] button {
+  max-inline-size: 100%;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.compactLabel {
+  display: none;
+}
+
+.limit bdi {
+  white-space: nowrap;
+}
+
+@container (max-width: 839px) {
+  .uploads :global(.admin-table-pagination) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .uploads :global(.admin-table-page-nav) {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .uploads :global(.admin-table-page-size),
+  .uploads :global(.admin-table-range) {
+    grid-row: 2;
+  }
+}
+
+@container (max-width: 599px) {
+  .uploads section {
+    padding: 12px;
+  }
+  .uploads :global(.admin-data-table) :is(th, td) {
+    padding: 10px 6px;
+  }
+  .uploads :global(.admin-data-table) :is(th, td)[data-column="actions"] {
+    inline-size: 64px;
+  }
+  .uploads :global(.admin-data-table) tr:has([data-column="kind"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .uploads :global(.admin-data-table),
+  .uploads :global(.admin-data-table) :is(thead, tbody) {
+    display: block;
+  }
+  .uploads :is(th, td)[data-column="formats"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    inline-size: auto;
+    padding-block-start: 0;
+  }
+  .uploads th[data-column="formats"] {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .uploads tr:has([data-column="kind"]) td:not([data-column="formats"]) {
+    border-block-end: none;
+  }
+  .compactLabel {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-block-end: 3px;
+  }
+  .uploads tr:has([data-column="mime"], [data-column="fileName"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .uploads thead tr:not(:has([data-column="kind"])) {
+    background: var(--admin-surface-soft);
+  }
+  .uploads :global(.admin-data-table) tr:not(:has([data-column="kind"])) :is(th, td) {
+    border: 0;
+    inline-size: auto;
+    padding-block: 6px;
+  }
+  .uploads tbody tr:not(:has([data-column="kind"])) {
+    padding-block: 10px;
+    border-block-end: 1px solid var(--line);
+  }
+  .uploads tbody tr:last-child {
+    border-block-end: 0;
+  }
+  .uploads :is(td[data-column="mime"], td[data-column="fileName"]) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-weight: 600;
+  }
+  .uploads :is(td[data-column="provider"], td[data-column="uses"]) {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .uploads :global(.admin-data-table) :is(td[data-column="state"], td[data-column="bytes"]) {
+    text-align: end;
+  }
+}

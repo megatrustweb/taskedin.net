@@ -21,13 +21,13 @@ Use the profile below to select the values each process needs. Some settings hav
 
 ### Required inputs by process
 
-| Process           | Supply directly                                                                                                                                                 | Feature-specific inputs                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Public            | `PUBLIC_SITE_URL`, `ADMIN_SITE_URL`, `API_INTERNAL_BASE_URL`, `NEXT_PUBLIC_API_BASE_URL`                                                                        | Local proxy destinations, revalidation key, analytics and security contact         |
-| Admin             | `PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_BASE_URL`                                                                                                                   | Local proxy destinations and allowed development origins                           |
-| API               | `DATABASE_URL`, `JWT_SECRET`, `PASSWORD_RESET_TOKEN_SECRET`, `PUBLIC_SITE_URL`, `ADMIN_SITE_URL`, environment, allowed origins, queue and storage configuration | MFA encryption, mail, Turnstile, revalidation, upload scanning and backup evidence |
-| Worker            | Matching `DATABASE_URL`, `REDIS_URL`, `QUEUE_PREFIX` and environment                                                                                            | Local simulation gate and retry limits                                             |
-| Migration process | Target `DATABASE_URL` with the reviewed schema privileges                                                                                                       | Seed identity and storage credentials only for the separate development seed       |
+| Process           | Supply directly                                                                                                                                                 | Feature-specific inputs                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Public            | `PUBLIC_SITE_URL`, `ADMIN_SITE_URL`, `API_INTERNAL_BASE_URL`, `NEXT_PUBLIC_API_BASE_URL`                                                                        | Local proxy destinations, revalidation key, analytics and security contact            |
+| Admin             | `PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_BASE_URL`                                                                                                                   | Local proxy destinations and allowed development origins                              |
+| API               | `DATABASE_URL`, `JWT_SECRET`, `PASSWORD_RESET_TOKEN_SECRET`, `PUBLIC_SITE_URL`, `ADMIN_SITE_URL`, environment, allowed origins, queue and storage configuration | MFA encryption, mail, Turnstile, revalidation, upload scanning and backup evidence    |
+| Worker            | Matching `DATABASE_URL`, `REDIS_URL`, `QUEUE_PREFIX` and environment                                                                                            | Simulation or approved live mode, profile key, approved destinations and retry limits |
+| Migration process | Target `DATABASE_URL` with the reviewed schema privileges                                                                                                       | Seed identity and storage credentials only for the separate development seed          |
 
 Keep the database URL, storage credentials and mail passwords out of both Next.js runtimes. The API requires Redis and a configured Admin origin in staging and production. Use distinct high-entropy signing and reset secrets. Keep a stable `MFA_ENCRYPTION_KEY` before enrollment and retain the key with protected recovery material. See [factor recovery](system-security-mail.md#authenticator-enrollment).
 
@@ -109,31 +109,42 @@ Selecting `s3` requires the endpoint, region, bucket, credentials, and public ba
 
 ## Mail and CAPTCHA
 
-| Variables                                                                      | Purpose                                                                                    |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `MAIL_TRANSPORT`                                                               | `disabled` or `smtp` for password-reset delivery.                                          |
-| `SMTP_TLS_MODE`                                                                | `tls`, `starttls`, or `capture`. Capture is for an isolated test mail service.             |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`        | Validated mail connection, authentication, and sender settings.                            |
-| `CAPTCHA_ENABLED`, `CAPTCHA_PROVIDER`                                          | Optional service-request CAPTCHA; implemented provider is Turnstile.                       |
-| `CAPTCHA_SECRET_KEY`, `CAPTCHA_SITE_KEY`, `CAPTCHA_HOSTNAME`, `CAPTCHA_ACTION` | Verification secret, public key, expected hostname, and action; all required when enabled. |
-| `CAPTCHA_VERIFY_TIMEOUT_MS`                                                    | Bounded verification timeout.                                                              |
+| Variables                                                                      | Purpose                                                                                                  |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `MAIL_TRANSPORT`                                                               | Server fallback, `disabled` by default or `smtp`. A saved dashboard profile takes precedence.            |
+| `SMTP_TLS_MODE`                                                                | `tls`, `starttls`, or `capture`. Capture is for an isolated test mail service.                           |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`        | Validated mail connection, authentication, and sender settings.                                          |
+| `SMTP_ALLOWED_HOSTS`                                                           | Comma-separated exact SMTP hostnames approved by the server for staff selection. No wildcard matching.   |
+| `INTEGRATION_ENCRYPTION_KEY`                                                   | Private 32-byte random key encoded as 64 hexadecimal characters. Required to save SMTP and Odoo secrets. |
+| `CAPTCHA_ENABLED`, `CAPTCHA_PROVIDER`                                          | Optional service-request CAPTCHA; implemented provider is Turnstile.                                     |
+| `CAPTCHA_SECRET_KEY`, `CAPTCHA_SITE_KEY`, `CAPTCHA_HOSTNAME`, `CAPTCHA_ACTION` | Verification secret, public key, expected hostname, and action; all required when enabled.               |
+| `CAPTCHA_VERIFY_TIMEOUT_MS`                                                    | Bounded verification timeout.                                                                            |
 
-Reset and invitation delivery require a working transport. Disabled mail never returns a reset link. CAPTCHA verification is server-side and must match the configured hostname and action. See [staff security and email](system-security-mail.md) and [System operations](system-operations.md) for MFA keys, the optional scanner and the read-only backup receipt.
+Configure an [SMTP provider](system-security-mail.md#configure-a-provider) in `/system/email`. Changes apply to every outbound message. The independent sending switch pauses all delivery. Reset and invitation delivery require a working transport. Disabled mail never returns a reset link. CAPTCHA verification is server-side and must match the configured hostname and action. See [staff security and email](system-security-mail.md) and [System operations](system-operations.md) for MFA keys, the optional scanner and the read-only backup receipt.
 
 ## Odoo
 
-Only local simulation is implemented. No Odoo credentials are needed. Keep the API and worker on the same isolated `DATABASE_URL`, `REDIS_URL` and `QUEUE_PREFIX`. Both processes consult the [runtime gate](../../packages/shared-types-validation/src/odoo.ts).
+The API and worker must share their environment's `DATABASE_URL`, `REDIS_URL` and `QUEUE_PREFIX`. The [runtime gate](../../packages/shared-types-validation/src/odoo.ts) distinguishes disabled, simulation and live modes. Both delivery flags default off. Keep live delivery off for local development, staging and production until separately approved. Setting both flags to true is invalid.
 
-| Setting                     | Behavior                                                                                                                                               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ODOO_SIMULATION_ENABLED`   | Defaults to false. Set to `true` in both processes only for local simulation.                                                                          |
-| `APP_ENV`, `NODE_ENV`       | Set `APP_ENV` explicitly to `development`, `local` or `test`. Use `NODE_ENV=development` or `test`. The runtime gate also accepts an unset `NODE_ENV`. |
-| `ODOO_SYNC_ENABLED`         | Keep false. A value of `true` blocks simulation. There is no live mode.                                                                                |
-| `ODOO_SYNC_MAX_ATTEMPTS`    | Worker attempt limit from 1 to 10, default 3.                                                                                                          |
-| `ODOO_SYNC_BACKOFF_MS`      | Initial retry delay from 1 to 300,000 ms, default 30,000.                                                                                              |
-| `TASKEDIN_WORKER_AUTOSTART` | Set to `false` to suppress startup when running the worker entry point in controlled tests.                                                            |
+| Setting                      | Behavior                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ODOO_SIMULATION_ENABLED`    | Defaults to false. Set to `true` in both processes only for local simulation.                                                                          |
+| `APP_ENV`, `NODE_ENV`        | Set `APP_ENV` explicitly to `development`, `local` or `test`. Use `NODE_ENV=development` or `test`. The runtime gate also accepts an unset `NODE_ENV`. |
+| `ODOO_SYNC_ENABLED`          | The live runtime requires `true`, simulation off, a destination policy and the encryption key. The profile still requires explicit activation.         |
+| `ODOO_ADMIN_HOSTS_ENABLED`   | Defaults to false. Set to true on both processes to permit staff with credential and activation permissions to approve a new public HTTPS domain.      |
+| `ODOO_ALLOWED_ORIGINS`       | Comma-separated canonical HTTPS origins, with no credentials, port, path, trailing slash, query or fragment. Use only approved provider hostnames.     |
+| `INTEGRATION_ENCRYPTION_KEY` | The API and live worker need the same private key in one environment. Use a different key for every environment.                                       |
+| `ODOO_SYNC_MAX_ATTEMPTS`     | Worker attempt limit from 1 to 10, default 3.                                                                                                          |
+| `ODOO_SYNC_BACKOFF_MS`       | Initial retry delay from 1 to 300,000 ms, default 30,000.                                                                                              |
+| `TASKEDIN_WORKER_AUTOSTART`  | Set to `false` to suppress startup when running the worker entry point in controlled tests.                                                            |
 
-After startup, a staff member with `odoo.read` and `odoo.configure` must enable at least one route and save the [Admin policy](admin-dashboard.md#odoo-simulation). A disabled policy still permits normal CMS submissions. Legacy URL, database, username, password, API key and target variables are unused by this adapter. Keep secrets outside the CMS. See [integrations and jobs](integrations-and-jobs.md).
+The static list and the Admin host option are independent. With both off, live delivery stays disabled. Admin-defined hosts use port 443, reject redirects and private or mixed DNS results, pin one verified address per connection and validate TLS against the saved name. Apply egress controls independently. Changing a destination requires a new credential set and a fresh connection check. Disabling the host option revokes destinations absent from the static list. The self-hosted deployment leaves external delivery off.
+
+Simulation requires no provider credentials. Enable at least one route and simulation in the [Admin policy](admin-dashboard.md#odoo-in-forms). The simulation queue is `odoo-sync-simulation`. The live queue is `odoo-sync-live`. An unset `QUEUE_PREFIX` defaults to `taskedin-odoo-simulation` for both names. Use an isolated prefix per environment.
+
+The [connection profile](database.md#integration-profiles) supplies the database, credentials and selected origin. Legacy server URL, database, username, password, API key and target variables do not provision this profile. Credential and connection actions are separate from delivery activation. An authorized connection check can contact the selected provider while delivery is paused. Restrict outbound network access and leave the origin list empty in simulation-only environments.
+
+Store the encryption key outside the database, logs and client code. Back it up separately from the encrypted profiles. Re-encrypt or replace saved profiles under a coordinated recovery plan before rotating the key. See [Integrations and jobs](integrations-and-jobs.md).
 
 ## Content, analytics, and development initialization
 

@@ -221,5 +221,5 @@
 }
 
 .features-wheel-layout--immersive .features-wheel-card__copy {
-  padding: clamp(30px, 3vw, 44px);
+  padding: clamp(30px, 3vw, 44px) clamp(16px, 1.45vw, 24px);
 }

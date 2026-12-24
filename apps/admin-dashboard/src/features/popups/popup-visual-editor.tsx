@@ -1,7 +1,7 @@
 "use client";
 
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { CmsDestinationOptions } from "../../components/cta/use-cms-destination-options";
 import type { LocalizedFieldLanguage } from "../../components/localized-field";
@@ -20,6 +20,9 @@ export function PopupVisualEditor({
   campaign,
   disabled,
   form,
+  historyControls,
+  previewLanguage,
+  onPreviewLanguageChange,
   inspectorOpen,
   inspectorSection,
   issues,
@@ -36,6 +39,9 @@ export function PopupVisualEditor({
   campaign: PopupCampaignDetail | null;
   disabled: boolean;
   form: PopupFormState;
+  historyControls?: ReactNode;
+  previewLanguage: LocalizedFieldLanguage;
+  onPreviewLanguageChange: (language: LocalizedFieldLanguage) => void;
   inspectorOpen: boolean;
   inspectorSection: PopupInspectorSection;
   issues?: PopupEditorIssue[];
@@ -76,7 +82,9 @@ export function PopupVisualEditor({
         <PopupPreviewCanvas
           campaign={campaign}
           form={form}
-          initialLanguage={language}
+          historyControls={historyControls}
+          language={previewLanguage}
+          onLanguageChange={onPreviewLanguageChange}
           resources={resources}
         />
         <aside

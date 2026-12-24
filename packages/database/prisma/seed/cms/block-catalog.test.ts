@@ -16,8 +16,9 @@ import { rendererKeys, syncRendererCatalog } from "./templates.ts";
 
 describe("block catalogue", () => {
   it("registers every approved semantic block exactly once", () => {
-    expect(blockCatalog).toHaveLength(69);
-    expect(new Set(blockCatalog.map((item) => item.key)).size).toBe(69);
+    expect(blockCatalog).toHaveLength(68);
+    expect(new Set(blockCatalog.map((item) => item.key)).size).toBe(68);
+    expect(blockCatalog.some((block) => block.key === "faq.inner_hero.faqsHero")).toBe(false);
     expect(
       blockCatalog.filter((item) => item.key === "home.cards_grid.featuresWheelV2")
     ).toHaveLength(1);

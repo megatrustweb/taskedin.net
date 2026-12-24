@@ -30,14 +30,13 @@ import {
 import { useAuth } from "../../../lib/auth-context";
 import { pageListAccess } from "./editorial-access";
 import { configuredPublicSiteUrl } from "../../../features/page-builder/preview-links";
-import type { TemplateSummary } from "../../../features/page-builder/types";
 import { localizeAdminError } from "../../../i18n/admin-errors";
 import { useAdminI18n } from "../../../i18n/admin-i18n-provider";
 import type { CmsPage, PageStatus, PaginationMeta } from "../../../lib/types";
 import { localizedPageStatus } from "../../../components/pages/page-localization";
 import { scopePaths, type PageListScope } from "./editorial-paths";
 import { EditorialPageFilters } from "./editorial-page-filters";
-import { PageStructureFilters } from "./page-structure-filters";
+import { PageStructureFilters, type SourceTemplateOption } from "./page-structure-filters";
 
 const emptyPagination: PaginationMeta = {
   page: 1,
@@ -86,7 +85,7 @@ function PagesManager({
   const queryString = useMemo(() => serializePagesQuery(query), [query]);
   const [pages, setPages] = useState<CmsPage[]>([]);
   const [pageOptions, setPageOptions] = useState<CmsPage[]>([]);
-  const [templates, setTemplates] = useState<TemplateSummary[]>([]);
+  const [templates, setTemplates] = useState<SourceTemplateOption[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>(emptyPagination);
   const [searchDraft, setSearchDraft] = useState(query.search);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
@@ -142,7 +141,7 @@ function PagesManager({
       .then(([nextPageOptions, nextTemplates, siteSettings]) => {
         if (!active) return;
         setPageOptions(nextPageOptions);
-        setTemplates(nextTemplates?.items ?? []);
+        if (scope === "general") setTemplates(nextTemplates?.items ?? []);
         if (siteSettings?.defaultLanguage) {
           setDefaultLanguage(siteSettings.defaultLanguage.toLowerCase() as "ar" | "en");
         }
@@ -154,7 +153,7 @@ function PagesManager({
     return () => {
       active = false;
     };
-  }, [api, canListTemplates, canReadSettings, i18n]);
+  }, [api, canListTemplates, canReadSettings, i18n, scope]);
 
   useEffect(() => {
     let active = true;
@@ -165,6 +164,7 @@ function PagesManager({
       .then((response) => {
         if (!active) return;
         setPages(response.items);
+        if (scope !== "general") setTemplates(response.sourceTemplates ?? []);
         setPagination(response.pagination);
         if (response.pagination.page !== query.page) {
           updateQuery({ page: response.pagination.page });
@@ -324,15 +324,14 @@ function PagesManager({
             <option value="ARCHIVED">{localizedPageStatus("ARCHIVED", i18n)}</option>
           </FilterSelectInput>
         </Field>
-        {scope === "general" ? (
-          <PageStructureFilters
-            templateId={query.templateId}
-            parentId={query.parentId}
-            templates={templates}
-            pageOptions={pageOptions}
-            onChange={(filters) => updateQuery({ ...filters, page: 1 })}
-          />
-        ) : (
+        <PageStructureFilters
+          templateId={query.templateId}
+          parentId={query.parentId}
+          templates={templates}
+          pageOptions={scope === "general" ? pageOptions : undefined}
+          onChange={(filters) => updateQuery({ ...filters, search: searchDraft.trim(), page: 1 })}
+        />
+        {scope !== "general" && (
           <EditorialPageFilters
             key={scope}
             scope={scope}

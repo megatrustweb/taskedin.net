@@ -33,8 +33,8 @@
 }
 
 .section-art {
-  --section-art-primary: var(--color-primary);
-  --section-art-secondary: var(--color-secondary);
+  --section-art-primary: var(--color-decoration-primary, var(--color-primary));
+  --section-art-secondary: var(--color-decoration-secondary, var(--color-secondary));
 }
 
 .section-art__layer,
@@ -278,6 +278,26 @@
     );
 }
 
+/* A faint angled grid recedes behind the Checklist illustration. */
+.home-section--benefits--mediaSplit .section-art__layer[data-layer="grid"] .section-art__pattern {
+  --grid-step: calc(2.6 * var(--layer-unit));
+  inset: -25%;
+  transform: skewY(-12deg);
+  mask-image: linear-gradient(108deg, transparent 39%, currentColor 69%, transparent 89%);
+}
+.home-section--benefits--mediaSplit:has(.section-art__layer[data-layer="grid"])
+  .section-art__layer[data-layer="splitGlow"]
+  .section-art__pattern {
+  background:
+    linear-gradient(117deg, transparent 50%, currentColor 50.1%, transparent 66%),
+    linear-gradient(117deg, transparent 66%, var(--section-art-secondary) 66.1%, transparent 82%);
+  mask-image: linear-gradient(180deg, transparent, currentColor 40%, currentColor 70%, transparent);
+}
+.home-section--benefits--mediaSplit:dir(rtl):has(.section-art__layer[data-layer="grid"])
+  .section-art__layer:is([data-layer="grid"], [data-layer="splitGlow"]) {
+  transform: scaleX(-1);
+}
+
 /* The particle canvas is transparent. Reduced motion and static HTML get
    individual particles, never a wash of color over the section fill. */
 .home-section > .section-art > [data-stellar-background="gravity"][data-stellar-state="static"] {
@@ -391,8 +411,8 @@
 .section-shell[data-section-fill] .home-hero__device-fade,
 .section-shell[data-section-decorations] .about-origin-timeline__shapes,
 .section-shell[data-section-decorations] .home-cta::after,
-.section-shell[data-section-decorations] .home-solution-tabs::before,
-.section-shell[data-section-decorations] .home-solution-tabs::after,
+.section-shell[data-section-decorations] .home-tabs::before,
+.section-shell[data-section-decorations] .home-tabs::after,
 .section-shell[data-section-decorations]::before,
 .section-shell[data-section-decorations]::after {
   display: none;

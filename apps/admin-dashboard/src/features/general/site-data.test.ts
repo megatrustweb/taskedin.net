@@ -1,3 +1,5 @@
+import { defaultMaintenanceBlock } from "@taskedin/shared-types-validation";
+import { localInputInstant, localScheduleInput } from "../../lib/local-date";
 import { describe, expect, it } from "vitest";
 import type { ExternalLink, SiteSettings, BrandingSnapshot } from "../../lib/types";
 import { filteredLinks, initialLink, linkPatch } from "./link-draft";
@@ -36,6 +38,38 @@ const destination: ExternalLink = {
 };
 
 describe("General tabs", () => {
+  it("edits the maintenance notice independently and requires confirmation before changing site visibility", () => {
+    const base = {
+      kind: "site" as const,
+      value: { ...site, maintenanceBlock: defaultMaintenanceBlock }
+    };
+    const maintenanceBlock = {
+      ...defaultMaintenanceBlock,
+      showCountdown: true,
+      returnAt: localInputInstant("2031-05-16T08:30")
+    };
+    expect(localScheduleInput(maintenanceBlock.returnAt)).toBe("2031-05-16T08:30");
+    expect(localInputInstant("")).toBeNull();
+    expect(localInputInstant("2031-02-30T12:00")).toBeNull();
+    const draft = { ...base, value: { ...site, maintenanceBlock } };
+    expect(invalidSiteSettings(draft)).toBeUndefined();
+    expect(generalPatch(base, base)).not.toHaveProperty("maintenanceBlock");
+    expect(generalPatch(draft, base)).toMatchObject({
+      maintenanceBlock,
+      expectedUpdatedAt: version,
+      maintenanceMode: false
+    });
+    expect(requiresConfirmation(draft, base)).toBe(false);
+    expect(
+      requiresConfirmation({ ...draft, value: { ...draft.value, maintenanceMode: true } }, base)
+    ).toBe(true);
+    expect(
+      invalidSiteSettings({
+        ...draft,
+        value: { ...site, maintenanceBlock: { ...maintenanceBlock, returnAt: null } }
+      })
+    ).toBe("general.maintenance.invalid");
+  });
   it("keeps derived API addresses in sync and leaves independent addresses alone", () => {
     const value = {
       ...site,

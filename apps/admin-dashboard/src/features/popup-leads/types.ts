@@ -1,10 +1,12 @@
-import type { PaginationMeta, RequestStatus } from "../../lib/types";
+import type { PaginationMeta, RepeatMetadata, RequestStatus } from "../../lib/types";
 
 export type PopupLeadStatus = RequestStatus;
 export type PopupLeadSort = "createdAt" | "updatedAt";
 export type PopupLeadDirection = "asc" | "desc";
 
-export interface PopupLeadRecord {
+export interface PopupLeadRecord extends RepeatMetadata {
+  odooSyncStatus?: "PENDING" | "RETRYING" | "SUCCESS" | "FAILED" | null;
+  odooSimulation?: boolean;
   id: string;
   popupCampaignId: string | null;
   pageId: string | null;

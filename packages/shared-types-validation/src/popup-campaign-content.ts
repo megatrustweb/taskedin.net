@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { blockIconKeys } from "./block-icons.ts";
 import type { SupportedLanguage } from "./enums.ts";
 import { normalizePersistedPopupLeadFormLabels, popupLeadFormLabelsSchema } from "./popup-lead.ts";
 import { publicCanonicalUrlSchema, publicSamePageAnchorSchema } from "./public-url.ts";
@@ -69,7 +70,16 @@ export const popupPlainLabelSchema = (maximum: number) =>
     .refine((value) => !/[<>]/.test(value), "Raw HTML is not allowed.");
 
 const popupBenefitSchema = z
-  .object({ id: stableIdentifierSchema, text: managedDisplayTextSchema(500) })
+  .object({
+    id: stableIdentifierSchema,
+    text: managedDisplayTextSchema(500),
+    iconKey: z.enum(blockIconKeys).optional(),
+    iconColor: z
+      .string()
+      .regex(/^#[a-fA-F0-9]{6}$/u)
+      .optional(),
+    iconMediaId: stableIdentifierSchema.optional()
+  })
   .strict();
 
 const commonShape = {

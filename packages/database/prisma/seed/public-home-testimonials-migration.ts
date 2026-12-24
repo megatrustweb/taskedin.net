@@ -206,7 +206,7 @@ export function migratePublicHomeTestimonialsV1(
     changed: true,
     config: {
       ...current.config,
-      autoplay: typeof current.config.autoplay === "boolean" ? current.config.autoplay : false,
+      autoplay: typeof current.config.autoplay === "boolean" ? current.config.autoplay : true,
       autoplayIntervalMs:
         typeof current.config.autoplayIntervalMs === "number"
           ? current.config.autoplayIntervalMs

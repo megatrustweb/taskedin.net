@@ -77,8 +77,8 @@ describe("About Hero product media", () => {
 
     expect(timelineCss).toContain("color: var(--color-on-dark)");
     expect(timelineCss).toContain("background: var(--about-timeline-glass)");
-    expect(resultsSection.get("background")).toBe("var(--color-surface-soft)");
-    expect(brandCard.get("background")).toBe("var(--color-surface)");
+    expect(resultsSection.get("background")).toContain("var(--color-surface-soft)");
+    expect(brandCard.get("background")).toBe("var(--color-surface-elevated)");
   });
 
   it("keeps the Hero compact with a restrained responsive title scale", () => {
@@ -95,7 +95,7 @@ describe("About Hero product media", () => {
 
   it("renders the product image without a surrounding frame and keeps image-only elevation", () => {
     const stage = declarations(".about-hero__media");
-    const image = declarations(".about-hero__media .cms-media img");
+    const image = declarations(".about-hero__media > .cms-media img");
 
     expect(stage.get("background")).toBe("transparent");
     expect(stage.get("border")).toBe("0");
@@ -107,10 +107,10 @@ describe("About Hero product media", () => {
   });
 
   it("runs the restored side-to-side rotation on the inner media after the staged entrance", () => {
-    const media = declarations(".about-hero__media .cms-media");
+    const media = declarations(".about-hero__media > .cms-media");
     const enhancedStage = declarations('[data-motion-enhanced="true"] .about-hero__media');
     const enhancedMedia = declarations(
-      '[data-motion-enhanced="true"] .about-hero__media .cms-media'
+      '[data-motion-enhanced="true"] .about-hero__media > .cms-media'
     );
     const stagedReveal = declarations(
       '.about-section [data-motion-boundary][data-motion-enhanced="true"][data-motion-staged="true"][data-motion-state="hero-revealed"] .about-hero > *',
@@ -131,10 +131,10 @@ describe("About Hero product media", () => {
   });
 
   it("reverses decorative tilt without mirroring RTL media and disables motion when requested", () => {
-    const rtlMedia = declarations('[dir="rtl"] .about-hero__media .cms-media');
+    const rtlMedia = declarations('[dir="rtl"] .about-hero__media > .cms-media');
     const reducedMedia = declarationsAtMedia(
       "(prefers-reduced-motion: reduce)",
-      '[data-motion-enhanced="true"] .about-hero__media .cms-media'
+      '[data-motion-enhanced="true"] .about-hero__media > .cms-media'
     );
 
     expect(rtlMedia.get("--about-hero-tilt-start")).toBe("1.75deg");

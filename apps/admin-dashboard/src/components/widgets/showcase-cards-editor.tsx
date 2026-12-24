@@ -1,7 +1,6 @@
 "use client";
 
 import { SortableItemCards } from "./sortable-item-cards";
-import { X } from "lucide-react";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useAuth } from "../../lib/auth-context";
@@ -14,7 +13,7 @@ import {
 import { useCmsDestinationOptions } from "../cta/use-cms-destination-options";
 import { LocalizedField } from "../localized-field";
 import { CompositionImagePicker } from "../../features/page-builder/composition-editor/composition-image-picker";
-import { Button, Field, SelectInput } from "../ui";
+import { Field, SelectInput } from "../ui";
 import { managedTextInputHintForField } from "../../features/page-builder/section-editors/registry-core";
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
 import {
@@ -121,6 +120,7 @@ export function ShowcaseCardsEditor({
                 {!wheelPresentation ? (
                   <div className="showcase-card-editor__media-field">
                     <CompositionImagePicker
+                      mediaPath={["cards_grid", card.id, "iconMediaId"]}
                       label={t("widgets.showcase.icon")}
                       recommendedSize="128 × 128"
                       onChange={(iconMediaId) =>
@@ -128,17 +128,6 @@ export function ShowcaseCardsEditor({
                       }
                       value={card.iconMediaId}
                     />
-                    {card.iconMediaId ? (
-                      <Button
-                        onClick={() =>
-                          update(index, (current) => ({ ...current, iconMediaId: "" }))
-                        }
-                        type="button"
-                        variant="secondary"
-                      >
-                        <X aria-hidden size={14} /> {t("common.actions.clear")}
-                      </Button>
-                    ) : null}
                   </div>
                 ) : null}
 
@@ -184,6 +173,7 @@ export function ShowcaseCardsEditor({
             {!card.featurePageId ? (
               <div className="showcase-card-editor__media-field">
                 <CompositionImagePicker
+                  mediaPath={["cards_grid", card.id, "imageMediaId"]}
                   recommendedSize={recommendedSize}
                   label={t(
                     card.featureCategoryId
@@ -195,15 +185,6 @@ export function ShowcaseCardsEditor({
                   }
                   value={card.imageMediaId}
                 />
-                {card.imageMediaId ? (
-                  <Button
-                    onClick={() => update(index, (current) => ({ ...current, imageMediaId: "" }))}
-                    type="button"
-                    variant="secondary"
-                  >
-                    <X aria-hidden size={14} /> {t("common.actions.clear")}
-                  </Button>
-                ) : null}
               </div>
             ) : null}
           </>

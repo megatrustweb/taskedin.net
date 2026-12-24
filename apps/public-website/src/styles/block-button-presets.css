@@ -1,0 +1,270 @@
+/* Shared by the header and portable block actions. Never depend on a route stylesheet. */
+.block-button--headerPrimary,
+.block-button--headerOutline {
+  --button-fill: var(--color-primary);
+  --button-ink: var(--color-on-brand);
+  --button-height: var(--action-height);
+  --button-radius: var(--radius-control);
+  --button-size: 0.875rem;
+  --button-x: 14px;
+  --button-y: 0px;
+}
+
+.block-button--headerOutline {
+  --button-fill: var(--color-surface);
+  --button-ink: var(--color-primary);
+  --button-line: var(--color-primary);
+}
+
+.block-button--heroPrimary,
+.block-button--heroSecondary {
+  --button-fill: var(--color-primary);
+  --button-ink: var(--color-on-brand);
+  --button-height: var(--action-height);
+  --button-leading: 1.15;
+  --button-radius: 999px;
+  --button-size: clamp(0.875rem, 1.4vw, 1rem);
+  --button-x: 32px;
+  --button-y: 0px;
+  --button-shadow: 0 12px 24px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.block-button--heroSecondary {
+  --button-fill: var(--color-surface);
+  --button-ink: var(--color-text-primary);
+  --button-line: var(--color-line);
+  --button-shadow: 0 10px 24px color-mix(in srgb, var(--color-inverse-surface) 10%, transparent);
+}
+
+.block-button--sectionPrimary,
+.block-button--sectionSecondary,
+.block-button--showcaseAction,
+.block-button--backdropFooter {
+  --button-fill: var(--color-primary);
+  --button-ink: var(--color-on-brand);
+  --button-height: var(--action-height);
+  --button-x: 28px;
+}
+
+.block-button--sectionSecondary {
+  --button-fill: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  --button-ink: var(--color-text-primary);
+  --button-line: var(--color-primary);
+}
+
+.block-button--showcaseAction {
+  --button-height: var(--action-height);
+}
+
+.block-button--wheelAction {
+  --button-fill: var(--color-primary);
+  --button-ink: var(--color-on-brand);
+}
+
+.block-button--orbitArrow {
+  --button-fill: var(--color-on-dark);
+  --button-ink: var(--public-theme-light-primary, var(--color-inverse-surface));
+  --button-line: var(--color-line);
+  --button-height: var(--action-height);
+  --button-x: 20px;
+  --button-y: 8px;
+  --button-end: 10px;
+  --button-gap: 12px;
+}
+
+.block-button--backdrop {
+  --button-fill: var(--color-on-dark);
+  --button-ink: var(--backdrop-ink, var(--color-inverse-surface));
+  --button-size: 0.875rem;
+  --button-radius: var(--radius-pill);
+  --button-x: 20px;
+  --button-y: 8px;
+}
+
+.block-button--backdropFooter {
+  --button-radius: var(--radius-pill);
+  --button-height: var(--action-height);
+}
+
+.block-button--planAction {
+  --button-fill: var(--home-pricing-action-surface, var(--figma-purple, var(--color-primary)));
+  --button-ink: var(--home-pricing-action-text, var(--color-on-brand));
+  --button-height: var(--action-height);
+}
+
+.block-button--planHighlight {
+  --button-fill: var(--home-pricing-highlight-action-surface, var(--color-on-dark));
+  --button-ink: var(
+    --home-pricing-highlight-action-text,
+    var(--public-theme-light-primary, var(--color-inverse-surface))
+  );
+  --button-line: var(--home-pricing-highlight-action-border, var(--color-line));
+  --button-height: var(--action-height);
+}
+
+/* Text-only actions sit directly on their owner's surface. Some panels stay
+   dark in either theme, while the wheel and tabs use tinted backgrounds. */
+:is(
+    .home-use-cases-rail .home-feature-card,
+    .home-capability-columns,
+    .home-pricing__card[data-highlighted="true"],
+    .home-section--cta_banner--default,
+    .pricing-page-cta
+  )
+  .block-button {
+  --button-context-ink: var(--color-on-dark);
+}
+
+:is(.home-hero, .features-wheel-card, .home-solution-panel) .block-button {
+  --button-context-ink: var(--color-text-primary);
+}
+
+.block-button--trialLink,
+.block-button--checklistLink,
+.block-button--articleLink,
+.block-button--accentLink {
+  --button-fill: transparent;
+  --button-height: 44px;
+  --button-ink: var(--button-context-ink, var(--color-primary));
+  --button-stroke: 0px;
+  --button-hover-shadow: none;
+  --button-x: 0px;
+  --button-y: 0px;
+}
+
+.block-button--checklistLink {
+  --button-x: var(--space-sm);
+  --button-y: 10px;
+}
+
+.block-button--trialLink {
+  --button-ink: color-mix(
+    in srgb,
+    var(--button-context-ink, var(--color-text-primary)) 86%,
+    transparent
+  );
+  --button-size: 0.875rem;
+  --button-weight: 500;
+  --button-leading: 1.5;
+  --button-x: 8px;
+  --button-y: 6px;
+}
+
+.block-button--accentLink {
+  --button-ink: var(--button-context-ink, var(--color-primary));
+  --button-size: 0.875rem;
+}
+
+.block-button--articleLink {
+  --button-y: 6px 0;
+  --button-gap: 7px;
+}
+
+.block-button--solutionAction {
+  --button-fill: var(--action-violet);
+  --button-ink: var(--color-on-dark);
+}
+
+.block-button--bannerPrimary,
+.block-button--bannerSecondary {
+  --button-fill: var(--action-lilac);
+  --button-ink: var(--color-inverse-surface);
+  --button-height: var(--action-height);
+  --button-shadow: 0 8px 24px color-mix(in srgb, var(--color-inverse-surface) 24%, transparent);
+}
+
+.block-button--bannerSecondary {
+  --button-fill: color-mix(in srgb, var(--color-on-dark) 6%, var(--color-inverse-surface));
+  --button-ink: var(--color-on-dark);
+  --button-line: color-mix(in srgb, var(--color-on-dark) 48%, transparent);
+  --button-shadow: none;
+}
+
+:is(.site-shell, .admin-live-preview)
+  .block-button:is(
+    .block-button--articleLink,
+    .block-button--accentLink,
+    .block-button--wheelAction,
+    .block-button--orbitArrow
+  )::after {
+  content: "→" / "";
+  font-size: 1.125rem;
+  line-height: 1;
+  flex: none;
+}
+
+:is(.site-shell, .admin-live-preview) .block-button.block-button--wheelAction::after {
+  content: "↗" / "";
+}
+
+:is(.site-shell, .admin-live-preview)
+  .block-button:is(
+    .block-button--articleLink,
+    .block-button--accentLink,
+    .block-button--wheelAction,
+    .block-button--orbitArrow
+  ):dir(rtl)::after {
+  transform: scaleX(-1);
+}
+
+:is(.site-shell, .admin-live-preview) .block-button.block-button--orbitArrow::after {
+  align-items: center;
+  background: var(--color-primary);
+  block-size: 28px;
+  border-radius: 50%;
+  color: var(--color-on-brand);
+  display: inline-flex;
+  inline-size: 28px;
+  justify-content: center;
+  overflow: hidden;
+  direction: ltr;
+  text-shadow: 28px 0 currentColor;
+}
+
+.block-button--orbitArrow:is(a, button:enabled):is(:hover, :focus-visible) {
+  --button-fill: var(--color-primary);
+  --button-ink: var(--color-on-brand);
+}
+
+:is(.site-shell, .admin-live-preview)
+  .block-button.block-button--orbitArrow:is(a, button:enabled):is(:hover, :focus-visible)::after {
+  background: var(--color-on-brand);
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"])
+    .block-button--orbitArrow:is(a, button:enabled):is(:hover, :focus-visible)::after {
+    animation: button-orbit-slide 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes button-orbit-slide {
+  from {
+    text-indent: -56px;
+  }
+  to {
+    text-indent: 0;
+  }
+}
+
+@media (width < 1200px) {
+  .block-button--heroPrimary,
+  .block-button--heroSecondary {
+    --button-x: 30px;
+  }
+}
+
+@media (width < 840px) {
+  .block-button--heroPrimary,
+  .block-button--heroSecondary {
+    --button-x: 28px;
+  }
+}
+
+@media (width < 600px) {
+  .block-button--heroPrimary,
+  .block-button--heroSecondary {
+    --button-x: 12px;
+  }
+}

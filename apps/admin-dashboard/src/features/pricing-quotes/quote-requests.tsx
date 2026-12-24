@@ -3,6 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { quoteStages } from "@taskedin/shared-types-validation";
 import { Eye } from "lucide-react";
+import { RepeatInfo } from "../odoo/repeat-info";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AdminFilterBar, AdminFilterSearch } from "../../components/admin-filter-bar";
@@ -112,7 +113,12 @@ export function QuoteRequests() {
       id: "quoteStatus",
       header: t("quotes.stage"),
       enableSorting: true,
-      cell: ({ row }) => <Badge>{t(`quotes.${row.original.quoteStatus}`)}</Badge>
+      cell: ({ row }) => (
+        <>
+          <Badge>{t(`quotes.${row.original.quoteStatus}`)}</Badge>
+          <RepeatInfo item={row.original} />
+        </>
+      )
     },
     {
       id: "createdAt",

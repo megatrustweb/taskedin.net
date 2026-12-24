@@ -7,8 +7,17 @@ import {
 const commonKeys = ["expectedVersion", "finalVersion", "changedFields"] as const;
 const actionKeys: Record<string, readonly string[]> = {
   "odoo.settings_updated": [],
+  "odoo.connection_updated": [],
+  "odoo.connection_tested": [],
+  "odoo.connection_activation": [],
+  "odoo.credentials_rotated": [],
+  "odoo.delivery_outcome": ["toStatus", "needsReview", "errorCode"],
+  "system.email_provider_updated": [],
   "odoo.simulation_requested": [],
   "odoo.retry_requested": [],
+  "odoo.trial.started": [],
+  "odoo.trial.completed": ["toStatus", "needsReview", "errorCode"],
+  "odoo.log.verified": ["toStatus", "needsReview", "errorCode"],
   "odoo.simulation_outcome": ["toStatus", "needsReview", "errorCode"],
   "role.create": ["addedPermissionKeys"],
   "role.update": ["addedPermissionKeys", "removedPermissionKeys"],

@@ -1,4 +1,10 @@
-import { resolvePublicTheme, type PublicThemeConfig } from "@taskedin/shared-types-validation";
+import {
+  defaultPublicTheme,
+  publicLightEffects,
+  publicTypeScale,
+  resolvePublicTheme,
+  type PublicThemeConfig
+} from "@taskedin/shared-types-validation";
 import { derivePublicDarkPalette } from "./public-dark-palette";
 import type { SupportedLanguage } from "./types";
 
@@ -26,8 +32,57 @@ function fontVariable(
   role: PublicThemeConfig["fontRoles"][SupportedLanguage]["body"],
   language: SupportedLanguage
 ) {
-  if (language === "ar") return "var(--font-arabic)";
+  if (language === "ar")
+    return role === "deviceArabic" ? "Tahoma, system-ui, Arial, sans-serif" : "var(--font-arabic)";
   return role === "inter" ? "var(--font-inter)" : "var(--font-display)";
+}
+
+// Opt in per changed property. Existing responsive sizes stay untouched at defaults.
+export function brandTypeOverrides(theme: PublicThemeConfig, language: SupportedLanguage = "en") {
+  const safe = resolvePublicTheme(theme).data;
+  const typeScale = publicTypeScale(safe, language);
+  const overrides: string[] = [];
+  if (
+    language === "ar" &&
+    (safe.fontRoles.ar.body === "deviceArabic" || safe.fontRoles.ar.display === "deviceArabic")
+  )
+    overrides.push("arabic-fonts");
+  for (const role of ["display", "headline", "title", "body", "label"] as const) {
+    const reference = defaultPublicTheme.typeScale[role];
+    if (typeScale[role].fontSize !== reference.fontSize) overrides.push(`${role}-size`);
+    if (typeScale[role].fontWeight !== reference.fontWeight) overrides.push(`${role}-weight`);
+  }
+  return overrides.join(" ") || undefined;
+}
+
+// File-local art includes intentional tints. Leave their authored fallback in
+// control until the corresponding role has actually been customized.
+function customPaint(theme: PublicThemeConfig) {
+  const { semanticColors: light, darkColors: dark, lightEffects: effects } = theme;
+  const defaults = defaultPublicTheme.semanticColors;
+  const paint: Record<string, string> = {};
+  const set = (key: string, value?: string) => {
+    if (value) paint[key] = value;
+  };
+  if (light.surface !== defaults.surface) set("--brand-light-card", light.surface);
+  if (light.surfaceSoft !== defaults.surfaceSoft) set("--brand-light-tint", light.surfaceSoft);
+  if (light.surfaceDefault !== defaults.surfaceDefault)
+    set("--brand-light-background", light.surfaceDefault);
+  if (light.textPrimary !== defaults.textPrimary) set("--brand-light-text", light.textPrimary);
+  if (light.textMuted !== defaults.textMuted) set("--brand-light-muted", light.textMuted);
+  if (light.primary !== defaults.primary) set("--brand-light-primary", light.primary);
+  if (light.secondary !== defaults.secondary) set("--brand-light-secondary", light.secondary);
+  set("--brand-light-contrast", effects?.onBrand);
+  set("--brand-light-art-primary", effects?.decorationPrimary ?? paint["--brand-light-primary"]);
+  set(
+    "--brand-light-art-secondary",
+    effects?.decorationSecondary ?? paint["--brand-light-secondary"]
+  );
+  if (dark?.decorationPrimary || dark?.primary || paint["--brand-light-primary"])
+    set("--brand-dark-art-primary", "var(--public-theme-dark-decoration-primary)");
+  if (dark?.decorationSecondary || dark?.secondary || paint["--brand-light-secondary"])
+    set("--brand-dark-art-secondary", "var(--public-theme-dark-decoration-secondary)");
+  return paint;
 }
 
 /**
@@ -37,11 +92,30 @@ function fontVariable(
  */
 export function publicThemeStyle(theme: PublicThemeConfig, language: SupportedLanguage) {
   const safeTheme = resolvePublicTheme(theme).data;
+  const typeScale = publicTypeScale(safeTheme, language);
   const darkPalette = derivePublicDarkPalette(safeTheme);
+  const effects = publicLightEffects(safeTheme);
   const { breakpoints } = safeTheme.responsiveProfile;
 
   return {
+    ...customPaint(safeTheme),
     "--background-page-preset": safeTheme.backgroundPresets.page,
+    "--public-theme-light-decoration-primary": effects.decorationPrimary,
+    "--public-theme-light-rating-star": effects.ratingStar,
+    "--public-theme-light-trustpilot": effects.trustpilot,
+    "--public-theme-dark-rating-star": safeTheme.darkColors?.ratingStar ?? effects.ratingStar,
+    "--public-theme-dark-trustpilot": safeTheme.darkColors?.trustpilot ?? effects.trustpilot,
+    "--public-theme-light-decoration-secondary": effects.decorationSecondary,
+    "--public-theme-light-on-brand": effects.onBrand,
+    "--public-theme-light-text-subtle": effects.textSubtle,
+    "--public-theme-light-surface-inset": effects.surfaceInset,
+    "--public-theme-light-footer-surface": effects.footerSurface,
+    "--public-theme-dark-decoration-primary":
+      safeTheme.darkColors?.decorationPrimary ?? darkPalette.primary,
+    "--public-theme-dark-decoration-secondary":
+      safeTheme.darkColors?.decorationSecondary ?? darkPalette.secondary,
+    "--public-theme-dark-footer-surface":
+      safeTheme.darkColors?.footerSurface ?? darkPalette.surfaceInset,
     "--background-section-preset": safeTheme.backgroundPresets.section,
     "--breakpoint-expanded": pixels(breakpoints.expanded),
     "--breakpoint-extra-large": pixels(breakpoints.extraLarge),
@@ -119,21 +193,21 @@ export function publicThemeStyle(theme: PublicThemeConfig, language: SupportedLa
     "--space-sm": pixels(safeTheme.spacing.sm),
     "--space-xl": pixels(safeTheme.spacing.xl),
     "--space-xs": pixels(safeTheme.spacing.xs),
-    "--type-body-line-height": pixels(safeTheme.typeScale.body.lineHeight),
-    "--type-body-size": pixels(safeTheme.typeScale.body.fontSize),
-    "--type-body-weight": String(safeTheme.typeScale.body.fontWeight),
-    "--type-display-line-height": pixels(safeTheme.typeScale.display.lineHeight),
-    "--type-display-size": pixels(safeTheme.typeScale.display.fontSize),
-    "--type-display-weight": String(safeTheme.typeScale.display.fontWeight),
-    "--type-headline-line-height": pixels(safeTheme.typeScale.headline.lineHeight),
-    "--type-headline-size": pixels(safeTheme.typeScale.headline.fontSize),
-    "--type-headline-weight": String(safeTheme.typeScale.headline.fontWeight),
-    "--type-label-line-height": pixels(safeTheme.typeScale.label.lineHeight),
-    "--type-label-size": pixels(safeTheme.typeScale.label.fontSize),
-    "--type-label-weight": String(safeTheme.typeScale.label.fontWeight),
-    "--type-title-line-height": pixels(safeTheme.typeScale.title.lineHeight),
-    "--type-title-size": pixels(safeTheme.typeScale.title.fontSize),
-    "--type-title-weight": String(safeTheme.typeScale.title.fontWeight)
+    "--type-body-line-height": pixels(typeScale.body.lineHeight),
+    "--type-body-size": pixels(typeScale.body.fontSize),
+    "--type-body-weight": String(typeScale.body.fontWeight),
+    "--type-display-line-height": pixels(typeScale.display.lineHeight),
+    "--type-display-size": pixels(typeScale.display.fontSize),
+    "--type-display-weight": String(typeScale.display.fontWeight),
+    "--type-headline-line-height": pixels(typeScale.headline.lineHeight),
+    "--type-headline-size": pixels(typeScale.headline.fontSize),
+    "--type-headline-weight": String(typeScale.headline.fontWeight),
+    "--type-label-line-height": pixels(typeScale.label.lineHeight),
+    "--type-label-size": pixels(typeScale.label.fontSize),
+    "--type-label-weight": String(typeScale.label.fontWeight),
+    "--type-title-line-height": pixels(typeScale.title.lineHeight),
+    "--type-title-size": pixels(typeScale.title.fontSize),
+    "--type-title-weight": String(typeScale.title.fontWeight)
   } as const;
 }
 

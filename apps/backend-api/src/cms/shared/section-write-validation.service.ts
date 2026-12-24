@@ -1,5 +1,10 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
-import { CUSTOM_CODE_RENDERER_KEY } from "@taskedin/shared-types-validation";
+import type { Prisma } from "@taskedin/database/client";
+import {
+  CUSTOM_CODE_RENDERER_KEY,
+  isLocalizedImages,
+  type ComparisonGroup
+} from "@taskedin/shared-types-validation";
 
 import { PrismaService } from "../../database/prisma.service.js";
 import { validateBlogMedia } from "./blog-section-validation.js";
@@ -34,8 +39,11 @@ export interface ValidatedSectionWrite extends NormalizedSectionContent {
 export class SectionWriteValidationService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  async validate(input: ValidateSectionWriteInput): Promise<ValidatedSectionWrite> {
-    const renderer = await this.prisma.widgetDefinition.findUnique({
+  async validate(
+    input: ValidateSectionWriteInput,
+    client: Prisma.TransactionClient = this.prisma
+  ): Promise<ValidatedSectionWrite> {
+    const renderer = await client.widgetDefinition.findUnique({
       where: { id: input.rendererDefinitionId },
       select: { key: true }
     });
@@ -44,23 +52,120 @@ export class SectionWriteValidationService {
 
     const config = normalizeSectionConfig(renderer.key, input.config);
     const content = normalizeSectionContent(renderer.key, input.contentAr, input.contentEn, config);
+    if (renderer.key === "comparison_table") {
+      // normalizeSectionConfig has already parsed the table schema.
+      const groups =
+        (config as { comparisonGroups?: ComparisonGroup[] } | undefined)?.comparisonGroups ?? [];
+      await validateSectionImages(
+        client,
+        groups.flatMap((group, i) =>
+          group.rows.flatMap((row, j) =>
+            row.iconMediaId
+              ? [
+                  {
+                    id: row.iconMediaId,
+                    path: `config.comparisonGroups.${i}.rows.${j}.iconMediaId`
+                  }
+                ]
+              : []
+          )
+        )
+      );
+    }
+    const gallery =
+      renderer.key === "media_gallery" && presentationPreset(config) === "featureDetailMedia";
+    if (gallery) {
+      const items = content.contentEn.mediaItems;
+      // Feature Detail validates paired IDs and ordering before resolving Media Library references.
+      if (Array.isArray(items)) {
+        await validateSectionImages(
+          client,
+          items.flatMap((item, index) => {
+            if (
+              !item ||
+              typeof item !== "object" ||
+              Array.isArray(item) ||
+              typeof item.mediaId !== "string"
+            )
+              return [];
+            return [
+              { id: item.mediaId, path: `contentEn.mediaItems.${index}.mediaId`, allowVideo: true }
+            ];
+          })
+        );
+      }
+    }
+    const images = input.config?.localizedImages;
+    if (isLocalizedImages(images)) {
+      await validateSectionImages(
+        client,
+        images.flatMap((item, index) =>
+          (["mediaIdEn", "mediaIdAr"] as const).flatMap((key) =>
+            item[key]
+              ? [
+                  {
+                    id: item[key],
+                    path: `config.localizedImages.${index}.${key}`,
+                    ...(gallery && item.path[0] === "mediaItems" && { allowVideo: true })
+                  }
+                ]
+              : []
+          )
+        )
+      );
+    }
     if (renderer.key === "blog_post_content" || renderer.key === "feature_guide") {
-      await validateBlogMedia(this.prisma, content, input.config?.coverMediaId, "coverMediaId");
+      await validateBlogMedia(client, content, input.config?.coverMediaId, "coverMediaId");
     }
     if (renderer.key === "inner_hero" && (presentationPreset(config) ?? "default") === "default") {
-      await validateBlogMedia(this.prisma, null, input.config?.mediaId, "mediaId");
+      await validateBlogMedia(client, null, input.config?.mediaId, "mediaId");
     }
-    if (renderer.key === "benefits" && presentationPreset(config) === "mediaSplit") {
-      const rows = content.contentEn.benefits;
+    const quote =
+      renderer.key === "cards_grid" && presentationPreset(config) === "testimonialCarousel";
+    const benefits =
+      (renderer.key === "benefits" && presentationPreset(config) === "mediaSplit") ||
+      (renderer.key === "hero" && presentationPreset(config) === "homeHeroV2") ||
+      (renderer.key === "cta_banner" &&
+        ["default", "featuresIndex", "blogsIndexCta", "pricingCta"].includes(
+          presentationPreset(config) ?? "default"
+        ));
+    if (renderer.key === "hero" && presentationPreset(config) === "homeHeroV2") {
+      for (const lang of ["contentAr", "contentEn"] as const) {
+        const logos = content[lang].evidenceLogos;
+        if (Array.isArray(logos))
+          await validateSectionImages(
+            client,
+            logos.flatMap((row, index) => {
+              const id =
+                row && typeof row === "object" && !Array.isArray(row) ? row.mediaId : undefined;
+              return typeof id === "string" && id.trim()
+                ? [{ id: id.trim(), path: lang + ".evidenceLogos." + index + ".mediaId" }]
+                : [];
+            })
+          );
+      }
+    }
+    const accents =
+      renderer.key === "inner_hero" &&
+      ["aboutHero", "contactHero"].includes(presentationPreset(config) ?? "");
+    const points = renderer.key === "rich_text" && presentationPreset(config) === "aboutStory";
+    const badges = renderer.key === "cta_banner" && presentationPreset(config) === "aboutCta";
+    if (quote || benefits || accents || points || badges) {
+      let collection = "benefits";
+      if (quote) collection = "testimonials";
+      else if (accents) collection = "accents";
+      else if (points) collection = "bullets";
+      else if (badges) collection = "badges";
+      const field = quote ? "mediaId" : "iconMediaId";
+      const rows = content.contentEn[collection];
       if (Array.isArray(rows))
         await validateSectionImages(
-          this.prisma,
+          client,
           rows.flatMap((row, index) => {
-            if (!row || typeof row !== "object" || Array.isArray(row) || !("iconMediaId" in row))
-              return [];
-            const id = row.iconMediaId;
+            if (!row || typeof row !== "object" || Array.isArray(row)) return [];
+            const id = row[field];
             return typeof id === "string" && id.trim()
-              ? [{ id: id.trim(), path: `contentEn.benefits.${index}.iconMediaId` }]
+              ? [{ id: id.trim(), path: `contentEn.${collection}.${index}.${field}` }]
               : [];
           })
         );
@@ -68,7 +173,7 @@ export class SectionWriteValidationService {
     if (renderer.key === "logo_grid" && presentationPreset(config) === "integrationsOrbit") {
       const id = input.config?.hubMediaId;
       if (typeof id === "string" && id.trim()) {
-        await validateSectionImages(this.prisma, [{ id: id.trim(), path: "config.hubMediaId" }]);
+        await validateSectionImages(client, [{ id: id.trim(), path: "config.hubMediaId" }]);
       }
     }
     const cardsKey = renderer.key === "cards_grid" ? "cards_grid" : "featureHighlights";
@@ -88,7 +193,10 @@ export class SectionWriteValidationService {
             typeof card.featureCategoryId === "string"
           ) {
             categoryIds.add(card.featureCategoryId);
-            const key = cardsKey === "cards_grid" ? "imageMediaId" : "mediaId";
+            const key =
+              cardsKey === "cards_grid" && presentationPreset(config) !== "aboutCapabilities"
+                ? "imageMediaId"
+                : "mediaId";
             const id = (card as Record<string, unknown>)[key];
             if (locale === content.contentEn && typeof id === "string" && id) {
               overrides.push({ id, path: `contentEn.${cardsKey}.${index}.${key}` });
@@ -109,23 +217,23 @@ export class SectionWriteValidationService {
       }
       if (
         categoryIds.size &&
-        (await this.prisma.featureCategory.count({
+        (await client.featureCategory.count({
           where: { id: { in: [...categoryIds] } }
         })) !== categoryIds.size
       ) {
         throw new BadRequestException("Select existing categories for linked cards.");
       }
-      await validateSectionImages(this.prisma, overrides);
+      await validateSectionImages(client, overrides);
       if (
         featurePageIds.size &&
-        (await this.prisma.feature.count({
+        (await client.feature.count({
           where: { pageId: { in: [...featurePageIds] }, page: { purpose: "FEATURE_DETAIL" } }
         })) !== featurePageIds.size
       ) {
         throw new BadRequestException("Select existing features for linked cards.");
       }
       if (presentationRefs.length) {
-        const presentations = await this.prisma.featureCardPresentation.findMany({
+        const presentations = await client.featureCardPresentation.findMany({
           where: {
             id: { in: [...new Set(presentationRefs.map(({ id }) => id))] },
             preset: presentationPreset(config) ?? ""

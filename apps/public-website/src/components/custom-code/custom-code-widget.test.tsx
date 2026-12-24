@@ -4,10 +4,13 @@ import {
 } from "@taskedin/shared-types-validation";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { PublicBootstrap, PublicPageWidget } from "../../lib/types";
 import { CustomCodeWidget } from "./custom-code-widget";
+import { preloadCustomCodeFrame } from "./custom-code-frame-island.client";
+
+beforeAll(preloadCustomCodeFrame);
 
 const pageWidgetId = "11111111-1111-4111-8111-111111111111";
 const instanceToken = "22222222-2222-4222-8222-222222222222";

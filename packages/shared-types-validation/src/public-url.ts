@@ -8,6 +8,10 @@ import {
 
 export {
   currentUploadUrl,
+  isLibraryRasterUrl,
+  isTrustpilotProfileUrl,
+  namedUploadUrl,
+  originalUploadPath,
   sanitizePublicCanonicalUrl,
   sanitizePublicCtaInternalUrl,
   sanitizePublicHttpUrl,

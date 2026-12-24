@@ -3,7 +3,7 @@ import { LivePublicPageRenderer } from "../../../components/live-public-page-ren
 import { PublicShell } from "../../../components/public-shell";
 import { getApiBaseUrl } from "../../../lib/api-base-url";
 import { getPublicBootstrap, getPublicCollections } from "../../../lib/api-client";
-import { blogListingConfig } from "../../../lib/blog-listing-config";
+import { blogListingConfig, blogPostRequest } from "../../../lib/blog-listing-config";
 import { asObject } from "../../../lib/i18n";
 import { resolvePublicCollectionRequirements } from "../../../lib/public-collection-requirements";
 import type { PublicPage, SupportedLanguage } from "../../../lib/types";
@@ -71,15 +71,18 @@ export async function renderPrivatePage(
   const [site, collections] = await Promise.all([
     getPublicBootstrap(),
     getPublicCollections(requirements, {
-      blog: {
-        language,
-        featuredLimit: listing.featuredLimit,
-        pageSize: listing.hasGrid ? listing.pageSize : 3,
-        ids:
-          !listing.hasGrid && listing.selectedBlogPostIds.length
-            ? listing.selectedBlogPostIds
-            : undefined
-      }
+      blog:
+        page.purpose === "BLOG_POST" && page.publishedAt && listing.hasRelated
+          ? blogPostRequest(page.id, language, listing)
+          : {
+              language,
+              featuredLimit: listing.featuredLimit,
+              pageSize: listing.hasGrid ? listing.pageSize : 3,
+              ids:
+                !listing.hasGrid && listing.selectedBlogPostIds.length
+                  ? listing.selectedBlogPostIds
+                  : undefined
+            }
     })
   ]);
   const bootstrap = { ...site, media: [...site.media, ...snapshot.media], captcha: null };

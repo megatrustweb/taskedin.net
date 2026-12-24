@@ -38,9 +38,10 @@ describe("public feature icon contract", () => {
       );
     }
   });
-  it("accepts the allowlisted Figma feature icons", () => {
+  it("keeps all original feature icons while accepting the entire managed gallery", () => {
     expect(publicFeatureIconKeys).toHaveLength(15);
-    for (const key of publicFeatureIconKeys) {
+    expect(blockIconKeys).toEqual(expect.arrayContaining([...publicFeatureIconKeys]));
+    for (const key of blockIconKeys) {
       expect(publicFeatureIconKeySchema.parse(key)).toBe(key);
     }
   });

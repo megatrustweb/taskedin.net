@@ -1,8 +1,12 @@
-import { resolveActivePricingDisplayMode } from "@taskedin/shared-types-validation";
+import {
+  pricingPlanLabels,
+  resolveActivePricingDisplayMode
+} from "@taskedin/shared-types-validation";
+import { Sparkles } from "lucide-react";
 
-import { asArray, stringFrom } from "../../lib/i18n";
-import { pricingPlanView } from "./pricing-plan-view";
-import { PricingCards } from "../interaction/pricing-cards.client";
+import { pricingPlanView, selectedPricingPlans } from "./pricing-plan-view";
+import { presentPlanOffer } from "./plan-offer-content";
+import { HomePricingCardsIsland } from "../interaction/home-interaction-islands.client";
 import {
   configText,
   contentObject,
@@ -25,33 +29,55 @@ function formatOfferEnd(value: string, language: WidgetBlockProps["language"]) {
   }).format(date);
 }
 
+function PlanCampaign({ widget, language }: Pick<WidgetBlockProps, "widget" | "language">) {
+  const date = formatOfferEnd(configText(widget.config, "offerEndsAt"), language);
+  const label =
+    contentText(widget, "offerLabel") ||
+    (language === "ar" ? "عرض لفترة محدودة" : "Limited-time offer");
+  const ends =
+    contentText(widget, "offerEndsLabel") || (language === "ar" ? "ينتهي العرض" : "Offer ends");
+  return (
+    <div className="home-pricing__offer" role="status">
+      <span>
+        <Sparkles aria-hidden size={18} />
+        {label}
+      </span>
+      {date ? <strong>{`${ends} ${date}`}</strong> : null}
+    </div>
+  );
+}
+
 export function PricingWidget(props: Readonly<WidgetBlockProps>) {
   const { bootstrap, collections, language, widget } = props;
-  const selectedPlanIds = asArray(widget.config.selectedPlanIds)
-    .map((value) => stringFrom(value).trim())
-    .filter(Boolean);
-  const orderedPlans = [...collections.pricing.plans].sort(
-    (left, right) => left.ordering - right.ordering
+  const selectedPlans = selectedPricingPlans(
+    collections.pricing.plans,
+    widget.config.selectedPlanIds
   );
-  const selectedPlans = selectedPlanIds.length
-    ? selectedPlanIds.flatMap((id) => {
-        const plan = orderedPlans.find((candidate) => candidate.id === id || candidate.key === id);
-        return plan ? [plan] : [];
-      })
-    : orderedPlans;
+  const defaultPeriod =
+    configText(widget.config, "defaultBillingPeriod") === "yearly" ? "yearly" : "monthly";
   const billing = contentObject(widget, "billing");
   const displayMode = resolveActivePricingDisplayMode(widget.config);
+  const popular =
+    contentText(widget, "popularLabel") || (language === "ar" ? "الأكثر شيوعًا" : "Most popular");
   const plans = selectedPlans
-    .map((plan) => pricingPlanView(plan, props))
+    .map((source) => ({ source, plan: pricingPlanView(source, props) }))
     .filter(
-      (plan) =>
+      ({ plan }) =>
         plan.name ||
         plan.description ||
         plan.monthly.amount !== null ||
         plan.yearly.amount !== null ||
         plan.features.length > 0
     )
-    .slice(0, 3);
+    .map(({ source, plan }) =>
+      presentPlanOffer(plan, source, {
+        surface: "home",
+        language,
+        popular,
+        ...pricingPlanLabels("home", language, widget.content),
+        config: widget.config
+      })
+    );
   const hasPrices = plans.some((plan) => !plan.quote);
   const hasAction = hasSafeWidgetAction({ bootstrap, language, widget });
   if (!hasHeading(widget) && plans.length === 0 && !hasAction) return null;
@@ -65,27 +91,14 @@ export function PricingWidget(props: Readonly<WidgetBlockProps>) {
     >
       <WidgetHeading widget={widget} />
       {plans.length > 0 ? (
-        <PricingCards
+        <HomePricingCardsIsland
           campaign={
-            hasPrices && displayMode === "seasonalOffer"
-              ? {
-                  label:
-                    contentText(widget, "offerLabel") ||
-                    (language === "ar" ? "عرض لفترة محدودة" : "Limited-time offer"),
-                  endsAtLabel: (() => {
-                    const date = formatOfferEnd(configText(widget.config, "offerEndsAt"), language);
-                    if (!date) return "";
-                    const label =
-                      contentText(widget, "offerEndsLabel") ||
-                      (language === "ar" ? "ينتهي العرض" : "Offer ends");
-                    return `${label} ${date}`;
-                  })()
-                }
-              : null
+            hasPrices && displayMode === "seasonalOffer" ? (
+              <PlanCampaign widget={widget} language={language} />
+            ) : null
           }
-          defaultBillingPeriod={
-            configText(widget.config, "defaultBillingPeriod") === "yearly" ? "yearly" : "monthly"
-          }
+          key={props.editorPreview ? defaultPeriod : undefined}
+          defaultBillingPeriod={defaultPeriod}
           displayMode={displayMode}
           labels={{
             beforePrice:
@@ -94,12 +107,6 @@ export function PricingWidget(props: Readonly<WidgetBlockProps>) {
             currentPrice:
               contentText(widget, "currentPriceLabel") ||
               (language === "ar" ? "السعر الحالي" : "Current price"),
-            features:
-              contentText(widget, "featuresLabel") ||
-              (language === "ar" ? "المميزات المشمولة" : "Included features"),
-            popular:
-              contentText(widget, "popularLabel") ||
-              (language === "ar" ? "الأكثر شيوعًا" : "Most popular"),
             save: contentText(widget, "saveLabel") || (language === "ar" ? "وفر" : "Save"),
             billedAnnually:
               contentText(widget, "annualBillingLabel") ||

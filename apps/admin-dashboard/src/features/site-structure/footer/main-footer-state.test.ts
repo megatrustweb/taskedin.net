@@ -32,6 +32,18 @@ const policies: FooterSection = {
 const baseline = [main, policies];
 
 describe("main footer drafts", () => {
+  it("previews valid channels while a new channel is unfinished and blocks the incomplete save", () => {
+    const saved = { id: "help", url: "/help", label: "Help" };
+    const items = [saved, { id: "new", url: "", label: "" }];
+    const draft = [{ ...main, contentEn: { version: 1, floatingContact: { items } } }];
+    const preview = footerPreviewDraft(draft, [], "en");
+    expect(preview.footer[0]!.contentEn.floatingContact).toEqual({ items: [saved] });
+    expect(footerIssue(draft, baseline)).toMatchObject({
+      language: "en",
+      panel: "floatingContact"
+    });
+    expect(items).toHaveLength(2);
+  });
   it("preserves document formats, identities, versions and independent visibility", async () => {
     const change = { ...policies, visibleInAr: false };
     const next = replaceFooterSection(baseline, change);
@@ -137,6 +149,18 @@ describe("main footer drafts", () => {
     ];
     const selected = [image!, pdf!];
     expect(footerPreviewDraft(footer, selected, "ar")).toEqual({ footer, media: [image] });
+    const custom = [
+      {
+        ...footer[0]!,
+        contentAr: {
+          version: 1,
+          floatingContact: {
+            items: [{ id: "support", label: "الدعم", url: "/support", iconMediaId: "icon" }]
+          }
+        }
+      }
+    ];
+    expect(footerPreviewDraft(custom, selected, "ar")).toEqual({ footer: custom, media: [image] });
     expect(footerPreviewDraft(footer, selected, "en")).toEqual({ footer, media: [pdf] });
     expect(footerPreviewDraft(baseline, selected, "ar")).toEqual({ footer: baseline });
     expect(JSON.stringify(selected)).not.toMatch(/storageKey|fileName|private|internal/);

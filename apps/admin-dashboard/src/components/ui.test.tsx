@@ -77,7 +77,7 @@ describe("Field", () => {
     expect(markup).toContain('aria-label="مسار الصفحة"');
     expect(markup).toContain('aria-label="استخدام المنتجات: إدارة الكتالوج."');
     expect(markup).toContain('aria-label="مساعدة بشأن البريد الإلكتروني: أدخل البريد الرسمي"');
-    expect(markup).toContain('class="field-help" aria-haspopup="dialog"');
+    expect(markup).not.toContain('aria-haspopup="dialog"');
     expect(markup).toContain("جارٍ التحميل");
   });
 

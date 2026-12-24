@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { resolvePublicRoute } from "@taskedin/cms-page-builder-engine";
 import type { Prisma } from "@taskedin/database/client";
 import {
+  isPublicMediaVariantMimeType,
   popupCampaignConfigSchema,
   parsePersistedPopupContactLocalizedContent,
   popupCtaDestinationSchema,
@@ -14,18 +15,10 @@ import {
 } from "@taskedin/shared-types-validation";
 
 import { PrismaService } from "../database/prisma.service.js";
-import { toPublicMedia } from "./public-media.js";
+import { mediaSelect, toPublicMedia } from "./public-media.js";
 
 const popupMediaSelect = {
-  id: true,
-  publicUrl: true,
-  mimeType: true,
-  width: true,
-  height: true,
-  altTextAr: true,
-  altTextEn: true,
-  metadata: true,
-  deletedAt: true,
+  ...mediaSelect(),
   category: true
 } satisfies Prisma.MediaFileSelect;
 
@@ -78,37 +71,43 @@ export class PublicPopupService {
     let deadline: ReturnType<typeof setTimeout> | undefined;
     try {
       // The campaign is optional. A stalled query must not hold up the page response.
-      const candidates = await Promise.race([
-        this.prisma.popupCampaign.findMany({
-          where: {
-            status: "ACTIVE",
-            OR: [
-              { targetMode: "ALL_PAGES" },
-              { targetMode: "SELECTED_PAGES", targetPages: { some: { pageId: input.pageId } } }
-            ]
-          },
-          select: {
-            ...popupCandidateSelect,
-            contentAr: input.language === "ar",
-            contentEn: input.language === "en",
-            mediaAr: input.language === "ar" ? popupCandidateSelect.mediaAr : false,
-            mediaEn: input.language === "en" ? popupCandidateSelect.mediaEn : false
-          },
-          orderBy: [{ priority: "desc" }, { id: "asc" }]
-        }),
+      const result = await Promise.race([
+        this.prisma.popupCampaign
+          .findMany({
+            where: {
+              status: "ACTIVE",
+              OR: [
+                { targetMode: "ALL_PAGES" },
+                { targetMode: "SELECTED_PAGES", targetPages: { some: { pageId: input.pageId } } }
+              ]
+            },
+            select: {
+              ...popupCandidateSelect,
+              contentAr: input.language === "ar",
+              contentEn: input.language === "en",
+              mediaAr: input.language === "ar" ? popupCandidateSelect.mediaAr : false,
+              mediaEn: input.language === "en" ? popupCandidateSelect.mediaEn : false
+            },
+            orderBy: [{ priority: "desc" }, { id: "asc" }]
+          })
+          .then(async (candidates) => ({
+            candidates,
+            images: await this.benefitImages(candidates, input.language)
+          })),
         new Promise<null>((resolve) => {
           deadline = setTimeout(() => resolve(null), 500);
         })
       ]);
-      if (!candidates) {
+      if (!result) {
         this.logger.warn({ code: "popup.resolution_timeout" });
         return [];
       }
 
+      const { candidates, images } = result;
       const campaigns: PublicPopupCampaign[] = [];
       for (const candidate of candidates) {
         try {
-          const prepared = prepareCandidate(candidate, input);
+          const prepared = prepareCandidate(candidate, input, images);
           const parsed = prepared && publicPopupCampaignSchema.safeParse(prepared.projection);
           if (parsed?.success) {
             campaigns.push(parsed.data);
@@ -127,9 +126,51 @@ export class PublicPopupService {
       clearTimeout(deadline);
     }
   }
+
+  private async benefitImages(
+    candidates: PopupCandidate[],
+    language: ResolvePublicPopupInput["language"]
+  ) {
+    const ids = new Set<string>();
+    for (const row of candidates) {
+      if (row.kind !== "OFFER") continue;
+      const content = popupOfferLocalizedContentSchema.safeParse(
+        language === "ar" ? row.contentAr : row.contentEn
+      );
+      if (content.success)
+        for (const { iconMediaId } of content.data.benefits) if (iconMediaId) ids.add(iconMediaId);
+    }
+    const images = new Map<string, PublicBenefitImage>();
+    if (!ids.size) return images;
+    try {
+      const rows = await this.prisma.mediaFile.findMany({
+        where: { id: { in: [...ids] }, deletedAt: null },
+        select: popupMediaSelect
+      });
+      for (const row of rows) {
+        const image = projectPublicPopupImage(row);
+        if (!image) continue;
+        const { id, url, mimeType, imageRevision, variants } = image;
+        // At 26 CSS pixels the smallest managed size (at least 64px) already covers 2x.
+        const variant = variants
+          .filter((item) => item.mimeType !== "image/avif" || mimeType === "image/avif")
+          .sort((a, b) => a.width - b.width)[0];
+        images.set(
+          id,
+          imageRevision !== undefined && isPublicMediaVariantMimeType(mimeType)
+            ? { id, url, mimeType, imageRevision }
+            : { id, url, ...(variant && { variant }) }
+        );
+      }
+    } catch {
+      this.logger.warn({ code: "popup.benefit_media_unavailable" });
+    }
+    return images;
+  }
 }
 
 type PublicOfferPopup = Extract<PublicPopupCampaign, { kind: "OFFER" }>;
+type PublicBenefitImage = NonNullable<PublicOfferPopup["benefitImages"]>[number];
 type PublicContactPopup = Extract<PublicPopupCampaign, { kind: "CONTACT_FORM" }>;
 type PreparedCandidate =
   | { kind: "OFFER"; projection: PublicOfferPopup }
@@ -137,7 +178,8 @@ type PreparedCandidate =
 
 function prepareCandidate(
   candidate: PopupCandidate,
-  input: ResolvePublicPopupInput
+  input: ResolvePublicPopupInput,
+  images: ReadonlyMap<string, PublicBenefitImage>
 ): PreparedCandidate | null {
   const localeMedia = input.language === "ar" ? candidate.mediaAr : candidate.mediaEn;
   const baseMedia =
@@ -148,6 +190,7 @@ function prepareCandidate(
     id: baseMedia.id,
     url: baseMedia.url,
     mimeType: baseMedia.mimeType,
+    ...(baseMedia.imageRevision !== undefined && { imageRevision: baseMedia.imageRevision }),
     width: baseMedia.width,
     height: baseMedia.height,
     altText: imageAlt,
@@ -187,6 +230,12 @@ function prepareCandidate(
 
   const href = resolveDestination(config.destination, input);
   const publicContent = href ? content.data : { ...content.data, ctaLabel: "" };
+  const benefitImages = Array.from(
+    new Set(publicContent.benefits.map((item) => item.iconMediaId))
+  ).flatMap((id) => {
+    const image = id && images.get(id);
+    return image ? [image] : [];
+  });
   return {
     kind: "OFFER",
     projection: {
@@ -196,6 +245,7 @@ function prepareCandidate(
       delayMs: candidate.delayMs,
       ...(config.trigger && { trigger: config.trigger }),
       content: publicContent,
+      ...(benefitImages.length && { benefitImages }),
       cta: href ? { href, openInNewTab: config.openInNewTab } : null,
       media: publicMedia(content.data.imageAlt)
     }

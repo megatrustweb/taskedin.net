@@ -32,6 +32,7 @@ export interface WidgetEditorProps {
 
 export interface FieldConfig {
   defaultValue?: JsonValue;
+  localizedDefault?: Readonly<Record<"ar" | "en", string>>;
   excludePresets?: readonly string[];
   key: string;
   label: string;

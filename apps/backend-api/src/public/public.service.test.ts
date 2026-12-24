@@ -1825,6 +1825,17 @@ describe("PublicService public media sidecars", () => {
     expect(response.items.map((item) => item.id)).toEqual(["four"]);
     expect(response.featuredItems.map((item) => item.id)).toEqual(["featured"]);
     expect(response.pagination).toEqual({ page: 2, pageSize: 2, totalItems: 3, totalPages: 2 });
+    const published = { status: "PUBLISHED", OR: [{ pageId: null }, { pageId: { in: [] } }] };
+    const orderBy = [{ ordering: "asc" }, { nameEn: "asc" }, { id: "asc" }];
+    expect(prisma.blogCategory.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy, where: { posts: { some: published } } })
+    );
+    expect(prisma.blogTag.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy,
+        where: { posts: { some: { blogPost: { is: published } } } }
+      })
+    );
     expect(response.categories.map((category) => category.id)).toEqual(["category_work"]);
     expect(response.tags.map((tag) => tag.id)).toEqual(["tag_clarity"]);
     expect(response.query).toEqual({

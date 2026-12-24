@@ -19,7 +19,11 @@ import { enWidgetsMessages } from "./widgets";
 import { enBackgroundMessages } from "./section-background";
 import { enSiteStructureMessages } from "./site-structure";
 
+import { enSmtpMessages } from "./smtp";
+import { enConnectionMessages } from "./odoo-connection";
 export const enMessages = {
+  ...enConnectionMessages,
+  ...enSmtpMessages,
   ...enSystemAccessMessages,
   ...enBackgroundMessages,
   ...enSiteStructureMessages,

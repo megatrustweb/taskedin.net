@@ -158,3 +158,69 @@
   box-shadow: var(--shadow-card);
   padding: 10px 14px;
 }
+
+/* Motion in the catalogue belongs only to the hovered thumbnail. */
+html[data-thumbnail-motion="paused"] *,
+html[data-thumbnail-motion="paused"] *::before,
+html[data-thumbnail-motion="paused"] *::after {
+  /* A paused entrance animation can freeze its first, fully transparent frame. */
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Reveal the lower half of tall designs without scrolling the picker.
+   Translate the isolated section, never the surrounding editor. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-thumbnail-motion="playing"] .admin-live-preview[data-admin-preview-mode="thumbnail"] {
+    transform-origin: center top;
+    animation:
+      thumbnail-pass 8s ease-in-out infinite alternate,
+      thumbnail-focus 450ms ease-out both;
+  }
+}
+@keyframes thumbnail-focus {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.015;
+  }
+}
+@keyframes thumbnail-pass {
+  0%,
+  18% {
+    transform: translateY(0);
+  }
+  85%,
+  100% {
+    transform: translateY(min(0px, calc(100dvh - 100%)));
+  }
+}
+
+/* The iframe is sized to its content, so svh here would create a resize
+   feedback loop. The editor supplies the simulated device height. */
+@supports (view-timeline-name: --store-visit) and (animation-range: contain 0% contain 90%) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .admin-live-preview:not([data-admin-preview-mode="thumbnail"])
+      .admin-preview-widget-boundary:has(
+        > .store-scroll-track .section-scroll-mask[data-animated="true"]
+      ) {
+      --preview-store-height: clamp(480px, var(--admin-preview-viewport-height, 780px), 860px);
+      block-size: var(--preview-store-height);
+      overflow: hidden auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-primary) transparent;
+    }
+    .admin-live-preview .store-scroll-track {
+      --store-height: var(--preview-store-height, 720px);
+      --store-inset: 0px;
+    }
+  }
+}
+.admin-live-preview[data-admin-preview-mode="thumbnail"] .store-scroll-track {
+  display: contents !important;
+}
+.admin-live-preview[data-admin-preview-mode="thumbnail"] .section-scroll-mask__mark,
+.admin-live-preview[data-admin-preview-mode="thumbnail"] .section-scroll-mask {
+  display: none !important;
+}

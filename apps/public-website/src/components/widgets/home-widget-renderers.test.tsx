@@ -3,7 +3,7 @@ import { defaultPublicHeaderConfig, defaultPublicTheme } from "@taskedin/shared-
 import type { PublicMedia } from "@taskedin/shared-types-validation";
 import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type {
   JsonObject,
@@ -18,8 +18,14 @@ import type {
 import { PublicPageRenderer } from "../public-page-renderer";
 import { TrackedLink } from "../tracked-link";
 import {
+  preloadAntigravityBackground,
+  preloadStellarBackground,
+  preloadStoreFallingRays
+} from "../interaction/background-islands.client";
+import {
   preloadFeatureOptionWheel,
   preloadHeroDecorations,
+  preloadHomePricingCards,
   preloadSolutionTabs
 } from "../interaction/home-interaction-islands.client";
 import {
@@ -29,8 +35,12 @@ import {
 
 beforeAll(async () => {
   await Promise.all([
+    preloadAntigravityBackground(),
+    preloadStellarBackground(),
+    preloadStoreFallingRays(),
     preloadFeatureOptionWheel(),
     preloadHeroDecorations(),
+    preloadHomePricingCards(),
     preloadSolutionTabs(),
     preloadCapabilitySelector(),
     preloadCardCarousel()
@@ -374,7 +384,7 @@ it.each(["featuresWheelV2", "showcaseSlider", "capabilityColumns", "useCasesSlid
       imageMediaId: index ? dashboardMedia.id : "removed-image"
     }));
     for (const language of ["ar", "en"] as const) {
-      const render = (image?: string, useArtwork = false, empty = false) => {
+      const render = (image?: string, useArtwork = false, empty = false, showCardButton = true) => {
         const rows = [
           {
             id: "primary",
@@ -401,7 +411,15 @@ it.each(["featuresWheelV2", "showcaseSlider", "capabilityColumns", "useCasesSlid
             features: empty ? [] : features,
             ...(empty ? { featureIndexPage: parent } : {})
           },
-          { contentAr: content, contentEn: content },
+          {
+            contentAr: content,
+            contentEn: content,
+            ...(showCardButton
+              ? {}
+              : {
+                  config: { presentation: { preset, widgetKey: "feature_listing" }, showCardButton }
+                })
+          },
           language
         );
       };
@@ -426,6 +444,12 @@ it.each(["featuresWheelV2", "showcaseSlider", "capabilityColumns", "useCasesSlid
         language === "ar" ? "/features?category=tasks-ar" : "/en/products?category=tasks-en"
       );
       expect(empty).toContain("feature-category-card-link");
+      if (preset === "useCasesSlider") {
+        const hidden = render(undefined, true, true, false);
+        expect(hidden).toContain("feature-category-icon");
+        expect(hidden).not.toContain("feature-category-card-link");
+        expect(hidden).not.toContain("?category=");
+      }
     }
   }
 );
@@ -702,7 +726,11 @@ describe("Home focused widget renderers", () => {
     );
 
     expect(benefit).toContain('href="/en/features"');
+    expect(benefit).toMatch(/<h3><a [^>]*href="\/en\/features"[^>]*><span>Benefit<\/span>/);
+    expect(benefit).not.toContain("Benefit details");
     expect(showcase).toContain('href="/en/features"');
+    expect(showcase.match(/href="\/en\/features"/g)).toHaveLength(1);
+    expect(showcase).not.toContain("<noscript>");
   });
 
   it("omits incomplete and unavailable repeated actions without placeholder hrefs", () => {
@@ -885,11 +913,18 @@ describe("Home focused widget renderers", () => {
           id: "fallback-capability",
           title: "Fallback tone label",
           tone: "untrusted-theme"
+        },
+        {
+          id: "custom-color",
+          title: "Custom color",
+          tone: "#ABC123"
         }
       ]
     };
     const capabilities = renderWidget("feature_listing", "capabilityColumns", { contentEn });
     const useCases = renderWidget("feature_listing", "useCasesSlider", { contentEn });
+    expect(capabilities).toContain("--feature-card-accent:#ABC123");
+    expect(useCases).not.toContain("--feature-card-accent:#ABC123");
 
     for (const markup of [capabilities, useCases]) {
       expect(markup).toContain('data-tone="purple"');
@@ -908,8 +943,40 @@ describe("Home focused widget renderers", () => {
     expect(capabilities).toContain('href="/en/features"');
     expect(useCases).not.toContain("Managed preview</div>");
     expect(useCases).toMatch(
-      /class="home-feature-card__copy">\s*<p class="home-feature-card__label">Capability label<\/p>/
+      /class="home-feature-card__label"><span aria-hidden="true" class="home-feature-card__number">01<\/span><span>Capability label<\/span><\/p><div class="home-feature-card__copy"><h3>Capability heading<\/h3>/
     );
+  });
+
+  it("keeps the backdrop caption and navigation when optional controls are off", () => {
+    const markup = renderWidget("feature_listing", "useCasesSlider", {
+      config: {
+        presentation: { preset: "useCasesSlider", widgetKey: "feature_listing" },
+        showCardDescription: false,
+        showCardButton: false,
+        showCardNumber: false,
+        showCounter: false
+      },
+      contentEn: {
+        nextLabel: "Another example",
+        featureHighlights: [
+          {
+            title: "Business area",
+            heading: "Use case",
+            description: "Detailed example",
+            actionLabel: "Read example",
+            actionLink: "/features"
+          },
+          { title: "Another area" }
+        ]
+      }
+    });
+    expect(markup).toContain("Business area");
+    expect(markup).toContain("Use case");
+    expect(markup).toContain("Another example");
+    expect(markup).not.toContain("Detailed example");
+    expect(markup).not.toContain("Read example");
+    expect(markup).not.toContain("home-feature-card__number");
+    expect(markup).not.toContain("home-carousel__counter");
   });
 
   it("renders every authored feature highlight instead of truncating the CMS collection", () => {
@@ -999,6 +1066,74 @@ describe("Home focused widget renderers", () => {
       expect(markup).not.toContain("<script>invalid</script>");
     }
   );
+
+  it("renders fractional Arabic ratings and optional speaker details in the Quote Carousel", () => {
+    const contentAr: JsonObject = {
+      testimonials: [
+        {
+          name: "أمل الخطيب",
+          role: "مديرة الفريق",
+          quote: "نص التجربة",
+          rating: "٤٫٥",
+          mediaId: dashboardMedia.id
+        },
+        { name: "سلمى فريد", quote: "تجربة أخرى", mediaId: "missing-media", rating: "8" }
+      ]
+    };
+    const visible = renderWidget("cards_grid", "testimonialCarousel", { contentAr }, "ar");
+    expect(visible).toContain('data-autoplay="true"');
+    expect(visible).toContain('data-autoplay-compact="true"');
+    expect(visible).toContain('data-show-autoplay-control="false"');
+    expect(visible).not.toContain('class="home-carousel__autoplay"');
+    expect(visible).toContain('data-carousel-variant="snap"');
+    expect(visible).toContain('aria-label="٤٫٥ من 5 نجوم"');
+    expect(visible).toContain("inline-size:90%");
+    expect(visible).not.toContain("8 من 5 نجوم");
+    expect(visible).toContain("مديرة الفريق");
+    expect(visible).toContain('src="https://cdn.example.test/dashboard.png"');
+    expect(visible).toContain("سف");
+    const compact = renderWidget(
+      "cards_grid",
+      "testimonialCarousel",
+      {
+        contentAr,
+        config: {
+          presentation: { preset: "testimonialCarousel", widgetKey: "cards_grid" },
+          showAvatar: false,
+          showRating: false,
+          showRole: false
+        }
+      },
+      "ar"
+    );
+    expect(compact).toContain("نص التجربة");
+    expect(compact).toContain("أمل الخطيب");
+    expect(compact).not.toContain("مديرة الفريق");
+    expect(compact).not.toContain("home-testimonial-card__rating");
+    expect(compact).not.toContain("home-testimonial-card__avatar");
+    expect(compact).not.toContain("dashboard.png");
+    const hidden = renderWidget(
+      "cards_grid",
+      "testimonialCarousel",
+      {
+        contentAr: {
+          testimonials: [{ title: "عنوان", quote: "اقتباس", name: "اسم", role: "مدير" }]
+        },
+        config: {
+          presentation: { preset: "testimonialCarousel", widgetKey: "cards_grid" },
+          autoplay: false,
+          showQuoteTitle: false,
+          showQuoteDescription: false,
+          showName: false
+        }
+      },
+      "ar"
+    );
+    expect(hidden).toContain('data-autoplay="false"');
+    expect(hidden).not.toContain("<blockquote");
+    expect(hidden).not.toContain("اسم");
+    expect(hidden).toContain("مدير");
+  });
 
   it("renders every supplied static card, testimonial, feature, FAQ answer, and pricing feature", () => {
     const cases = [
@@ -1222,7 +1357,7 @@ describe("Home focused widget renderers", () => {
     expect(useCases).toContain('data-stop-autoplay-on-interaction="false"');
     expect(useCases).toContain('data-pointer-glow="true"');
     expect(useCases).toContain('class="home-carousel__counter"');
-    expect(useCases).toContain("01 / 02");
+    expect(useCases).toContain("02 / 02");
     expect(useCases).toContain("See all →");
     expect(useCases).not.toContain('class="home-carousel__page-label"');
     expect(useCases).not.toContain('class="home-carousel__autoplay"');
@@ -1324,8 +1459,29 @@ describe("Home focused widget renderers", () => {
     });
 
     expect(markup).toContain('src="https://cdn.example.test/dashboard.png"');
+    expect(markup).not.toContain("/_next/image");
     expect(markup).toContain('class="home-decision-media"');
     expect(markup).not.toContain(legacyClass);
+  });
+
+  it.each(["ar", "en"] as const)("serves a responsive local split image in %s", (language) => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "/api/v1");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const url = "/uploads/public-design/" + "a".repeat(64) + ".png";
+    const markup = renderWidgetWithCollections(
+      "benefits",
+      "editorialFeature",
+      { media: [{ ...dashboardMedia, url }] },
+      {},
+      language
+    );
+    expect(markup).toContain('type="image/webp"');
+    expect(markup).toContain("/_next/image?url=" + encodeURIComponent(url));
+    expect(markup).toContain('src="' + url + '"');
+    expect(markup).toContain('loading="lazy"');
+    expect(markup).toContain(language === "ar" ? "لوحة الفريق" : "Team dashboard");
   });
 
   it("shows each checklist icon while suppressing even previously saved benefits on Numbered Split", () => {
@@ -1354,6 +1510,7 @@ describe("Home focused widget renderers", () => {
     });
     const editorial = renderWidget("benefits", "editorialFeature", { contentEn });
 
+    expect(visibility).not.toContain('data-layer="grid"');
     expect(visibility).toContain('data-stellar-background="gravity"');
     expect(visibility).not.toContain('data-interaction="magnetic-pointer"');
     expect(visibility).toContain('<ul class="home-benefit-list home-benefit-list--checklist">');
@@ -1418,7 +1575,7 @@ describe("Home focused widget renderers", () => {
     }
   );
 
-  it("keeps the Checklist fill independent of native, custom and removed particle layers", () => {
+  it("keeps the Checklist fill independent of native, custom and removed artwork", () => {
     const paint = (sectionBackground: JsonObject) =>
       renderWidget("benefits", "mediaSplit", {
         config: { presentation: { widgetKey: "benefits", preset: "mediaSplit" }, sectionBackground }
@@ -1426,6 +1583,7 @@ describe("Home focused widget renderers", () => {
     const fill = { type: "solid", color: "#123456" };
     const native = paint({ fill });
     expect(native).toContain("#123456");
+    expect(native).not.toContain('data-layer="grid"');
     expect(native).toContain('data-stellar-background="gravity"');
     const disabled = paint({ fill, decorations: [] });
     expect(disabled).toContain("#123456");
@@ -1775,12 +1933,7 @@ describe("Home focused widget renderers", () => {
     expect(capability.match(/<h3 class="home-feature-card__title"/g)).toHaveLength(5);
     expect(capability).not.toContain("home-feature-card__condensed-title");
     expect(capability).toContain('class="home-feature-card__copy"');
-    expect(capability).toContain(
-      'class="home-feature-card__label home-feature-card__label--condensed"'
-    );
-    expect(capability).toContain(
-      'class="home-feature-card__label home-feature-card__label--expanded home-feature-card__copy-reveal"'
-    );
+    expect(capability.match(/class="home-feature-card__label"/g)).toHaveLength(5);
     for (const title of [
       "Capability 1",
       "Capability 2",
@@ -2195,6 +2348,186 @@ describe("Home focused widget renderers", () => {
     expect(cta).toContain("Product guidance when you need it.");
     expect(cta).toContain("checklist-mark");
     expect(cta).toContain("Guided onboarding");
+  });
+
+  it.each(["ar", "en"] as const)("renders only configured Device Hero extras in %s", (language) => {
+    const profile = "https://www.trustpilot.com/review/example.test";
+    const render = (settings: JsonObject, url = profile, extra: JsonObject = {}) => {
+      const copy: JsonObject = {
+        title: "Hero",
+        ...extra,
+        benefits: [
+          { label: "Plan", iconKey: "calendar", iconColor: "#71509c" },
+          { label: "Track", iconKey: "users", iconMediaId: "dashboard-media" },
+          { label: "Manage", iconKey: "clock", iconMediaId: "missing-media" },
+          "Fourth benefit"
+        ]
+      };
+      return renderWidget(
+        "hero",
+        "homeHeroV2",
+        {
+          config: { presentation: { widgetKey: "hero", preset: "homeHeroV2" }, ...settings },
+          contentAr: copy,
+          contentEn: copy
+        },
+        language,
+        {
+          externalLinks: [{ id: "profile", key: "profile", url, openInNewTab: true }]
+        }
+      );
+    };
+    const direct = render({ showTrustpilot: true, trustpilotUrl: profile });
+    expect(direct).toContain(`href="${profile}"`);
+    expect(direct).toContain(
+      language === "ar" ? "اقرأ التقييمات على Trustpilot" : "Read reviews on Trustpilot"
+    );
+    expect(direct.indexOf("home-cta__benefits")).toBeLessThan(direct.indexOf(profile));
+    const first = render({ showTrustpilot: true, trustpilotUrl: profile, trustpilotFirst: true });
+    expect(first.indexOf(profile)).toBeLessThan(first.indexOf("home-cta__benefits"));
+    const details = {
+      heroNote: "Trial terms",
+      evidenceText: "Customer examples",
+      evidenceLogos: [{ id: "logo", mediaId: "dashboard-media" }]
+    };
+    expect(render({}, profile, details)).not.toContain("Customer examples");
+    const proof = render(
+      { showBenefits: false, showEvidence: true, evidenceStars: 4 },
+      profile,
+      details
+    );
+    expect(proof).toContain("Trial terms");
+    expect(proof).toContain("Customer examples");
+    expect(proof).toContain("★★★★");
+    expect(proof).toContain("dashboard.png");
+    expect(proof).not.toContain("data-fill-circle");
+    const photo = render({ showEvidence: true }, profile, {
+      ...details,
+      evidenceLogos: [{ id: "photo", mediaId: "dashboard-media", fillCircle: true }]
+    });
+    expect(photo).toContain('data-fill-circle="true"');
+    expect(proof).not.toContain("Trustpilot");
+    expect(direct).toContain("lucide-calendar");
+    expect(direct).toContain("color:#71509c");
+    expect(direct).toContain("dashboard.png");
+    expect(direct).not.toContain("lucide-users");
+    expect(direct).toContain("lucide-clock");
+    expect(direct).not.toContain("Fourth benefit");
+    expect(render({ showBenefits: false, trustpilotUrl: profile })).not.toContain(
+      "home-hero__extras"
+    );
+    expect(render({ showTrustpilot: true })).toContain('href="https://www.trustpilot.com/"');
+    const example = render(
+      {
+        showTrustpilot: true,
+        trustpilotDemo: true,
+        showEvidence: true,
+        evidenceDemo: true,
+        evidenceStars: 5
+      },
+      profile,
+      { evidenceText: "Customer examples" }
+    );
+    expect(example).toContain('href="https://www.trustpilot.com/"');
+    expect(example).not.toContain(language === "ar" ? "مثال توضيحي" : "Demo");
+    expect(example).not.toContain("home-hero__example-logo");
+    const rated = render({ showTrustpilot: true, trustpilotStars: 3.5 });
+    expect(rated.match(/data-fill="full"/g)).toHaveLength(3);
+    expect(rated.match(/data-fill="half"/g)).toHaveLength(1);
+    expect(rated.match(/data-fill="empty"/g)).toHaveLength(1);
+    expect(example).toContain("home-hero__review-brand");
+    expect(example).toContain("home-hero__review-stars");
+    expect(example).toContain('data-dense="true"');
+    const reordered = render(
+      {
+        showTrustpilot: true,
+        showEvidence: true,
+        trustpilotFirst: true,
+        heroGroupOrder: ["evidence", "benefits", "trustpilot"]
+      },
+      profile,
+      details
+    );
+    expect(reordered.indexOf("Customer examples")).toBeLessThan(
+      reordered.indexOf("home-cta__benefits")
+    );
+    expect(reordered.indexOf("home-cta__benefits")).toBeLessThan(
+      reordered.indexOf("home-hero__review-brand")
+    );
+    const replaced = render({ showTrustpilot: true, trustpilotDemo: true, trustpilotUrl: profile });
+    expect(replaced).toContain(`href="${profile}"`);
+    expect(replaced).not.toContain('href="https://www.trustpilot.com/"');
+    expect(
+      render({ showTrustpilot: true, trustpilotDemo: true, trustpilotUrl: "https://example.org/" })
+    ).not.toContain("Trustpilot");
+    const managed = {
+      showTrustpilot: true,
+      trustpilotExternalLinkKey: "profile",
+      showBenefits: false
+    };
+    expect(render(managed)).toContain(`href="${profile}"`);
+    expect(render(managed, "https://example.test/review/example.test")).not.toContain(
+      "home-hero__extras"
+    );
+  });
+
+  it("respects each List Banner visibility setting without losing the remaining links or copy", () => {
+    const render = (settings: JsonObject) =>
+      renderWidget("cta_banner", "default", {
+        config: {
+          presentation: { preset: "default", widgetKey: "cta_banner" },
+          primaryCtaLink: "https://example.test/primary",
+          secondaryCtaLink: "https://example.test/secondary",
+          ...settings
+        },
+        contentEn: {
+          ...content,
+          benefits: [" ", "Team planning", { label: "Meetings" }],
+          supportNote: "Talk to the team"
+        }
+      });
+
+    const secondary = render({ showPrimaryButton: false, showListIcons: false, showNote: false });
+    expect(secondary).not.toContain("CMS primary action");
+    expect(secondary).not.toContain("Talk to the team");
+    expect(secondary).not.toContain("home-cta__icon");
+    expect(secondary).toContain("Team planning");
+    expect(secondary).toContain("Meetings");
+    expect(secondary).toContain('href="https://example.test/secondary"');
+
+    const primary = render({ listIcon: "arrow", showSecondaryButton: false });
+    expect(primary.match(/home-cta__icon/g)).toHaveLength(2);
+    expect(primary).toContain("lucide-arrow-right");
+    expect(primary).toContain("Talk to the team");
+    expect(primary.indexOf("Talk to the team")).toBeLessThan(
+      primary.indexOf("home-widget__actions")
+    );
+    expect(primary.indexOf("Team planning")).toBeGreaterThan(
+      primary.indexOf("home-widget__actions")
+    );
+    expect(primary).toContain('href="https://example.test/primary"');
+    expect(primary).not.toContain("CMS secondary action");
+    expect(render({ listIcon: "star" })).toContain("lucide-star");
+    expect(
+      render({ showNote: false, showPrimaryButton: false, showSecondaryButton: false })
+    ).not.toContain("home-cta__action-column");
+  });
+
+  it("keeps standalone list content and omits an empty List Banner after hiding the last action", () => {
+    const config = {
+      presentation: { preset: "default", widgetKey: "cta_banner" },
+      primaryCtaLink: "https://example.test/primary",
+      showPrimaryButton: false
+    };
+    const contentEn = { primaryCtaLabel: "Hidden" };
+    expect(renderWidget("cta_banner", "default", { config, contentAr: {}, contentEn })).toBe("");
+    const listOnly = renderWidget("cta_banner", "default", {
+      config,
+      contentAr: {},
+      contentEn: { ...contentEn, benefits: ["Useful item"] }
+    });
+    expect(listOnly).toContain("Useful item");
+    expect(listOnly).not.toContain("home-cta__action-column");
   });
 
   it("resolves primary and secondary widget CTA external keys with direct URL precedence", () => {
@@ -2624,6 +2957,12 @@ describe("Home focused widget renderers", () => {
         language
       );
       expect(markup).toContain(language === "ar" ? "اطلب عرض سعر" : "Request a quote");
+      expect(markup).toContain('class="home-pricing__modules" role="group"');
+      expect(markup).toContain(language === "ar" ? "الوحدات المشمولة" : "Included modules");
+      expect(markup).toContain('role="tooltip"');
+      expect(markup).toContain("lucide-list-checks");
+      expect(markup).toContain(language === "ar" ? 'aria-label="مهام"' : 'aria-label="Tasks"');
+      expect(markup).toContain('class="home-pricing__layers" aria-hidden="true"');
       expect(markup).toContain(language === "ar" ? "مهام" : "Tasks");
       expect(markup).not.toMatch(
         /home-pricing__billing|data-pricing-amount|pricing__note|Discount|Limited|home-pricing__offer/
@@ -2662,12 +3001,13 @@ describe("Home focused widget renderers", () => {
 
     expect(markup.match(/class="home-pricing__card"/g)).toHaveLength(3);
     expect(markup).toContain("<p>Useful description only</p>");
+    expect(markup).not.toContain("home-pricing__modules");
     expect(markup).toContain('data-pricing-amount="0"');
     expect(markup).toContain('<span class="pricing-price-counter__value sr-only">0</span>');
     expect(markup).toContain('class="pricing-price-counter__digit"');
     expect(markup).not.toContain("pricing-price-counter__track");
     expect(markup).toContain("<span>Useful feature only</span>");
-    expect(markup).toContain("checklist-mark");
+    expect(markup).toContain("lucide-badge-check");
     expect(markup).not.toContain("<h3></h3>");
     expect(markup).not.toContain("USD");
     expect(plans).toEqual(original);
@@ -3307,6 +3647,8 @@ describe("Home focused widget renderers", () => {
     expect(markup).toContain('class="cms-formatted-text home-card__description"');
     expect(markup).toContain('class="home-card__badge-icon"');
     expect(markup.match(/data-media-id="dashboard-media"/g)).toHaveLength(2);
+    expect(markup).toContain('href="/en/features"');
+    expect(markup).not.toContain("<noscript>");
     expect(markup).not.toContain("data-carousel-page");
     expect(markup).not.toContain('href="javascript:alert(1)"');
   });

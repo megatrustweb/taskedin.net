@@ -95,115 +95,18 @@ html:has(> body > .promotional-popup > .promotional-popup__backdrop) {
   text-align: start;
 }
 
+.promotional-popup__content[data-message-only] .promotional-popup__copy {
+  flex: 1 0 auto;
+  align-content: center;
+}
+
 .promotional-popup__copy {
   display: grid;
   gap: 18px;
 }
 
-.promotional-popup__contact-form {
-  container-name: popup-lead;
-  container-type: inline-size;
-  min-inline-size: 0;
-}
-
-.promotional-popup__lead-form {
-  display: grid;
-  gap: 16px;
-}
-
-.promotional-popup__lead-grid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.promotional-popup__lead-field {
-  color: var(--color-text-primary);
-  display: grid;
-  font-size: 14px;
-  font-weight: 650;
-  gap: 7px;
-  min-inline-size: 0;
-}
-
-.promotional-popup__lead-field input {
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--contact-border);
-  border-radius: var(--radius-control, 12px);
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 16px;
-  inline-size: 100%;
-  min-block-size: 48px;
-  min-inline-size: 0;
-  padding-block: 10px;
-  padding-inline: 13px;
-}
-
-.promotional-popup__lead-field input:focus-visible {
-  border-color: var(--color-focus-ring);
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 1px;
-}
-
-.promotional-popup__lead-field input[aria-invalid="true"] {
-  border-color: var(--color-danger);
-}
-
-.promotional-popup__lead-field small {
-  color: var(--color-danger);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.promotional-popup__lead-form > button {
-  background: var(--color-primary);
-  border: 0;
-  border-radius: var(--radius-control, 12px);
-  color: var(--color-on-brand);
-  cursor: pointer;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  min-block-size: 52px;
-  padding-inline: 20px;
-}
-
-.promotional-popup__lead-form > button:disabled {
-  color: var(--color-text-disabled);
-  cursor: wait;
-  opacity: 0.68;
-}
-
-.promotional-popup__lead-form > button:not(:disabled):is(:hover, :focus-visible),
 .promotional-popup__preview-reopen:is(:hover, :focus-visible) {
   background: var(--color-primary-strong);
-}
-
-.promotional-popup__lead-field input:-webkit-autofill {
-  -webkit-text-fill-color: var(--color-text-primary);
-  box-shadow: 0 0 0 1000px var(--color-surface-elevated) inset;
-  caret-color: var(--color-text-primary);
-}
-
-.promotional-popup__lead-field input:autofill {
-  background: var(--color-surface-elevated);
-  color: var(--color-text-primary);
-}
-
-.promotional-popup__lead-status {
-  display: grid;
-  gap: 4px;
-  min-block-size: 1.5em;
-}
-
-.promotional-popup__lead-status span {
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.promotional-popup__contact-form :is(label, legend, span, strong, small) {
-  overflow-wrap: anywhere;
 }
 
 .promotional-popup__copy h2 {
@@ -252,6 +155,14 @@ html:has(> body > .promotional-popup > .promotional-popup__backdrop) {
   font-weight: 650;
   gap: 10px;
   line-height: 1.55;
+}
+
+.promotional-popup__benefits > li > img {
+  flex: 0 0 26px;
+  inline-size: 26px;
+  block-size: 26px;
+  object-fit: contain;
+  margin-block-start: 2px;
 }
 
 .promotional-popup__benefits > li > svg {
@@ -355,31 +266,70 @@ html:has(> body > .promotional-popup > .promotional-popup__backdrop) {
 
 @media (width < 600px) {
   .promotional-popup__backdrop {
-    align-items: flex-start;
     padding-block: 12px;
     padding-inline: 12px;
   }
 
   .promotional-popup__dialog {
     border-radius: 22px;
+    grid-auto-rows: max-content;
+    grid-template-columns: minmax(0, 1fr);
     max-block-size: calc(100dvh - 24px);
   }
 
-  .promotional-popup__media {
-    min-block-size: 190px;
-  }
-  .promotional-popup__content {
-    gap: 22px;
-    padding-block: 34px 24px;
+  .promotional-popup__close {
+    inset-block-start: 12px;
+    inset-inline-end: 10px;
   }
 
-  .promotional-popup__dialog--contact .contact-form__grid,
-  .promotional-popup__dialog--contact .contact-form__request-options {
+  /* Keep the full campaign image clear of the close button on either side. */
+  .promotional-popup__media {
+    background: var(--color-surface-soft);
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
+    min-block-size: 76px;
+    padding-block: 16px;
+    padding-inline: 64px;
+    place-items: center;
+  }
+
+  .promotional-popup__media[data-wide] {
+    padding-block-start: 68px;
+    padding-inline: 16px;
+  }
+
+  .promotional-popup__media picture {
+    inline-size: min(100%, var(--popup-art-width, 100%));
+  }
+
+  .promotional-popup__media img {
+    block-size: auto;
+    border-radius: var(--radius-control, 12px);
+    max-block-size: clamp(144px, 24svh, 224px);
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  .promotional-popup__content {
+    gap: 16px;
+    overflow-wrap: anywhere;
+    padding-block: 20px;
+  }
+
+  .promotional-popup__dialog--content-only .promotional-popup__content {
+    padding-block-start: 68px;
+  }
+
+  .promotional-popup__copy {
+    gap: 12px;
   }
 
   .promotional-popup__cta {
     min-block-size: 56px;
+  }
+
+  .promotional-popup__dismiss-choice input {
+    flex-shrink: 0;
   }
 }
 
@@ -423,12 +373,6 @@ html:has(> body > .promotional-popup > .promotional-popup__backdrop) {
 @media (width >= 1200px) {
   .promotional-popup__content {
     padding-inline: 54px;
-  }
-
-  @container popup-lead (min-width: 30rem) {
-    .promotional-popup__lead-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 }
 

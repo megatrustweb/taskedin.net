@@ -2,12 +2,19 @@ import type { PrismaClient } from "@taskedin/database/client";
 import {
   odooJobId,
   odooSimulationEnabled,
+  odooLiveEnabled,
   odooSyncJobPayloadSchema,
   type OdooSyncJobPayload
 } from "@taskedin/shared-types-validation";
 import type { JobsOptions } from "bullmq";
 import { unknownOutcome } from "./delivery-policy.js";
-import { dueLogs, enabledRoutes, expiredLeases, finishDelivery } from "./delivery-store.js";
+import {
+  activeBinding,
+  dueLogs,
+  deliveryPolicy,
+  expiredLeases,
+  finishDelivery
+} from "./delivery-store.js";
 
 const batchSize = 20;
 
@@ -29,11 +36,18 @@ export function odooSyncJobOptions(payload: OdooSyncJobPayload): JobsOptions {
 }
 
 export async function dispatchDueOdooJobs({ env, prisma, queue }: Dispatcher) {
-  if (!odooSimulationEnabled(env)) return;
+  const live = odooLiveEnabled(env);
+  if (!odooSimulationEnabled(env) && !live) return;
   const now = new Date();
   const expired = await prisma.odooSyncLog.findMany({
-    where: expiredLeases(now),
-    select: { id: true, version: true, formSubmissionId: true },
+    where: expiredLeases(now, live),
+    select: {
+      id: true,
+      version: true,
+      formSubmissionId: true,
+      popupLeadSubmissionId: true,
+      liveBinding: true
+    },
     orderBy: [{ leaseUntil: "asc" }, { id: "asc" }],
     take: batchSize
   });
@@ -42,14 +56,17 @@ export async function dispatchDueOdooJobs({ env, prisma, queue }: Dispatcher) {
     await finishDelivery(prisma, log, unknownOutcome(), true);
   }
 
-  const routes = await enabledRoutes(prisma);
-  if (!routes.length) return;
+  const binding = live ? await activeBinding(prisma) : null;
+  if (live && !binding) return;
+  const policy = await deliveryPolicy(prisma, live);
+  if (!policy) return;
   const due = await prisma.odooSyncLog.findMany({
-    where: dueLogs(routes, now),
+    where: dueLogs(policy, now, binding),
     select: {
       id: true,
       version: true,
       formSubmissionId: true,
+      popupLeadSubmissionId: true,
       idempotencyKey: true,
       targetObject: true
     },

@@ -8,6 +8,7 @@ import {
   submitSeededAdminLogin,
   usePlaywrightPublicSite
 } from "./helpers/admin-auth";
+import { adminLabel } from "./helpers/admin-localization";
 import {
   delayPopupPreview,
   waitForDelayedPopupPreview,
@@ -76,7 +77,8 @@ async function prepareValidPopupPreview(page: Page) {
   await fillPopupLocalizedField(page, "Internal name", "Appearance preview", "معاينة المظهر");
   await page.getByRole("tab", { name: "Content" }).click();
   await fillPopupLocalizedField(page, "Headline", "Preview headline", "عنوان المعاينة");
-  await page.getByRole("tab", { name: "Media" }).click();
+  const content = page.getByRole("tabpanel", { name: "Content", exact: true });
+  await expect(content.getByRole("heading", { name: "Media", exact: true })).toBeVisible();
   await fillPopupLocalizedField(page, "Image alt text", "Preview image", "صورة المعاينة");
 
   const sharedImage = page.locator(".media-picker-field").filter({ hasText: "Shared image" });
@@ -629,6 +631,11 @@ test("representative auth and protected surfaces have no serious color-contrast 
   await chooseScheme(page, "dark");
   for (const route of ["/dashboard", "/pages", "/media", "/settings/branding"] as const) {
     await page.goto(`${adminBaseUrl()}${route}`);
+    if (route === "/settings/branding") {
+      await expect(
+        page.getByText(adminLabel("general.sample", "en"), { exact: true })
+      ).toBeVisible();
+    }
     result = await new AxeBuilder({ page })
       .exclude("iframe")
       .withRules(["color-contrast"])

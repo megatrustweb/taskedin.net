@@ -29,6 +29,7 @@ import type { WidgetBlockProps } from "./widget-types";
 const solutionTones = new Set(["teal", "purple", "blue", "rose", "green"]);
 
 function solutionTone(value: unknown) {
+  if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) return value as `#${string}`;
   return typeof value === "string" && solutionTones.has(value)
     ? (value as "teal" | "purple" | "blue" | "rose" | "green")
     : "teal";
@@ -159,6 +160,9 @@ export function SolutionTabsWidget(props: Readonly<WidgetBlockProps>) {
       <WidgetHeading widget={widget} />
       <SolutionTabsIsland
         autoplay={widget.config.autoplay !== false}
+        loop={widget.config.loop !== false}
+        pauseOnHover={widget.config.pauseOnHover === true}
+        pauseOnHold={widget.config.pauseOnHold !== false}
         autoplayIntervalMs={configNumber(widget.config, "autoplayIntervalMs", 5_000)}
         direction={direction}
         intensity={presentation.intensity}

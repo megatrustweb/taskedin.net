@@ -37,9 +37,9 @@ export function useCarouselPointer({
       startScrollLeft: event.currentTarget.scrollLeft,
       startX: event.clientX
     };
-    // The browser sends the click to the capture owner. Keep real links clickable
+    // The browser sends the click to the capture owner. Keep links and summaries clickable
     // while their pointer moves still bubble to the rail for drag handling.
-    const owner = (event.target as Element).closest("a[href]") ?? event.currentTarget;
+    const owner = (event.target as Element).closest("a[href],summary") ?? event.currentTarget;
     owner.setPointerCapture(event.pointerId);
     setDragging(true);
   };

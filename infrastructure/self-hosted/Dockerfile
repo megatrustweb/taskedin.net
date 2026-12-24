@@ -3,7 +3,7 @@ ARG NODE_IMAGE=node:22.23.2-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be57
 
 FROM ${NODE_IMAGE} AS native-build
 ENV DEBIAN_FRONTEND=noninteractive
-ARG LIBVIPS_VERSION=8.18.7
+ARG LIBVIPS_VERSION=8.18.8
 COPY infrastructure/self-hosted/build-native.sh /usr/local/bin/build-native.sh
 RUN bash /usr/local/bin/build-native.sh
 
@@ -33,7 +33,10 @@ RUN pnpm install --frozen-lockfile && \
     node infrastructure/self-hosted/build-sharp-from-source.mjs && \
     pnpm --recursive rebuild argon2 && \
     node infrastructure/self-hosted/runtime-probe.mjs
-RUN pnpm --filter @taskedin/public-website build && \
+# Leave empty for the API-backed upload path. Only a public, read-only HTTPS base goes here.
+ARG MEDIA_PROXY_TARGET=
+RUN node infrastructure/self-hosted/check-media-build-target.mjs && \
+    pnpm --filter @taskedin/public-website build && \
     pnpm --filter @taskedin/admin-dashboard build
 
 FROM ${NODE_IMAGE} AS runtime-base

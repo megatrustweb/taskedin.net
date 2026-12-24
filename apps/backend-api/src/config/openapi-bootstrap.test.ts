@@ -3,6 +3,7 @@ import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { afterEach, describe, expect, it } from "vitest";
+import api from "../../package.json" with { type: "json" };
 import { registerOpenApi } from "./openapi-bootstrap.js";
 import type { OpenApiAppEnvironment } from "./openapi-policy.js";
 
@@ -34,7 +35,9 @@ describe("OpenAPI route registration", () => {
     const { baseUrl, registered } = await start("development", true);
 
     expect(registered).toBe(true);
-    await expect(fetch(`${baseUrl}/api/v1/docs-json`)).resolves.toMatchObject({ status: 200 });
+    const response = await fetch(`${baseUrl}/api/v1/docs-json`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ info: { version: api.version } });
   }, 20_000);
 
   it("retains runtime defense in depth for deployed environments", async () => {

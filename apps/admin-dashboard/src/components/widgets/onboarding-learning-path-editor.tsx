@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockIconPicker } from "./block-icon-picker";
 import { SortableItemCards } from "./sortable-item-cards";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
@@ -79,6 +80,14 @@ export function OnboardingLearningPathEditor({
     >
       {(step, index) => (
         <div className="grid cols-2 showcase-card-editor__fields">
+          {collection === "steps" ? (
+            <BlockIconPicker
+              label={t("widgets.display.showCardIcon")}
+              value={step.iconKey ?? ""}
+              onChange={(iconKey) => update(index, (current) => ({ ...current, iconKey }))}
+              onReset={() => update(index, (current) => ({ ...current, iconKey: "" }))}
+            />
+          ) : null}
           <LocalizedField
             initialLanguage={locale}
             label={t("widgets.onboarding.titleField")}

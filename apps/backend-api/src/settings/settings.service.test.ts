@@ -1,3 +1,5 @@
+import { defaultMaintenanceBlock } from "@taskedin/shared-types-validation";
+import { siteOptions } from "./site-settings.js";
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
@@ -39,6 +41,62 @@ function createHarness() {
 
 describe("SettingsService public presentation settings", () => {
   const version = "2026-12-17T13:25:20.122Z";
+  it("keeps the visitor block private while off and audits the versioned draft without changing mode", async () => {
+    const { service, prisma, audit, cache } = createHarness();
+    const maintenanceBlock = {
+      ...defaultMaintenanceBlock,
+      titleAr: "تحديث",
+      showCountdown: true,
+      returnAt: "2029-12-25T00:00:00.000Z"
+    };
+    const row = {
+      id: "site_1",
+      maintenanceMode: false,
+      updatedAt: new Date(version),
+      settingsJson: { analyticsMode: "off", unrelated: true }
+    };
+    prisma.siteSettings.upsert.mockResolvedValue(row);
+    prisma.siteSettings.updateManyAndReturn.mockImplementation(async ({ data }) => [
+      Object.assign(
+        row,
+        Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined))
+      )
+    ]);
+    await expect(service.updateSite({ maintenanceBlock })).rejects.toThrow(BadRequestException);
+    await expect(
+      service.updateSite({
+        expectedUpdatedAt: version,
+        maintenanceBlock: { ...maintenanceBlock, script: "unapproved" }
+      })
+    ).rejects.toThrow(BadRequestException);
+    expect(prisma.siteSettings.updateManyAndReturn).not.toHaveBeenCalled();
+    expect(audit.write).not.toHaveBeenCalled();
+    const saved = await service.updateSite(
+      { expectedUpdatedAt: version, maintenanceBlock },
+      "editor"
+    );
+    expect(saved).toMatchObject({ maintenanceBlock, maintenanceMode: false });
+    expect(row.settingsJson).toMatchObject({
+      analyticsMode: "off",
+      unrelated: true,
+      maintenanceBlock
+    });
+    expect(siteOptions(row.settingsJson)).not.toHaveProperty("maintenanceBlock");
+    expect(siteOptions(row.settingsJson, true)).toHaveProperty(
+      "maintenanceBlock",
+      maintenanceBlock
+    );
+    expect(siteOptions({ maintenanceBlock: { version: 2 } }, true)).not.toHaveProperty(
+      "maintenanceBlock"
+    );
+    prisma.siteSettings.updateManyAndReturn.mockResolvedValueOnce([]);
+    await expect(
+      service.updateSite({ expectedUpdatedAt: version, maintenanceBlock })
+    ).rejects.toMatchObject({ status: 409 });
+    expect(audit.write).toHaveBeenCalledOnce();
+    expect(cache.invalidate).toHaveBeenCalledWith(PUBLIC_BOOTSTRAP_CACHE_KEY);
+  });
+
   it("uses deployed origin fallbacks without rewriting the saved record and rejects workstation addresses", async () => {
     const { service, prisma, audit, cache } = createHarness();
     const row = {

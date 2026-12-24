@@ -93,7 +93,7 @@ function validateManagedRepeatedDestination(
 
 function managedRepeatedItems(
   content: Record<string, unknown>,
-  collectionKey: "benefits" | "cards",
+  collectionKey: "benefits" | "cards" | "cards_grid",
   locale: "contentAr" | "contentEn"
 ): Record<string, unknown>[] {
   const input = content[collectionKey];
@@ -113,7 +113,7 @@ export function validateAndCompareManagedRepeatedItems(
   contentAr: Record<string, unknown>,
   contentEn: Record<string, unknown>,
   options: {
-    collectionKey: "benefits" | "cards";
+    collectionKey: "benefits" | "cards" | "cards_grid";
     prefix: ManagedRepeatedDestinationPrefix;
     sharedKeys: readonly string[];
   }

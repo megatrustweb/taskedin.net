@@ -9,6 +9,11 @@ describe("route permissions", () => {
     ["/popups", "pages.read", "popups.read"],
     ["/popups/leads", "forms.read", "popup_leads.read"],
     ["/pricing/quote-requests", "forms.read", "quotes.read"],
+    ["/forms/requests", "odoo.read", "forms.read"],
+    ["/forms/request-types", "odoo.read", "forms.read"],
+    ["/forms/odoo", "forms.read", "odoo.read"],
+    ["/forms/odoo/settings", "forms.read", "odoo.read"],
+    ["/odoo/logs", "forms.read", "odoo.read"],
     ["/administration/staff", "roles.read", "staff.read"],
     ["/administration/audit-trail", "staff.read", "audit.read"]
   ])("requires dedicated access to %s", (path, unrelated, key) => {

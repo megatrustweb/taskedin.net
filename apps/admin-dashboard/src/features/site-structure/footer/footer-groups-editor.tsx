@@ -2,7 +2,7 @@
 
 import { ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
-import { Button, Field, SelectInput } from "../../../components/ui";
+import { Button } from "../../../components/ui";
 import { useAdminI18n } from "../../../i18n/admin-i18n-provider";
 import type { JsonObject } from "../../../lib/types";
 import {
@@ -20,6 +20,7 @@ import {
   readFooterPath,
   type FooterPath
 } from "./footer-state";
+import { FooterDestination } from "./footer-destination";
 import styles from "../structure.module.css";
 
 export function FooterGroupsEditor({
@@ -59,6 +60,7 @@ export function FooterGroupsEditor({
         <details
           className="card page-form-section"
           key={footerEditorRowKey(group)}
+          data-history-item={`${kind}:${footerEditorRowKey(group)}`}
           open={openGroups.has(footerEditorRowKey(group))}
           onToggle={(event) => {
             const open = event.currentTarget.open;
@@ -120,7 +122,11 @@ function FooterNavigationRows({
   return (
     <div className={styles.collection}>
       {rows.map((row, index) => (
-        <div className={`card ${styles.collection}`} key={footerEditorRowKey(row)}>
+        <div
+          className={`card ${styles.collection}`}
+          key={footerEditorRowKey(row)}
+          data-history-item={`${path.join(":")}:${footerEditorRowKey(row)}`}
+        >
           <div className={styles.rowHeading}>
             <strong>{footerRowName(row, context.language, t("structure.newLink"))}</strong>
             <FooterRowActions
@@ -134,30 +140,10 @@ function FooterNavigationRows({
           <FooterText
             context={context}
             path={[...path, index, "label"]}
+            required={row.url !== undefined}
             label={t("structure.label")}
           />
-          <Field label={t("structure.navigationItem")}>
-            <SelectInput
-              required
-              value={String(row.navigationItemId ?? "")}
-              onChange={(event) =>
-                footerUpdate(context, [...path, index, "navigationItemId"], event.target.value)
-              }
-            >
-              <option value="">{t("structure.choose")}</option>
-              {context.navigation.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {context.language === "ar" ? item.labelAr : item.labelEn}
-                </option>
-              ))}
-              {row.navigationItemId &&
-              !context.navigation.some((item) => item.id === row.navigationItemId) ? (
-                <option value={String(row.navigationItemId)}>
-                  {t("structure.navigationItem")}
-                </option>
-              ) : null}
-            </SelectInput>
-          </Field>
+          <FooterDestination context={context} row={row} path={[...path, index]} />
         </div>
       ))}
       <Button

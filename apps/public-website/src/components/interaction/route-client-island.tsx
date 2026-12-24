@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { createElement, Suspense, use, useEffect, useState, type ComponentType } from "react";
-import { canWaitForApproach, createApproachGate } from "./island-approach";
+import { canWaitForApproach, createApproachGate, type ApproachScope } from "./island-approach";
 
 type Gate = ReturnType<typeof createApproachGate>;
 
@@ -18,7 +18,9 @@ export function createRouteClientIsland<Props extends object>(
   options?: {
     initialMarker: string;
     hydration?: "independent" | "on-approach";
-    serverFallback?: ComponentType<Props>;
+    approachMargin?: () => string;
+    approachScope?: ApproachScope;
+    serverFallback?: ComponentType<Props & { Resolved: ComponentType<Props> }>;
   }
 ) {
   let LoadedComponent: ComponentType<Props> | undefined;
@@ -50,7 +52,7 @@ export function createRouteClientIsland<Props extends object>(
   };
   const DynamicComponent = dynamic<Props>(load);
   let hydrating = typeof document !== "undefined";
-  if (present && !(onApproach && canWaitForApproach())) {
+  if (present && !(onApproach && canWaitForApproach(options?.approachScope))) {
     // A render may have joined the warm import already. Keep its one retry inside
     // that same promise and handle an unused rejection if navigation wins the race.
     void preload().catch(() => undefined);
@@ -70,8 +72,12 @@ export function createRouteClientIsland<Props extends object>(
       // Fast scripts can run before the streamed section reaches the document.
       // Check again when React actually reaches this section during hydration.
       if (!hydrating || !marker || (!present && !hasMarkup())) return null;
-      const defer = onApproach && !LoadedComponent && canWaitForApproach();
-      return { gate: defer ? createApproachGate(marker, preload) : null };
+      const defer = onApproach && !LoadedComponent && canWaitForApproach(options?.approachScope);
+      return {
+        gate: defer
+          ? createApproachGate(marker, preload, options?.approachMargin, options?.approachScope)
+          : null
+      };
     });
     const gate = initial?.gate ?? null;
     useEffect(() => {
@@ -80,12 +86,12 @@ export function createRouteClientIsland<Props extends object>(
       hydrating = false;
       return gate?.observe();
     }, [gate]);
-    // Preloaded static rendering must stay synchronous. In the browser, retry the
-    // same promise even after the import resolves so React can complete its read.
+    // A suspended browser render must read the same promise on replay, even
+    // after the module resolves. Only preloaded static SSR can skip the read.
     const server = typeof document === "undefined";
     const ready = initial ? null : (server && LoadedComponent) || use(load());
     const Fallback = server && options?.serverFallback;
-    const fallback = Fallback ? <Fallback {...props} /> : null;
+    const fallback = Fallback && ready ? <Fallback {...props} Resolved={ready} /> : null;
     return (
       <Suspense fallback={gate ? <ResumeIsland gate={gate} /> : fallback}>
         {ready ? createElement(ready, props) : <Content gate={gate} props={props} />}

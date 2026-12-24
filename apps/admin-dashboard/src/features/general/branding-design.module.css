@@ -1,0 +1,142 @@
+.group,
+.switch,
+.switch button,
+.reset,
+.palette button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 0;
+}
+
+.group {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.reset,
+.switch button,
+.palette button {
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  text-align: start;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  min-block-size: 38px;
+  padding: 7px 9px;
+}
+
+.reset {
+  color: var(--primary-strong);
+  font-weight: 600;
+  justify-content: center;
+}
+
+.switch {
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.reset:hover,
+.palette button:hover,
+.switch button:hover {
+  color: var(--primary-strong);
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--primary-strong);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.switch button:focus-visible,
+.palette button:focus-visible,
+.reset:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.colors {
+  display: grid;
+  gap: 10px;
+}
+
+.palette,
+.fonts {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 162px), 1fr));
+}
+
+.palette {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.palette:has(> :nth-child(3):last-child) > :last-child {
+  grid-column: 1 / -1;
+}
+
+@container (max-width: 430px) {
+  .palette button {
+    padding-inline: 5px;
+    font-size: 0.77rem;
+  }
+  .palette button > span:first-child {
+    flex-basis: 20px;
+    block-size: 24px;
+  }
+}
+
+.palette + .palette {
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--line);
+}
+
+.palette button {
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.palette button:focus-visible {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+
+.palette button > span:first-child {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  flex: 0 0 28px;
+  block-size: 30px;
+}
+
+.palette bdi {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 23%) minmax(74px, 23%);
+  gap: 8px;
+  align-items: center;
+  font-size: 0.86rem;
+}
+
+.row {
+  display: contents;
+}
+
+.scale select {
+  padding-inline: 9px;
+  inline-size: 100%;
+  min-block-size: 40px;
+}

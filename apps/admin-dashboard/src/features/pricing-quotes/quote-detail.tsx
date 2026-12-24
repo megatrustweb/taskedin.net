@@ -2,6 +2,7 @@
 
 import { quoteTransitions, type QuoteStage } from "@taskedin/shared-types-validation";
 import { useEffect, useState } from "react";
+import { RepeatInfo } from "../odoo/repeat-info";
 import { DetailField as Detail } from "../../components/admin/detail-field";
 import { AdminDialog } from "../../components/admin-dialog";
 import { odooStatusDomainLabel } from "../../components/admin/workflow-status";
@@ -160,6 +161,7 @@ export function QuoteDetail({ id }: Readonly<{ id: string }>) {
               <Detail label={t("forms.requestDetail.fields.odoo")}>
                 {item.odooSimulation && <Badge>{t("odoo.logs.simulation")}</Badge>}{" "}
                 {status ? formatAdminDomainLabel(status, i18n) : missing}
+                <RepeatInfo item={item} />
               </Detail>
               <Detail label={t("forms.requestDetail.fields.type")}>
                 {locale === "ar" ? item.requestType.labelAr : item.requestType.labelEn}

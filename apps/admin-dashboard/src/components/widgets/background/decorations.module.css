@@ -181,6 +181,10 @@
 .pattern[data-pattern="magneticGlow"] {
   background-image: radial-gradient(circle at 60% 32%, currentColor, transparent 56%);
 }
+.pattern[data-pattern="scrollMask"] {
+  background: radial-gradient(ellipse at center, transparent 22%, currentColor 57%);
+}
+
 .pattern[data-pattern="splitGlow"] {
   background-image:
     radial-gradient(ellipse at 22% 76%, var(--accent), transparent 46%),

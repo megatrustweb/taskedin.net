@@ -12,15 +12,23 @@ import {
 
 import type { MotionSectionPreset } from "../../lib/motion-policy";
 import { featureWheelFocusEvent } from "../shell/header-motion.client";
-import {
-  boundedFeatureWheelIndex,
-  featureWheelScrollProgress
-} from "./feature-option-wheel.client";
+import { boundedFeatureWheelIndex } from "./feature-option-wheel.client";
 import { useMotionEnvironment } from "./use-motion-environment.client";
 import { AboutTimelineDecoration } from "./about-timeline-decoration";
 import { useAboutTimelineReplay } from "./about-timeline-replay.client";
 
-const ABOUT_TIMELINE_EDGE_HOLD_STEPS = 1;
+import {
+  aboutTimelineIndexForKey,
+  aboutTimelineScrollProgress,
+  aboutTimelineScrollTarget,
+  paintMilestones
+} from "./about-timeline-layout";
+export {
+  aboutTimelineCardShift,
+  aboutTimelineIndexForKey,
+  aboutTimelineScrollProgress,
+  aboutTimelineScrollTarget
+} from "./about-timeline-layout";
 
 export type AboutTimelineItem = {
   date: string;
@@ -29,87 +37,6 @@ export type AboutTimelineItem = {
   panel: ReactNode;
   title: string;
 };
-
-export function aboutTimelineCardShift(
-  index: number,
-  selectionProgress: number,
-  itemCount: number,
-  stepPx = 176
-) {
-  const safeCount = Math.max(1, Math.trunc(itemCount));
-  const safeProgress = Number.isFinite(selectionProgress)
-    ? Math.max(0, Math.min(1, selectionProgress))
-    : 0;
-  const safeStep = Number.isFinite(stepPx) ? Math.max(0, stepPx) : 0;
-  const selectionPosition = safeProgress * Math.max(0, safeCount - 1);
-  return Math.round((index - selectionPosition) * safeStep * 1000) / 1000;
-}
-
-export function aboutTimelineIndexForKey(
-  current: number,
-  key: string,
-  length: number,
-  direction: "ltr" | "rtl"
-) {
-  if (key === "Home") return 0;
-  if (key === "End") return Math.max(0, length - 1);
-  if (key === "ArrowUp") return boundedFeatureWheelIndex(current, -1, length);
-  if (key === "ArrowDown") return boundedFeatureWheelIndex(current, 1, length);
-  if (key === "ArrowLeft") {
-    return boundedFeatureWheelIndex(current, direction === "rtl" ? 1 : -1, length);
-  }
-  if (key === "ArrowRight") {
-    return boundedFeatureWheelIndex(current, direction === "rtl" ? -1 : 1, length);
-  }
-  return current;
-}
-
-export function aboutTimelineScrollProgress({
-  itemCount,
-  stageHeight,
-  stageTop,
-  viewportHeight
-}: Readonly<{
-  itemCount: number;
-  stageHeight: number;
-  stageTop: number;
-  viewportHeight: number;
-}>) {
-  return featureWheelScrollProgress({
-    edgeHoldSteps: ABOUT_TIMELINE_EDGE_HOLD_STEPS,
-    headerOffset: 0,
-    itemCount,
-    stageHeight,
-    stageTop,
-    viewportHeight
-  });
-}
-
-export function aboutTimelineScrollTarget({
-  index,
-  itemCount,
-  stageDocumentTop,
-  stageHeight,
-  viewportHeight
-}: Readonly<{
-  index: number;
-  itemCount: number;
-  stageDocumentTop: number;
-  stageHeight: number;
-  viewportHeight: number;
-}>) {
-  const safeCount = Math.max(1, itemCount);
-  const safeIndex = Math.max(0, Math.min(safeCount - 1, Math.trunc(index)));
-  const scrollRange = Math.max(1, stageHeight - viewportHeight);
-  const selectionSteps = Math.max(0, safeCount - 1);
-  const totalSteps = selectionSteps + ABOUT_TIMELINE_EDGE_HOLD_STEPS * 2;
-  const stepRange = totalSteps > 0 ? scrollRange / totalSteps : 0;
-  const selectionRange = selectionSteps * stepRange;
-  const selectionOffset =
-    ABOUT_TIMELINE_EDGE_HOLD_STEPS * stepRange +
-    (safeIndex / Math.max(1, selectionSteps)) * selectionRange;
-  return Math.round(stageDocumentTop + selectionOffset);
-}
 
 export function AboutOriginTimeline({
   ariaLabel,
@@ -136,7 +63,8 @@ export function AboutOriginTimeline({
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLOListElement>(null);
   const { policy, ready } = useMotionEnvironment({ intensity, sectionMotion });
-  const enhanced = ready && !editorPreview && policy.motionEnabled && items.length > 1 && !tooTall;
+  const previewPosition = useRef(0);
+  const enhanced = ready && policy.motionEnabled && items.length > 1 && !tooTall;
   const replay = useAboutTimelineReplay({
     elementRef: stageRef,
     enabled: ready && !editorPreview && policy.motionEnabled
@@ -182,14 +110,15 @@ export function AboutOriginTimeline({
     );
     const observer = new ResizeObserver(() => {
       if (!stickyWindow.matches) return;
-      if (panels.some((panel) => panel.offsetHeight > window.innerHeight - 36)) {
+      const height = editorPreview ? stage.clientHeight : window.innerHeight;
+      if (panels.some((panel) => panel.offsetHeight > height - 36)) {
         setTooTall(true);
       }
     });
     observer.observe(stage);
     panels.forEach((panel) => observer.observe(panel));
     return () => observer.disconnect();
-  }, [enhanced, items.length, tooTall]);
+  }, [editorPreview, enhanced, items.length, tooTall]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -214,31 +143,58 @@ export function AboutOriginTimeline({
         return;
       }
       const bounds = stage.getBoundingClientRect();
-      const progress = aboutTimelineScrollProgress({
-        itemCount: items.length,
-        stageHeight: bounds.height,
-        stageTop: bounds.top,
-        viewportHeight: window.innerHeight
-      });
+      const previewProgress = Math.min(1, previewPosition.current / Math.max(1, items.length - 1));
+      const progress = editorPreview
+        ? {
+            state: "active",
+            index: Math.round(previewProgress * (items.length - 1)),
+            progress: previewProgress,
+            selectionProgress: previewProgress
+          }
+        : aboutTimelineScrollProgress({
+            itemCount: items.length,
+            stageHeight: bounds.height,
+            stageTop: bounds.top,
+            viewportHeight: window.innerHeight
+          });
       stage.dataset.aboutTimelineState = progress.state;
       stage.style.setProperty("--about-timeline-scroll-progress", progress.progress.toFixed(4));
       stage.style.setProperty(
         "--about-timeline-selection-progress",
         progress.selectionProgress.toFixed(4)
       );
-      const markerStep = Math.min(176, Math.max(52, (window.innerHeight - 72) / 8));
-      Array.from(railRef.current?.children ?? []).forEach((item, index) => {
-        (item as HTMLElement).style.setProperty(
-          "--about-timeline-card-shift",
-          `${aboutTimelineCardShift(index, progress.selectionProgress, items.length, markerStep)}px`
-        );
-      });
-      setHeaderLock(progress.state === "active");
+      paintMilestones(railRef.current, progress.selectionProgress);
+      setHeaderLock(!editorPreview && progress.state === "active");
       if (activeIndexRef.current !== progress.index) updateActiveIndex(progress.index);
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    const onPreviewWheel = (event: WheelEvent) => {
+      if (
+        !stickyWindow.matches ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.defaultPrevented ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      )
+        return;
+      const pixels =
+        event.deltaY *
+        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+      const next = Math.max(
+        0,
+        Math.min(
+          items.length - 1,
+          previewPosition.current + pixels / Math.max(120, stage.clientHeight * 0.4)
+        )
+      );
+      if (next === previewPosition.current) return;
+      if (event.cancelable) event.preventDefault();
+      previewPosition.current = next;
+      schedule();
+    };
+    if (editorPreview) stage.addEventListener("wheel", onPreviewWheel, { passive: false });
     const resizeObserver = new ResizeObserver(schedule);
     resizeObserver.observe(stage);
     stickyWindow.addEventListener("change", schedule);
@@ -250,12 +206,13 @@ export function AboutOriginTimeline({
       setHeaderLock(false);
       window.cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      stage.removeEventListener("wheel", onPreviewWheel);
       stickyWindow.removeEventListener("change", schedule);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [enhanced, items.length, sourceId, updateActiveIndex]);
+  }, [editorPreview, enhanced, items.length, sourceId, updateActiveIndex]);
 
   const select = (index: number, focus = false) => {
     const next = updateActiveIndex(index);
@@ -270,6 +227,13 @@ export function AboutOriginTimeline({
     if (!pinned) return;
     const stage = stageRef.current;
     if (!stage) return;
+    if (editorPreview) {
+      previewPosition.current = next;
+      const progress = next / Math.max(1, items.length - 1);
+      paintMilestones(railRef.current, progress);
+      stage.style.setProperty("--about-timeline-scroll-progress", String(progress));
+      return;
+    }
     const bounds = stage.getBoundingClientRect();
     window.scrollTo({
       behavior: policy.motionEnabled ? "smooth" : "auto",
@@ -301,9 +265,10 @@ export function AboutOriginTimeline({
       className="about-origin-timeline"
       data-about-origin-timeline={widgetId}
       data-about-timeline-enhanced={enhanced ? "true" : "false"}
-      data-about-timeline-input="native-document"
+      data-about-timeline-preview={editorPreview || undefined}
+      data-about-timeline-input={editorPreview ? "preview" : "native-document"}
       data-about-timeline-ready={ready ? "true" : "false"}
-      data-about-timeline-scroll-scope="page"
+      data-about-timeline-scroll-scope={editorPreview ? "preview" : "page"}
       data-about-timeline-state={enhanced ? "before" : "static"}
       data-motion-direction={replay.direction}
       data-motion-enhanced={ready && policy.motionEnabled ? "true" : "false"}
@@ -346,15 +311,6 @@ export function AboutOriginTimeline({
               data-about-timeline-active={index === activeIndex ? "true" : "false"}
               data-about-timeline-side={index % 2 === 0 ? "start" : "end"}
               key={item.id}
-              style={
-                {
-                  "--about-timeline-card-shift": `${aboutTimelineCardShift(
-                    index,
-                    activeIndex / Math.max(1, items.length - 1),
-                    items.length
-                  )}px`
-                } as CSSProperties
-              }
             >
               <button
                 aria-current={index === activeIndex ? "step" : undefined}

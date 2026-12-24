@@ -1,3 +1,4 @@
+import { MAX_PUBLISHED_PRICING_PLANS } from "@taskedin/shared-types-validation";
 import {
   adminDomainLabelKeys,
   formatAdminDomainLabel,
@@ -87,7 +88,7 @@ export function formatDashboardAttention(
     ? translator.plural(config.descriptionKey, item.count)
     : translator.t(config.descriptionKey, {
         count: translator.number(item.count),
-        target: translator.number(item.target ?? 3)
+        target: translator.number(item.target ?? MAX_PUBLISHED_PRICING_PLANS)
       });
   return { title: translator.t(config.titleKey), description };
 }

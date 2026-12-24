@@ -1,0 +1,92 @@
+/* Two tracks per card center the final offer on medium and expanded screens.
+   CMS stack and auto-fit layouts keep their own column count and item placement. */
+@media (600px <= width < 840px) {
+  :is([data-layout-medium="stack"], [data-layout-medium="grid"]) {
+    --offer-placement: auto;
+  }
+}
+
+@media (840px <= width < 1200px) {
+  :is([data-layout-expanded="stack"], [data-layout-expanded="grid"]) {
+    --offer-placement: auto;
+  }
+}
+
+.section-shell :is(.home-pricing__grid, .pricing-plan-grid):has(> :nth-child(5):last-child) {
+  @media (600px <= width < 1200px) {
+    --offer-gap: clamp(16px, 1.5vw, 24px);
+    --offer-track: minmax(0, calc((464px - var(--offer-gap)) / 2));
+    --block-columns: repeat(4, var(--offer-track));
+    column-gap: var(--offer-gap);
+
+    & > article {
+      grid-column: var(--offer-placement, span 2);
+    }
+
+    & > :nth-child(5) {
+      grid-column: var(--offer-placement, 2 / span 2);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    --block-columns: repeat(5, minmax(0, 1fr));
+    column-gap: clamp(12px, 2vw - 12px, 20px);
+
+    & > article {
+      padding-inline: clamp(14px, 2vw - 10px, 22px);
+    }
+
+    & h3 {
+      font-size: clamp(1.125rem, 10cqi, 1.5rem);
+    }
+
+    & .home-pricing__layers {
+      inline-size: clamp(32px, 19cqi, 44px);
+    }
+
+    & .pricing-plan-card__art {
+      inline-size: clamp(26px, 14cqi, 32px);
+    }
+
+    &
+      :is(
+        .home-pricing__price-slot > .home-pricing__price,
+        .home-pricing__quote-slot > [data-quote-summary]
+      ) {
+      padding-inline: 8px;
+    }
+
+    & .home-pricing__price-slot strong {
+      font-size: clamp(1.25rem, 12.5cqi, 2rem);
+    }
+
+    /* Keep the starting-price qualifier above the amount and its billing period. */
+    & .home-pricing__price {
+      column-gap: 6px;
+      font-size: 0.8125rem;
+
+      & > span:not(.sr-only):has(+ strong) {
+        flex-basis: 100%;
+      }
+    }
+
+    &
+      :is(
+        .home-pricing__description p,
+        .pricing-plan-card__description,
+        .home-pricing__features li,
+        .pricing-plan-card__features li
+      ) {
+      font-size: clamp(0.875rem, 1vw, 0.9375rem);
+    }
+
+    & h4 {
+      font-size: clamp(0.9375rem, 1.05vw, 1rem);
+    }
+
+    & :is(.home-pricing__card, .pricing-plan-card__action) > .cms-link {
+      padding-inline: 8px;
+      font-size: 0.875rem;
+    }
+  }
+}

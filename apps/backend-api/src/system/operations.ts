@@ -2,7 +2,8 @@ import { BadRequestException } from "@nestjs/common";
 import { z } from "zod";
 import {
   odooSimulationEnabled,
-  odooSimulationQueue,
+  odooQueueName,
+  odooLiveEnabled,
   odooQueuePrefix
 } from "@taskedin/shared-types-validation";
 import { Queue } from "bullmq";
@@ -29,7 +30,7 @@ export async function siteProbe(site: "public" | "admin", deployed: boolean) {
 }
 
 export async function workers() {
-  const enabled = odooSimulationEnabled(process.env);
+  const enabled = odooSimulationEnabled(process.env) || odooLiveEnabled(process.env);
   const url = process.env.REDIS_URL;
   if (!url) return enabled ? "unknown" : "disabled";
   const redis = new Redis(url, {
@@ -43,7 +44,7 @@ export async function workers() {
   redis.on("error", () => undefined);
   try {
     await redis.connect();
-    queue = new Queue(odooSimulationQueue, {
+    queue = new Queue(odooQueueName(process.env), {
       connection: redis,
       prefix: odooQueuePrefix(process.env),
       skipMetasUpdate: true
@@ -137,6 +138,7 @@ export async function jobs(db: PrismaService, actor: AuthenticatedStaff) {
             externalRecordId: true,
             leaseUntil: true,
             simulation: true,
+            liveBinding: true,
             routeKey: true,
             targetObject: true
           },

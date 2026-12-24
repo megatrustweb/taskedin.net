@@ -134,6 +134,33 @@ describe("FeatureDetailWidgetEditor", () => {
     expect(markup).not.toContain("json-editor");
   });
 
+  it.each([
+    "featureDetailProblem",
+    "featureDetailProcess",
+    "featureDetailBenefits",
+    "featureDetailMedia"
+  ] as const)("offers add and remove controls on each flexible %s group", (preset) => {
+    const markup = renderToStaticMarkup(
+      <AdminI18nTestProvider locale="en">
+        <FeatureDetailWidgetEditor
+          onChange={vi.fn()}
+          preset={preset}
+          value={value("feature", preset)}
+        />
+      </AdminI18nTestProvider>
+    );
+    expect(markup.match(/Add item/g)).toHaveLength(preset === "featureDetailBenefits" ? 2 : 1);
+    expect(markup).toContain("At least one item");
+    expect(markup).toContain("12");
+    if (preset === "featureDetailProblem") {
+      expect(markup).toContain("Item icon");
+      expect(markup).toContain("Icon color");
+      expect(markup).toContain("Animate border glow");
+    } else if (preset === "featureDetailBenefits") {
+      expect(markup).toContain("Item icon");
+      expect(markup).not.toContain("Icon color");
+    }
+  });
   it("renders three media cards with Media Library and managed destinations", () => {
     const markup = renderToStaticMarkup(
       <FeatureDetailWidgetEditor

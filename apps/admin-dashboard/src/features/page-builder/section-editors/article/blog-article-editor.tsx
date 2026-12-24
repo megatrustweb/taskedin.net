@@ -5,6 +5,7 @@ import { ConfiguredField } from "../families/base-fields";
 import { collectionSectionConfigs } from "../families/collection-fields";
 import type { WidgetEditorProps } from "../types";
 import { ArticleBodyEditor } from "./article-body-editor";
+import { ArticleHeaderFields } from "./article-header-fields";
 import { ArticleCover } from "./article-image";
 import styles from "./article-editor.module.css";
 
@@ -26,7 +27,7 @@ function ArticlePreviewLink({ widget }: Pick<WidgetEditorProps, "widget">) {
 }
 
 export function BlogHeroEditor(props: WidgetEditorProps) {
-  const { t, locale } = useAdminI18n();
+  const { t } = useAdminI18n();
   return (
     <div className="stack">
       <strong>{t("widgets.article.hero")}</strong>
@@ -45,22 +46,7 @@ export function BlogHeroEditor(props: WidgetEditorProps) {
         <>
           <p className={styles.hint}>{t("widgets.article.inherit")}</p>
           <ArticlePreviewLink widget={props.widget} />
-          <ConfiguredField
-            {...props}
-            initialLanguage={locale}
-            field={{ key: "titleOverride", label: "Header title", kind: "textarea", max: 500 }}
-          />
-          <ConfiguredField
-            {...props}
-            initialLanguage={locale}
-            field={{
-              key: "descriptionOverride",
-              label: "Header introduction",
-              kind: "formattedText",
-              max: 5000
-            }}
-          />
-          <ArticleCover {...props} configKey="mediaId" label={t("widgets.article.cover")} />
+          <ArticleHeaderFields {...props} />
           <p className={styles.hint}>{t("widgets.article.metadata")}</p>
         </>
       )}

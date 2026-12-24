@@ -101,16 +101,6 @@ async function discoverSeededRoutes(page: Page): Promise<AdminLocalizationRoute[
       landmarkKey: "pricing.plans.editor.edit" as const
     },
     {
-      source: "/pricing/modules",
-      pattern: /^\/pricing\/modules\/[0-9a-f-]{20,}$/i,
-      landmarkKey: "pricing.modules.editor.edit" as const
-    },
-    {
-      source: "/pricing/comparison-table",
-      pattern: /^\/pricing\/comparison-table\/[0-9a-f-]{20,}$/i,
-      landmarkKey: "pricing.comparison.editor.edit" as const
-    },
-    {
       source: "/pricing/quote-requests",
       pattern: /^\/pricing\/quote-requests\/[0-9a-f-]{20,}$/i,
       landmarkKey: "quotes.details" as const
@@ -192,6 +182,27 @@ test("every static protected route renders its localized landmark without overfl
       await page.setViewportSize({ height: 900, width });
       for (const route of staticProtectedAdminRoutes) {
         await openLocalizedRoute(page, route, locale);
+        if (route.path === "/pricing/modules") {
+          const create = page.getByRole("button", {
+            name: adminLabel("pricing.modules.actions.new", locale),
+            exact: true
+          });
+          await create.click();
+          const dialog = page.getByRole("dialog", {
+            name: adminLabel("pricing.modules.editor.create", locale)
+          });
+          await expect(dialog).toBeVisible();
+          await expect(
+            dialog.getByRole("combobox", {
+              name: adminLabel("pricing.modules.link", locale)
+            })
+          ).toBeVisible();
+          await expect(page).toHaveURL(`${adminBaseUrl()}/pricing/modules`);
+          await expectNoDocumentOverflow(page);
+          await page.keyboard.press("Escape");
+          await expect(dialog).toBeHidden();
+          await expect(create).toBeFocused();
+        }
       }
     }
   }
@@ -283,6 +294,8 @@ test("structural archetypes reflow at every supported Admin width", async ({ pag
     adminArchetypeRoutes.dashboard,
     adminArchetypeRoutes.table,
     adminArchetypeRoutes.longForm,
+    adminArchetypeRoutes.odoo,
+    adminArchetypeRoutes.odooSettings,
     adminArchetypeRoutes.media,
     adminArchetypeRoutes.popupEditor,
     pageEditor!,
@@ -381,12 +394,10 @@ test("review regression: locale switching preserves dirty settings and Blog draf
   const blogPath = await firstRouteHref(page, "/blogs", /^\/blogs\/[0-9a-f-]{20,}$/i);
   expect(blogPath).toBeTruthy();
   await page.goto(`${adminBaseUrl()}${blogPath}`);
-  const blogSettings = page.locator("form").filter({
-    has: page.getByRole("heading", { name: adminLabel("content.editorial.blogSettings", "en") })
+  const blogSettings = page.getByRole("region", {
+    name: adminLabel("content.editorial.blogListing", "en")
   });
-  await blogSettings
-    .getByText(adminLabel("content.editorial.blogListing", "en"), { exact: true })
-    .click();
+  await blogSettings.scrollIntoViewIfNeeded();
   const authorInput = blogSettings.getByRole("textbox", {
     name: adminLabel("content.blog.fields.authorName", "en")
   });

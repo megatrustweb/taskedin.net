@@ -35,9 +35,7 @@ describe("PopupGlobalSettings", () => {
       />
     );
 
-    expect(markup).toContain(
-      '<details class="page-data-disclosure" id="popup-global-settings" open=""'
-    );
+    expect(markup).toContain('id="popup-global-settings" open=""');
     expect(markup).toContain("Global settings");
     expect(markup).toContain("Internal name");
     expect(markup).toContain('id="popup-type"');
@@ -66,9 +64,7 @@ describe("PopupGlobalSettings", () => {
       />
     );
 
-    expect(markup).not.toContain(
-      '<details class="page-data-disclosure" id="popup-global-settings" open=""'
-    );
+    expect(markup).not.toContain('id="popup-global-settings" open=""');
     expect(markup).toContain("Contact form campaign");
     expect(markup).toContain("The popup type is fixed.");
     expect(markup).not.toContain('<select id="popup-type"');

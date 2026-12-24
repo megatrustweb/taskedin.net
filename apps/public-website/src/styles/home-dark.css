@@ -122,12 +122,12 @@ html[data-public-color-scheme="dark"] .site-shell {
   );
   --home-pricing-toggle-indicator: var(--color-surface-elevated);
   --home-pricing-toggle-text: var(--color-text-muted);
-  --home-pricing-toggle-active-text: var(--color-secondary);
+  --home-pricing-toggle-active-text: var(--color-primary-strong);
   --home-pricing-action-surface: var(--color-primary);
   --home-pricing-action-text: var(--color-on-brand);
   --home-pricing-action-border: color-mix(in srgb, var(--color-primary) 72%, var(--color-line));
-  --home-pricing-action-hover-surface: var(--color-secondary);
-  --home-pricing-action-hover-text: var(--color-on-brand);
+  --home-pricing-action-hover-surface: var(--action-violet);
+  --home-pricing-action-hover-text: var(--color-on-dark);
   --home-pricing-highlight-background:
     radial-gradient(
       circle at 82% 12%,
@@ -150,19 +150,11 @@ html[data-public-color-scheme="dark"] .site-shell {
   --home-pricing-highlight-copy: color-mix(in srgb, var(--color-on-dark) 94%, transparent);
   --home-pricing-highlight-muted: var(--color-on-dark);
   --home-pricing-highlight-divider: color-mix(in srgb, var(--color-on-dark) 20%, transparent);
-  --home-pricing-highlight-action-surface: var(--color-secondary);
-  --home-pricing-highlight-action-text: var(--color-on-brand);
-  --home-pricing-highlight-action-border: color-mix(
-    in srgb,
-    var(--color-secondary) 82%,
-    var(--color-on-dark)
-  );
-  --home-pricing-highlight-action-hover-surface: color-mix(
-    in srgb,
-    var(--color-secondary) 82%,
-    var(--color-on-dark)
-  );
-  --home-pricing-highlight-action-hover-text: var(--color-on-brand);
+  --home-pricing-highlight-action-surface: var(--action-lilac);
+  --home-pricing-highlight-action-text: var(--color-inverse-surface);
+  --home-pricing-highlight-action-border: var(--action-lilac);
+  --home-pricing-highlight-action-hover-surface: var(--color-on-dark);
+  --home-pricing-highlight-action-hover-text: var(--color-inverse-surface);
   --home-pricing-badge-surface: var(--color-secondary);
   --home-pricing-badge-text: var(--color-on-brand);
   --home-pricing-badge-border: var(--color-surface-inset);
@@ -206,7 +198,7 @@ html[data-public-color-scheme="dark"] .home-showcase-rail .home-card {
   border-color: color-mix(in srgb, var(--home-showcase-card-accent) 42%, var(--color-line));
 }
 
-html[data-public-color-scheme="dark"] .home-feature-card[data-tone] {
+html[data-public-color-scheme="dark"] :where(.home-section) .home-feature-card[data-tone] {
   --feature-card-surface: color-mix(in srgb, var(--feature-card-accent) 18%, var(--color-surface));
 }
 

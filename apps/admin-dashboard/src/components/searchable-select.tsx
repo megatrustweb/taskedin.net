@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOptionalAdminI18n } from "../i18n/admin-i18n-provider";
+import { BidiUrl } from "./bidi-isolate";
 import styles from "./searchable-select.module.css";
 
 export type SearchOption = {
@@ -13,6 +14,7 @@ export type SearchOption = {
   group?: string;
   badge?: string;
   detail?: string;
+  detailIsUrl?: boolean;
   disabled?: boolean;
 };
 
@@ -232,7 +234,11 @@ export function SearchableSelect({
                     <span>
                       {option.group ? <small>{option.group}</small> : null}
                       <bdi>{option.label}</bdi>
-                      {option.detail ? <small>{option.detail}</small> : null}
+                      {option.detail ? (
+                        <small>
+                          {option.detailIsUrl ? <BidiUrl>{option.detail}</BidiUrl> : option.detail}
+                        </small>
+                      ) : null}
                     </span>
                     {option.badge ? <em>{option.badge}</em> : null}
                     {option.value === value ? <Check size={16} aria-hidden /> : null}

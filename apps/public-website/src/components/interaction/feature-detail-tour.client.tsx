@@ -20,6 +20,12 @@ export function FeatureDetailTour({
   const tabId = (index: number) => `${prefix}-tab-${index}`;
   const panelId = (index: number) => `${prefix}-panel-${index}`;
 
+  function select(index: number) {
+    if (index === selected) return;
+    document.getElementById(panelId(selected))?.querySelector("video")?.pause();
+    setSelected(index);
+  }
+
   return (
     <div className="feature-detail-tour">
       {interactive ? (
@@ -34,7 +40,7 @@ export function FeatureDetailTour({
               aria-selected={selected === index}
               id={tabId(index)}
               key={view.id}
-              onClick={() => setSelected(index)}
+              onClick={() => select(index)}
               onKeyDown={(event) => {
                 const forward = language === "ar" ? "ArrowLeft" : "ArrowRight";
                 const backward = language === "ar" ? "ArrowRight" : "ArrowLeft";
@@ -47,7 +53,7 @@ export function FeatureDetailTour({
                 if (!Object.hasOwn(moves, event.key)) return;
                 const next = moves[event.key]!;
                 event.preventDefault();
-                setSelected(next);
+                select(next);
                 document.getElementById(tabId(next))?.focus();
               }}
               role="tab"

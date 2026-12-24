@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -49,6 +50,29 @@ test("pinned global libvips satisfies the actual Sharp package and runtime probe
   );
   assert.equal(dockerfile.match(/ARG LIBVIPS_VERSION=([0-9.]+)/)?.[1], pinned);
   assert.equal(probe.match(/sharp\.versions\.vips, "([0-9.]+)"/)?.[1], pinned);
+});
+
+test("a separate Sharp copy fails preflight even with matching package versions", async (t) => {
+  const { resolveSharedSharpContract } = await import("./sharp-source-contract.mjs");
+  const fixture = mkdtempSync(join(tmpdir(), "taskedin-sharp-"));
+  t.after(() => rmSync(fixture, { recursive: true, force: true }));
+  const fakeEntry = join(fixture, "entry.cjs");
+  writeFileSync(fakeEntry, "");
+  mkdirSync(join(fixture, "install"));
+  writeFileSync(join(fixture, "install", "build.js"), "");
+  writeFileSync(
+    join(fixture, "package.json"),
+    JSON.stringify({
+      name: "sharp",
+      version: installed.version,
+      main: "entry.cjs",
+      config: installed.config
+    })
+  );
+  assert.throws(
+    () => resolveSharedSharpContract({ resolve: () => fakeEntry }),
+    /same Sharp source addon/
+  );
 });
 
 test("source addon naming follows the installed gyp target and runtime loader", () => {
@@ -113,7 +137,7 @@ test("package discovery bounds manifest size and rejects unsafe addon versions",
       name: "sharp",
       version: "../escape",
       main: "entry.cjs",
-      config: { libvips: ">=8.18.7" }
+      config: { libvips: installed.config.libvips }
     })
   );
   assert.throws(() => resolveSharpSourceContract(requireFrom), /version/i);

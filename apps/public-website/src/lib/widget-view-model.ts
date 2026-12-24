@@ -1,4 +1,7 @@
-import { resolvePublicWidgetConfig } from "@taskedin/shared-types-validation";
+import {
+  resolveLocalizedImages,
+  resolvePublicWidgetConfig
+} from "@taskedin/shared-types-validation";
 import { readSectionBackground } from "@taskedin/shared-types-validation/section-background";
 
 import {
@@ -50,6 +53,13 @@ function resolvedPresentation(
   if (presentation && isFeaturesCapablePublicWidgetPresentation(presentation)) {
     return { dispatch: "features", value: presentation };
   }
+  // Sections saved before the named pricing presets use the same controls and SSR markup.
+  if (presentation?.widgetKey === "pricing_plans" && presentation.preset === "default") {
+    return { dispatch: "pricing", value: { ...presentation, preset: "pricingPlans" } };
+  }
+  if (presentation?.widgetKey === "comparison_table" && presentation.preset === "default") {
+    return { dispatch: "pricing", value: { ...presentation, preset: "pricingComparison" } };
+  }
   if (presentation && isPricingCapablePublicWidgetPresentation(presentation)) {
     return { dispatch: "pricing", value: presentation };
   }
@@ -71,10 +81,13 @@ export function buildPublicWidgetViewModel(
     return null;
   }
 
-  const content = asObject(language === "ar" ? widget.contentAr : widget.contentEn);
   const fallbackContent = asObject(language === "ar" ? widget.contentEn : widget.contentAr);
   const resolution = resolvePublicWidgetConfig(key, widget.config);
-  const config = resolution.data as JsonObject;
+  const { config, content } = resolveLocalizedImages(
+    resolution.data as JsonObject,
+    asObject(language === "ar" ? widget.contentAr : widget.contentEn),
+    language
+  );
   const sectionBackground = readSectionBackground(config.sectionBackground);
 
   return {

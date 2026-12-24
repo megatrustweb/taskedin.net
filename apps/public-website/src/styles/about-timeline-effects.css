@@ -1,22 +1,62 @@
 /* File-local paint tokens preserve approved artwork while UI roles adapt by mode. */
 :where(.site-shell) {
-  --about-brand-fill-nimwkk: rgb(113 80 156 / 42%);
-  --about-brand-fill-11didub: rgb(110 187 185 / 28%);
+  --about-brand-fill-nimwkk: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(113 80 156)) 42%,
+    transparent
+  );
+  --about-brand-fill-11didub: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 28%,
+    transparent
+  );
   --about-brand-fill-184fg0u: rgb(151 99 174 / 22%);
   --about-brand-fill-c5r40n: #17111f;
   --about-brand-fill-60jez2: #281a35;
   --about-brand-fill-oznb1j: #172b32;
-  --about-art-line-1rt64dh: rgb(110 187 185 / 72%);
-  --about-art-shadow-a35prp: rgb(110 187 185 / 12%);
-  --about-art-shadow-1aenbtj: rgb(110 187 185 / 14%);
-  --about-art-fill-6e151e: #bceceb;
-  --about-art-fill-d4ho3r: #71509c;
-  --about-art-shadow-11izp1f: rgb(110 187 185 / 32%);
-  --about-art-fill-l4i4jt: rgb(113 80 156 / 78%);
-  --about-art-fill-1xfekqh: rgb(110 187 185 / 22%);
+  --about-art-line-1rt64dh: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 72%,
+    transparent
+  );
+  --about-art-shadow-a35prp: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 12%,
+    transparent
+  );
+  --about-art-shadow-1aenbtj: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 14%,
+    transparent
+  );
+  --about-art-fill-6e151e: var(--brand-art-secondary, #bceceb);
+  --about-art-fill-d4ho3r: var(--brand-art-primary, #71509c);
+  --about-art-shadow-11izp1f: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 32%,
+    transparent
+  );
+  --about-art-fill-l4i4jt: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(113 80 156)) 78%,
+    transparent
+  );
+  --about-art-fill-1xfekqh: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 22%,
+    transparent
+  );
   --about-art-line-mikbmg: rgb(255 255 255 / 22%);
-  --about-art-fill-oa0cz6: rgb(110 187 185 / 38%);
-  --about-art-fill-10vp6kh: rgb(113 80 156 / 16%);
+  --about-art-fill-oa0cz6: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 38%,
+    transparent
+  );
+  --about-art-fill-10vp6kh: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(113 80 156)) 16%,
+    transparent
+  );
   --about-art-line-149obw9: rgb(255 255 255 / 18%);
   --about-brand-fill-d11aan: rgb(255 255 255 / 11%);
   --about-brand-fill-14ved5k: rgb(255 255 255 / 5%);
@@ -24,17 +64,33 @@
   --about-brand-line-5oi5qn: rgb(255 255 255 / 16%);
   --about-brand-shadow-1iw239n: rgb(5 4 10 / 30%);
   --about-brand-shadow-1r3yh3m: rgb(255 255 255 / 8%);
-  --about-brand-line-1g8lr4a: rgb(110 187 185 / 46%);
+  --about-brand-line-1g8lr4a: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 46%,
+    transparent
+  );
   --about-brand-shadow-1qqwini: rgb(5 4 10 / 42%);
-  --about-brand-shadow-shsu7l: rgb(110 187 185 / 12%);
+  --about-brand-shadow-shsu7l: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 12%,
+    transparent
+  );
   --about-brand-shadow-1ab30jd: rgb(255 255 255 / 12%);
   --about-brand-line-1vdg0nh: rgb(255 255 255 / 10%);
   --about-brand-shadow-tphljx: rgb(255 255 255 / 5%);
-  --about-brand-line-nlq8f6: rgb(110 187 185 / 68%);
+  --about-brand-line-nlq8f6: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 68%,
+    transparent
+  );
   --about-brand-shadow-1o5q7ck: rgb(5 4 10 / 48%);
-  --about-brand-shadow-rpnsjr: rgb(110 187 185 / 10%);
+  --about-brand-shadow-rpnsjr: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 10%,
+    transparent
+  );
   --about-brand-shadow-1cq3ng3: rgb(255 255 255 / 14%);
-  --about-brand-line-1b3a63: #9be1de;
+  --about-brand-line-1b3a63: var(--brand-art-secondary, #9be1de);
   --about-brand-text-1sc29i6: #fff;
 }
 
@@ -78,7 +134,7 @@
 }
 
 .about-origin-timeline__shape {
-  animation: about-timeline-shape-drift var(--about-shape-duration) ease-in-out
+  animation: about-timeline-shape-drift calc(var(--about-shape-duration) / 2) ease-in-out
     var(--about-shape-delay) infinite alternate;
   block-size: var(--about-shape-size);
   inline-size: var(--about-shape-size);
@@ -162,11 +218,13 @@
 
 @keyframes about-timeline-shape-drift {
   from {
-    translate: -12px -16px;
+    translate: -22px -28px;
+    rotate: -16deg;
   }
 
   to {
-    translate: 18px 20px;
+    translate: 26px 30px;
+    rotate: 24deg;
   }
 }
 

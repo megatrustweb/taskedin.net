@@ -25,15 +25,23 @@ export function HomePricingPrice({
 }: Readonly<{
   active: boolean;
   currency: string | null;
-  labels: { beforePrice: string; currentPrice: string; save: string; billedAnnually: string };
+  labels: {
+    beforePrice: string;
+    currentPrice: string;
+    save: string;
+    billedAnnually: string;
+    annualEquivalent?: string;
+    yearlyPeriod?: string;
+  };
   language: "ar" | "en";
   missingPriceLabel: string;
   price: HomePricingAmount;
   startingFrom?: string;
   yearly: boolean;
 }>) {
-  const billedAmount = yearly ? price.billedAmount : null;
-  const hasBillingNote = Boolean((price.savingsPercent && labels.save) || billedAmount !== null);
+  const billedAmount = yearly && price.billedAmount !== 0 ? price.billedAmount : null;
+  const savings = price.savingsPercent && labels.save;
+  const hasBillingNote = Boolean(savings || billedAmount !== null);
   const Amount = active ? PricingPriceCounter : StaticPricingAmount;
   return (
     <div
@@ -46,6 +54,9 @@ export function HomePricingPrice({
       {price.amount !== null ? (
         <>
           {labels.currentPrice ? <span className="sr-only">{labels.currentPrice}: </span> : null}
+          {yearly && labels.annualEquivalent ? (
+            <span className="sr-only">{labels.annualEquivalent} </span>
+          ) : null}
           {startingFrom ? <span>{startingFrom}</span> : null}
           <strong>
             <Amount amount={price.amount} currency={currency} language={language} />
@@ -65,26 +76,14 @@ export function HomePricingPrice({
       )}
       {hasBillingNote ? (
         <small className="home-pricing__billing-note">
-          {price.savingsPercent && labels.save ? (
+          {savings ? (
             <>
               {labels.save}{" "}
               <LocalizedNumber language={language} value={`${price.savingsPercent}%`} />
-              {billedAmount !== null ? (
-                <>
-                  {" · "}
-                  {startingFrom
-                    ? language === "ar"
-                      ? "سنويًا من"
-                      : "Annually from"
-                    : labels.billedAnnually}{" "}
-                  <LocalizedNumber
-                    language={language}
-                    value={formatPricingAmount(billedAmount, currency, language)}
-                  />
-                </>
-              ) : null}
+              {billedAmount !== null ? " · " : null}
             </>
-          ) : billedAmount !== null ? (
+          ) : null}
+          {billedAmount !== null ? (
             <>
               {startingFrom
                 ? language === "ar"
@@ -95,6 +94,7 @@ export function HomePricingPrice({
                 language={language}
                 value={formatPricingAmount(billedAmount, currency, language)}
               />
+              {labels.yearlyPeriod ? <span className="sr-only"> {labels.yearlyPeriod}</span> : null}
             </>
           ) : null}
         </small>

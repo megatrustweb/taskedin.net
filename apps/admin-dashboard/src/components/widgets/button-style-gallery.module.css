@@ -1,0 +1,115 @@
+.gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+
+.search {
+  position: sticky;
+  inset-block-start: -22px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--admin-surface-soft);
+  color: var(--muted);
+  padding-inline: 14px;
+  box-shadow: 0 0 0 7px var(--surface);
+}
+
+.search:focus-within {
+  border-color: var(--primary-strong);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--primary-strong) 18%, transparent),
+    0 0 0 7px var(--surface);
+}
+
+.search input {
+  min-inline-size: 0;
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: 10px 0;
+  min-block-size: 42px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.group h3 {
+  margin: 0 0 9px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+
+.choice,
+.reset {
+  scroll-margin-block-start: 58px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-inline-size: 0;
+}
+
+.reset {
+  display: inline-flex;
+  margin-block: -10px;
+  justify-self: end;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary-strong);
+  padding: 5px 9px;
+  min-block-size: 36px;
+  background: transparent;
+  border-color: transparent;
+}
+.choice small {
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 500;
+}
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 6px 6px 10px;
+}
+
+.choice > span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.choice svg {
+  flex: none;
+}
+
+.gallery button:is(:hover, :focus-visible) {
+  background: var(--admin-surface-soft);
+  border-color: var(--primary-strong);
+}
+
+.gallery button[aria-pressed="true"] {
+  color: var(--primary-strong);
+  background: var(--admin-active);
+  border-color: var(--primary-strong);
+  box-shadow: inset 0 0 0 1px var(--primary-strong);
+}

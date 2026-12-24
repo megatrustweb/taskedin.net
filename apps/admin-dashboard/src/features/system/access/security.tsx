@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Fingerprint, ShieldCheck, Monitor, RefreshCw } from "lucide-react";
+import { Fingerprint, Monitor, RefreshCw } from "lucide-react";
 import { Button, PageHeading, Field, TextInput } from "../../../components/ui";
-import { Confirm, Panel, Flag, Facts, List, useRead, useAccess, styles } from "./shared";
+import { Confirm, Panel, Flag, List, useRead, useAccess, styles } from "./shared";
+import { ServerProtection, type ProtectionStatus } from "./server-protection";
 import { MfaPanel } from "./mfa";
 import { CaptchaControl } from "./captcha-control";
 import { RolePicker, type RoleCoverage } from "./role-picker";
@@ -19,23 +20,12 @@ type Policy = {
   allowRemember: boolean;
   version: number;
 };
-type Overview = {
-  captchaMandated: boolean;
-  captchaConfigured: boolean;
+type Overview = ProtectionStatus & {
   roles: RoleCoverage[];
   canRequireMfa: boolean;
   policy: Policy;
   defaultExpiry: string;
   defaultRememberDays: number;
-  accountAttempts: number;
-  sourceAttempts: number;
-  accountWindow: number;
-  sourceWindow: number;
-  captcha: boolean;
-  captchaProvider: string;
-  secureCookies: boolean;
-  protectedStaff: number;
-  staff: number;
 };
 type Session = {
   id: string;
@@ -268,46 +258,11 @@ export function SecurityPage() {
       {state ??
         (v ? (
           <div className={styles.layout}>
+            <Rules snapshot={v} refresh={refresh} />
             <div className={styles.group}>
-              <Rules snapshot={v} refresh={refresh} />
+              <ServerProtection status={v} />
               <MfaPanel key={v.policy.version} onChange={refresh} />
             </div>
-            <Panel
-              title={
-                <>
-                  <ShieldCheck size={18} />
-                  {label("controls")}
-                </>
-              }
-            >
-              <Facts
-                items={[
-                  [
-                    label("staffMfa"),
-                    <bdi key="staff">
-                      {v.protectedStaff} / {v.staff}
-                    </bdi>
-                  ],
-                  [
-                    label("captcha"),
-                    <Flag key="captcha" enabled={v.captcha}>
-                      {v.captcha ? v.captchaProvider : label("no")}
-                    </Flag>
-                  ],
-                  [label("secureCookies"), <Flag key="cookie" enabled={v.secureCookies} />],
-                  [
-                    label("limits"),
-                    <span key="limits">
-                      {v.policy.accountAttempts ?? v.accountAttempts} / {v.accountWindow}{" "}
-                      {label("seconds")}
-                      <br />
-                      {v.policy.sourceAttempts ?? v.sourceAttempts} / {v.sourceWindow}{" "}
-                      {label("seconds")}
-                    </span>
-                  ]
-                ]}
-              />
-            </Panel>
           </div>
         ) : null)}
       <Sessions />

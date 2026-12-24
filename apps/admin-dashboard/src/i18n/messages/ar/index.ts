@@ -19,7 +19,11 @@ import { arWidgetsMessages } from "./widgets";
 import { arBackgroundMessages } from "./section-background";
 import { arSiteStructureMessages } from "./site-structure";
 
+import { arSmtpMessages } from "./smtp";
+import { arConnectionMessages } from "./odoo-connection";
 export const arMessages = {
+  ...arConnectionMessages,
+  ...arSmtpMessages,
   ...arSystemAccessMessages,
   ...arBackgroundMessages,
   ...arSiteStructureMessages,

@@ -9,6 +9,9 @@ export const odooErrorCodes = [
   "ODOO_REJECTED",
   "ODOO_RATE_LIMITED",
   "ODOO_CONFLICT",
+  "ODOO_VERIFICATION_FAILED",
+  "ODOO_RECORD_MISMATCH",
+  "ODOO_RECORD_NOT_FOUND",
   "ODOO_OUTCOME_UNKNOWN"
 ] as const;
 
@@ -21,7 +24,8 @@ export const odooRouteSchema = z.enum([
   "sales_inquiry",
   "demo_request",
   "pricing_quote",
-  "general_inquiry"
+  "general_inquiry",
+  "popup_lead"
 ]);
 export type OdooRoute = z.infer<typeof odooRouteSchema>;
 export const odooRoutesSchema = z
@@ -42,17 +46,35 @@ export const odooSettingsInputSchema = z
     version: z.number().int().min(1).max(2_147_483_646),
     enabled: z.boolean(),
     routes: odooRoutesSchema,
-    mapping: odooMappingSchema
+    mapping: odooMappingSchema,
+    dedupeMinutes: z.number().int().min(0).max(60).optional(),
+    repeatHours: z.number().int().min(0).max(168).optional(),
+    popupCampaignIds: z
+      .array(z.uuid())
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length)
+      .optional(),
+    maxAttempts: z.number().int().min(1).max(10).nullable().optional(),
+    backoffMs: z.number().int().min(1).max(300000).nullable().optional()
   })
   .refine((value) => !value.enabled || value.routes.length > 0);
 export type OdooSettingsInput = z.infer<typeof odooSettingsInputSchema>;
-export type OdooSettingsView = OdooSettingsInput & { mode: "DISABLED" | "SIMULATION" };
+export type OdooSettingsView = OdooSettingsInput & {
+  mode: "DISABLED" | "SIMULATION" | "LIVE";
+  liveActive?: boolean;
+};
 
 export const odooLogStatusSchema = z.enum(["PENDING", "SUCCESS", "FAILED", "RETRYING"]);
 export interface OdooLogView {
   id: string;
   version: number;
-  formSubmissionId: string;
+  formSubmissionId: string | null;
+  popupLeadSubmissionId?: string | null;
+  verifiedAt?: string | null;
+  repeatCount?: number;
+  lastRepeatAt?: string | null;
+  canVerify?: boolean;
+  test?: boolean;
   targetObject: "CRM_LEAD" | "HELPDESK_TICKET";
   status: z.infer<typeof odooLogStatusSchema>;
   attemptCount: number;
@@ -61,6 +83,7 @@ export interface OdooLogView {
   retryAt: string | null;
   updatedAt: string;
   simulation: boolean;
+  live?: boolean;
   canRetry: boolean;
   needsReview: boolean;
 }
@@ -84,7 +107,18 @@ export function odooSimulationEnabled(env: Environment) {
   );
 }
 
+export function odooLiveEnabled(env: Environment) {
+  return (
+    env.ODOO_SYNC_ENABLED === "true" &&
+    env.ODOO_SIMULATION_ENABLED !== "true" &&
+    (env.ODOO_ADMIN_HOSTS_ENABLED === "true" || Boolean(env.ODOO_ALLOWED_ORIGINS?.trim())) &&
+    /^[0-9a-f]{64}$/i.test(env.INTEGRATION_ENCRYPTION_KEY ?? "")
+  );
+}
 export const odooSimulationQueue = "odoo-sync-simulation";
+export function odooQueueName(env: Environment) {
+  return odooLiveEnabled(env) ? "odoo-sync-live" : odooSimulationQueue;
+}
 export function odooQueuePrefix(env: Environment) {
   return env.QUEUE_PREFIX?.trim() || "taskedin-odoo-simulation";
 }

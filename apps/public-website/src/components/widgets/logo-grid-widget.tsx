@@ -1,5 +1,5 @@
 import { managedRotatingTextAtStep } from "@taskedin/shared-types-validation/managed-rotating-text";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
 
 import { localizedString } from "../../lib/i18n";
@@ -158,11 +158,15 @@ function IntegrationsOrbitWidget({
                   language={language}
                   mediaById={mediaById}
                   mediaId={hubMediaId}
+                  preserveDecorativeSpace
                   resilient
                   sizes="120px"
                 />
               ) : (
-                <Image alt="" height={96} src={TASKEDIN_FAVICON_PATH} width={100} />
+                <img
+                  {...getImageProps({ alt: "", height: 96, src: TASKEDIN_FAVICON_PATH, width: 100 })
+                    .props}
+                />
               )}
               <span aria-hidden="true" className="home-integrations__hub-name" dir="auto">
                 <ManagedText
@@ -187,13 +191,16 @@ export function LogoGridWidget(props: Readonly<WidgetBlockProps>) {
   const logos: LogoMarqueeItem[] = contentItems(widget, "logos", "items").flatMap((logo, index) => {
     const label = itemText(logo, "label", "name", "title");
     const value = itemObject(logo);
-    const mediaId = configText(value, "mediaId", "imageMediaId");
-    if (!label && !hasRenderableWidgetMedia({ fallbackAlt: label, language, mediaById, mediaId })) {
-      return [];
-    }
+    const image = configText(value, "mediaId", "imageMediaId");
+    const mediaId =
+      image && hasRenderableWidgetMedia({ fallbackAlt: label, language, mediaById, mediaId: image })
+        ? image
+        : "";
+    if (!label && !mediaId) return [];
     return [
       {
         iconKey: configText(value, "iconKey"),
+        hideLabel: widget.config.showLogoLabels === false || !label,
         key: configText(value, "id") || `${label || widget.id}-${index}`,
         label,
         mediaId,
@@ -231,6 +238,11 @@ export function LogoGridWidget(props: Readonly<WidgetBlockProps>) {
       <WidgetHeading widget={widget} />
       <LogoMarquee
         language={language}
+        logoGap={
+          typeof widget.config.logoGap === "number" && Number.isInteger(widget.config.logoGap)
+            ? Math.min(160, Math.max(12, widget.config.logoGap))
+            : 56
+        }
         logos={logos}
         mediaById={mediaById}
         metrics={metrics}

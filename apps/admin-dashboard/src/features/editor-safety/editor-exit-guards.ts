@@ -1,9 +1,8 @@
 import { adminHistoryRestorationDelta } from "../../components/shell/admin-history-position";
-import { dispatchAdminRouteNavigationStart } from "../../components/shell/admin-route-progress-core";
 import {
   canInterceptEditorNavigation,
-  confirmEditorHistoryNavigation,
   editorAuthNavigationBypassEvent,
+  isEditorReloadShortcut,
   shouldBlockEditorUnload,
   type createEditorNavigationPermit,
   type PendingEditorNavigation
@@ -32,21 +31,29 @@ export interface EditorExitGuardRefs {
   keepEditing: () => void;
   nativePromptRef: { current: string };
   permitRef: { current: ReturnType<typeof createEditorNavigationPermit> };
-  restoringHistoryRef: { current: boolean };
 }
 
 export function installEditorExitGuards(refs: EditorExitGuardRefs) {
   const navigation = (window as Window & { navigation?: NavigationLike }).navigation;
   let guardedHref = window.location.href;
+  let restoring: PendingEditorNavigation | undefined;
+  const shouldGuard = () =>
+    shouldBlockEditorUnload({
+      authBypass: refs.authBypassRef.current,
+      dirty: refs.dirtyRef.current,
+      permitted: refs.approvedRef.current || refs.permitRef.current.isGranted()
+    });
+  const requestReload = (event: Event) => {
+    if (!event.cancelable || event.defaultPrevented || !shouldGuard()) return;
+    event.preventDefault();
+    refs.enqueue({ action: () => window.location.reload() });
+  };
+  const handleShortcut = (event: KeyboardEvent) => {
+    if (isEditorReloadShortcut(event)) requestReload(event);
+  };
   const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-    if (
-      !shouldBlockEditorUnload({
-        authBypass: refs.authBypassRef.current,
-        dirty: refs.dirtyRef.current,
-        permitted: refs.approvedRef.current || refs.permitRef.current.isGranted()
-      })
-    )
-      return;
+    // Tab close and some browser UI actions cannot display an application dialog.
+    if (!shouldGuard()) return;
     event.preventDefault();
     event.returnValue = refs.nativePromptRef.current;
   };
@@ -67,6 +74,10 @@ export function installEditorExitGuards(refs: EditorExitGuardRefs) {
     }
     if (refs.approvedRef.current) {
       guardedHref = event.destination.url;
+      return;
+    }
+    if (event.navigationType === "reload") {
+      requestReload(event);
       return;
     }
     if (
@@ -107,39 +118,37 @@ export function installEditorExitGuards(refs: EditorExitGuardRefs) {
   };
   const handlePopState = (event: PopStateEvent) => {
     if (navigation || refs.authBypassRef.current || !refs.dirtyRef.current) return;
-    if (refs.restoringHistoryRef.current) {
-      refs.restoringHistoryRef.current = false;
+    if (restoring) {
       event.stopImmediatePropagation();
+      refs.enqueue(restoring);
+      restoring = undefined;
       return;
     }
     if (refs.approvedRef.current || refs.permitRef.current.consume()) {
       refs.approveNavigation();
       return;
     }
-    if (
-      confirmEditorHistoryNavigation(
-        (message) => window.confirm(message),
-        refs.nativePromptRef.current
-      )
-    ) {
-      refs.approveNavigation();
-      dispatchAdminRouteNavigationStart(window.location.href);
-      return;
-    }
-    event.stopImmediatePropagation();
     const delta = adminHistoryRestorationDelta(event);
     if (delta !== null) {
-      refs.restoringHistoryRef.current = true;
+      // popstate has already changed the URL. Restore it before asking, then
+      // replay the original traversal once if the author confirms.
+      event.stopImmediatePropagation();
+      restoring = {
+        action: () => window.history.go(-delta),
+        destinationHref: window.location.href
+      };
       window.history.go(delta);
     }
   };
 
   window.addEventListener("beforeunload", handleBeforeUnload);
+  window.addEventListener("keydown", handleShortcut, true);
   window.addEventListener(editorAuthNavigationBypassEvent, handleAuthBypass);
   window.addEventListener("popstate", handlePopState, true);
   navigation?.addEventListener("navigate", handleNavigate);
   return () => {
     window.removeEventListener("beforeunload", handleBeforeUnload);
+    window.removeEventListener("keydown", handleShortcut, true);
     window.removeEventListener(editorAuthNavigationBypassEvent, handleAuthBypass);
     window.removeEventListener("popstate", handlePopState, true);
     navigation?.removeEventListener("navigate", handleNavigate);

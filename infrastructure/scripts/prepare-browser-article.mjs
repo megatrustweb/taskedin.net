@@ -49,11 +49,14 @@ try {
       select: { id: true, contentAr: true, contentEn: true }
     });
     const [section] = sections;
-    const placeholder = "<p>Local development placeholder. TBD - to be provided by client.</p>";
+    const seededAr =
+      "<p>نظرة على تدفقات العمل والأدوات والممارسات التي تحافظ على تنسيق فرق الأخبار العالمية دون التضحية بالسرعة أو الدقة.</p>";
+    const seededEn =
+      "<p>A look at the workflows, tools, and rituals that keep global reporting teams aligned-without sacrificing speed or accuracy.</p>";
     if (
       sections.length !== 1 ||
-      section.contentAr?.html !== placeholder ||
-      section.contentEn?.html !== placeholder
+      section.contentAr?.html !== seededAr ||
+      section.contentEn?.html !== seededEn
     ) {
       throw new Error("Expected the original article body.");
     }

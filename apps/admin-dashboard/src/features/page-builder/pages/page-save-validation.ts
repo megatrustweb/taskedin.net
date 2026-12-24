@@ -1,6 +1,10 @@
 import {
   isBlockButtonStyles,
   publicChecklistContentSchema,
+  publicDeviceHeroContentSchema,
+  publicHomeHeroConfigSchema,
+  publicListBannerContentSchema,
+  publicActionBannerContentSchema,
   publicIntegrationsConfigSchema,
   publicIntegrationsContentSchema,
   publicBackdropCarouselContentSchema,
@@ -26,6 +30,8 @@ import { localizedBlockName } from "../page-builder-localization";
 // Media ownership, cross-record checks and sanitization stay with the API.
 function localizedSchema(preset: string) {
   switch (preset) {
+    case "homeHeroV2":
+      return publicDeviceHeroContentSchema;
     case "mediaSplit":
       return publicChecklistContentSchema;
     case "integrationsOrbit":
@@ -75,7 +81,19 @@ function invalidPaths({ section, value }: SectionDraft): string[] {
   ) {
     paths.push("config.hubMediaId");
   }
-  const schema = localizedSchema(parsed.data.preset);
+  if (parsed.data.preset === "homeHeroV2") {
+    const result = publicHomeHeroConfigSchema.safeParse(value.config);
+    if (!result.success) {
+      for (const issue of result.error.issues) paths.push(["config", ...issue.path].join("."));
+    }
+  }
+  const schema =
+    section.rendererKey === "cta_banner" && parsed.data.preset === "default"
+      ? publicListBannerContentSchema
+      : section.rendererKey === "cta_banner" &&
+          ["featuresIndex", "blogsIndexCta"].includes(parsed.data.preset)
+        ? publicActionBannerContentSchema
+        : localizedSchema(parsed.data.preset);
   if (!schema) return paths;
   for (const field of ["contentAr", "contentEn"] as const) {
     const result = schema.safeParse(value[field]);

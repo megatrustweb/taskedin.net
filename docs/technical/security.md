@@ -29,6 +29,14 @@ Global permission guards enforce explicit endpoint requirements. Single-role sta
 
 Optimistic versions protect concurrent edits. Composition and sensitive staff/Role operations use transaction-level checks. Audit entries capture significant content, lifecycle, and integration retry actions; audit metadata must remain bounded and safe to display.
 
+## Integration credentials
+
+Provider changes require the relevant [staff permissions](administration.md#authorization-model), trusted Admin origin checks, current credentials and a second factor when enrolled. The API compares the profile version and writes an audit event in the update transaction. It accepts secrets as write-only values. Keep request bodies, SMTP replies, access and refresh tokens and decrypted profiles out of shared diagnostics.
+
+[Provider profiles](database.md#integration-profiles) use AES-256-GCM with the provider ID and version as authenticated data. Keep `INTEGRATION_ENCRYPTION_KEY` private and specific to the environment. Protect database backups and the key separately. A restored database may contain old credentials or pending work. Isolate it from outbound services until bindings, renewal state and delivery switches have been verified.
+
+The server controls [approved hosts and origins](configuration.md#odoo). The API pins validated addresses for managed SMTP connections. Odoo accepts exact HTTPS origins and rejects redirects. Adding an origin through Admin requires explicit server opt-in, credential management, activation permission and fresh staff verification. The API and worker resolve an operator-defined domain before each request, reject mixed or restricted answers and pin the public address while verifying the original TLS hostname. Apply outbound network restrictions independently. Connection checks, token actions and an authorized synthetic trial can reach a provider while automatic delivery is paused. The trial can create one external record per operator request ID. Test email goes only to the reverified staff account.
+
 ## Input and content
 
 The API globally rejects unknown request fields and validates DTO types. Shared schemas validate structured content/configuration, media references, managed destinations, presentation presets, and publication compatibility. Safe validation errors report field paths/codes without echoing submitted content. Unexpected errors return a generic server response.

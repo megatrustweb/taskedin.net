@@ -14,6 +14,10 @@ import {
   writePolicySetting
 } from "./policy-widget-editor-state";
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
+import {
+  sectionTextKind,
+  sectionTextRows
+} from "../../features/page-builder/section-editors/field-helpers";
 import { localizedWidgetFieldLabel } from "../../features/page-builder/section-editors/widget-localization";
 
 export type PolicyWidgetPreset = "policyHero" | "policyDocument" | "policyRelated" | "policyCta";
@@ -71,7 +75,9 @@ export function PolicyWidgetEditor({
             <LocalizedField
               initialLanguage={translator.locale}
               key={key}
-              kind={key === "description" || key === "title" ? "textarea" : "text"}
+              kind={sectionTextKind(key)}
+              maxLength={2000}
+              rows={sectionTextRows(key)}
               label={localizedWidgetFieldLabel(key, key.replace(/([A-Z])/g, " $1"), translator)}
               onChange={(language, next) => setLocalized(key, language, next)}
               value={localizedValue(value, key)}
@@ -155,7 +161,9 @@ export function PolicyWidgetEditor({
             <LocalizedField
               initialLanguage={translator.locale}
               key={key}
-              kind={key === "description" ? "textarea" : "text"}
+              kind={sectionTextKind(key)}
+              maxLength={2000}
+              rows={sectionTextRows(key)}
               label={localizedWidgetFieldLabel(key, key.replace(/([A-Z])/g, " $1"), translator)}
               onChange={(language, next) => setLocalized(key, language, next)}
               value={localizedValue(value, key)}
@@ -212,7 +220,9 @@ function PolicyCtaEditor({
         <LocalizedField
           initialLanguage={translator.locale}
           key={key}
-          kind={key === "description" || key === "title" ? "textarea" : "text"}
+          kind={sectionTextKind(key)}
+          maxLength={2000}
+          rows={sectionTextRows(key)}
           label={localizedWidgetFieldLabel(key, key.replace(/([A-Z])/g, " $1"), translator)}
           onChange={(language, next) =>
             onChange(writePolicyLocalizedField(value, key, language, next))

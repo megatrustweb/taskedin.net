@@ -1,0 +1,140 @@
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  box-shadow:
+    var(--shadow-card),
+    0 12px 36px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  color: var(--color-text-primary);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  inline-size: min(360px, 100vi - 20px);
+  position: fixed;
+  z-index: 45;
+}
+
+.card::after {
+  content: "";
+  block-size: 12px;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  position: absolute;
+}
+
+.card[data-side="above"]::after {
+  inset-block-end: auto;
+  inset-block-start: 100%;
+}
+
+.window {
+  align-items: center;
+  background: var(--color-surface-soft);
+  block-size: min(213px, 57vi);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  border-block-end: 1px solid var(--color-line);
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: 14px;
+  justify-content: center;
+  min-block-size: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.window iframe {
+  block-size: 760px;
+  border: 0;
+  inline-size: 1200px;
+  inset: 0 auto auto 0;
+  max-inline-size: none;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transform-origin: top left;
+}
+
+.card[data-preview-state="ready"] iframe {
+  opacity: 1;
+}
+
+.copy {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  padding: 14px 16px;
+}
+
+.mark {
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  border-radius: var(--radius-small);
+  color: var(--color-primary);
+  display: grid;
+  flex: 0 0 40px;
+  block-size: 40px;
+  overflow: hidden;
+  place-items: center;
+}
+
+.mark img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.text {
+  font-size: 13px;
+  line-height: 1.6;
+  min-inline-size: 0;
+}
+
+.text strong,
+.text p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.text strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.host {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  gap: 6px;
+  margin-block-start: 2px;
+}
+
+.host bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell:not([data-motion-profile="off"])) .card {
+    animation: reveal min(160ms, var(--motion-duration)) ease-out;
+  }
+
+  :global(.site-shell:not([data-motion-profile="off"])) .window iframe {
+    transition: opacity min(160ms, var(--motion-duration)) ease-out;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}

@@ -1,6 +1,5 @@
+import { MAX_PUBLISHED_PRICING_PLANS } from "@taskedin/shared-types-validation";
 import type { PricingPlan } from "../../lib/types";
-
-const maximumSelectedPlans = 3;
 
 export function normalizeSelectedPricingPlanIds(
   values: readonly unknown[],
@@ -10,17 +9,18 @@ export function normalizeSelectedPricingPlanIds(
   for (const value of values) {
     if (typeof value !== "string") continue;
     const candidate = value.trim();
-    const plan = plans.find(({ id, key }) => id === candidate || key === candidate);
+    const plan =
+      plans.find(({ id }) => id === candidate) ?? plans.find(({ key }) => key === candidate);
     if (!plan || selected.includes(plan.id)) continue;
     selected.push(plan.id);
-    if (selected.length === maximumSelectedPlans) break;
+    if (selected.length === MAX_PUBLISHED_PRICING_PLANS) break;
   }
   return selected;
 }
 
 export function toggleSelectedPricingPlan(selected: readonly string[], planId: string) {
   if (selected.includes(planId)) return selected.filter((id) => id !== planId);
-  if (selected.length >= maximumSelectedPlans) return [...selected];
+  if (selected.length >= MAX_PUBLISHED_PRICING_PLANS) return [...selected];
   return [...selected, planId];
 }
 

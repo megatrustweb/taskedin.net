@@ -186,6 +186,12 @@
   touch-action: manipulation;
 }
 
+.section-shell :where(.cms-link--primary, .cms-link--secondary, .button:not(.compact)) {
+  min-block-size: var(--action-height);
+  line-height: 1.45;
+  padding-block: 6px;
+}
+
 .cms-link--primary {
   background: var(--color-primary);
   border-color: var(--color-primary);
@@ -227,8 +233,8 @@
 }
 
 .cms-link--secondary {
-  background: color-mix(in srgb, var(--color-secondary) 14%, var(--color-surface));
-  border-color: var(--color-secondary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-primary) 56%, var(--color-line));
   color: var(--color-text-primary);
 }
 

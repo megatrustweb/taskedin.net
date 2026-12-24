@@ -93,6 +93,8 @@
 }
 
 .block-preview-thumbnail {
+  content-visibility: auto;
+  contain: layout paint;
   align-content: center;
   aspect-ratio: 16 / 9;
   background: linear-gradient(135deg, var(--admin-color-surface-soft), var(--admin-color-info-bg));
@@ -108,7 +110,9 @@
   display: grid;
   gap: 8px;
   inline-size: 100%;
-  padding: 18px;
+  block-size: 100%;
+  align-content: center;
+  padding: 10%;
   position: relative;
   z-index: 1;
 }

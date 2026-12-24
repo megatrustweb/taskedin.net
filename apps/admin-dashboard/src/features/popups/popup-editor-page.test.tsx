@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../components/media/media-picker", () => ({
+  MediaPicker: ({ controls }: { controls: ReactNode }) => (
+    <div data-media-control="">{controls}</div>
+  )
+}));
 
 import { AdminColorSchemeProvider } from "../../components/shell/admin-color-scheme-provider";
 
@@ -17,8 +24,25 @@ vi.mock("../../lib/auth-context", () => ({
   })
 }));
 import { PopupEditorPage } from "./popup-editor-page";
+import { PopupDeleteDialog } from "./popup-delete-dialog";
+import { AdminI18nTestProvider } from "../../i18n/test-utils";
 
 describe("PopupEditorPage orchestration", () => {
+  it.each(["en", "ar"] as const)("renders the shared delete confirmation in %s", (locale) => {
+    const html = renderToStaticMarkup(
+      <AdminI18nTestProvider locale={locale}>
+        <PopupDeleteDialog
+          popup={{ nameAr: "عرض خاص", nameEn: "Special offer" }}
+          onClose={vi.fn()}
+          onConfirm={vi.fn()}
+        />
+      </AdminI18nTestProvider>
+    );
+    expect(html).toContain('role="alertdialog"');
+    expect(html).toContain(locale === "en" ? "Special offer" : "عرض خاص");
+    expect(html).toContain(locale === "en" ? "Delete" : "حذف");
+  });
+
   it("retains dirty state through conflicts and exposes every managed lifecycle", () => {
     const source = readFileSync(new URL("./popup-editor-page.tsx", import.meta.url), "utf8");
     const failureSource = readFileSync(
@@ -46,7 +70,8 @@ describe("PopupEditorPage orchestration", () => {
     expect(source).toContain("if (popupId && !popup)");
     expect(source).toMatch(/const result = popupId\s+\? await api\.popups\.update/);
     expect(source).toContain("localizeAdminError");
-    expect(source).toContain('t("popups.confirm.delete"');
+    expect(source).toContain("<PopupDeleteDialog");
+    expect(source).not.toContain("window.confirm(");
     expect(source).not.toContain("reason.message");
     expect(source).not.toContain("useSearchParams");
     expect(source).not.toContain("?duplicate=");

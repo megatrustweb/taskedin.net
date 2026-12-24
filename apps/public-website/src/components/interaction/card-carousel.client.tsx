@@ -19,6 +19,7 @@ import type { CarouselLabels } from "./interaction-labels";
 import { CarouselSlides } from "./carousel-slides";
 import { useCarouselPointer } from "./use-carousel-pointer.client";
 import { observeShowcaseImages } from "./showcase-images.client";
+import { useSliderClock, useSliderHold, type SliderPauses } from "./use-slider-playback.client";
 import { useLoopVisibility } from "./use-loop-visibility.client";
 import { useMotionEnvironment } from "./use-motion-environment.client";
 
@@ -48,11 +49,14 @@ export function CardCarousel({
   autoplayAtCompact = false,
   autoplay = false,
   autoplayIntervalMs,
+  pauseOnHover = false,
+  pauseOnHold = true,
   children,
   className,
   direction,
   draggable = false,
   footerAction,
+  initialIndex = 0,
   intensity,
   labels,
   loop = false,
@@ -66,29 +70,32 @@ export function CardCarousel({
   stopAutoplayOnInteraction = true,
   variant = "default",
   widgetId
-}: Readonly<{
-  autoplay?: boolean;
-  autoplayAtCompact?: boolean;
-  autoplayIntervalMs?: number;
-  children: ReactNode;
-  className: string;
-  direction: "ltr" | "rtl";
-  draggable?: boolean;
-  footerAction?: ReactNode;
-  intensity: number;
-  labels: CarouselLabels;
-  loop?: boolean;
-  pointerGlow?: boolean;
-  preloadShowcaseImages?: boolean;
-  sectionMotion: MotionSectionPreset;
-  showArrows?: boolean;
-  showAutoplayControl?: boolean;
-  showCounter?: boolean;
-  showPagination?: boolean;
-  stopAutoplayOnInteraction?: boolean;
-  variant?: "default" | "motion";
-  widgetId: string;
-}>) {
+}: Readonly<
+  SliderPauses & {
+    autoplay?: boolean;
+    autoplayAtCompact?: boolean;
+    autoplayIntervalMs?: number;
+    children: ReactNode;
+    className: string;
+    direction: "ltr" | "rtl";
+    draggable?: boolean;
+    footerAction?: ReactNode;
+    initialIndex?: number;
+    intensity: number;
+    labels: CarouselLabels;
+    loop?: boolean;
+    pointerGlow?: boolean;
+    preloadShowcaseImages?: boolean;
+    sectionMotion: MotionSectionPreset;
+    showArrows?: boolean;
+    showAutoplayControl?: boolean;
+    showCounter?: boolean;
+    showPagination?: boolean;
+    stopAutoplayOnInteraction?: boolean;
+    variant?: "default" | "motion" | "snap";
+    widgetId: string;
+  }
+>) {
   const cards = Children.toArray(children);
   const looping = loop && cards.length > 1;
   const motionCarousel = variant === "motion";
@@ -101,20 +108,20 @@ export function CardCarousel({
   const [visibleSlots, setVisibleSlots] = useState(0);
   const [visited, setVisited] = useState(false);
   const [selection, setSelection] = useState<CarouselSelectionState>({
-    activeIndex: 0,
+    activeIndex: initialIndex >= 0 && initialIndex < cards.length ? initialIndex : 0,
     announcementIndex: null
   });
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [focusWithin, setFocusWithin] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [touching, setTouching] = useState(false);
+  const hold = useSliderHold(pauseOnHold);
   const [userStopped, setUserStopped] = useState(false);
   const { inViewport } = useLoopVisibility(railRef);
   const { policy, ready } = useMotionEnvironment({
     allowCompactAutoplay: autoplayAtCompact,
     autoplay,
-    focusWithin,
-    hovered,
+    focusWithin: focusWithin || hold.held,
+    hovered: pauseOnHover && hovered,
     inViewport,
     intensity,
     sectionMotion,
@@ -132,10 +139,9 @@ export function CardCarousel({
   const enhancedLoop = looping && initializeCarousel;
   const lastIndex = loop ? cards.length - 1 : lastFiniteSlide(cards.length, visibleSlots);
   const canNavigate = lastIndex > 0;
-  const autoplayState = !canNavigate
-    ? "disabled"
-    : touching && policy.autoplayState === "playing"
-      ? "paused"
+  const autoplayState =
+    !canNavigate || (!loop && selection.activeIndex >= lastIndex)
+      ? "disabled"
       : policy.autoplayState;
 
   const copyIndexes = carouselDeckCopies(cards.length, visibleSlots, enhancedLoop);
@@ -152,10 +158,11 @@ export function CardCarousel({
 
   const pointer = useCarouselPointer({
     draggable,
-    dragPosition: motionCarousel
-      ? (left) =>
-          controller.current?.dragTo(left, policy.motionEnabled ? "smooth" : "instant") ?? left
-      : undefined,
+    dragPosition:
+      motionCarousel || variant === "snap"
+        ? (left) =>
+            controller.current?.dragTo(left, policy.motionEnabled ? "smooth" : "instant") ?? left
+        : undefined,
     onDragEnd: () => controller.current?.finishDrag(policy.motionEnabled ? "smooth" : "instant"),
     onPointerStart: () => {
       controller.current?.beginManualScroll();
@@ -168,6 +175,7 @@ export function CardCarousel({
     if (!initializeCarousel || !railRef.current) return;
     const connected = connectCarouselRail(railRef.current, {
       centered: motionCarousel,
+      snapDrag: variant === "snap",
       count: cards.length,
       direction,
       initialIndex: selection.activeIndex,
@@ -181,7 +189,7 @@ export function CardCarousel({
           current.activeIndex === index ? current : carouselSelection(current, index, source)
         );
       },
-      onVisibleSlots: preloadShowcaseImages ? setVisibleSlots : undefined
+      onVisibleSlots: preloadShowcaseImages || variant === "snap" ? setVisibleSlots : undefined
     });
     controller.current = connected;
     return () => {
@@ -194,6 +202,7 @@ export function CardCarousel({
     enhancedLoop,
     initializeCarousel,
     motionCarousel,
+    variant,
     preloadShowcaseImages,
     stopAutoplayOnInteraction
   ]);
@@ -234,19 +243,12 @@ export function CardCarousel({
     selectLogical(nextCarouselIndex(selection.activeIndex, delta, cards.length, loop), source);
   };
 
-  useEffect(() => {
-    if (autoplayState !== "playing" || (!loop && selection.activeIndex >= lastIndex)) return;
-    const intervalId = window.setInterval(() => moveBy(1, "autoplay"), intervalMs);
-    return () => window.clearInterval(intervalId);
-  }, [
-    autoplayState,
-    cards.length,
-    enhancedLoop,
+  useSliderClock(
+    `${widgetId}:${cards.length}:${selection.activeIndex}`,
     intervalMs,
-    lastIndex,
-    loop,
-    selection.activeIndex
-  ]);
+    autoplayState === "playing",
+    () => moveBy(1, "autoplay")
+  );
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = carouselIndexForKey(selection.activeIndex, event.key, cards.length, direction);
@@ -275,6 +277,9 @@ export function CardCarousel({
       data-autoplay-compact={autoplayAtCompact ? "true" : "false"}
       data-autoplay-interval={intervalMs}
       data-autoplay-state={autoplayState}
+      data-pause-on-hover={pauseOnHover}
+      data-pause-on-hold={pauseOnHold}
+      onPointerDownCapture={hold.onPointerDownCapture}
       data-carousel-alignment={motionCarousel ? "center" : "start"}
       data-carousel-enhanced={initializeCarousel ? "true" : "false"}
       data-carousel-variant={variant}
@@ -287,9 +292,14 @@ export function CardCarousel({
       data-stop-autoplay-on-interaction={stopAutoplayOnInteraction ? "true" : "false"}
       dir={direction}
       onBlur={onBlur}
-      onFocus={(event) =>
-        setFocusWithin(!(event.target as HTMLElement).closest(".home-carousel__autoplay"))
-      }
+      onFocus={(event) => {
+        const target = event.target as HTMLElement;
+        // Dragging can focus the rail. Only keyboard focus should keep it paused after release.
+        setFocusWithin(
+          !target.closest(".home-carousel__autoplay") && target.matches(":focus-visible")
+        );
+      }}
+      onKeyDownCapture={() => setFocusWithin(true)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
@@ -310,9 +320,6 @@ export function CardCarousel({
         onPointerDown={pointer.onPointerDown}
         onPointerMove={pointer.onPointerMove}
         onPointerUp={pointer.finishPointerDrag}
-        onTouchCancel={() => setTouching(false)}
-        onTouchEnd={(event) => setTouching(event.touches.length > 0)}
-        onTouchStart={() => setTouching(true)}
         onWheel={(event) => {
           if (event.deltaX !== 0 || event.shiftKey) controller.current?.beginManualScroll();
           stopForInteraction("manual-scroll");

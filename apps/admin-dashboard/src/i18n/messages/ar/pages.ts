@@ -8,6 +8,8 @@ export const arPagesMessages = {
   "pages.source.search": "بحث في القوالب",
   "pages.source.noMatches": "لا توجد قوالب مطابقة.",
   "pages.source.emptyAppend": "هذا القالب لا يحتوي على أقسام لإضافتها.",
+  "pages.source.unavailable": "لا تملك صلاحية تطبيق القوالب على هذه الصفحة.",
+  "pages.source.busy": "انتظر حتى تنتهي العملية الحالية ثم أعد المحاولة.",
   "pages.source.unsaved": "احفظ التعديلات أو تراجع عنها قبل تطبيق القالب.",
   "pages.source.stale": "تغيّرت الصفحة. أغلق هذه النافذة وراجع أحدث الأقسام.",
   "pages.source.append": "إضافة أقسام من {name}",

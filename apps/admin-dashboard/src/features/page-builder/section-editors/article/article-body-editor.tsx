@@ -1,45 +1,77 @@
 import { SortableItemCards } from "../../../../components/widgets/sortable-item-cards";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { CompositionMediaContext } from "../../composition-editor/composition-media";
+import { ArticleWorkspace, ArticleWorkspaceContext } from "./article-workspace";
 import { ConfirmationDialog } from "../../../../components/confirmation-dialog";
+import { useAdminDialog } from "../../../../components/admin-dialog";
 
-import {
-  LocalizedField,
-  type LocalizedFieldLanguage
-} from "../../../../components/localized-field";
-import { Field, TextInput } from "../../../../components/ui";
+import { LocalizedField } from "../../../../components/localized-field";
+import { useFieldLanguage } from "../../../../components/preview-field-language";
 import { useAdminI18n } from "../../../../i18n/admin-i18n-provider";
 import { issueMessage } from "../issue-fields";
+import { managedTextInputHintForField, sectionTextRows } from "../field-helpers";
 import type { WidgetEditorProps } from "../types";
 import {
+  articleAsset,
   figureLimit,
-  insertFigure,
+  figureAssets,
+  insertRows,
+  mediaCount,
   moveFigure,
   readArticleBody,
   removeFigure,
+  replaceRow,
+  reuseFigureImage,
   updateFigure,
   type ArticleBody
 } from "./article-body";
-import { ArticleImage, useArticleImagePicker } from "./article-image";
+import { useArticleImagePicker } from "./article-image";
+import { ArticleRow } from "./article-row";
+import { ArticleRichTextEditor } from "./article-rich-text-editor";
 import styles from "./article-editor.module.css";
 
-type ImageTarget = { index: number; offset: number } | { replace: number };
+type ImageTarget =
+  | { index: number; position: number | readonly [string, string] }
+  | { row: number; slot: number };
 
 export function ArticleBodyEditor({ widget, value, issues = [], onChange }: WidgetEditorProps) {
   const guide = widget.rendererKey === "feature_guide";
-  const { t, locale } = useAdminI18n();
-  const [language, setLanguage] = useState<LocalizedFieldLanguage>(locale);
+  const translator = useAdminI18n();
+  const { t, locale } = translator;
+  const [language, setLanguage] = useFieldLanguage(locale);
   const [removing, setRemoving] = useState<number | null>(null);
+  const { dialogRef } = useAdminDialog({
+    open: removing !== null,
+    onClose: () => setRemoving(null)
+  });
   const key = language === "ar" ? "contentAr" : "contentEn";
   const content = value[key];
+  const otherKey = language === "ar" ? "contentEn" : "contentAr";
+  const otherBody = readArticleBody(value[otherKey]);
+  const { media } = useContext(CompositionMediaContext);
+  function otherAsset(id: string) {
+    const file = media.find((item) => item.id === id);
+    return file ? articleAsset(file, language === "ar" ? "en" : "ar") : undefined;
+  }
+  const otherAtLimit = mediaCount(otherBody) >= figureLimit;
   const body = readArticleBody(content);
-  const atLimit = body.figures.length >= figureLimit;
-  const picker = useArticleImagePicker<ImageTarget>((target, image) => {
-    change(
-      "replace" in target
-        ? updateFigure(body, target.replace, { mediaId: image.id })
-        : insertFigure(body, target.index, target.offset, image.id)
-    );
-  });
+  const remaining = figureLimit - mediaCount(body);
+  const atLimit = remaining <= 0;
+  const [adding, setAdding] = useState(false);
+  const picker = useArticleImagePicker<ImageTarget>(
+    (target, images) => {
+      const selection = images.map((image) => articleAsset(image, language));
+      if ("row" in target) {
+        const assets = figureAssets(body.figures[target.row]);
+        assets[target.slot] = selection[0];
+        change(replaceRow(body, target.row, assets));
+        return;
+      }
+      setAdding(true);
+      change(insertRows(body, target.index, target.position, selection));
+    },
+    { multiple: (target) => "index" in target, remaining }
+  );
 
   function change(next: ArticleBody) {
     onChange({ ...value, [key]: { ...content, ...next } });
@@ -57,6 +89,7 @@ export function ArticleBodyEditor({ widget, value, issues = [], onChange }: Widg
       <LocalizedField
         id={index === 0 ? "widget-html" : "widget-figure-html-" + index}
         kind="richText"
+        richTextEditor={ArticleRichTextEditor}
         errors={{ ar: message("contentAr"), en: message("contentEn") }}
         label={
           index === 0
@@ -72,16 +105,19 @@ export function ArticleBodyEditor({ widget, value, issues = [], onChange }: Widg
         insertImage={{
           label: t("widgets.article.insert"),
           disabled: atLimit,
-          at: (offset) => picker.open({ index, offset })
+          at: (position) => picker.open({ index, position })
         }}
       />
     );
   }
 
-  return (
+  const fields = (
     <>
       <LocalizedField
         id="widget-heading"
+        kind="textarea"
+        rows={sectionTextRows("heading")}
+        hint={managedTextInputHintForField("heading", "textarea", translator)}
         language={language}
         onLanguageChange={setLanguage}
         label={t(guide ? "widgets.guide.bodyHeading" : "widgets.article.bodyHeading")}
@@ -112,14 +148,19 @@ export function ArticleBodyEditor({ widget, value, issues = [], onChange }: Widg
         <small role="status">{t("widgets.article.imageLimit", { limit: figureLimit })}</small>
       )}
       {body.figures.length > 0 ? (
-        <SortableItemCards
-          labels={{ title: t("common.cards.images"), item: t("common.cards.image") }}
+        <ArticleFigures
+          labels={{ title: t("widgets.article.rows"), item: t("widgets.article.row") }}
+          expandAllInitially={adding}
           items={body.figures.map((item, index) => ({
-            id: language + "-" + item.mediaId + "-" + index,
+            id: language + "-row-" + index,
             index,
             figure: item
           }))}
-          titleFor={({ index }) => body.figures[index]?.caption || body.figures[index]?.alt}
+          titleFor={({ figure }) =>
+            figure.caption ||
+            figure.alt ||
+            t("widgets.article.mediaCount", { count: figureAssets(figure).length })
+          }
           onRemove={(_, index) => setRemoving(index)}
           move={(items, from, to) =>
             moveFigure(body, from, to).figures.map((item, index) => ({
@@ -131,50 +172,45 @@ export function ArticleBodyEditor({ widget, value, issues = [], onChange }: Widg
         >
           {({ index }) => {
             const item = body.figures[index];
-            const label = t("widgets.article.image", { number: index + 1 });
             return (
-              <div className="stack" key={language + "-" + item.mediaId + "-" + index}>
-                <div role="group" aria-label={label} className={styles.figure}>
-                  <ArticleImage
-                    label={label}
-                    mediaId={item.mediaId}
-                    onReplace={() => picker.open({ replace: index })}
-                  />
-                  {(["alt", "caption"] as const).map((field) => {
-                    const id = "article-image-" + index + "-" + field;
-                    const error = issueMessage(issues, key + ".figures." + index + "." + field);
-                    return (
-                      <Field
-                        key={field}
-                        htmlFor={id}
-                        error={error}
-                        label={t(
-                          field === "alt" ? "media.metadata.altText" : "media.metadata.caption"
-                        )}
-                      >
-                        <TextInput
-                          id={id}
-                          dir={language === "ar" ? "rtl" : "ltr"}
-                          lang={language}
-                          maxLength={field === "alt" ? 500 : 1000}
-                          value={item[field] ?? ""}
-                          onChange={(event) =>
-                            change(updateFigure(body, index, { [field]: event.target.value }))
-                          }
-                        />
-                      </Field>
-                    );
-                  })}
-                </div>
+              <div className="stack">
+                <ArticleRow
+                  index={index}
+                  figure={item}
+                  language={language}
+                  issues={issues}
+                  atLimit={atLimit}
+                  other={otherBody.figures[index]}
+                  otherAtLimit={otherAtLimit}
+                  pick={(slot) => picker.open({ row: index, slot })}
+                  change={(assets) => change(replaceRow(body, index, assets))}
+                  share={(slot, mediaId) =>
+                    onChange({
+                      ...value,
+                      [otherKey]: {
+                        ...value[otherKey],
+                        figures: reuseFigureImage(
+                          otherBody,
+                          index,
+                          mediaId,
+                          slot,
+                          otherAsset(mediaId)
+                        ).figures
+                      }
+                    })
+                  }
+                  addNext={() => picker.open({ index: index + 1, position: 0 })}
+                />
                 <div className={styles.continuation}>{textEditor(index + 1, item.html ?? "")}</div>
               </div>
             );
           }}
-        </SortableItemCards>
+        </ArticleFigures>
       ) : null}
       {picker.dialog}
       {removing !== null && (
         <ConfirmationDialog
+          dialogRef={dialogRef}
           title={t("widgets.actions.removeNamed", {
             name: t("widgets.article.image", { number: removing + 1 })
           })}
@@ -188,5 +224,29 @@ export function ArticleBodyEditor({ widget, value, issues = [], onChange }: Widg
         />
       )}
     </>
+  );
+  return (
+    <ArticleWorkspace
+      guide={guide}
+      key={widget.id}
+      scope={widget.id}
+      language={language}
+      figures={body.figures.length}
+      confirming={removing !== null}
+    >
+      {fields}
+    </ArticleWorkspace>
+  );
+}
+
+function ArticleFigures<T extends { id: string }>(
+  props: Parameters<typeof SortableItemCards<T>>[0]
+) {
+  const workspace = useContext(ArticleWorkspaceContext);
+  return (
+    <SortableItemCards
+      {...props}
+      expandAllInitially={workspace?.expanded || props.expandAllInitially}
+    />
   );
 }

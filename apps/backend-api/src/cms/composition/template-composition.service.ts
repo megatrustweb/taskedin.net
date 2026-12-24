@@ -7,6 +7,8 @@ import { compositionConflict } from "../shared/optimistic-update.js";
 import { SectionWriteValidationService } from "../shared/section-write-validation.service.js";
 import { CompositionSnapshotService } from "./composition-snapshot.service.js";
 import { assertCustomCodeInstanceLimit } from "./custom-code-instance-limit.js";
+import type { SectionHistoryDto } from "./dto/section-history.dto.js";
+import { applySectionHistory } from "./section-history.js";
 import type {
   AddTemplateSectionDto,
   ReorderSectionsDto,
@@ -92,6 +94,15 @@ export class TemplateCompositionService {
       { sourceSectionId: sectionId }
     );
     return flattenEnvelope(result);
+  }
+
+  history(templateId: string, dto: SectionHistoryDto, actorId?: string) {
+    return applySectionHistory(
+      { prisma: this.prisma, validation: this.validation, audit: this.audit },
+      { ownerType: "template", ownerId: templateId },
+      dto,
+      actorId
+    );
   }
 
   async reorder(templateId: string, dto: ReorderSectionsDto, actorId?: string) {

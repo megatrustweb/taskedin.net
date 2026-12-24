@@ -49,9 +49,12 @@ export function parsePublicMedia(value: unknown): PublicMedia | null {
     !hasOnlyKeys(record, [
       "altTextAr",
       "altTextEn",
+      "captionAr",
+      "captionEn",
       "focalPoint",
       "height",
       "id",
+      "imageRevision",
       "mimeType",
       "url",
       "variants",
@@ -63,12 +66,19 @@ export function parsePublicMedia(value: unknown): PublicMedia | null {
     !publicMediaIdPattern.test(record.id) ||
     !isPublicMediaMimeType(record.mimeType) ||
     !safeAltText(record.altTextAr) ||
-    !safeAltText(record.altTextEn)
+    !safeAltText(record.altTextEn) ||
+    [record.captionAr, record.captionEn].some(
+      (text) =>
+        text !== undefined && (typeof text !== "string" || text.length > 1000 || /[<>]/.test(text))
+    )
   ) {
     return null;
   }
   const url = sanitizePublicCanonicalUrl(record.url);
   if (!url) return null;
+
+  const revision = record.imageRevision;
+  if (revision !== undefined && !validInteger(revision, 1, Number.MAX_SAFE_INTEGER)) return null;
 
   const hasWidth = record.width !== undefined;
   const hasHeight = record.height !== undefined;
@@ -105,9 +115,12 @@ export function parsePublicMedia(value: unknown): PublicMedia | null {
   return {
     altTextAr: record.altTextAr,
     altTextEn: record.altTextEn,
+    ...(typeof record.captionAr === "string" && { captionAr: record.captionAr }),
+    ...(typeof record.captionEn === "string" && { captionEn: record.captionEn }),
     ...(focalPoint ? { focalPoint: { x: focalPoint.x as number, y: focalPoint.y as number } } : {}),
     ...(hasWidth ? { height: Number(record.height), width: Number(record.width) } : {}),
     id: record.id,
+    ...(typeof revision === "number" && { imageRevision: revision }),
     mimeType: record.mimeType,
     url,
     variants: variants as PublicMediaVariant[]

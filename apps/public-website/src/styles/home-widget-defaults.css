@@ -1,12 +1,19 @@
+@import "./home-stagger.css";
+@import "./home-stagger-delays.css";
+
 /* JSON-LD can precede the first section. Never skip its initial layout. */
 .site-main > .home-section:not(:first-of-type) {
   contain-intrinsic-block-size: auto 800px;
   content-visibility: auto;
 }
 
-/* Chrome can start laying out the tall sticky stack several screens early.
-   The existing grid and its row minima reserve space until the wheel mounts. */
+/* A restored mobile scroll can cache a zero-height streaming boundary.
+   Keep the sticky track in layout and skip only the distant card interiors. */
 @media (width < 840px) {
+  .site-main > .home-section--cards_grid--featuresWheelV2:not(:first-of-type) {
+    content-visibility: visible;
+  }
+
   .site-main .features-wheel-compact-stack:not([data-stack-ready]) .features-wheel-card {
     content-visibility: auto;
   }
@@ -30,6 +37,18 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
    motion controller. Hydration resolves the tokens without restarting it. */
 .site-shell[data-motion-profile="subtle"] .home-section--hero--homeHeroV2 {
   --hero-profile-divisor: 2;
+}
+
+/* The first device stage has already been requested by the document. Keep
+   its reveal order, but don't hold a decoded picture behind the full stagger.
+   These values live below the motion boundary so hydration keeps the cadence. */
+.site-main > .home-section--hero--homeHeroV2:first-of-type .home-hero {
+  --hero-entry-step: calc(40ms / var(--hero-time-divisor, 1));
+  --hero-headline-delay: var(--hero-entry-step);
+  --hero-subtitle-delay: calc(2 * var(--hero-entry-step));
+  --hero-cta-delay: calc(3 * var(--hero-entry-step));
+  --hero-media-delay: calc(4 * var(--hero-entry-step));
+  --hero-mobile-delay: calc(5 * var(--hero-entry-step));
 }
 
 @media (width < 840px) {
@@ -75,7 +94,9 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
   margin-block-start: 0;
 }
 
-.home-widget__actions {
+/* Navigation can retain this sheet. Scope shared controls to their owning block,
+   including when several block families are placed on the same page. */
+:where(.home-section) .home-widget__actions {
   align-items: stretch;
   display: flex;
   flex-direction: column;
@@ -83,7 +104,7 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
   margin-block-start: var(--space-lg);
 }
 
-.home-widget__actions .cms-link {
+:where(.home-section) .home-widget__actions .cms-link {
   inline-size: 100%;
 }
 
@@ -121,7 +142,7 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
 }
 
 .home-card-rail,
-.home-feature-list,
+:where(.home-section) .home-feature-list,
 .home-blog__grid {
   display: grid;
   gap: var(--space-md);
@@ -134,10 +155,10 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
 }
 
 .home-card,
-.home-feature-card,
+:where(.home-section) .home-feature-card,
 .home-blog__card,
 .home-pricing__card,
-.home-faq__item {
+:where(.home-section) .home-faq__item {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
@@ -146,7 +167,7 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
 }
 
 .home-card,
-.home-feature-card,
+:where(.home-section) .home-feature-card,
 .home-blog__card {
   min-block-size: 100%;
   scroll-snap-align: start;
@@ -159,12 +180,12 @@ noscript > :is(.features-wheel-noscript, .home-solutions-static) {
 
 .home-card__body,
 .home-blog__body,
-.home-feature-card {
+:where(.home-section) .home-feature-card {
   padding: var(--space-lg);
 }
 
 .home-card__meta,
-.home-feature-card__index {
+:where(.home-section) .home-feature-card__index {
   color: var(--color-primary);
   font-size: var(--type-label-size);
   font-weight: 700;

@@ -1,4 +1,4 @@
-.home-carousel__controls {
+:where(.home-section) .home-carousel__controls {
   align-items: center;
   backdrop-filter: none;
   background: transparent;
@@ -11,7 +11,7 @@
   padding: 5px;
 }
 
-.home-carousel__control {
+:where(.home-section) .home-carousel__control {
   align-items: center;
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--figma-purple) 52%, var(--color-surface));
@@ -32,22 +32,22 @@
     transform 180ms ease;
 }
 
-.home-carousel__control:focus-visible {
+:where(.home-section) .home-carousel__control:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-secondary) 68%, transparent);
   outline-offset: 3px;
 }
 
-.home-carousel__control:disabled {
+:where(.home-section) .home-carousel__control:disabled {
   cursor: not-allowed;
   opacity: 0.42;
 }
 
-.home-carousel__control svg {
+:where(.home-section) .home-carousel__control svg {
   transition: transform 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .home-carousel__control:not(:disabled):hover {
+  :where(.home-section) .home-carousel__control:not(:disabled):hover {
     background: transparent;
     border-color: var(--figma-purple);
     box-shadow: none;
@@ -55,18 +55,18 @@
     transform: none;
   }
 
-  .home-carousel__control:not(:disabled):hover svg {
+  :where(.home-section) .home-carousel__control:not(:disabled):hover svg {
     transform: scale(1.12);
   }
 }
 
-.home-carousel__pagination {
+:where(.home-section) .home-carousel__pagination {
   display: flex;
   gap: 6px;
   order: -1;
 }
 
-.home-carousel__page {
+:where(.home-section) .home-carousel__page {
   background: var(--home-ui-fill-17437ew);
   border: 0;
   border-radius: 999px;
@@ -75,7 +75,7 @@
   padding: 0;
 }
 
-.home-carousel__page[aria-current="true"] {
+:where(.home-section) .home-carousel__page[aria-current="true"] {
   background: var(--figma-purple);
   inline-size: 18px;
 }

@@ -12,6 +12,8 @@ import {
 } from "../composition-editor/composition-drafts";
 import type { CompositionState } from "../composition-editor/types";
 import type { SectionContentInput } from "../types";
+import { stageStructure } from "../composition-editor/structural-draft";
+import { structurePair } from "../composition-editor/composition-history";
 import { pageFormInitial, pageSections } from "./page-editor-adapter";
 import { savePageDrafts } from "./page-save";
 import { privatePreviewInput, privatePreviewHref } from "./private-preview";
@@ -79,6 +81,50 @@ function fixture() {
 }
 
 describe("one page save", () => {
+  it("allows redo when the restored draft was saved with the same ID and rejects unrelated changes", () => {
+    const { state } = fixture();
+    const [, deletion] = structurePair(state, state.sections.slice(1), "first");
+    deletion.drafts = state.drafts;
+    const saved = state.sections.map((row) => ({ ...row, ...state.drafts[row.id] }));
+    const apply = (sections: CompositionState["sections"]) =>
+      stageStructure({ drafts: {}, sections, selectedId: "first" }, deletion, sections, new Map());
+    expect(apply(saved)?.sections.map((row) => row.id)).toEqual(["second", "third", "unchanged"]);
+    expect(
+      apply(saved.map((row) => ({ ...row, contentEn: { title: "Someone else's changes" } })))
+    ).toBeNull();
+  });
+  it("acknowledges a fully undone removal only at Save without mutating the original template mode", async () => {
+    const { api, state } = fixture();
+    const accept = vi.fn(),
+      restorePageSections = vi.fn();
+    const result = await savePageDrafts({
+      page,
+      translator,
+      api: { ...api, pageBuilder: { ...api.pageBuilder, restorePageSections } },
+      drafts: [],
+      structure: { base: state.sections, sections: state.sections, accept }
+    });
+    expect(accept).toHaveBeenCalledOnce();
+    expect(restorePageSections).not.toHaveBeenCalled();
+    expect(result.page.compositionMode).toBe("TEMPLATE");
+    expect(result.structureSaved).toBe(true);
+  });
+  it("keeps a staged deletion when its section was changed by another editor", async () => {
+    const { api, state } = fixture();
+    const accept = vi.fn(),
+      restorePageSections = vi.fn();
+    const base = state.sections.map((row) => ({ ...row, version: 1 }));
+    const result = await savePageDrafts({
+      page,
+      translator,
+      api: { ...api, pageBuilder: { ...api.pageBuilder, restorePageSections } },
+      drafts: [],
+      structure: { base, sections: state.sections.slice(1), accept }
+    });
+    expect(accept).not.toHaveBeenCalled();
+    expect(restorePageSections).not.toHaveBeenCalled();
+    expect(result.failure?.message).toBe(translator.t("pageBuilder.page.compositionConflict"));
+  });
   it("stages and reverts visibility, and saves a visibility-only change without rewriting content", async () => {
     const { api, state, updatePageSection } = fixture();
     const original = { ...state, drafts: {} };

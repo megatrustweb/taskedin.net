@@ -121,7 +121,7 @@ export function usePreviewBridge({
     layouts: Record<string, PreviewWidgetLayout>,
     viewportWidth?: number
   ) => void;
-  onReady: () => void;
+  onReady: (documentTime?: number) => void;
   onSelect: (sectionId: string) => void;
   onAction?: (sectionId: string, action: PreviewSectionAction) => void;
   onPreviewMove?: (activeId: string, overId: string) => void;
@@ -183,7 +183,7 @@ export function usePreviewBridge({
           : undefined
       });
       if (!parsed) return;
-      if (parsed.type === "ready") handlers.onReady();
+      if (parsed.type === "ready") handlers.onReady(parsed.documentTime);
       if (parsed.type === "error") handlers.onError();
       if (parsed.type === "select") handlers.onSelect(parsed.sectionId);
       if (parsed.type === "action") handlers.onAction?.(parsed.sectionId, parsed.action);
@@ -201,8 +201,20 @@ export function usePreviewBridge({
         window.scrollBy({ behavior: "instant", top: parsed.deltaY });
       }
     };
+    const activateTab = (event: Event) => {
+      const index: unknown = (event as CustomEvent).detail;
+      if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= 8) return;
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: "taskedin:preview-solution-tab", index, widgetId: selectedSectionId },
+        origin
+      );
+    };
     window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
+    if (selectedSectionId) window.addEventListener("taskedin:preview-solution-tab", activateTab);
+    return () => {
+      window.removeEventListener("message", receive);
+      window.removeEventListener("taskedin:preview-solution-tab", activateTab);
+    };
   }, [customCodePreview, handlers, iframeRef, origin, selectedSectionId]);
 
   return useCallback(

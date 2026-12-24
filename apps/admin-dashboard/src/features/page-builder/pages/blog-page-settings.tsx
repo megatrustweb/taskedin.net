@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useState, type FormEvent, type Ref } from "react";
-import { blogSettingsPayload } from "./private-preview";
+import { FileText, Tags } from "lucide-react";
+import { useEffect, useImperativeHandle, useState, type Ref } from "react";
+import type { WorkingCopy } from "../editorial-draft";
 import { blogPostForm, type BlogPostForm } from "../../../components/admin/blog-post-form";
+import { BlogPublicationField } from "../../../components/admin/blog-publication-field";
 import { LocalizedField } from "../../../components/localized-field";
 import { MediaPicker } from "../../../components/media/media-picker";
-import { Button, ErrorState, Field, LoadingState, TextInput } from "../../../components/ui";
+import { ErrorState, Field, LoadingState, TextInput } from "../../../components/ui";
 import { localizeAdminError } from "../../../i18n/admin-errors";
 import { useAdminI18n } from "../../../i18n/admin-i18n-provider";
 import { useAuth } from "../../../lib/auth-context";
@@ -13,24 +15,27 @@ import { hasPermission } from "../../../lib/rbac";
 import type { BlogCategory, BlogPost, BlogTag, CmsPage } from "../../../lib/types";
 import { compositionImageCategories } from "../composition-editor/composition-media";
 import { BlogSchedulePanel } from "./blog-schedule-panel";
-import { EditorialCategoryField, EditorialTagFields } from "./editorial-taxonomy-fields";
+import { blogListingForm } from "./private-preview";
+import { EditorPanel } from "../../../components/editor-panel";
+import { BlogTaxonomyFields } from "./blog-taxonomy-fields";
+import styles from "./blog-page-settings.module.css";
 
 type BlogSettings = { post: BlogPost | null; categories: BlogCategory[]; tags: BlogTag[] };
 
 export function BlogPageSettings({
+  copy,
   draftRef,
   blocked,
   page,
   refreshPage,
-  onDirtyChange,
-  onScheduleDirtyChange
+  onDirtyChange
 }: Readonly<{
+  copy: WorkingCopy;
   draftRef?: Ref<BlogPostForm | null>;
   blocked: boolean;
   page: CmsPage;
   refreshPage: () => Promise<CmsPage>;
   onDirtyChange: (dirty: boolean) => void;
-  onScheduleDirtyChange: (dirty: boolean) => void;
 }>) {
   const { api, staff } = useAuth();
   const i18n = useAdminI18n();
@@ -38,16 +43,14 @@ export function BlogPageSettings({
   const [data, setData] = useState<BlogSettings>();
   const [loadError, setLoadError] = useState<unknown>();
   const [form, setForm] = useState(() => blogPostForm());
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [baseline, setBaseline] = useState(() => blogPostForm());
   const canEdit = ["pages.write", "blog.write"].every((key) => hasPermission(staff, key));
-  const canSchedule = ["pages.publish", "blog.publish"].every((key) => hasPermission(staff, key));
-  const dirty = Boolean(data) && JSON.stringify(blogPostForm(data?.post)) !== JSON.stringify(form);
+  const canCancel = ["pages.publish", "blog.publish"].every((key) => hasPermission(staff, key));
+  const dirty = Boolean(data) && JSON.stringify(baseline) !== JSON.stringify(form);
   useImperativeHandle<BlogPostForm | null, BlogPostForm | null>(
     draftRef,
-    () => (dirty ? form : null),
-    [dirty, form]
+    () => (data && (dirty || copy.payload?.blog) ? form : null),
+    [data, dirty, form, copy]
   );
 
   useEffect(() => {
@@ -56,7 +59,9 @@ export function BlogPageSettings({
       .then(([{ post }, categories, tags]) => {
         if (!active) return;
         setData({ post, categories, tags });
-        setForm(blogPostForm(post));
+        const initial = blogListingForm(post, copy.payload?.blog);
+        setForm(initial);
+        setBaseline(initial);
       })
       .catch((error: unknown) => {
         if (active) setLoadError(error);
@@ -64,33 +69,11 @@ export function BlogPageSettings({
     return () => {
       active = false;
     };
-  }, [api, page.id]);
+  }, [api, page.id, copy]);
 
   useEffect(() => {
     onDirtyChange(dirty);
   }, [dirty, onDirtyChange]);
-
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!data || !canEdit || busy) return;
-    setBusy(true);
-    setError(undefined);
-    setSaved(false);
-    try {
-      const post = await api.editBlogPageTaxonomy(
-        page.id,
-        blogSettingsPayload(form, page.version ?? 1)
-      );
-      setData({ ...data, post });
-      setForm(blogPostForm(post));
-      await refreshPage();
-      setSaved(true);
-    } catch (error: unknown) {
-      setError(localizeAdminError(error, i18n, "content.editorial.saveError"));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   if (!data)
     return loadError ? (
@@ -101,47 +84,71 @@ export function BlogPageSettings({
 
   return (
     <>
-      <form className="panel stack" onSubmit={(event) => void save(event)}>
-        <h2>{t("content.editorial.blogSettings")}</h2>
+      <div className={styles.settings}>
         {!data.post && <p className="notice">{t("content.editorial.linkBlogRecord")}</p>}
-        {error && <ErrorState message={error} />}
-        <fieldset className="form-section" disabled={!canEdit || busy}>
-          <EditorialCategoryField
-            categories={data.categories}
-            categoryId={form.categoryId}
-            onChange={(categoryId) => setForm({ ...form, categoryId })}
-          />
-          <EditorialTagFields
-            tags={data.tags}
-            selected={form.tagIds}
-            onChange={(tagIds) => setForm({ ...form, tagIds })}
-          />
-          <BlogListingFields form={form} onChange={setForm} />
-        </fieldset>
-        {saved && (
-          <p className="notice success" role="status">
-            {t("content.editorial.saved")}
-          </p>
-        )}
-        {canEdit && (
-          <div className="actions">
-            <Button type="submit" disabled={busy || (Boolean(data.post) && !dirty)}>
-              {t(busy ? "common.actions.working" : "content.editorial.saveSettings")}
-            </Button>
-          </div>
-        )}
-      </form>
-      {data.post && page.status === "DRAFT" && canSchedule && (
+
+        <BlogSettingsPanels
+          categories={data.categories}
+          tags={data.tags}
+          disabled={!canEdit}
+          form={form}
+          onChange={setForm}
+        />
+      </div>
+      {data.post && page.status === "DRAFT" && page.scheduledAt && canCancel && (
         <BlogSchedulePanel
-          key={page.scheduledAt ?? "unscheduled"}
+          key={page.scheduledAt}
           page={page}
           postId={data.post.id}
-          blocked={blocked || dirty || busy}
+          blocked={blocked || dirty}
           refreshPage={refreshPage}
-          onDirtyChange={onScheduleDirtyChange}
         />
       )}
     </>
+  );
+}
+
+export function BlogSettingsPanels({
+  categories,
+  tags,
+  form,
+  onChange,
+  disabled = false
+}: Readonly<{
+  categories: BlogCategory[];
+  tags: BlogTag[];
+  form: BlogPostForm;
+  onChange: (form: BlogPostForm) => void;
+  disabled?: boolean;
+}>) {
+  const { t } = useAdminI18n();
+  return (
+    <div className={styles.panels}>
+      <section className={styles.panel} aria-label={t("content.editorial.blogListing")}>
+        <EditorPanel
+          id="page-details-form-blog-panel"
+          title={t("content.editorial.blogListing")}
+          icon={FileText}
+        >
+          <fieldset className={styles.fields} disabled={disabled}>
+            <BlogListingFields form={form} onChange={onChange} />
+          </fieldset>
+        </EditorPanel>
+      </section>
+      <section className={styles.panel} aria-label={t("content.editorial.blogSettings")}>
+        <EditorPanel title={t("content.editorial.blogSettings")} icon={Tags}>
+          <BlogTaxonomyFields
+            categories={categories}
+            tags={tags}
+            categoryId={form.categoryId}
+            selected={form.tagIds}
+            disabled={disabled}
+            onCategoryChange={(categoryId) => onChange({ ...form, categoryId })}
+            onTagsChange={(tagIds) => onChange({ ...form, tagIds })}
+          />
+        </EditorPanel>
+      </section>
+    </div>
   );
 }
 
@@ -154,17 +161,32 @@ function BlogListingFields({
 }>) {
   const { t, locale } = useAdminI18n();
   return (
-    <details className="page-data-disclosure">
-      <summary>
-        <strong>{t("content.editorial.blogListing")}</strong>
-      </summary>
-      <div className="grid cols-2">
-        {(["excerpt", "ctaLabel", "authorName"] as const).map((field) => (
+    <>
+      <div className={styles.intro}>
+        <LocalizedField
+          initialLanguage={locale}
+          label={t("content.blog.fields.excerpt")}
+          kind="formattedText"
+          maxLength={4000}
+          value={{ ar: form.excerptAr, en: form.excerptEn }}
+          onChange={(language, value) =>
+            onChange({ ...form, [language === "ar" ? "excerptAr" : "excerptEn"]: value })
+          }
+        />
+        <MediaPicker
+          allowedCategories={compositionImageCategories}
+          label={t("content.blog.fields.cover")}
+          recommendedSize="1200 × 900"
+          value={form.coverMediaId}
+          onChange={(coverMediaId) => onChange({ ...form, coverMediaId })}
+        />
+      </div>
+      <div className={styles.paired}>
+        {(["authorName", "ctaLabel"] as const).map((field) => (
           <LocalizedField
             key={field}
             initialLanguage={locale}
             label={t(`content.blog.fields.${field}`)}
-            kind={field === "excerpt" ? "formattedText" : "text"}
             value={{ ar: form[`${field}Ar`], en: form[`${field}En`] }}
             onChange={(locale, value) =>
               onChange({ ...form, [field + (locale === "ar" ? "Ar" : "En")]: value })
@@ -190,12 +212,13 @@ function BlogListingFields({
             </Field>
           );
         })}
-        <MediaPicker
-          allowedCategories={compositionImageCategories}
-          label={t("content.blog.fields.cover")}
-          value={form.coverMediaId}
-          onChange={(coverMediaId) => onChange({ ...form, coverMediaId })}
-        />
+      </div>
+      <BlogPublicationField
+        form={form}
+        formId="page-details-form"
+        onChange={(publishedAt) => onChange({ ...form, publishedAt })}
+      />
+      <div className={styles.featured}>
         <label className="row">
           <input
             type="checkbox"
@@ -217,6 +240,6 @@ function BlogListingFields({
           </Field>
         )}
       </div>
-    </details>
+    </>
   );
 }

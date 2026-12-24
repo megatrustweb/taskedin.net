@@ -44,7 +44,7 @@ const legacyMetrics = {
   ]
 } as const;
 
-const logoShowcase = [
+export const logoShowcase = [
   { id: "veyra-labs", iconKey: "aperture", tone: "purple", en: "Veyra Labs", ar: "مختبرات فيرا" },
   { id: "noura-flow", iconKey: "waves", tone: "teal", en: "NouraFlow", ar: "نورا فلو" },
   { id: "qantara-works", iconKey: "hexagon", tone: "blue", en: "Qantara Works", ar: "قنطرة ووركس" },

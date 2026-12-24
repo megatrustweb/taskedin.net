@@ -40,6 +40,11 @@
 .home-media-split .home-widget__actions {
   margin-block-start: 34px;
 }
+.home-media-split .home-widget__actions .cms-link {
+  min-block-size: var(--action-height);
+  padding-block: 6px;
+  line-height: 1.4;
+}
 
 .home-decision-media {
   align-items: center;

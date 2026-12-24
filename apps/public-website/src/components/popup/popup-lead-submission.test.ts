@@ -21,17 +21,21 @@ const input: PopupLeadSubmissionInput = {
 };
 
 describe("runPopupLeadSubmission", () => {
-  it("reuses the UUID across retries and regenerates only after success", () => {
+  it("reuses the UUID across unchanged retries and regenerates after success or edits", () => {
     const generate = vi
       .fn()
       .mockReturnValueOnce("33333333-3333-4333-8333-333333333333")
-      .mockReturnValueOnce("55555555-5555-4555-8555-555555555555");
+      .mockReturnValueOnce("55555555-5555-4555-8555-555555555555")
+      .mockReturnValueOnce("66666666-6666-4666-8666-666666666666");
     const keys = createPopupLeadIdempotencyKeyStore(generate);
-    expect(keys.current()).toBe("33333333-3333-4333-8333-333333333333");
-    expect(keys.current()).toBe("33333333-3333-4333-8333-333333333333");
+    expect(keys.current(input)).toBe("33333333-3333-4333-8333-333333333333");
+    expect(keys.current({ ...input })).toBe("33333333-3333-4333-8333-333333333333");
     expect(generate).toHaveBeenCalledOnce();
     keys.markSucceeded();
-    expect(keys.current()).toBe("55555555-5555-4555-8555-555555555555");
+    expect(keys.current(input)).toBe("55555555-5555-4555-8555-555555555555");
+    expect(keys.current({ ...input, role: "Director" })).toBe(
+      "66666666-6666-4666-8666-666666666666"
+    );
   });
 
   it("completes preview locally without any public mutation", async () => {

@@ -1,11 +1,14 @@
 import type { Prisma } from "@taskedin/database/client";
 import {
+  MAX_PUBLISHED_PRICING_PLANS,
+  publicPricingModuleSchema,
   resolvePricingComparisonValues,
   resolvePricingPlanDetails,
   type PublicMedia,
   type PublicPricingResponse
 } from "@taskedin/shared-types-validation";
 import type { PrismaService } from "../database/prisma.service.js";
+import { pricingModuleUrl } from "./public-pricing-module-url.js";
 
 function pricingPlanSelect() {
   return {
@@ -47,6 +50,9 @@ function pricingModuleSelect() {
     nameAr: true,
     nameEn: true,
     iconMediaId: true,
+    iconKey: true,
+    linkPage: { select: { id: true, status: true } },
+    linkUrl: true,
     tooltipAr: true,
     tooltipEn: true,
     ordering: true
@@ -78,7 +84,8 @@ function projectPublicPricingPlan(row: PricingPlanRow) {
   if (!details) return null;
   // Only the two explicit numeric modes may disclose saved pricing.
   const priced = row.pricingType === "FIXED" || row.pricingType === "STARTING_FROM";
-  const showTrialButton = !priced && row.showTrialButton === true;
+  if (priced && details.ctaContactPage && row.ctaExternalLinkKey) return null;
+  const showTrialButton = row.showTrialButton === true;
   const includeCta = priced || showTrialButton;
   return {
     id: row.id,
@@ -107,17 +114,33 @@ function projectPublicPricingPlan(row: PricingPlanRow) {
     ctaLabelAr: includeCta ? row.ctaLabelAr : null,
     ctaLabelEn: includeCta ? row.ctaLabelEn : null,
     ctaExternalLinkKey: includeCta ? row.ctaExternalLinkKey : null,
-    details,
+    details: {
+      version: details.version,
+      features: details.features,
+      limits: details.limits,
+      ...(priced && details.ctaContactPage && { ctaContactPage: details.ctaContactPage }),
+      ...(priced && showTrialButton && details.trialLabel && { trialLabel: details.trialLabel }),
+      ...(priced &&
+        showTrialButton &&
+        details.trialExternalLinkKey && { trialExternalLinkKey: details.trialExternalLinkKey })
+    },
     modules: row.modules.map(({ pricingModule }) => projectPublicPricingModule(pricingModule))
   };
 }
 
 function projectPublicPricingModule(row: PricingModuleRow) {
+  // Older clients strictly validate this shape. Omit extensions on unchanged modules.
+  const iconKey = publicPricingModuleSchema.shape.iconKey.safeParse(row.iconKey).data;
+  const linkPageId = row.linkPage?.status === "PUBLISHED" ? row.linkPage.id : null;
+  const linkUrl = row.linkPage ? null : pricingModuleUrl(row.linkUrl);
   return {
     id: row.id,
     nameAr: row.nameAr,
     nameEn: row.nameEn,
     iconMediaId: row.iconMediaId,
+    ...(iconKey && { iconKey }),
+    ...(linkPageId && { linkPageId }),
+    ...(linkUrl && { linkUrl }),
     tooltipAr: row.tooltipAr,
     tooltipEn: row.tooltipEn,
     ordering: row.ordering
@@ -148,7 +171,7 @@ export async function loadPublicPricing(
       where: { status: "PUBLISHED" },
       select: pricingPlanSelect(),
       orderBy: [{ ordering: "asc" }, { id: "asc" }],
-      take: 3
+      take: MAX_PUBLISHED_PRICING_PLANS
     }),
     prisma.pricingModule.findMany({
       select: pricingModuleSelect(),
@@ -165,9 +188,10 @@ export async function loadPublicPricing(
   const publicComparisonRows = comparisonRows
     .map((row) => projectPublicPricingComparison(row, planKeys))
     .filter((row) => row !== null);
-  const mediaIds = publicModules
-    .map((pricingModule) => pricingModule.iconMediaId)
-    .filter((mediaId): mediaId is string => Boolean(mediaId));
+  const mediaIds = [
+    ...publicModules.map((pricingModule) => pricingModule.iconMediaId),
+    ...publicPlans.flatMap((plan) => plan.details.features.map((feature) => feature.iconMediaId))
+  ].filter((mediaId): mediaId is string => Boolean(mediaId));
   return {
     plans: publicPlans,
     modules: publicModules,

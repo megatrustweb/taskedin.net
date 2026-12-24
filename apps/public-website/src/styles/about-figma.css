@@ -1,3 +1,5 @@
+@import "./hero-accents.css";
+
 .about-section {
   --about-card-border: color-mix(in srgb, var(--color-primary) 10%, var(--color-line));
   --about-card-shadow: var(--shadow-card);
@@ -83,8 +85,7 @@ html[data-public-color-scheme="dark"] .about-section {
 }
 
 .about-widget .home-widget__actions .cms-link {
-  block-size: 50px;
-  min-block-size: 44px;
+  min-block-size: var(--action-height);
   padding-inline: 24px;
 }
 
@@ -130,7 +131,7 @@ html[data-public-color-scheme="dark"] .about-section {
   transform: none;
 }
 
-.about-hero__media .cms-media {
+.about-hero__media > .cms-media {
   --about-hero-tilt-start: -1.75deg;
   --about-hero-tilt-end: 1.25deg;
 
@@ -138,21 +139,17 @@ html[data-public-color-scheme="dark"] .about-section {
   transform-origin: 50% 72%;
 }
 
-[dir="rtl"] .about-hero__media .cms-media {
+[dir="rtl"] .about-hero__media > .cms-media {
   --about-hero-tilt-start: 1.75deg;
   --about-hero-tilt-end: -1.25deg;
 }
 
-.about-hero__media .cms-media img {
+.about-hero__media > .cms-media img {
   filter: drop-shadow(0 22px 28px color-mix(in srgb, var(--color-primary-strong) 22%, transparent));
   object-fit: contain;
 }
 
-.about-product-spotlight__media .cms-media img {
-  object-fit: contain;
-}
-
-[data-motion-enhanced="true"] .about-hero__media .cms-media {
+[data-motion-enhanced="true"] .about-hero__media > .cms-media {
   animation: about-dashboard-float 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   will-change: transform;
 }
@@ -195,49 +192,6 @@ html[data-public-color-scheme="dark"] .about-section {
   padding: 7px 15px;
   background: color-mix(in srgb, var(--color-surface) 84%, transparent);
 }
-.about-hero__accents {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
-}
-.about-hero__accents span {
-  position: absolute;
-  inline-size: 1em;
-  aspect-ratio: 1;
-  border-radius: 32%;
-  display: grid;
-  place-items: center;
-  background: var(--color-surface-elevated);
-  color: var(--color-primary);
-  box-shadow:
-    0 4px 0 var(--about-tint),
-    var(--shadow-card);
-}
-.about-hero__accents svg {
-  inline-size: 54%;
-  block-size: 54%;
-}
-.about-hero__accents span:first-child {
-  inset-inline-start: 7%;
-  inset-block-start: -0.9em;
-  rotate: -9deg;
-}
-.about-hero__accents span:nth-child(2) {
-  inset-inline-end: 6%;
-  inset-block-end: -0.58em;
-  rotate: 7deg;
-  color: var(--color-on-brand);
-  background: var(--color-primary-strong);
-}
-.about-hero__accents span:last-child {
-  inset-inline-end: 13%;
-  inset-block-start: -1.12em;
-  color: var(--color-secondary);
-  rotate: 9deg;
-  font-size: 0.78em;
-}
-
 .about-card {
   background: var(--color-surface);
   border: 1px solid var(--about-card-border);
@@ -274,18 +228,8 @@ html[data-public-color-scheme="dark"] .about-section {
   margin: 0;
 }
 .about-card__icon {
-  display: grid;
-  place-items: center;
-  border-radius: 17px;
-  background: color-mix(in srgb, var(--about-accent) 12%, var(--color-surface));
-  inline-size: 54px;
-  block-size: 54px;
+  border-radius: 14px;
   margin-block-end: 8px;
-}
-.about-card__icon .cms-media img {
-  inline-size: 31px;
-  block-size: 31px;
-  object-fit: contain;
 }
 .about-card-grid > :nth-child(even) {
   --about-accent: var(--color-secondary);
@@ -351,7 +295,7 @@ html[data-public-color-scheme="dark"] .about-section {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-motion-enhanced="true"] .about-hero__media .cms-media {
+  [data-motion-enhanced="true"] .about-hero__media > .cms-media {
     animation: none;
     will-change: auto;
   }

@@ -208,6 +208,17 @@ function LayerSettings({
         />
         {t("background.animated")}
       </label>
+      {layer.kind === "scrollMask" && (
+        <label>
+          <input
+            type="checkbox"
+            disabled={!layer.animated}
+            checked={layer.reverse === true}
+            onChange={(event) => onChange({ ...layer, reverse: event.currentTarget.checked })}
+          />
+          {t("background.reverseScrollMask")}
+        </label>
+      )}
     </div>
   );
 }

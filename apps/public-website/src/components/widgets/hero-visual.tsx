@@ -6,12 +6,15 @@ import {
   type SectionDecoration
 } from "@taskedin/shared-types-validation/section-background";
 
+import { PublicImagePreload } from "../ui/public-image-preload";
+import { selectPublicMedia } from "../../lib/public-media";
+import { responsivePublicRaster } from "../../lib/responsive-public-raster";
 import type { SupportedLanguage } from "../../lib/types";
 import type { MotionSectionPreset } from "../../lib/motion-policy";
 import { HeroDecorationsIsland } from "../interaction/home-interaction-islands.client";
 import { EmptyMedia } from "../ui/empty-media";
 import { SectionLayer } from "../ui/section-background";
-import { hasRenderableWidgetMedia, WidgetMedia } from "./home-widget-helpers";
+import { ResilientCmsMedia } from "../ui/resilient-cms-media.client";
 
 // Native artwork and generic layers share the same stacking context. Editing
 // one must not change the renderer, palette or playback policy of another.
@@ -84,6 +87,7 @@ export type HeroDeviceStageProps = {
   alt: string;
   desktopMediaId: string;
   language: SupportedLanguage;
+  lead: boolean;
   mediaById: ReadonlyMap<string, PublicMedia>;
   mobileMediaId: string;
 };
@@ -92,57 +96,49 @@ export function HeroDeviceStage({
   alt,
   desktopMediaId,
   language,
+  lead,
   mediaById,
   mobileMediaId
 }: Readonly<HeroDeviceStageProps>) {
-  const hasDesktopMedia = hasRenderableWidgetMedia({
-    fallbackAlt: alt,
-    language,
-    mediaById,
-    mediaId: desktopMediaId
-  });
-  const hasMobileMedia = hasRenderableWidgetMedia({
-    fallbackAlt: alt,
-    language,
-    mediaById,
-    mediaId: mobileMediaId
-  });
-  const mobileIsPrimary = hasMobileMedia && !hasDesktopMedia;
+  function device(mediaId: string, sizes: string) {
+    const selected = selectPublicMedia(mediaById, {
+      mediaId,
+      language,
+      usage: "decorative",
+      required: false,
+      fallbackSize: { width: 1600, height: 900 }
+    });
+    return selected?.status === "ready" ? responsivePublicRaster(selected, sizes) : null;
+  }
+
+  // Match the capped stage and device widths in home-figma.css. React does
+  // not auto-preload images inside picture, so hint just the leading device.
+  const desktopSize = "min(89.489vw, 945px)";
+  const desktop = device(desktopMediaId, desktopSize);
+  const mobileSize = desktop ? "min(41.667vw, 440px)" : "min(58vw, 520px)";
+  const mobile = device(mobileMediaId, mobileSize);
+  const primary = desktop ?? mobile;
+  const singleDeviceClass = desktop && mobile ? "" : " home-hero__device--primary";
 
   return (
     <div
       {...(alt ? { "aria-label": alt, role: "img" as const } : { "aria-hidden": true })}
       className="home-hero__device-stage"
     >
-      {hasDesktopMedia ? (
-        <WidgetMedia
-          decorative
-          language={language}
-          mediaById={mediaById}
-          mediaId={desktopMediaId}
-          preserveDecorativeSpace
-          priority
-          resilient
-          sizes="(max-width: 1199px) 90vw, 945px"
-          wrapperClassName="home-hero__device home-hero__device--browser"
-        />
+      {lead && primary && (
+        <PublicImagePreload media={primary} sizes={desktop ? desktopSize : mobileSize} />
+      )}
+      {desktop ? (
+        <div className={`home-hero__device home-hero__device--browser${singleDeviceClass}`}>
+          <ResilientCmsMedia media={desktop} sizes={desktopSize} preserveDecorativeSpace priority />
+        </div>
       ) : null}
-      {hasMobileMedia ? (
-        <WidgetMedia
-          decorative
-          language={language}
-          mediaById={mediaById}
-          mediaId={mobileMediaId}
-          preserveDecorativeSpace
-          priority
-          resilient
-          sizes={
-            mobileIsPrimary ? "(max-width: 1199px) 58vw, 520px" : "(max-width: 1199px) 42vw, 440px"
-          }
-          wrapperClassName={`home-hero__device home-hero__device--mobile${mobileIsPrimary ? " home-hero__device--primary" : ""}`}
-        />
+      {mobile ? (
+        <div className={`home-hero__device home-hero__device--mobile${singleDeviceClass}`}>
+          <ResilientCmsMedia media={mobile} sizes={mobileSize} preserveDecorativeSpace priority />
+        </div>
       ) : null}
-      {!hasDesktopMedia && !hasMobileMedia ? (
+      {!desktop && !mobile ? (
         <div className="home-hero__device home-hero__device--fallback">
           <EmptyMedia aspectRatio="1600 / 900" decorative label="" />
         </div>

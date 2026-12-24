@@ -1,147 +1,17 @@
-import { randomUUID } from "node:crypto";
-import { PrismaClient, type OdooSettings } from "@taskedin/database/client";
-import { createSimulatedOdooService, type OdooSimulationStep } from "@taskedin/odoo";
-import { odooJobId, type OdooSyncJobPayload } from "@taskedin/shared-types-validation";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { dispatchDueOdooJobs, processOdooSyncJob } from "./index.js";
+import { sealProfile } from "@taskedin/database/profile-encryption";
+import { randomBytes, randomUUID } from "node:crypto";
+import { odooJobId } from "@taskedin/shared-types-validation";
+import { describe, expect, it, vi } from "vitest";
+import { processOdooSyncJob } from "./index.js";
+import { postgresFixture } from "./postgres-fixture.js";
 
 const qa = process.env.ODOO_QA_DATABASE_URL;
-const env = { APP_ENV: "test", ODOO_SIMULATION_ENABLED: "true" };
-
-function isolatedClient(value: string | undefined) {
-  if (!value || !URL.canParse(value)) throw new Error("Odoo QA database URL required");
-  const url = new URL(value);
-  if (
-    !["postgresql:", "postgres:"].includes(url.protocol) ||
-    url.hostname !== "127.0.0.1" ||
-    url.pathname !== "/taskedin_odoo_qa" ||
-    url.search !== "?schema=odoo_worker_qa" ||
-    url.hash
-  )
-    throw new Error("Odoo worker tests require their own local database and schema");
-  return new PrismaClient({ datasourceUrl: url.href, log: [] });
-}
-
 describe.runIf(Boolean(qa))("PostgreSQL simulated Odoo delivery", () => {
-  let prisma: PrismaClient;
-  let initial: OdooSettings;
-  let version: number;
-  const owned: OdooSyncJobPayload[] = [];
-
-  async function configure(enabled: boolean) {
-    const changed = await prisma.odooSettings.update({
-      where: { id: "odoo", version },
-      data: { enabled, routes: ["demo_request"], version: { increment: 1 } }
-    });
-    version = changed.version;
-  }
-
-  beforeAll(async () => {
-    prisma = isolatedClient(qa);
-    initial = await prisma.odooSettings.findUniqueOrThrow({ where: { id: "odoo" } });
-    version = initial.version;
-    await configure(true);
-  });
-
-  afterAll(async () => {
-    if (!prisma) return;
-    try {
-      const ids = owned.map((job) => job.syncLogId);
-      await prisma.$transaction(async (tx) => {
-        await tx.auditLog.deleteMany({
-          where: {
-            entityId: { in: ids },
-            entityType: "OdooSyncLog",
-            action: "odoo.simulation_outcome"
-          }
-        });
-        await tx.odooSyncLog.deleteMany({ where: { id: { in: ids } } });
-        await tx.formSubmission.deleteMany({
-          where: { id: { in: owned.map((job) => job.formSubmissionId) }, odooTest: true }
-        });
-        if (initial && version !== initial.version) {
-          const { enabled, routes, updatedAt } = initial;
-          await tx.odooSettings.update({
-            where: { id: "odoo", version },
-            data: { enabled, routes, updatedAt, version: initial.version }
-          });
-        }
-      });
-    } finally {
-      await prisma.$disconnect();
-    }
-  });
-
-  async function seed(simulation = true) {
-    const job: OdooSyncJobPayload = {
-      syncLogId: randomUUID(),
-      version: 1,
-      formSubmissionId: randomUUID(),
-      targetObject: "CRM_LEAD",
-      idempotencyKey: randomUUID()
-    };
-    await prisma.formSubmission.create({
-      data: {
-        id: job.formSubmissionId,
-        idempotencyKey: job.idempotencyKey,
-        fullName: "Example User",
-        email: "demo@example.invalid",
-        odooTest: true,
-        country: "EG",
-        message: "طلب تجريبي لفحص مزامنة البيانات",
-        odooLogs: {
-          create: {
-            id: job.syncLogId,
-            idempotencyKey: job.idempotencyKey,
-            targetObject: job.targetObject,
-            simulation,
-            routeKey: "demo_request",
-            mapping: {
-              phoneField: "phone",
-              includeCity: true,
-              includeCountry: false,
-              includeCompany: false
-            },
-            retryAt: new Date(Date.now() - 1000)
-          }
-        }
-      }
-    });
-    owned.push(job);
-    return job;
-  }
-
-  function read(job: OdooSyncJobPayload) {
-    return prisma.odooSyncLog.findUniqueOrThrow({
-      where: { id: job.syncLogId },
-      include: { formSubmission: { select: { odooSyncStatus: true } } }
-    });
-  }
-
-  function adapter(...steps: OdooSimulationStep[]) {
-    const syncService = createSimulatedOdooService(steps);
-    const calls = vi.spyOn(syncService, "syncServiceRequest");
-    const process = (job: OdooSyncJobPayload) =>
-      processOdooSyncJob(job, { prisma, env, syncService });
-    return { process, calls };
-  }
-
-  async function dispatch() {
-    // The dispatcher may finalize abandoned leases. Never run it against another test's claim.
-    const foreignClaims = await prisma.odooSyncLog.count({
-      where: {
-        simulation: true,
-        leaseUntil: { not: null },
-        id: { notIn: owned.map((job) => job.syncLogId) }
-      }
-    });
-    expect(foreignClaims).toBe(0);
-    const queue = { add: vi.fn() };
-    await dispatchDueOdooJobs({ env, prisma, queue });
-    return queue.add;
-  }
+  const fixture = postgresFixture(qa);
+  const { seed, seedPopup, read, adapter, dispatch, configure } = fixture;
 
   it("claims one version once across concurrent jobs and preserves success on replay", async () => {
+    const { prisma } = fixture;
     const job = await seed();
     const { process, calls } = adapter("expired", "success");
     const results = await Promise.all([process(job), process(job)]);
@@ -166,6 +36,7 @@ describe.runIf(Boolean(qa))("PostgreSQL simulated Odoo delivery", () => {
   });
 
   it("redrives only the new version after a 429 and its retry deadline", async () => {
+    const { prisma } = fixture;
     const job = await seed();
     const { process, calls } = adapter("rate-limited", "success");
     const start = Date.now();
@@ -213,6 +84,7 @@ describe.runIf(Boolean(qa))("PostgreSQL simulated Odoo delivery", () => {
   });
 
   it("quarantines an expired lease", async () => {
+    const { prisma } = fixture;
     const job = await seed();
     await prisma.odooSyncLog.update({
       where: { id: job.syncLogId },
@@ -235,6 +107,175 @@ describe.runIf(Boolean(qa))("PostgreSQL simulated Odoo delivery", () => {
     });
   });
 
+  it.each([true, false])(
+    "protects the binding, checks the receipt and stops on uncertainty (match %s)",
+    async (match) => {
+      const { prisma } = fixture;
+      const job = await seed(false);
+      const binding = randomUUID();
+      const origin = "https://crm.example.invalid";
+      const key = randomBytes(32).toString("hex");
+      const env = {
+        APP_ENV: "test",
+        ODOO_SYNC_ENABLED: "true",
+        ODOO_ALLOWED_ORIGINS: origin,
+        INTEGRATION_ENCRYPTION_KEY: key
+      };
+      const original = await prisma.integrationProfile.findUniqueOrThrow({ where: { id: "odoo" } });
+      expect(original).toMatchObject({
+        sealed: null,
+        binding: null,
+        active: false,
+        rotating: false
+      });
+      vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", key);
+      let record: object = {};
+      const transport = vi.fn(async (request: Request) => {
+        expect(new URL(request.url).origin).toEqual(origin);
+        expect(request.headers.get("authorization")).toEqual("Bearer test");
+        if (request.method === "GET") {
+          expect(request.url).toEqual(origin + "/mega/v1/leads_read?page=1&page_size=20");
+          return Response.json({
+            database: "qa",
+            success: true,
+            data: [match ? record : { ...record, contact_name: "Different person" }],
+            pagination: { page: 1, page_size: 20, total_pages: 1 }
+          });
+        }
+        record = { ...(await request.json()), id: 731 };
+        return Response.json({ data: { id: 731 } }, { status: 201 });
+      });
+      const run = () => processOdooSyncJob(job, { env, prisma, transport });
+      try {
+        const sealed = sealProfile("odoo", original.version + 1, {
+          origin,
+          database: "qa",
+          accessToken: "test",
+          refreshToken: "refresh"
+        });
+        await prisma.integrationProfile.update({
+          where: { id: "odoo", version: original.version, sealed: null },
+          data: {
+            active: true,
+            version: { increment: 1 },
+            checkedAt: new Date(),
+            checkCode: "READY",
+            binding,
+            sealed
+          }
+        });
+        await prisma.odooSyncLog.update({
+          where: { id: job.syncLogId },
+          data: { liveBinding: binding }
+        });
+        expect((await run()).status).toBe("SKIPPED");
+        await prisma.formSubmission.update({
+          where: { id: job.formSubmissionId },
+          data: { odooTest: false }
+        });
+        await prisma.odooSyncLog.update({
+          where: { id: job.syncLogId },
+          data: { liveBinding: randomUUID() }
+        });
+        expect((await run()).status).toBe("SKIPPED");
+        expect(transport).not.toHaveBeenCalled();
+        await prisma.odooSyncLog.update({
+          where: { id: job.syncLogId },
+          data: { liveBinding: binding }
+        });
+        const blocked = await processOdooSyncJob(job, {
+          env: { ...env, ODOO_ALLOWED_ORIGINS: "https://other.example.invalid" },
+          prisma,
+          transport
+        });
+        expect(blocked).toMatchObject({ status: "RETRYING", needsReview: false });
+        expect(transport).not.toHaveBeenCalled();
+        const retry = await prisma.odooSyncLog.update({
+          where: { id: job.syncLogId },
+          data: { retryAt: new Date(0) }
+        });
+        job.version = retry.version;
+        const results = await Promise.all([run(), run()]);
+        expect(results.map((r) => r.status).sort()).toEqual(
+          match ? ["SKIPPED", "SUCCESS"] : ["FAILED", "SKIPPED"]
+        );
+        expect(transport.mock.calls.map(([request]) => request.method)).toEqual(["POST", "GET"]);
+        const saved = await read(job);
+        expect(saved).toMatchObject({
+          externalRecordId: "731",
+          attemptCount: 2,
+          needsReview: !match,
+          lastError: match ? null : "ODOO_RECORD_MISMATCH",
+          retryAt: null,
+          verifiedAt: match ? expect.any(Date) : null
+        });
+        job.version = saved.version;
+        expect((await run()).status).toBe("SKIPPED");
+        expect(transport).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.unstubAllEnvs();
+        await prisma.formSubmission.update({
+          where: { id: job.formSubmissionId },
+          data: { odooTest: true }
+        });
+        await prisma.integrationProfile.updateMany({
+          where: { id: "odoo", binding, version: original.version + 1 },
+          data: original
+        });
+      }
+    }
+  );
+  it("rechecks popup campaigns before dispatch and claim, then delivers once under contention", async () => {
+    const { prisma } = fixture;
+    const { job, campaign } = await seedPopup();
+    const { process, calls } = adapter();
+    try {
+      await configure(true, "popup_lead", [randomUUID()]);
+      expect(await dispatch()).not.toHaveBeenCalled();
+      expect((await process(job)).status).toBe("SKIPPED");
+      expect(calls).not.toHaveBeenCalled();
+      await configure(true, "popup_lead", [campaign]);
+      expect(await dispatch()).toHaveBeenCalledWith(
+        "sync-form-submission",
+        job,
+        expect.objectContaining({ attempts: 1 })
+      );
+      const results = await Promise.all([process(job), process(job)]);
+      expect(results.map((r) => r.status).sort()).toEqual(["SKIPPED", "SUCCESS"]);
+      expect(calls).toHaveBeenCalledOnce();
+      expect(await read(job)).toMatchObject({
+        formSubmission: null,
+        attemptCount: 1,
+        status: "SUCCESS",
+        verifiedAt: null
+      });
+      expect(
+        await prisma.popupLeadSubmission.findUniqueOrThrow({
+          where: { id: job.popupLeadSubmissionId }
+        })
+      ).toMatchObject({ odooSyncStatus: "SUCCESS" });
+    } finally {
+      await configure(true);
+    }
+  });
+  it("keeps Admin simulation available for a popup-only policy without misrouting forms", async () => {
+    const { prisma } = fixture;
+    const job = await seed(true, "popup_lead");
+    const { process, calls } = adapter();
+    const where = { id: job.formSubmissionId };
+    try {
+      await configure(true, "popup_lead");
+      await prisma.formSubmission.update({ where, data: { odooTest: false } });
+      expect((await process(job)).status).toBe("SKIPPED");
+      expect(calls).not.toHaveBeenCalled();
+      await prisma.formSubmission.update({ where, data: { odooTest: true } });
+      expect((await process(job)).status).toBe("SUCCESS");
+      expect(calls).toHaveBeenCalledOnce();
+    } finally {
+      await prisma.formSubmission.update({ where, data: { odooTest: true } });
+      await configure(true);
+    }
+  });
   it("rejects a historical record and mismatched job identity", async () => {
     const historical = await seed(false);
     const job = await seed();

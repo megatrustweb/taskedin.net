@@ -1,7 +1,20 @@
 import type { PublicMediaVariant, PublicPopupCampaign } from "@taskedin/shared-types-validation";
+import { responsiveWebpSource } from "../../lib/responsive-public-raster";
 
-export const popupMediaSizes =
-  "(max-width: 599px) calc(100vw - 24px), (max-width: 839px) min(calc(100vw - 32px), 680px), min(44vw, 563px)";
+function popupMediaLayout({ width, height }: PublicPopupCampaign["media"]) {
+  // The phone dialog has 12px gutters and 64px side rails. Wide banners
+  // sit below the close button so they can use the full 16px inset layout.
+  const wide = Boolean(width && height && width * 3 >= height * 4);
+  const available = wide ? "calc(100vw - 56px)" : "calc(100vw - 152px)";
+  const phoneWidth =
+    width && height ? `calc(clamp(144px, 24svh, 224px) * ${width} / ${height})` : undefined;
+  const phone = phoneWidth ? `min(${available}, ${phoneWidth})` : available;
+  return {
+    wide,
+    phoneWidth,
+    sizes: `(max-width: 599px) ${phone}, (max-width: 839px) min(calc(100vw - 32px), 680px), min(44vw, 563px)`
+  };
+}
 
 const responsiveMimeOrder: readonly PublicMediaVariant["mimeType"][] = [
   "image/avif",
@@ -21,20 +34,20 @@ export interface PopupImageSource {
   srcSet: string;
 }
 
-export interface PopupImagePresentation {
+export interface PopupImagePresentation extends ReturnType<typeof popupMediaLayout> {
   fallback: PopupImageCandidate;
   sources: PopupImageSource[];
 }
 
 /** Use the same source order and viewport sizes as the dialog. A detached
  * picture lets the browser choose one supported format before fetching. */
-export function preloadPopupImage(media: PublicPopupCampaign["media"]) {
-  const { sources, fallback } = popupImagePresentation(media);
+function preloadPopupImage(media: PublicPopupCampaign["media"]) {
+  const { sources, fallback, sizes } = popupImagePresentation(media);
   const picture = document.createElement("picture");
   for (const source of sources) {
     const choice = document.createElement("source");
     choice.type = source.mimeType;
-    choice.sizes = popupMediaSizes;
+    choice.sizes = sizes;
     choice.srcset = source.srcSet;
     picture.append(choice);
   }
@@ -45,42 +58,70 @@ export function preloadPopupImage(media: PublicPopupCampaign["media"]) {
   if (fallback.sizes) image.sizes = fallback.sizes;
   if (fallback.srcSet) image.srcset = fallback.srcSet;
   image.src = fallback.src;
+  return image;
+}
+
+async function decodeArtwork(image: HTMLImageElement) {
+  try {
+    await image.decode?.();
+  } catch {
+    // Navigation can cancel the request. The visible picture owns any fallback.
+  }
+}
+
+export function createPopupImageWarmup() {
+  // Keep the URL across chunk retries but release the detached picture after loading.
+  const warmed = new Map<string, HTMLImageElement | null>();
+  return {
+    warm(media: PublicPopupCampaign["media"]) {
+      const key = JSON.stringify([media.url, media.imageRevision]);
+      if (warmed.has(key)) return;
+      const image = preloadPopupImage(media);
+      warmed.set(key, image);
+      image.onload = image.onerror = () => {
+        image.onload = image.onerror = null;
+        warmed.set(key, null);
+      };
+      // Use the existing warm-up window without blocking the configured trigger.
+      void decodeArtwork(image);
+    },
+    dispose() {
+      for (const image of warmed.values()) {
+        if (!image) continue;
+        image.onload = image.onerror = null;
+        // Clear both fallbacks before detaching from the responsive sources.
+        image.removeAttribute("srcset");
+        image.removeAttribute("src");
+        image.remove();
+      }
+      warmed.clear();
+    }
+  };
 }
 
 export function popupImagePresentation(
   media: PublicPopupCampaign["media"]
 ): PopupImagePresentation {
-  const variantsByMime = new Map<
-    PublicMediaVariant["mimeType"],
-    Map<number, { src: string; width: number }>
-  >();
-
-  for (const variant of media.variants) {
-    const variantsByWidth = variantsByMime.get(variant.mimeType) ?? new Map();
-    if (!variantsByWidth.has(variant.width)) {
-      variantsByWidth.set(variant.width, { src: variant.url, width: variant.width });
-    }
-    variantsByMime.set(variant.mimeType, variantsByWidth);
+  const layout = popupMediaLayout(media);
+  if (!media.variants.length) {
+    const source = responsiveWebpSource({ ...media, src: media.url }, layout.sizes);
+    if (source) return { ...layout, sources: [source], fallback: { src: media.url } };
   }
-
-  if (
-    media.width !== undefined &&
-    responsiveMimeOrder.includes(media.mimeType as PublicMediaVariant["mimeType"])
-  ) {
-    const mimeType = media.mimeType as PublicMediaVariant["mimeType"];
-    const variantsByWidth = variantsByMime.get(mimeType) ?? new Map();
-    if (!variantsByWidth.has(media.width)) {
-      variantsByWidth.set(media.width, { src: media.url, width: media.width });
-    }
+  const variantsByMime = new Map<PublicMediaVariant["mimeType"], Map<number, string>>();
+  // At equal width keep the optimized variant ahead of the original.
+  for (const { width, mimeType, url } of [...media.variants, media]) {
+    if (!width || mimeType === "image/svg+xml") continue;
+    const variantsByWidth = variantsByMime.get(mimeType) ?? new Map<number, string>();
+    if (!variantsByWidth.has(width)) variantsByWidth.set(width, url);
     variantsByMime.set(mimeType, variantsByWidth);
   }
 
   const sources = responsiveMimeOrder.flatMap((mimeType) => {
     const entries = variantsByMime.get(mimeType);
     if (!entries) return [];
-    const srcSet = [...entries.values()]
-      .sort((left, right) => left.width - right.width || left.src.localeCompare(right.src))
-      .map(({ src, width }) => `${src} ${width}w`)
+    const srcSet = [...entries]
+      .sort(([left], [right]) => left - right)
+      .map(([width, src]) => `${src} ${width}w`)
       .join(", ");
     return srcSet ? [{ mimeType, srcSet }] : [];
   });
@@ -89,8 +130,9 @@ export function popupImagePresentation(
   return {
     fallback: {
       src: media.url,
-      ...(matchingSource ? { sizes: popupMediaSizes, srcSet: matchingSource.srcSet } : {})
+      ...(matchingSource ? { sizes: layout.sizes, srcSet: matchingSource.srcSet } : {})
     },
+    ...layout,
     sources
   };
 }

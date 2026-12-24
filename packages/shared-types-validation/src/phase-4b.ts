@@ -91,14 +91,17 @@ export const prismaOdooTargetObjectValues = ["CRM_LEAD", "HELPDESK_TICKET"] as c
 export const prismaOdooTargetObjectSchema = z.enum(prismaOdooTargetObjectValues);
 export type PrismaOdooTargetObject = z.infer<typeof prismaOdooTargetObjectSchema>;
 
-export const odooSyncJobPayloadSchema = z.strictObject({
-  version: z.number().int().positive().max(2_147_483_646),
-  syncLogId: z.uuid(),
-  formSubmissionId: z.uuid(),
-  idempotencyKey: z.string().min(8).max(160),
-  targetObject: prismaOdooTargetObjectSchema,
-  requestedBy: z.string().optional()
-});
+export const odooSyncJobPayloadSchema = z
+  .strictObject({
+    version: z.number().int().positive().max(2_147_483_646),
+    syncLogId: z.uuid(),
+    formSubmissionId: z.uuid().nullish(),
+    popupLeadSubmissionId: z.uuid().nullish(),
+    idempotencyKey: z.string().min(8).max(160),
+    targetObject: prismaOdooTargetObjectSchema,
+    requestedBy: z.string().optional()
+  })
+  .refine((value) => Boolean(value.formSubmissionId) !== Boolean(value.popupLeadSubmissionId));
 
 export type OdooSyncJobPayload = z.infer<typeof odooSyncJobPayloadSchema>;
 

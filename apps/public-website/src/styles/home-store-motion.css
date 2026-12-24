@@ -8,59 +8,11 @@
     transform: none;
     transition: none;
   }
-
-  .home-logo-marquee {
-    mask-image: none;
-    overflow: visible;
-  }
-
-  .home-logo-marquee__track {
-    animation: none;
-    display: block;
-    inline-size: auto;
-    transform: none;
-    will-change: auto;
-  }
-
-  .home-logo-marquee__group {
-    flex-wrap: wrap;
-    inline-size: 100%;
-    justify-content: center;
-    min-inline-size: 0;
-  }
-
-  .home-logo-marquee__group[aria-hidden="true"] {
-    display: none;
-  }
-}
-
-.site-shell[data-motion-profile="off"] .home-logo-marquee {
-  mask-image: none;
-  overflow: visible;
 }
 
 .site-shell[data-motion-profile="off"] .home-cta__action-column .cms-link {
   transform: none;
   transition: none;
-}
-
-.site-shell[data-motion-profile="off"] .home-logo-marquee__track {
-  animation: none;
-  display: block;
-  inline-size: auto;
-  transform: none;
-  will-change: auto;
-}
-
-.site-shell[data-motion-profile="off"] .home-logo-marquee__group {
-  flex-wrap: wrap;
-  inline-size: 100%;
-  justify-content: center;
-  min-inline-size: 0;
-}
-
-.site-shell[data-motion-profile="off"] .home-logo-marquee__group[aria-hidden="true"] {
-  display: none;
 }
 
 @media (840px <= width < 1200px) {

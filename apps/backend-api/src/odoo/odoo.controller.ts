@@ -24,6 +24,34 @@ import { logDetail, logPage } from "./odoo-log-query.js";
 import { currentPolicy } from "./odoo-policy.js";
 import { OdooService } from "./odoo.service.js";
 
+async function settingsView(input: ReturnType<typeof currentPolicy>) {
+  const {
+    enabled,
+    version,
+    routes,
+    mapping,
+    mode,
+    liveActive,
+    dedupeMinutes,
+    repeatHours,
+    popupCampaignIds,
+    maxAttempts,
+    backoffMs
+  } = await input;
+  return {
+    enabled,
+    version,
+    routes,
+    mapping,
+    mode,
+    liveActive,
+    dedupeMinutes,
+    repeatHours,
+    popupCampaignIds,
+    maxAttempts,
+    backoffMs
+  };
+}
 @ApiTags("odoo")
 @ApiBearerAuth()
 @Controller("odoo")
@@ -33,18 +61,36 @@ export class OdooController {
     @Inject(OdooService) private readonly odoo: OdooService
   ) {}
 
+  @Get("campaigns")
+  @Header("Cache-Control", "no-store")
+  @RequirePermissions("odoo.read", "odoo.configure")
+  async campaigns() {
+    const rows = await this.prisma.popupCampaign.findMany({
+      where: { kind: "CONTACT_FORM" },
+      select: { id: true, nameAr: true, nameEn: true },
+      orderBy: [{ nameEn: "asc" }, { id: "asc" }]
+    });
+    return {
+      items: rows.map(({ id, nameAr, nameEn }) => ({
+        id,
+        name: [...new Set([nameEn, nameAr].filter(Boolean))].join(" / ")
+      }))
+    };
+  }
+
   @Get("settings")
   @Header("Cache-Control", "no-store")
   @RequirePermissions("odoo.read")
   settings() {
-    return currentPolicy(this.prisma);
+    return settingsView(currentPolicy(this.prisma));
   }
 
   @Patch("settings")
+  @Throttle({ default: { limit: 6, ttl: 60000 } })
   @UseGuards(TrustedAdminOriginGuard)
   @RequirePermissions("odoo.read", "odoo.configure")
   configure(@Body() body: unknown, @CurrentStaff() actor: AuthenticatedStaff) {
-    return this.odoo.configure(body, actor.id);
+    return settingsView(this.odoo.configure(body, actor.id));
   }
 
   @Post("simulate")

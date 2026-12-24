@@ -9,6 +9,7 @@ import {
 } from "@taskedin/shared-types-validation/public-widget-presentation-values";
 import type { ReactNode } from "react";
 import type { SectionBackground } from "@taskedin/shared-types-validation/section-background";
+import { ScrollMask } from "./scroll-mask";
 import { SectionLayers, sectionSurface } from "./section-background";
 
 export const publicSectionWidths = ["full", "content", "narrow"] as const;
@@ -41,6 +42,7 @@ export function SectionShell({
   headingScale,
   labelledBy,
   mediaPosition,
+  maskMark,
   presentation,
   surface,
   windowBehavior,
@@ -48,6 +50,7 @@ export function SectionShell({
 }: Readonly<{
   alignment?: PublicSectionAlignment;
   artwork?: ReactNode;
+  maskMark?: ReactNode;
   background?: PublicSectionBackground;
   children: ReactNode;
   className?: string;
@@ -120,6 +123,7 @@ export function SectionShell({
       {...sectionSurface(surface)}
     >
       {artwork ?? (surface?.decorations?.length ? <SectionLayers surface={surface} /> : null)}
+      {surface?.decorations && <ScrollMask layers={surface.decorations} mark={maskMark} />}
       {contained ? <div className="section-shell__container">{children}</div> : children}
     </section>
   );

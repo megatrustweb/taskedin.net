@@ -27,6 +27,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm repo:policy
 corepack pnpm security:dependency-policy
 corepack pnpm security:audit
+corepack pnpm security:audit:all
 corepack pnpm prisma:validate
 corepack pnpm prisma:generate
 corepack pnpm lint
@@ -36,7 +37,9 @@ corepack pnpm test
 corepack pnpm build
 ```
 
-The dependency audit checks production dependencies at high severity. `security:sbom` produces a dependency inventory; keep generated output out of source unless a release process explicitly packages it. Publication policy checks the allowed tracked repository surface. Full formatting checks operate on the published checkout, so local private files must not become release inputs.
+The production dependency audit checks production dependencies at high severity. Run `security:audit:all` after dependency changes to check all severities, including build, lint and test tools. The workspace pins Vite explicitly because Vitest resolves it as a peer. Check the resolved lockfile for duplicate versions, then verify a frozen install. The API uses `tsx` for startup and `tsc` for its build, so it does not require the Nest CLI.
+
+`security:sbom` produces a dependency inventory. Keep generated output out of source unless a release process explicitly packages it. Publication policy checks the allowed tracked repository surface. Full formatting checks operate on the published checkout, so local private files must not become release inputs.
 
 Use package filters for the smallest useful scope during development:
 
@@ -62,13 +65,17 @@ corepack pnpm --filter @taskedin/media test:integration:minio
 
 Configure its test storage environment according to the test file. Do not point it at a bucket containing retained CMS media. Integration and browser suites can create, edit, or remove records; they must not use staging/production CMS credentials or databases.
 
-### Odoo simulation checks
+### Odoo and SMTP checks
 
 Run the package tests for `@taskedin/odoo`, `@taskedin/background-worker`, `@taskedin/backend-api` and `@taskedin/shared-types-validation`. The adapter checks the CRM payload, response classification, interrupted requests, throttling and concurrent token rotation with injected responses. Include the Admin and public website tests when changing permissions, mapping controls or submission identity.
 
 The [worker PostgreSQL suite](../../apps/background-worker/src/worker.integration.test.ts) runs only when `ODOO_QA_DATABASE_URL` points to its dedicated local schema. Follow the [worker isolation requirements](../../apps/background-worker/README.md) before running it. This suite uses an in-memory queue stub. Verify Redis dispatch separately.
 
 For a full local check use an isolated migrated database, dedicated Redis namespace and synthetic data. Enable [local simulation](configuration.md#odoo) and save an authorized route. Run an Admin test, then submit a Contact request and a quote. Verify one log per intent, a stable receipt on replay, a conflict on changed input under the same key and a `SIM-` ID on successful processing. Verify a disabled route and historical logs stay excluded. Test a paused worker and resumption, stale versions, denied retries and cases marked for review. Keep the Admin fixture out of Forms exports. Report simulated results separately from provider acceptance.
+
+Use injected provider responses for [connection tests](api-reference.md#odoo-api). Cover missing permissions, invalid proof, stale versions, withdrawn origins, malformed responses, missing CRM fields, a stale readiness check, binding changes and interrupted token rotation. Verify a worker cannot claim records for another mode or binding. Do not exercise an unapproved external account.
+
+For SMTP, run the [provider tests](../../apps/backend-api/src/system-mail/smtp-provider.test.ts), [controller checks](../../apps/backend-api/src/system-mail/email.controller.test.ts), [isolated capture](../../apps/backend-api/src/system-mail/smtp-capture.test.ts) and [bilingual controls](../../apps/admin-dashboard/src/features/system/access/mail-settings.test.tsx). Use a temporary key, synthetic staff and a private local inbox. Check that passwords never return in profile reads or logs and that new credentials are required after endpoint or account changes. Verify disabled delivery, the active reset path, rejection, capture and the distinction between SMTP acceptance and inbox delivery.
 
 ## Browser suites
 
@@ -156,6 +163,8 @@ sequential Lighthouse runs per route/device; report median, p75, and failures, r
 the cold-process and unseen-path results separately. A cold browser with a warmed server
 is the main new-visitor Lighthouse cohort. Record process lifetime, Data Cache preparation,
 build identity, and warm-up outcome alongside the reports.
+
+Compare builds with the same Lighthouse release, Chrome version, route, content and campaign state. The mobile configuration keeps browser-applied throttling and collects a longer trace for animated pages. Report missing Total Blocking Time as a failed measurement if the CPU quiet window is unavailable. Never substitute zero. Keep simulated runs separate from observed metrics.
 
 ```sh
 corepack pnpm measure:performance:public

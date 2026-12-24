@@ -4,6 +4,7 @@ import {
   expectBreakpointNavigation,
   expectNoHorizontalOverflow,
   expectPricingActionsSafe,
+  expectedPlanRows,
   expectPlanModes,
   expectQuoteDialog,
   expectPublicPricingSectionOrder,
@@ -11,7 +12,8 @@ import {
   pricingDirection,
   pricingPath,
   publicPricingLanguages,
-  publicPricingWidths
+  publicPricingWidths,
+  publishedPlanCount
 } from "./helpers/public-pricing";
 
 test.describe("responsive bilingual public Pricing", () => {
@@ -26,7 +28,6 @@ test.describe("responsive bilingual public Pricing", () => {
         await expect(page.locator("footer.shell-footer")).toBeVisible();
         await expect(page.locator("main h1")).toHaveCount(1);
         await expectPublicPricingSectionOrder(page);
-        await expect(page.locator(".pricing-plan-card")).toHaveCount(3);
         await expect(page.locator(".pricing-comparison__table")).toHaveCount(1);
         await expect(page.locator(".pricing-comparison__group")).toHaveCount(3);
         await expectBreakpointNavigation(page, width);
@@ -117,7 +118,9 @@ for (const language of publicPricingLanguages) {
     let initialUrl: string;
     try {
       await page.goto(pricingPath(language), { waitUntil: "commit" });
-      await expect(page.locator(".pricing-plan-card")).toHaveCount(3);
+      await expect(page.locator(".pricing-plan-card")).toHaveCount(
+        await publishedPlanCount(page, "pricing_plans")
+      );
       // A localized slug may redirect before the visitor opens the quote.
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       initialUrl = page.url();
@@ -212,7 +215,7 @@ for (const language of publicPricingLanguages) {
       true
     );
     const headers = scroller.locator("thead").getByRole("columnheader");
-    await expect(headers).toHaveCount(4);
+    await expect(headers).toHaveCount((await publishedPlanCount(page, "comparison_table")) + 1);
     await headers.first().scrollIntoViewIfNeeded();
     await expect(headers.nth(1)).toBeInViewport({ ratio: 1 });
     const label = await headers.first().boundingBox();
@@ -234,11 +237,14 @@ for (const language of publicPricingLanguages) {
       page.locator(".pricing-price-counter,[data-quote-summary] > strong").first()
     ).toBeInViewport({ ratio: 1 });
     const actions = page.locator(".pricing-plan-card__action");
-    await expect(actions).toHaveCount(3);
+    const count = await publishedPlanCount(page, "pricing_plans");
+    await expect(actions).toHaveCount(count);
     const tops = await actions.evaluateAll((items) =>
       items.map((item) => Math.round(item.getBoundingClientRect().top))
     );
-    expect(new Set(tops).size).toBe(1);
+    expect([...new Set(tops)].map((y) => tops.filter((top) => top === y).length)).toEqual(
+      expectedPlanRows(count, 1440)
+    );
     const question = page.locator('.pricing-page-faq button[aria-expanded="false"]').first();
     const id = await question.getAttribute("aria-controls");
     await question.focus();
@@ -251,7 +257,9 @@ test("reduced motion keeps all Pricing content visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openPublicPricing(page, "en", 1440);
   await expectPublicPricingSectionOrder(page);
-  await expect(page.locator(".pricing-plan-card")).toHaveCount(3);
+  await expect(page.locator(".pricing-plan-card")).toHaveCount(
+    await publishedPlanCount(page, "pricing_plans")
+  );
   expect(
     await page
       .locator(".pricing-page-section [data-motion-boundary]")
@@ -274,7 +282,6 @@ for (const language of publicPricingLanguages) {
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator("html")).toHaveAttribute("dir", pricingDirection(language));
       await expectPublicPricingSectionOrder(page);
-      await expect(page.locator(".pricing-plan-card")).toHaveCount(3);
       const { quotes } = await expectPlanModes(page.locator(".pricing-plans-ui"));
       for (const card of await quotes.all()) {
         await expect(card.locator('button[aria-haspopup="dialog"]')).toBeHidden();

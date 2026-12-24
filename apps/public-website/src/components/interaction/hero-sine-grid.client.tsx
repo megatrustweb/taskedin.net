@@ -117,6 +117,7 @@ export function HeroSineGrid({
   scale = 1
 }: Readonly<{ state: MotionPlaybackState; scale?: number; color?: string }>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const initialized = useRef(false);
   const wideDensity = heroSineGridLayout(1440, 885, scale);
   const options = useRef({ scale, color });
   const repaint = useRef<(() => void) | null>(null);
@@ -179,6 +180,7 @@ export function HeroSineGrid({
         animationFrame = window.requestAnimationFrame(tick);
     });
     const refreshPalette = () => {
+      if (renderOptions.width < 1 || renderOptions.height < 1) return;
       renderOptions.scale = options.current.scale;
       renderOptions.palette = heroSineGridPalette(window.getComputedStyle(canvas));
       const tint = options.current.color;
@@ -190,7 +192,22 @@ export function HeroSineGrid({
     repaint.current = refreshPalette;
     const systemScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
-    resizeObserver.observe(canvas);
+    // The Device Hero already has a server-rendered grid. Let the first
+    // frame settle before initializing its canvas. Keep live edits immediate.
+    const idle =
+      backdrop.classList.contains("home-hero__backdrop") &&
+      !initialized.current &&
+      !backdrop.closest('[data-admin-preview="true"]') &&
+      typeof window.requestIdleCallback === "function" &&
+      typeof window.cancelIdleCallback === "function";
+    const start = () => {
+      initialized.current = true;
+      // The bitmap is DPR-scaled. Measure its host so a delayed or missing
+      // stylesheet can't feed the growing bitmap back into the next resize.
+      resizeObserver.observe(backdrop);
+    };
+    const pending = idle ? window.requestIdleCallback(start, { timeout: 700 }) : undefined;
+    if (!idle) start();
     const unsubscribeAppearance = subscribeToHeroSineGridAppearance({
       refreshPalette,
       root: document.documentElement,
@@ -198,6 +215,7 @@ export function HeroSineGrid({
     });
 
     return () => {
+      if (pending !== undefined) window.cancelIdleCallback(pending);
       repaint.current = null;
       window.cancelAnimationFrame(animationFrame);
       resizeObserver.disconnect();
@@ -209,6 +227,13 @@ export function HeroSineGrid({
   return (
     <canvas
       className="home-hero__sine-grid"
+      style={{
+        position: "absolute",
+        inset: 0,
+        inlineSize: "100%",
+        blockSize: "100%",
+        pointerEvents: "none"
+      }}
       data-hero-sine-grid-cell-wave="half"
       data-hero-sine-grid-horizontal={wideDensity.horizontal}
       data-hero-sine-grid-state={state}

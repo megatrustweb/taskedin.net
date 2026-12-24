@@ -162,12 +162,7 @@ test("create workflow opens global settings, loads type-specific defaults, and r
   }
   await page.locator("#popup-scroll-percent").fill("72");
   await trigger.selectOption("DELAY");
-  await expect(page.getByRole("tab")).toHaveText([
-    "Content",
-    "Benefits",
-    "Media",
-    "Primary action"
-  ]);
+  await expect(page.getByRole("tab")).toHaveText(["Content", "Benefits", "Primary action"]);
   await kind.selectOption("CONTACT_FORM");
   await expect(page.getByRole("tab")).toHaveText(["Content", "Lead form", "Media"]);
   await page.getByRole("tab", { name: "Lead form" }).click();
@@ -286,6 +281,10 @@ test("browser history keeps Popup drafts after rejected backward and forward tra
   });
   await page.evaluate(() => window.history.back());
   await expect(page).toHaveURL(new RegExp(`/popups/${fixture.campaign.id}$`));
+  // A clean history traversal may remount the editor with its settings closed.
+  const settings = page.locator("#popup-global-settings");
+  await expect(settings.locator("summary")).toBeVisible();
+  if ((await settings.getAttribute("open")) === null) await settings.locator("summary").click();
   await expect(name).toHaveValue(persistedName);
 
   await name.fill(`${persistedName} rejected forward`);
@@ -315,7 +314,7 @@ test("duplicate, readiness errors, activation, dismissal reset, and archive are 
 
   await page.goto(`${adminBaseUrl()}/popups/${fixture.campaign.id}`);
   const originalMediaId = fixture.campaign.sharedMediaId;
-  await page.getByRole("tab", { name: "Media" }).click();
+  await page.getByRole("tab", { name: "Content" }).click();
   await page
     .locator(".media-picker-field")
     .first()

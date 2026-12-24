@@ -28,7 +28,7 @@
 }
 
 .home-testimonials .home-carousel__control::before {
-  background: var(--color-secondary);
+  background: var(--color-primary);
   border-radius: inherit;
   content: "";
   inset: 3px;
@@ -87,7 +87,7 @@
 
 .home-testimonials .home-carousel__page[aria-current="true"]::before {
   animation: home-testimonial-dot-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1);
-  background: var(--color-secondary);
+  background: var(--color-primary);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--color-secondary) 34%, transparent);
   inline-size: 24px;
 }
@@ -138,7 +138,7 @@
   }
 
   .home-testimonials .home-carousel__page:not([aria-current="true"]):hover::before {
-    background: color-mix(in srgb, var(--color-secondary) 68%, var(--home-ui-fill-5ne97p));
+    background: color-mix(in srgb, var(--color-primary) 68%, var(--home-ui-fill-5ne97p));
     transform: scale(1.25);
   }
 }

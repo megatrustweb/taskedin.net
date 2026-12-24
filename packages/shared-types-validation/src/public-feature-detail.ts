@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  publicCtaDestinationFieldsSchema,
   publicCtaExternalLinkKeySchema,
   publicCtaLabelSchema,
   publicCtaPageIdSchema
@@ -96,10 +97,17 @@ function withUniqueIds<T extends z.ZodRawShape>(schema: z.ZodObject<T>, field: s
   });
 }
 
+export const featureDetailItemLimit = 12;
+const iconColor = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/i)
+  .optional();
+
 const trustItemSchema = z
   .object({
     id: stableIdentifierSchema,
     iconKey: publicFeatureIconKeySchema,
+    iconColor,
     label: plainTextSchema(160)
   })
   .strict();
@@ -108,6 +116,7 @@ const detailItemSchema = z
   .object({
     id: stableIdentifierSchema,
     iconKey: publicFeatureIconKeySchema,
+    iconColor,
     title: managedDisplayTextSchema(240),
     description: formattedDescriptionSchema
   })
@@ -124,8 +133,8 @@ const processItemSchema = z
 const mediaItemSchema = z
   .object({
     id: stableIdentifierSchema,
-    title: managedDisplayTextSchema(240),
-    description: formattedDescriptionSchema,
+    title: z.union([managedDisplayTextSchema(240), z.string().trim().length(0)]).optional(),
+    description: formattedDescriptionSchema.optional(),
     mediaId: stableIdentifierSchema,
     actionLabel: publicCtaLabelSchema.optional(),
     actionPageId: publicCtaPageIdSchema.optional(),
@@ -161,6 +170,7 @@ export const publicFeatureDetailHeroContentSchema = withUniqueIds(
   z
     .object({
       ...headingShape,
+      tourLabel: publicCtaLabelSchema.optional(),
       primaryCtaLabel: publicCtaLabelSchema,
       secondaryCtaLabel: publicCtaLabelSchema,
       trustItems: z.array(trustItemSchema).length(3)
@@ -170,22 +180,35 @@ export const publicFeatureDetailHeroContentSchema = withUniqueIds(
 );
 
 export const publicFeatureDetailProblemContentSchema = withUniqueIds(
-  z.object({ ...headingShape, problems: z.array(detailItemSchema).length(5) }).strict(),
+  z
+    .object({
+      ...headingShape,
+      problems: z
+        .array(detailItemSchema.extend({ showBorderGlow: z.boolean().optional() }))
+        .min(1)
+        .max(featureDetailItemLimit)
+    })
+    .strict(),
   "problems"
 );
 
 export const publicFeatureDetailProcessContentSchema = withUniqueIds(
-  z.object({ ...headingShape, steps: z.array(processItemSchema).length(5) }).strict(),
+  z
+    .object({
+      ...headingShape,
+      steps: z.array(processItemSchema).min(1).max(featureDetailItemLimit)
+    })
+    .strict(),
   "steps"
 );
 
 export const publicFeatureDetailBenefitsContentSchema = z
   .object({
     ...headingShape,
-    benefits: z.array(detailItemSchema).length(6),
+    benefits: z.array(detailItemSchema).min(1).max(featureDetailItemLimit),
     teamTitle: managedDisplayTextSchema(500),
     teamDescription: formattedDescriptionSchema,
-    teamUseCases: z.array(detailItemSchema).length(6)
+    teamUseCases: z.array(detailItemSchema).min(1).max(featureDetailItemLimit)
   })
   .strict()
   .superRefine((content, context) => {
@@ -205,12 +228,21 @@ export const publicFeatureDetailBenefitsContentSchema = z
   });
 
 export const publicFeatureDetailMediaContentSchema = withUniqueIds(
-  z.object({ ...headingShape, mediaItems: z.array(mediaItemSchema).length(3) }).strict(),
+  z
+    .object({
+      ...headingShape,
+      mediaItems: z.array(mediaItemSchema).min(1).max(featureDetailItemLimit)
+    })
+    .strict(),
   "mediaItems"
 );
 
 export const publicFeatureDetailRelatedContentSchema = z
-  .object({ ...headingShape, learnMoreLabel: publicCtaLabelSchema })
+  .object({
+    ...headingShape,
+    learnMoreLabel: publicCtaLabelSchema,
+    allFeaturesLabel: publicCtaLabelSchema.optional()
+  })
   .strict();
 
 export const publicFeatureDetailCtaContentSchema = withUniqueIds(
@@ -254,7 +286,14 @@ const relatedSettingsSchema = z
   });
 
 export const publicFeatureDetailSettingsSchemaByPreset = {
-  featureDetailHero: z.object({ mediaId: stableIdentifierSchema.optional() }).strict(),
+  featureDetailHero: z
+    .object({
+      mediaId: stableIdentifierSchema.optional(),
+      showBreadcrumb: z.boolean().optional(),
+      showTour: z.boolean().optional(),
+      tourDestination: publicCtaDestinationFieldsSchema.optional()
+    })
+    .strict(),
   featureDetailProblem: emptySettingsSchema,
   featureDetailProcess: emptySettingsSchema,
   featureDetailBenefits: emptySettingsSchema,

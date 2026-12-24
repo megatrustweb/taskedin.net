@@ -188,7 +188,7 @@ test("reduced motion keeps the complete FAQ page visible", async ({ page }) => {
   await expectPublishedFaqs(page, "en");
   expect(
     await page
-      .locator(".faqs-section [data-motion-boundary]")
+      .locator(".faqs-section [data-motion-boundary], .contact-section [data-motion-boundary]")
       .evaluateAll((nodes) =>
         nodes.every((node) => node.getAttribute("data-motion-enhanced") === "false")
       )

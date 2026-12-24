@@ -1,4 +1,6 @@
 .page {
+  position: relative;
+  isolation: isolate;
   align-items: center;
   background:
     radial-gradient(
@@ -38,21 +40,6 @@
   flex-direction: column;
 }
 
-.brandMark {
-  block-size: 64px;
-  inline-size: 64px;
-  object-fit: contain;
-}
-
-.brandName {
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  margin-block: 12px 24px;
-  text-transform: uppercase;
-}
-
 .header h1 {
   font-size: clamp(2rem, 7vw, 3.25rem);
   letter-spacing: -0.035em;
@@ -61,15 +48,10 @@
   text-wrap: balance;
 }
 
-.arabicTitle {
-  color: var(--color-secondary);
-  font-size: clamp(1.45rem, 5vw, 2.15rem);
-  font-weight: 750;
+.header:lang(ar) h1 {
   line-height: 1.5;
-  margin-block: 8px 0;
-  text-wrap: balance;
+  letter-spacing: normal;
 }
-
 .supportingCopy {
   color: var(--color-text-muted);
   display: grid;
@@ -85,29 +67,44 @@
   gap: 14px;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  justify-content: center;
   margin-block-start: 32px;
 }
 
 .storeLink {
   align-items: center;
   background: #080808;
-  border-radius: 16px;
+  border-radius: 10px;
   box-shadow: var(--shadow-card);
   display: inline-flex;
   inline-size: min(100%, 196px);
   justify-content: center;
-  min-block-size: 64px;
-  padding: 10px 16px;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
   transition:
     box-shadow 160ms ease,
     transform 160ms ease;
 }
 
 .storeLink img {
-  block-size: 40px;
-  inline-size: auto;
-  max-inline-size: 100%;
+  block-size: 100%;
+  inline-size: 100%;
+  display: block;
+  flex: none;
   object-fit: contain;
+}
+
+/* Discard only the 41px transparent margin around the 564 × 168 Google artwork. */
+.storeLink :global(.home-store-badge-artwork--google-play) {
+  object-view-box: inset(16.4% 6.347%);
+}
+
+@supports not (object-view-box: inset(1px)) {
+  .storeLink :global(.home-store-badge-artwork--google-play) {
+    inline-size: calc(100% * 646 / 564);
+    block-size: calc(100% * 250 / 168);
+    max-inline-size: none;
+  }
 }
 
 .storeLink:hover {

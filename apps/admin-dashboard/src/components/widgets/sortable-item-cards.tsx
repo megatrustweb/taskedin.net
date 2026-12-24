@@ -17,11 +17,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Plus, Trash2 } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { createContext, useId, useState, type ReactNode } from "react";
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { Button } from "../ui";
 import styles from "./sortable-item-cards.module.css";
 
+export const ItemCardOpenContext = createContext(true);
 type Item = { id: string; title?: { ar: string; en: string } };
 type CardProps = {
   id: string;
@@ -31,9 +32,17 @@ type CardProps = {
   first: boolean;
   last: boolean;
   move: (step: number) => void;
+  onActivate?: () => void;
   remove?: () => void;
   children: ReactNode;
 };
+
+// Stay stable across moves and remounts without rendering raw relation IDs.
+function historyItemKey(id: string) {
+  let key = 0;
+  for (let i = 0; i < id.length; i++) key = (Math.imul(31, key) + id.charCodeAt(i)) >>> 0;
+  return key.toString(36);
+}
 
 function Card({
   id,
@@ -43,6 +52,7 @@ function Card({
   first,
   last,
   move,
+  onActivate,
   remove,
   children
 }: Readonly<CardProps>) {
@@ -59,10 +69,15 @@ function Card({
     attributes
   } = useSortable({ id });
   const name = { name: label };
+  const toggle = () => {
+    onActivate?.();
+    setOpen(!open);
+  };
   return (
     <div
       className={styles.card}
       ref={setNodeRef}
+      data-history-item={historyItemKey(id)}
       data-dragging={isDragging}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
@@ -83,7 +98,7 @@ function Card({
           aria-expanded={open}
           aria-controls={panelId}
           className={styles.title}
-          onClick={() => setOpen(!open)}
+          onClick={toggle}
         >
           <strong>{label}</strong>
           <bdi>{title}</bdi>
@@ -122,13 +137,13 @@ function Card({
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={t("widgets.cards.toggle", name)}
-          onClick={() => setOpen(!open)}
+          onClick={toggle}
         >
           <ChevronDown aria-hidden size={16} />
         </button>
       </header>
-      <div id={panelId} hidden={!open}>
-        {children}
+      <div id={panelId} hidden={!open} onFocusCapture={onActivate}>
+        <ItemCardOpenContext.Provider value={open}>{children}</ItemCardOpenContext.Provider>
       </div>
     </div>
   );
@@ -136,12 +151,14 @@ function Card({
 
 export function SortableItemCards<T extends Item>({
   items,
+  expandAllInitially = false,
   maximum = Infinity,
   minimum = 0,
   labels,
   titleFor,
   footer,
   description,
+  onActivate,
   onRemove,
   create,
   commit,
@@ -150,6 +167,7 @@ export function SortableItemCards<T extends Item>({
   children
 }: Readonly<{
   items: T[];
+  expandAllInitially?: boolean;
   maximum?: number;
   minimum?: number;
   labels?: {
@@ -164,6 +182,7 @@ export function SortableItemCards<T extends Item>({
   titleFor?: (item: T, index: number) => string | undefined;
   footer?: ReactNode;
   description?: ReactNode;
+  onActivate?: (item: T, index: number) => void;
   onRemove?: (item: T, index: number) => void;
   create?: () => T;
   commit: (items: T[]) => void;
@@ -217,7 +236,8 @@ export function SortableItemCards<T extends Item>({
               <Card
                 key={item.id}
                 id={item.id}
-                initiallyOpen={index === 0 || item.id === added}
+                onActivate={onActivate ? () => onActivate(item, index) : undefined}
+                initiallyOpen={expandAllInitially || index === 0 || item.id === added}
                 first={index === 0}
                 last={index === items.length - 1}
                 label={t("widgets.common.itemNumber", {

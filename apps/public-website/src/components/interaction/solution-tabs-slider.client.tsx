@@ -15,6 +15,10 @@ export function SolutionTabsSlider({
   direction,
   enhanced,
   item,
+  onFocusChange,
+  onHoverChange,
+  loop,
+  onHold,
   onKeyDown,
   previousSlide,
   selectSlide,
@@ -26,6 +30,10 @@ export function SolutionTabsSlider({
   direction: "ltr" | "rtl";
   enhanced: boolean;
   item: SolutionTabItem;
+  onFocusChange?: (focused: boolean) => void;
+  onHoverChange?: (hovered: boolean) => void;
+  loop: boolean;
+  onHold: (event: PointerEvent<HTMLElement>) => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>, tabIndex: number) => void;
   previousSlide: number | null;
   selectSlide: (
@@ -42,6 +50,8 @@ export function SolutionTabsSlider({
   const NextIcon = direction === "rtl" ? ChevronLeft : ChevronRight;
   const swipe = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const swipeEnabled = enhanced && item.slides.length > 1;
+  // Retain a user's existing focus when the region takes over the tab stop.
+  const viewportTabIndex = enhanced ? -1 : 0;
 
   function beginSwipe(event: PointerEvent<HTMLDivElement>) {
     swipe.current =
@@ -65,9 +75,16 @@ export function SolutionTabsSlider({
       data-slide-motion={slideMotion}
       data-slide-transition={previousSlide === null ? "idle" : "running"}
       data-slider-enhanced={enhanced ? "true" : "false"}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onFocusChange?.(false);
+      }}
+      onFocus={(event) => onFocusChange?.(event.target.matches(":focus-visible"))}
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
+      onPointerDownCapture={onHold}
       onKeyDown={(event) => onKeyDown(event, tabIndex)}
       role="region"
-      tabIndex={0}
+      tabIndex={enhanced ? 0 : undefined}
     >
       <div
         className="home-solution-slider__viewport"
@@ -78,6 +95,7 @@ export function SolutionTabsSlider({
           swipe.current = null;
         }}
         role="list"
+        tabIndex={item.slides.length > 1 ? viewportTabIndex : undefined}
       >
         {item.slides.map((slide, slideIndex) => {
           const slideState =
@@ -104,6 +122,7 @@ export function SolutionTabsSlider({
       {item.slides.length > 1 ? (
         <div className="home-solution-slider__controls">
           <button
+            disabled={!loop && activeSlide === 0}
             aria-label={sliderLabels.previous}
             className="home-solution-slider__arrow"
             onClick={() => selectSlide(tabIndex, activeSlide - 1, true, "previous")}
@@ -124,6 +143,7 @@ export function SolutionTabsSlider({
             ))}
           </div>
           <button
+            disabled={!loop && activeSlide === item.slides.length - 1}
             aria-label={sliderLabels.next}
             className="home-solution-slider__arrow"
             onClick={() => selectSlide(tabIndex, activeSlide + 1, true, "next")}

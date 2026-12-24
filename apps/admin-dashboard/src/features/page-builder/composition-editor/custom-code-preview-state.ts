@@ -11,6 +11,16 @@ export type CustomCodePreviewStates = Record<string, CustomCodePreviewState>;
 export type CustomCodePreviewCommand = "run" | "stop" | "reload" | "reset_to_saved";
 export type CustomCodePreviewTokenFactory = () => string;
 
+// New drafts reach the canvas before the hook issues their first sandbox token.
+export function hasPendingCustomCodePreview(
+  sections: readonly SectionEditorSubject[],
+  states: CustomCodePreviewStates | undefined
+): boolean {
+  return sections.some(
+    (section) => section.rendererKey === CUSTOM_CODE_RENDERER_KEY && !states?.[section.id]
+  );
+}
+
 export function initializeCustomCodePreviewStates(
   sections: readonly SectionEditorSubject[],
   createToken: CustomCodePreviewTokenFactory = browserPreviewToken

@@ -8,9 +8,10 @@ import {
 import { Prisma } from "@taskedin/database/client";
 import { AuditService } from "../../audit/audit.service.js";
 import { PrismaService } from "../../database/prisma.service.js";
-import { comparisonData, guardModuleRemoval, moduleData } from "./pricing-catalog-policy.js";
+import { moduleData } from "./pricing-catalog-policy.js";
+import { guardModuleRemoval, moduleUsage } from "./pricing-module-usage.js";
 import { preparePlan } from "./pricing-plan-policy.js";
-import type { PricingComparisonRowDto, PricingModuleDto, PricingPlanDto } from "./pricing.dto.js";
+import type { PricingModuleDto, PricingPlanDto } from "./pricing.dto.js";
 
 const planIncludes = {
   modules: {
@@ -28,8 +29,7 @@ function version(id: string, updatedAt?: string) {
 
 const entities = {
   pricing_plan: "PricingPlan",
-  pricing_module: "PricingModule",
-  pricing_comparison_row: "PricingComparisonRow"
+  pricing_module: "PricingModule"
 };
 
 @Injectable()
@@ -95,6 +95,23 @@ export class PricingService {
     });
   }
 
+  deletePricingPlan(id: string, updatedAt: string, actorId?: string) {
+    return this.write(actorId, "pricing_plan", "delete", async (tx) => {
+      const { key } = await tx.pricingPlan.delete({
+        where: version(id, updatedAt),
+        select: { key: true }
+      });
+      // Old global comparison cells were keyed by slug. A new plan may reuse it.
+      // Block-local cells use immutable IDs and are filtered on read.
+      await tx.$executeRaw`
+        UPDATE "PricingComparisonRow"
+        SET "values" = "values" #- ARRAY['cells', ${key}]::text[], "updatedAt" = CURRENT_TIMESTAMP
+        WHERE jsonb_typeof("values" -> 'cells') = 'object' AND ("values" -> 'cells') ? ${key}
+      `;
+      return { id, deleted: true };
+    });
+  }
+
   pricingModules() {
     return this.prisma.pricingModule.findMany({ orderBy: [{ ordering: "asc" }, { id: "asc" }] });
   }
@@ -121,11 +138,35 @@ export class PricingService {
     );
   }
 
-  deletePricingModule(id: string, updatedAt: string, actorId?: string) {
+  async pricingModuleUsage(id: string, permissions?: readonly string[]) {
+    const item = await this.prisma.pricingModule.findUnique({
+      where: { id },
+      select: { id: true }
+    });
+    if (!item) throw new NotFoundException("Pricing module was not found.");
+    return moduleUsage(this.prisma, id, permissions);
+  }
+
+  deletePricingModule(
+    id: string,
+    updatedAt: string,
+    actorId?: string,
+    usageVersion?: string,
+    permissions?: readonly string[]
+  ) {
     return this.write(actorId, "pricing_module", "delete", async (tx) => {
       const where = version(id, updatedAt);
-      await guardModuleRemoval(tx, id);
-      await tx.pricingModule.delete({ where: { ...where, plans: { none: {} } } });
+      const plans = await guardModuleRemoval(tx, id, usageVersion, permissions);
+      await tx.pricingModule.delete({
+        where: plans.length ? where : { ...where, plans: { none: {} } }
+      });
+      // FK cascade removed the assignments. Reject stale editors holding the old membership.
+      if (plans.length) {
+        await tx.pricingPlan.updateMany({
+          where: { id: { in: plans.map((plan) => plan.id) } },
+          data: { updatedAt: new Date() }
+        });
+      }
       return { id, deleted: true };
     });
   }
@@ -133,38 +174,6 @@ export class PricingService {
   pricingComparisonRows() {
     return this.prisma.pricingComparisonRow.findMany({
       orderBy: [{ ordering: "asc" }, { id: "asc" }]
-    });
-  }
-
-  pricingComparisonRow(id: string) {
-    return this.prisma.pricingComparisonRow.findUnique({ where: { id } });
-  }
-
-  createPricingComparisonRow(dto: PricingComparisonRowDto, actorId?: string) {
-    return this.write(actorId, "pricing_comparison_row", "create", async (tx) => {
-      if ((await tx.pricingComparisonRow.count()) >= 500) {
-        throw new BadRequestException("Pricing supports at most 500 comparison rows.");
-      }
-      return tx.pricingComparisonRow.create({ data: await comparisonData(tx, dto) });
-    });
-  }
-
-  updatePricingComparisonRow(id: string, dto: PricingComparisonRowDto, actorId?: string) {
-    return this.write(actorId, "pricing_comparison_row", "update", async (tx) => {
-      const where = version(id, dto.updatedAt);
-      const previous = await tx.pricingComparisonRow.findUnique({ where: { id } });
-      if (!previous) throw new NotFoundException("Pricing comparison row was not found.");
-      return tx.pricingComparisonRow.update({
-        where,
-        data: await comparisonData(tx, dto, previous.values)
-      });
-    });
-  }
-
-  deletePricingComparisonRow(id: string, updatedAt: string, actorId?: string) {
-    return this.write(actorId, "pricing_comparison_row", "delete", async (tx) => {
-      await tx.pricingComparisonRow.delete({ where: version(id, updatedAt) });
-      return { id, deleted: true };
     });
   }
 

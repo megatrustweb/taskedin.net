@@ -116,7 +116,7 @@ export class PublicService {
       throw new NotFoundException("Published page was not found.");
     }
 
-    const page = projectPublicPage(pageRow);
+    const page = await projectPublicPage(pageRow, this.prisma);
     const mediaIds = collectPublicMediaIds(page, bootstrap.mediaIds);
     const [media, popups] = await Promise.all([
       loadPublicMedia(this.prisma, mediaIds),
@@ -150,7 +150,7 @@ export class PublicService {
       throw new NotFoundException("Published not-found page was not found.");
     }
 
-    const page = projectPublicPage(pageRow);
+    const page = await projectPublicPage(pageRow, this.prisma);
     const mediaIds = collectPublicMediaIds(page, bootstrap.mediaIds);
     return {
       ...bootstrap.response,

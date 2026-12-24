@@ -3,6 +3,7 @@ import {
   createSimulatedOdooService,
   isOdooErrorCode,
   mapServiceRequestToOdooFields,
+  odooSubmissionReference,
   type OdooSyncPayload
 } from "./index.ts";
 
@@ -33,7 +34,10 @@ describe("lead fields", () => {
       partner_name: "مجموعة تجريبية",
       phone: "+123456789",
       city: "القاهرة",
-      description: payload.submission.message + "\nCountry: EG\nSource: Taskedin Marketing Website"
+      description:
+        payload.submission.message +
+        "\nCountry: EG\nSource: Taskedin Marketing Website\nTaskedin reference: " +
+        odooSubmissionReference(payload.submission.id)
     });
   });
 
@@ -56,7 +60,10 @@ describe("lead fields", () => {
       contact_name: "اسم تجريبي",
       email_from: "test@example.invalid",
       mobile: "+123456789",
-      description: payload.submission.message + "\nSource: Taskedin Marketing Website"
+      description:
+        payload.submission.message +
+        "\nSource: Taskedin Marketing Website\nTaskedin reference: " +
+        odooSubmissionReference(payload.submission.id)
     });
   });
 

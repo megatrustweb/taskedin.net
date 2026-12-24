@@ -266,17 +266,27 @@ describe("navigation hydration geometry", () => {
     expect(icon.get("animation-duration")).toBe("var(--shell-scroll-top-motion-duration)");
   });
 
-  it("uses Taskedin theme tokens for the viewport scrollbar", () => {
-    expect(baseDeclarations("html").get("scrollbar-color")).toContain("var(--color-primary)");
+  it("keeps the stronger thumb at rest without blocking the WebKit hover color", () => {
+    const fallback = baseDeclarations("html").get("scrollbar-color");
+    expect(fallback).toContain("var(--color-primary-strong)");
+    baseRoot.walkDecls("scrollbar-color", (color) => {
+      expect(color.parent?.parent).toMatchObject({
+        name: "supports",
+        params: "not selector(::-webkit-scrollbar-thumb)"
+      });
+    });
     expect(baseDeclarations("html").get("scrollbar-width")).toBeUndefined();
     expect(baseDeclarations("html::-webkit-scrollbar").get("inline-size")).toBeUndefined();
     expect(baseDeclarations("html::-webkit-scrollbar").get("block-size")).toBeUndefined();
     expect(baseDeclarations("html::-webkit-scrollbar-thumb").get("background")).toContain(
-      "var(--color-primary)"
+      "var(--color-primary-strong)"
     );
-    expect(baseDeclarations("html::-webkit-scrollbar-track").get("background")).toContain(
-      "var(--color-surface-soft)"
-    );
+    expect(
+      baseDeclarations("html::-webkit-scrollbar-thumb:hover").get("background-image")
+    ).toContain("var(--color-primary) 38%");
+    expect(
+      baseDeclarations("html::-webkit-scrollbar, html::-webkit-scrollbar-track").get("background")
+    ).toContain("var(--color-surface-soft)");
   });
 
   it("keeps the unenhanced mobile drawer out of document flow", () => {

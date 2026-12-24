@@ -182,6 +182,15 @@ describe("Blog publication schedule", () => {
     expect(logs).toMatchObject([{ action: "blog_post.publish_scheduled", entityId: "blog-id" }]);
   });
 
+  it("keeps the article date separate from the schedule clock", async () => {
+    const { service, page, blog } = harness({ due: true });
+    const publishedAt = new Date("2022-01-01T12:34:00Z");
+    Object.assign(blog, { publishedAt });
+    await expect(service.publishDue({ id: "blog-id", scheduledAt })).resolves.toBe("page-id");
+    expect(page).toMatchObject({ publishedAt, status: "PUBLISHED", scheduledAt: null });
+    expect(blog).toMatchObject({ publishedAt, status: "PUBLISHED", scheduledAt: null });
+  });
+
   it.each([
     { due: false, pageDate: scheduledAt, blogDate: scheduledAt, intent: true },
     { due: true, intent: false },

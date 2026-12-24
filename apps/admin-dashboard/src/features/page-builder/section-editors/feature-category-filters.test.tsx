@@ -59,11 +59,15 @@ describe("directory block editors", () => {
       expect(keys("cta_banner", preset)).toEqual([
         "title",
         "description",
+        "supportNote",
         "primaryCta",
         "secondaryCta"
       ]);
     }
     expect(keys("inner_hero", "featuresIndexHero")).toContain("exploreLabel");
+    expect(getWidgetEditorFields("inner_hero", "featuresIndexHero")).toContainEqual(
+      expect.objectContaining({ key: "showBreadcrumbs", defaultValue: true, tab: "content" })
+    );
     expect(keys("inner_hero", "featuresIndexHero")).not.toContain("backgroundMediaId");
     expect(keys("inner_hero", "blogsIndexHero")).not.toContain("showBreadcrumbs");
   });

@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { resolveSharpSourceContract, sourceAddonFromCache } from "./sharp-source-contract.mjs";
+import { resolveSharedSharpContract, sourceAddonFromCache } from "./sharp-source-contract.mjs";
+import { probeNextImages } from "./next-image-probe.mjs";
 import { assertLoadedHeif } from "./heif-runtime-contract.mjs";
 
 const apiRequire = createRequire(new URL("../../apps/backend-api/package.json", import.meta.url));
@@ -12,16 +13,16 @@ const databaseRequire = createRequire(
 );
 
 async function probeNativeModules() {
+  const contract = resolveSharedSharpContract(apiRequire);
   const sharp = apiRequire("sharp");
   const argon2 = apiRequire("argon2");
-  const loadedAddon = sourceAddonFromCache(
-    Object.keys(apiRequire.cache),
-    resolveSharpSourceContract(apiRequire)
-  );
+  const loadedAddon = sourceAddonFromCache(Object.keys(apiRequire.cache), contract);
   const linkedLibraries = execFileSync("ldd", [loadedAddon], { encoding: "utf8" });
-  assert.match(linkedLibraries, /libvips\.so\.42 => .*libvips\.so\.42/);
-  assert.ok(linkedLibraries.includes("/usr/local/lib/"), "Sharp is not linked to global libvips");
-  assert.equal(sharp.versions.vips, "8.18.7");
+  assert.match(
+    linkedLibraries,
+    /libvips\.so\.42 => \/usr\/local\/lib\/(?:x86_64-linux-gnu\/)?libvips\.so\.42\s/
+  );
+  assert.equal(sharp.versions.vips, "8.18.8");
 
   for (const format of ["jpeg", "png", "webp", "avif", "tiff"]) {
     const input = await sharp({
@@ -58,6 +59,7 @@ async function probeNativeModules() {
     [2, 3, "png"]
   );
 
+  await probeNextImages(sharp);
   const fixture = "native-probe-fixture";
   assert.equal(await argon2.verify(await argon2.hash(fixture), fixture), true);
 }

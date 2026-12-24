@@ -16,6 +16,31 @@ const windowClasses: MotionWindowClass[] = ["compact", "medium", "expanded", "la
 const pointers: MotionPointer[] = ["fine", "coarse"];
 
 describe("adaptive Home motion policy", () => {
+  it("allows compact ambient effects only by opt-in while visible and motion is allowed", () => {
+    const compact = {
+      profile: "standard",
+      windowClass: "compact",
+      sectionMotion: "reveal",
+      pointer: "coarse",
+      documentVisible: true,
+      focusWithin: false,
+      hovered: false,
+      intensity: 45,
+      prefersReducedMotion: false,
+      requestedAutoplay: true,
+      userStopped: false
+    };
+    const optedIn = { ...compact, allowCompactContinuous: true };
+    expect(resolveMotionPolicy(compact).continuousState).toBe("disabled");
+    expect(resolveMotionPolicy(optedIn).continuousState).toBe("running");
+    expect(resolveMotionPolicy({ ...optedIn, documentVisible: false }).continuousState).toBe(
+      "paused"
+    );
+    expect(resolveMotionPolicy({ ...optedIn, prefersReducedMotion: true }).continuousState).toBe(
+      "disabled"
+    );
+    expect(resolveMotionPolicy({ ...optedIn, profile: "off" }).continuousState).toBe("disabled");
+  });
   it.each([
     [599, "compact"],
     [600, "medium"],

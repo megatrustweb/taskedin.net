@@ -29,7 +29,16 @@ interface PopupPreviewInput {
 }
 
 export function popupFormToPreview(input: PopupPreviewInput): PublicPopupCampaign {
-  const write = popupFormToWriteInput(input.form);
+  // A newly added row has two empty labels. Do not let an unfinished translation
+  // unmount the live iframe. Placeholders exist only in this preview projection.
+  const write = popupFormToWriteInput({
+    ...input.form,
+    benefits: input.form.benefits.map((benefit, index) => ({
+      ...benefit,
+      en: benefit.en.trim() || "Benefit " + (index + 1),
+      ar: benefit.ar.trim() || "ميزة " + (index + 1)
+    }))
+  });
   const content = input.language === "ar" ? write.contentAr : write.contentEn;
   const mediaId =
     input.language === "ar"
@@ -69,6 +78,18 @@ export function popupFormToPreview(input: PopupPreviewInput): PublicPopupCampaig
     });
   }
 
+  const benefits = (input.language === "ar" ? write.contentAr : write.contentEn).benefits;
+  const ids = new Set(benefits.map((row) => row.iconMediaId).filter(Boolean));
+  const benefitImages = input.media
+    .filter(
+      (item) =>
+        ids.has(item.id) &&
+        item.fileType === "IMAGE" &&
+        ["IMAGE", "OG_IMAGE"].includes(item.category) &&
+        item.publicUrl &&
+        item.mimeType.startsWith("image/")
+    )
+    .map(({ id, publicUrl }) => ({ id, url: publicUrl }));
   const href = resolveDestination(write.config.destination, input);
   if (write.config.destination && !href) {
     throw new Error("popups.preview.errors.destination");
@@ -77,6 +98,7 @@ export function popupFormToPreview(input: PopupPreviewInput): PublicPopupCampaig
   return publicPopupCampaignSchema.parse({
     id: input.campaignId,
     kind: "OFFER",
+    ...(benefitImages.length ? { benefitImages } : {}),
     publicRevision: input.publicRevision,
     delayMs: write.delayMs,
     ...(write.config.trigger ? { trigger: write.config.trigger } : {}),

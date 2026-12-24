@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { applicationVersions } from "../config/application-versions.js";
+import { MAX_PUBLISHED_PRICING_PLANS } from "@taskedin/shared-types-validation";
+import { dashboardVersions } from "../config/application-versions.js";
 import { PrismaService } from "../database/prisma.service.js";
 
 const rangeOptions = [7, 30, 90] as const;
@@ -14,6 +15,8 @@ type CategoryGroup = {
   category: string;
   _count: { _all: number };
 };
+
+const applicationVersions = dashboardVersions(process.env);
 
 export interface DashboardStatusCounts {
   total: number;
@@ -304,18 +307,18 @@ export class DashboardService {
       odoo?.failed
         ? {
             count: odoo.failed,
-            href: "/odoo/failed-queue",
+            href: "/forms/odoo?status=FAILED",
             key: "failed-syncs" as const,
             severity: "critical" as const
           }
         : null,
-      pricing && pricing.published !== 3
+      pricing && (pricing.published < 1 || pricing.published > MAX_PUBLISHED_PRICING_PLANS)
         ? {
             count: pricing.published,
             href: "/pricing/plans",
             key: "pricing-readiness" as const,
             severity: "warning" as const,
-            target: 3
+            target: MAX_PUBLISHED_PRICING_PLANS
           }
         : null
     ].filter((item): item is NonNullable<typeof item> => item !== null);

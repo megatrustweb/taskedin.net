@@ -38,10 +38,18 @@ export function writeMarketingBannerDismissedMarker(
 }
 
 export function MarketingBanner({
+  textColor,
+  backgroundColor,
   dismissLabel,
   preview = false,
   text
-}: Readonly<{ dismissLabel: string; preview?: boolean; text: string }>) {
+}: Readonly<{
+  dismissLabel: string;
+  preview?: boolean;
+  text: string;
+  textColor?: string;
+  backgroundColor?: string;
+}>) {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -61,6 +69,7 @@ export function MarketingBanner({
     <div
       className="shell-marketing-banner"
       data-marketing-banner="true"
+      style={{ color: textColor, backgroundColor }}
       hidden={!preview && dismissed}
     >
       <div className="shell-container shell-marketing-banner__inner">

@@ -184,7 +184,7 @@ export function WidgetStyleEditor({ issues = [], widget, value, onChange }: Widg
                     });
                   }
                 }}
-                step={5}
+                step={1}
                 type="number"
                 value={typeof presentation.intensity === "number" ? presentation.intensity : 0}
               />

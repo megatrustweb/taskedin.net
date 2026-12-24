@@ -19,6 +19,26 @@ function setup(enabled = true) {
   return { service, interceptor: new PublicContentInvalidationInterceptor(service as never) };
 }
 describe("post-transaction public invalidation adapter", () => {
+  it.each(["draft", "discard", "publish"])(
+    "invalidates only published editorial saves (%s)",
+    async (intent) => {
+      const { interceptor, service } = setup();
+      const path =
+        "/api/v1/cms/pages/" +
+        request.params.id +
+        "/editorial" +
+        (intent === "discard" ? "/discard" : "");
+      const ctx = {
+        switchToHttp: () => ({
+          getRequest: () => ({ ...request, method: "POST", path, body: { intent } })
+        })
+      };
+      await lastValueFrom(
+        interceptor.intercept(ctx as never, { handle: () => of({ version: 1 }) })
+      );
+      expect(service.deliver).toHaveBeenCalledTimes(intent === "publish" ? 1 : 0);
+    }
+  );
   it("skips draft saves and metadata-only popup updates but invalidates priority changes", async () => {
     const { service, interceptor } = setup();
     const id = request.params.id;

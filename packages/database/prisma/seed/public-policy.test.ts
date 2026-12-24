@@ -4,6 +4,7 @@ import {
   buildPublicPolicySeed,
   isUntouchedLegacyPolicyComposition,
   publicPolicyPageSeeds,
+  publicPolicySeoByPageKey,
   publicPolicyWidgetKeys
 } from "./public-policy.ts";
 
@@ -57,15 +58,18 @@ describe("public Policy seed", () => {
 
   it("keeps bilingual product guidance under review with no placeholder sections", () => {
     for (const { pageKey } of publicPolicyPageSeeds) {
-      if (pageKey === "delivery-policy") continue;
+      const sectionCount = pageKey === "delivery-policy" ? 2 : 8;
+      expect(JSON.stringify(publicPolicySeoByPageKey[pageKey])).not.toMatch(/TBD|placeholder/i);
       const widgets = buildPublicPolicySeed(pageKey);
       expect(JSON.stringify(widgets)).not.toMatch(/TBD|CMS|non-binding placeholder|عنصر نائب/i);
+      expect(widgets[0]?.contentAr.missingDateLabel).toBe("قيد المراجعة");
+      expect(widgets[0]?.contentEn.missingDateLabel).toBe("Under review");
       const cards = [widgets[2]?.contentAr.cards, widgets[2]?.contentEn.cards];
       expect(JSON.stringify(cards)).not.toMatch(/published|publication state|المنشورة|حالة نشر/i);
       expect(widgets[1]?.contentAr.html).not.toBe(widgets[1]?.contentEn.html);
       for (const doc of [widgets[1]?.contentAr, widgets[1]?.contentEn]) {
-        expect(String(doc?.html).match(/<h2>/g)).toHaveLength(8);
-        expect(String(doc?.html).match(/<p>/g)).toHaveLength(8);
+        expect(String(doc?.html).match(/<h2>/g)).toHaveLength(sectionCount);
+        expect(String(doc?.html).match(/<p>/g)).toHaveLength(sectionCount);
       }
       expect(widgets[1]?.config.policy).toMatchObject({ copyStatus: "pending" });
     }

@@ -15,7 +15,17 @@
   "feature-detail": ["feature-detail.css"],
   "feature-guide": ["feature-guide.css"],
   "features": ["features-index.css", "features-directory.css"],
-  "home": ["home-widgets.css", "home-figma.css"],
+  "home": [
+    "home-widgets.css",
+    "home-figma.css",
+    "home-plan-offers.css",
+    "home-plan-art.css",
+    "home-plan-modules.css",
+    "home-backdrop-carousel.css",
+    "home-quote-carousel.css",
+    "home-section-layouts.css",
+    "home-list-banner.css"
+  ],
   "onboarding": ["onboarding.css", "onboarding-library.css", "onboarding-posters.css"],
   "policy": ["policy.css"],
   "pricing": ["pricing-page.css"]

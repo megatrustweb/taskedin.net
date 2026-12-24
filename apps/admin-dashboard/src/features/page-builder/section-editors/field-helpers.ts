@@ -9,6 +9,17 @@ import type { JsonValue } from "../../../lib/types";
 import { createAdminTranslator, type AdminTranslator } from "../../../i18n/translator";
 import type { FieldConfig } from "./types";
 
+export function sectionTextKind(key: string) {
+  if (/(?:title|heading)(?:Override)?$/i.test(key)) return "textarea";
+  if (key === "description") return "formattedText";
+  if (/description(?:Override)?$/i.test(key)) return "textarea";
+  return "text";
+}
+
+export function sectionTextRows(key: string) {
+  return sectionTextKind(key) === "textarea" ? 3 : 5;
+}
+
 export function managedTextInputHintForField(
   fieldKey: string,
   kind: string,

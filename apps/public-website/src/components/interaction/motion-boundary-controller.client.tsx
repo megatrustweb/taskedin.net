@@ -8,7 +8,7 @@ import {
   type MotionPolicyInput,
   type MotionSectionPreset
 } from "../../lib/motion-policy";
-import { motionEnvironmentStore } from "./use-motion-environment.client";
+import { motionEnvironmentStore, motionViewportHeight } from "./use-motion-environment.client";
 import { applyMotionBoundaryStyle } from "./motion-boundary-style";
 import { markMotionControllerReady, prepareStagedHero } from "./motion-boundary-bootstrap";
 import {
@@ -79,12 +79,6 @@ function setupMotionBoundaries() {
   const stagedHeroElements: HTMLElement[] = [];
   const previewElements: HTMLElement[] = [];
   const observerAvailable = typeof IntersectionObserver !== "undefined";
-  let viewportHeight = window.innerHeight;
-  const syncHeight = () => {
-    viewportHeight = window.innerHeight;
-  };
-  window.addEventListener("resize", syncHeight);
-  cleanups.push(() => window.removeEventListener("resize", syncHeight));
 
   for (const element of elements) {
     const wasEnhanced = element.dataset.motionEnhanced === "true";
@@ -186,7 +180,7 @@ function setupMotionBoundaries() {
     isIntersecting = motionBoundaryActivation({
       bottom: bounds.bottom,
       top: bounds.top,
-      viewportHeight
+      viewportHeight: motionViewportHeight()
     }).intersects
   ) => {
     const nextState = replayMotionBoundaryState({
@@ -196,7 +190,7 @@ function setupMotionBoundaries() {
       isIntersecting,
       scrollDirection,
       top: bounds.top,
-      viewportHeight
+      viewportHeight: motionViewportHeight()
     });
     if (nextState === "prepared") armedReplayElements.add(element);
     else armedReplayElements.delete(element);
@@ -223,7 +217,7 @@ function setupMotionBoundaries() {
       const initial = initialReplayMotionBoundaryState({
         bottom: bounds.bottom,
         top: bounds.top,
-        viewportHeight
+        viewportHeight: motionViewportHeight()
       });
       element.dataset.motionDirection = initial.direction;
       if (element.dataset.motionState !== initial.state) {
@@ -278,7 +272,7 @@ function setupMotionBoundaries() {
           const { intersects } = motionBoundaryActivation({
             bottom: bounds.bottom,
             top: bounds.top,
-            viewportHeight
+            viewportHeight: motionViewportHeight()
           });
           for (const element of viewportTargets.get(target) ?? []) {
             if (intersects) activationIntersecting.add(element);
@@ -294,7 +288,7 @@ function setupMotionBoundaries() {
       for (const entry of entries) {
         if (entry.isIntersecting) continue;
         if (
-          entry.boundingClientRect.top >= viewportHeight ||
+          entry.boundingClientRect.top >= motionViewportHeight() ||
           entry.boundingClientRect.bottom <= 0
         ) {
           for (const element of viewportTargets.get(entry.target) ?? []) {
@@ -325,7 +319,7 @@ function setupMotionBoundaries() {
             const initial = initialReplayMotionBoundaryState({
               bottom: entry.boundingClientRect.bottom,
               top: entry.boundingClientRect.top,
-              viewportHeight
+              viewportHeight: motionViewportHeight()
             });
             element.dataset.motionDirection = initial.direction;
             element.dataset.motionState = initial.state;

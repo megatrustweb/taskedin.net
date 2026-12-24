@@ -1,0 +1,127 @@
+.table {
+  min-inline-size: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  container-type: inline-size;
+}
+
+.table :global(.admin-data-table) {
+  min-inline-size: 0;
+}
+
+.table :global(.admin-data-table th) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table :global(.admin-data-table :is(th, td)[data-column="actions"]) {
+  position: static;
+}
+
+.table :global(.admin-data-table th[data-column="status"]) {
+  inline-size: 148px;
+}
+
+.table :global(.admin-data-table th[data-column="attempts"]) {
+  inline-size: 100px;
+}
+
+.table :global(.admin-data-table th[data-column="updated"]) {
+  inline-size: 158px;
+}
+
+.cell {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  white-space: normal;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.cell bdi {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: monospace;
+  font-size: 0.825rem;
+}
+
+.label {
+  display: none;
+}
+
+/* Reflow the existing cells without duplicating the data, actions or pagination. */
+@container (width < 56rem) {
+  .table :global(.admin-data-table thead) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table :global(.admin-data-table tbody tr) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 16px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .table :global(.admin-data-table tbody td) {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-align: start;
+    background: transparent;
+  }
+
+  .table :global(.admin-data-table td[data-column="status"]) {
+    justify-self: end;
+  }
+
+  .table :global(.admin-data-table td[data-column="result"]) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .table :global(.admin-data-table td[data-column="updated"]) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .table :global(.admin-data-table td[data-column="attempts"]) {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: end;
+  }
+
+  .table :global(.admin-data-table td[data-column="actions"]),
+  .table :global(.admin-data-table-empty) {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    text-align: start;
+    block-size: auto;
+  }
+
+  .table :global(.admin-data-table td[data-column="actions"]:empty) {
+    display: none;
+  }
+
+  .label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
+@container (width < 30rem) {
+  .table :global(.button) {
+    inline-size: 100%;
+  }
+}

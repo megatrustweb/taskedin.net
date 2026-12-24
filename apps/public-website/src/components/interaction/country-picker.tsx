@@ -13,7 +13,7 @@ import {
 
 import { countryOptions, type CountryOption } from "../../lib/countries";
 import type { SupportedLanguage } from "../../lib/types";
-import { CountryFlag } from "./country-flag";
+import { CountryFlag, useCountryFlags } from "./country-flag";
 import {
   countryMatches,
   exactCountryMatch,
@@ -35,10 +35,13 @@ interface CountryPickerProps {
   onChoose: () => void;
 }
 
-const Flag = memo(function Flag({ code }: Readonly<Pick<CountryOption, "code">>) {
+const Flag = memo(function Flag({
+  code,
+  mode
+}: Readonly<Pick<CountryOption, "code"> & { mode: ReturnType<typeof useCountryFlags> }>) {
   return (
     <span className={styles.countryFlag} aria-hidden="true">
-      <CountryFlag code={code} />
+      <CountryFlag code={code} mode={mode} />
     </span>
   );
 });
@@ -72,6 +75,7 @@ export function CountryPicker({
   const selected = options.find((option) => option.code === selectedCode);
   const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const flagMode = useCountryFlags(open || Boolean(selected));
   const [activeIndex, setActiveIndex] = useState(-1);
   const index = useMemo(
     () => (open ? indexCountries(options, language) : []),
@@ -183,7 +187,11 @@ export function CountryPicker({
       {interactive ? (
         <div className={styles.countryPicker}>
           <span className={styles.countryLeading} aria-hidden="true">
-            {selected && !open ? <Flag code={selected.code} /> : <Search size={17} />}
+            {selected && !open ? (
+              <Flag code={selected.code} mode={flagMode} />
+            ) : (
+              <Search size={17} />
+            )}
           </span>
           <input
             ref={input}
@@ -255,7 +263,7 @@ export function CountryPicker({
                     aria-selected={country.code === selected?.code}
                     onClick={() => choose(country)}
                   >
-                    <Flag code={country.code} />
+                    <Flag code={country.code} mode={flagMode} />
                     <span>{country.label}</span>
                     {country.code === selected?.code ? (
                       <Check size={16} aria-hidden="true" />

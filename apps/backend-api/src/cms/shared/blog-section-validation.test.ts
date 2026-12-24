@@ -98,11 +98,67 @@ describe("article section validation", () => {
     expect(collectPublicMediaIds(result).sort()).toEqual([id, cover]);
   });
 
+  it.each(["feature_guide", "blog_post_content"])(
+    "checks all assets of each %s row, preserving sanitized prose",
+    async (key) => {
+      const { service, media } = harness(key);
+      const clip = { ...image, id: cover, publicUrl: "/uploads/intro.mp4", mimeType: "video/mp4" };
+      media.mockResolvedValue([image, clip]);
+      const companions = [{ mediaId: cover, alt: "Video" }, { mediaId: id }, { mediaId: cover }];
+      const draft = {
+        ...input,
+        config: {},
+        contentEn: {
+          figures: [
+            { mediaId: id, companions, html: "<p>Notes</p><iframe></iframe>" },
+            ...Array.from({ length: 21 }, () => ({ mediaId: cover }))
+          ]
+        }
+      };
+      const result = await service.validate(draft);
+      expect(result.contentEn.figures).toHaveLength(22);
+      expect(result.contentEn.figures).toMatchObject([
+        { mediaId: id, companions, html: "<p>Notes</p>" },
+        ...draft.contentEn.figures.slice(1)
+      ]);
+      expect(collectPublicMediaIds(result)).toEqual([id, cover]);
+      expect(media).toHaveBeenCalledTimes(1);
+      media.mockResolvedValueOnce([image]);
+      await expect(service.validate(draft)).rejects.toMatchObject({
+        response: {
+          issues: expect.arrayContaining([
+            { code: "INVALID_ID", path: "contentEn.figures.0.companions.0.mediaId" }
+          ])
+        }
+      });
+    }
+  );
+  it("keeps video out of the cover even when the same asset is allowed inline", async () => {
+    const { service, media } = harness();
+    media.mockResolvedValue([
+      { ...image, publicUrl: "/uploads/intro.webm", mimeType: "video/webm" }
+    ]);
+    await expect(
+      service.validate({
+        ...input,
+        config: { coverMediaId: id },
+        contentAr: { figures: [{ mediaId: id }] }
+      })
+    ).rejects.toMatchObject({
+      response: { issues: [{ code: "INVALID_ID", path: "config.coverMediaId" }] }
+    });
+  });
   it.each<Record<string, unknown>>([
     { figures: [{ mediaId: "../uploads/a" }] },
     { figures: [{ mediaId: id, src: "https://example.test" }] },
     { figures: [{ mediaId: id, caption: "x".repeat(1001) }] },
-    { figures: Array.from({ length: 21 }, () => ({ mediaId: id })) },
+    { figures: Array.from({ length: 201 }, () => ({ mediaId: id })) },
+    {
+      figures: Array.from({ length: 101 }, () => ({ mediaId: id, companions: [{ mediaId: id }] }))
+    },
+    { figures: [{ mediaId: id, companions: Array.from({ length: 4 }, () => ({ mediaId: id })) }] },
+    { figures: [{ mediaId: id, companions: [{ mediaId: id, html: "<p>Hidden</p>" }] }] },
+    { figures: [{ mediaId: id, companions: [{ mediaId: id, url: "/uploads/unsafe" }] }] },
     { html: "a".repeat(60_000), figures: [{ mediaId: id, html: "b".repeat(40_001) }] },
     { html: "&".repeat(21_000) },
     { html: 42 },

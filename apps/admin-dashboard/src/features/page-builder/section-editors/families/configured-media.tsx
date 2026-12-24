@@ -14,26 +14,10 @@ export function ConfiguredMedia({
   onChange: (value: WidgetEditorValue) => void;
 }>) {
   const { presentation } = value.config;
-  const { preset, widgetKey } =
+  const { preset } =
     presentation && typeof presentation === "object" && !Array.isArray(presentation)
       ? presentation
       : {};
-  const Picker =
-    [
-      "featuresIndexHero",
-      "blogsIndexHero",
-      "contactHero",
-      "onboardingHero",
-      "homeHeroV2",
-      "mobileShowcase",
-      "storeDownload",
-      "mediaSplit",
-      "integrationsOrbit",
-      "editorialFeature"
-    ].includes(String(preset)) ||
-    (widgetKey === "company_profile_download" && fieldKey === "backgroundMediaId")
-      ? CompositionImagePicker
-      : MediaPicker;
   if (fieldKey === "pdfMediaId") {
     const selected = value.config.pdfMediaId;
     return (
@@ -51,7 +35,8 @@ export function ConfiguredMedia({
   const key = aliases.find((key) => value.config[key]) ?? fieldKey;
   const selected = value.config[key];
   return (
-    <Picker
+    <CompositionImagePicker
+      mediaPath={[key]}
       recommendedSize={mediaSize(String(preset), fieldKey)}
       label={label}
       value={typeof selected === "string" ? selected : ""}

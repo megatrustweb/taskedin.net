@@ -47,7 +47,7 @@ describe("PageEditorHeader", () => {
     expect(markup).not.toContain("is-hidden");
     expect(markup).not.toContain('href="/pages/page-1/preview"');
     expect(markup).toContain('aria-label="Preview Page"');
-    expect(markup).toContain('aria-label="Save Page"');
+    expect(markup).toContain('aria-label="Save as draft"');
     expect(markup).toContain('aria-label="Unpublish Page"');
   });
 
@@ -69,7 +69,7 @@ describe("PageEditorHeader", () => {
       markup.indexOf(publishedPage.titleEn)
     );
     expect(markup).toContain('aria-label="معاينة الصفحة"');
-    expect(markup).toContain('aria-label="حفظ الصفحة"');
+    expect(markup).toContain('aria-label="حفظ كمسودة"');
     expect(markup).toContain('aria-label="إلغاء نشر الصفحة"');
   });
 });

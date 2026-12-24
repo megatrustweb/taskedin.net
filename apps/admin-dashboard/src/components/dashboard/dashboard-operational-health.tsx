@@ -101,7 +101,7 @@ export function DashboardOperationalHealth({ data }: Readonly<{ data: DashboardO
           </Link>
         ) : null}
         {odoo ? (
-          <Link className="dashboard-health-link" href="/odoo">
+          <Link className="dashboard-health-link" href="/forms/odoo">
             <HealthDonut
               detail={t("dashboard.health.odoo.detail")}
               label={t("dashboard.health.odoo.label")}

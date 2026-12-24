@@ -1,13 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
-  blankComparisonCell,
-  blankComparisonForm,
-  comparisonPayload,
-  comparisonValidationKey
-} from "../../components/admin/pricing-comparison-form";
-import {
   blankPricingPlanForm,
+  changeTrialVisibility,
   pricingPlanFormFromPlan,
   pricingPlanPayload,
   pricingPlanValidationKey
@@ -19,7 +14,7 @@ import { pricingReadinessIssues } from "../../lib/pricing-helpers";
 import type { PricingPlan, PricingModule } from "../../lib/types";
 import { pricingColumns } from "./pricing-columns";
 import { PricingModeFields } from "./pricing-mode-fields";
-import { moduleForm, modulePayload, moduleValidationKey } from "./pricing-module-form";
+import { pricingFeatureChoice } from "./pricing-plan-list-editor";
 import { PlanPreview } from "./pricing-plan-preview";
 import { PricingTable } from "./pricing-table";
 import { emptyFilters, pricingRows, visiblePricingRows } from "./pricing-table-state";
@@ -73,7 +68,6 @@ const data: PricingData = {
     moduleItem,
     { ...moduleItem, id: "m2", nameAr: "المهام", nameEn: "Tasks", ordering: 2 }
   ],
-  comparisons: [],
   requestTypes: [],
   media: []
 };
@@ -84,7 +78,8 @@ describe("Pricing authoring", () => {
     expect(defaults).toMatchObject({
       pricingType: "REQUEST_QUOTE",
       quoteRequestTypeId: null,
-      showTrialButton: false
+      showTrialButton: true,
+      ctaExternalLinkKey: "free_trial"
     });
     const form = pricingPlanFormFromPlan(plan);
     form.quoteButton = { ar: "راسلنا", en: "Get in touch" };
@@ -92,6 +87,7 @@ describe("Pricing authoring", () => {
     const payload = pricingPlanPayload(form);
     expect(payload).toMatchObject({
       featuresJson: plan.featuresJson,
+      showTrialButton: false,
       moduleIds: ["m1"],
       quoteButtonAr: "راسلنا",
       quoteButtonEn: "Get in touch",
@@ -116,9 +112,11 @@ describe("Pricing authoring", () => {
   });
 
   it("requires managed trial destinations and validates content in both languages", () => {
-    const form = pricingPlanFormFromPlan(plan);
-    form.showTrialButton = true;
+    const form = changeTrialVisibility(pricingPlanFormFromPlan(plan), true);
+    expect(form.ctaExternalLinkKey).toBe("free_trial");
+    form.ctaExternalLinkKey = "";
     expect(pricingPlanValidationKey(form)).toBe("pricing.validation.trial");
+    expect(pricingPlanValidationKey({ ...form, status: "DRAFT" })).toBe("pricing.validation.trial");
     form.ctaExternalLinkKey = "free_trial";
     expect(pricingPlanValidationKey(form)).toBeNull();
     form.quoteDescription.ar = "<p>";
@@ -149,7 +147,7 @@ describe("Pricing authoring", () => {
   );
 
   it("excludes historical amounts from readiness checks on a full quote catalog", () => {
-    const plans = [0, 1, 2].map((index) => ({
+    const plans = [0, 1, 2, 3, 4].map((index) => ({
       ...plan,
       id: String(index),
       key: "key-" + index,
@@ -161,33 +159,31 @@ describe("Pricing authoring", () => {
     expect(pricingReadinessIssues(plans)).toEqual([]);
   });
 
-  it("round-trips module images, supports explicit removal and rejects invalid orders", () => {
-    const form = moduleForm(moduleItem, 2);
-    expect(modulePayload(form)).toMatchObject({
-      iconMediaId: "media1",
-      ordering: 1,
-      nameAr: moduleItem.nameAr,
-      nameEn: moduleItem.nameEn
+  it("copies bilingual features, allows independent manual edits and stores text only", () => {
+    const item = pricingFeatureChoice({
+      id: "f1",
+      iconKey: "clock",
+      iconMediaId: "feature-icon",
+      nameAr: " تقارير ",
+      nameEn: " ",
+      page: { titleAr: "العنوان", titleEn: "Reports" }
     });
-    form.iconMediaId = "";
-    expect(modulePayload(form)).toMatchObject({ iconMediaId: null });
-    form.ordering = "1.5";
-    expect(moduleValidationKey(form)).toBe("pricing.validation.order");
-  });
-
-  it("distinguishes missing comparison values from explicit zero", () => {
-    const form = blankComparisonForm([plan]);
-    form.groupKey = "usage";
-    form.groupLabel = { ar: "حدود", en: "Limits" };
-    form.label = { ar: "مستخدمون", en: "Users" };
-    form.cells.sample = { ...blankComparisonCell(), kind: "number" };
-    expect(comparisonValidationKey(form)).toBe("pricing.comparison.validation.typedCell");
-    form.cells.sample.value = "0";
-    expect(comparisonValidationKey(form)).toBeNull();
-    expect(comparisonPayload(form)).toMatchObject({
-      values: { sample: { kind: "number", value: 0 } },
-      tooltipAr: null
+    expect(item).toEqual({
+      id: "f1",
+      ar: "تقارير",
+      en: "Reports",
+      iconKey: "clock",
+      iconMediaId: "feature-icon"
     });
+    const form = blankPricingPlanForm(0);
+    form.features = [
+      { ...item, en: "Custom reports" },
+      { id: "manual", ar: "يدوي", en: "Manual" }
+    ];
+    expect(pricingPlanPayload(form).featuresJson.features).toEqual([
+      { ar: "تقارير", en: "Custom reports", iconKey: "clock", iconMediaId: "feature-icon" },
+      { ar: "يدوي", en: "Manual" }
+    ]);
   });
 
   it("combines Arabic search and type/status filters, then orders links by current usage", () => {
@@ -213,9 +209,13 @@ describe("Pricing authoring", () => {
   it("sends the expected resource version on deletion", async () => {
     const api = new AdminApiClient();
     const remove = vi.spyOn(api, "delete").mockResolvedValue({ deleted: true, id: "m1" });
-    await api.deletePricingItem("pricing-modules", "m1", version.updatedAt);
+    await api.deletePricingItem("pricing-plans", "p1", version.updatedAt);
     expect(remove).toHaveBeenCalledWith(
-      "/content/pricing-modules/m1?updatedAt=2025-02-03T10%3A11%3A12.000Z"
+      "/content/pricing-plans/p1?updatedAt=2025-02-03T10%3A11%3A12.000Z"
+    );
+    await api.deletePricingItem("pricing-modules", "m1", version.updatedAt, "usage-v3");
+    expect(remove).toHaveBeenCalledWith(
+      "/content/pricing-modules/m1?updatedAt=2025-02-03T10%3A11%3A12.000Z&usageVersion=usage-v3"
     );
   });
 });
@@ -235,6 +235,7 @@ describe.each(["ar", "en"] as const)("Pricing UI in %s", (locale) => {
       </AdminI18nTestProvider>
     );
     expect(html).toContain(i18n.t("pricing.preview.quoteTitle"));
+    expect(html).not.toContain(i18n.t("pricing.mode.showTrial"));
     expect(html).toContain(i18n.t("pricing.mode.defaultRequest"));
     expect(html).toContain(locale === "ar" ? "مبيعات" : "Sales");
     expect(html).toContain(locale === "ar" ? "التقارير" : "Reports");
@@ -250,11 +251,31 @@ describe.each(["ar", "en"] as const)("Pricing UI in %s", (locale) => {
       </AdminI18nTestProvider>
     );
     expect(html).toContain(i18n.t("pricing.plans.fields.monthlyPrice"));
+    expect(html).not.toContain(i18n.t("pricing.mode.showTrial"));
     expect(html).toContain(i18n.t("pricing.mode.STARTING_FROM"));
     expect(html).toContain("EGP");
     expect(html).not.toContain(i18n.t("pricing.mode.defaultRequest"));
   });
-  it("renders bilingual table labels and separate edit links, with no permanent plan deletion", () => {
+  it("uses a gallery icon when media is missing, with no write actions for readers", () => {
+    const byRole = pricingColumns("modules", data, i18n);
+    expect(byRole.some((col) => col.id === "actions")).toBe(false);
+    const html = renderToStaticMarkup(
+      <AdminI18nTestProvider locale={locale}>
+        <PricingTable
+          kind="modules"
+          columns={byRole}
+          items={pricingRows("modules", {
+            ...data,
+            modules: [{ ...moduleItem, iconKey: "clock" }]
+          })}
+          isLoading={false}
+        />
+      </AdminI18nTestProvider>
+    );
+    expect(html).toContain('data-module-icon="clock"');
+    expect(html).not.toContain("/pricing/modules/m1");
+  });
+  it("renders bilingual table labels and separate edit links, with a permanent delete action for writers", () => {
     const html = renderToStaticMarkup(
       <AdminI18nTestProvider locale={locale}>
         <PricingTable
@@ -268,7 +289,7 @@ describe.each(["ar", "en"] as const)("Pricing UI in %s", (locale) => {
     expect(html).toContain("/pricing/plans/p1");
     expect(html).toContain("Sample");
     expect(html).toContain("باقة");
-    expect(html).not.toContain(
+    expect(html).toContain(
       i18n.t("content.taxonomy.deleteNamed", { name: locale === "ar" ? plan.nameAr : plan.nameEn })
     );
   });

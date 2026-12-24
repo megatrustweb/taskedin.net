@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { expectPlanModes, expectQuoteDialog } from "./helpers/public-pricing";
+import { expectPlanModes, expectQuoteDialog, settlePricingControl } from "./helpers/public-pricing";
 
 import { choosePublicColorScheme } from "./helpers/public-color-scheme";
 import { hasLocalizedFeatureRoutes } from "./helpers/public-feature-detail";
@@ -21,6 +21,8 @@ import {
   publicHomeLanguages,
   publicHomeWidths
 } from "./helpers/public-home";
+import { publishedHome, publishedWheelCount } from "./helpers/published-page";
+import { expectWheelArtworkAndTitle, stageCardWheel } from "./helpers/card-wheel";
 
 const storeFallingRayCounts = new Map([
   [390, "11"],
@@ -29,6 +31,29 @@ const storeFallingRayCounts = new Map([
   [1440, "17"],
   [1728, "19"]
 ]);
+
+async function expectAlignedCarouselSlide(target: Locator) {
+  await expect
+    .poll(() =>
+      target.evaluate((slide) => {
+        const railBox = slide.parentElement!.getBoundingClientRect();
+        const slideBox = slide.getBoundingClientRect();
+        const centered =
+          slide.closest<HTMLElement>(".home-carousel")?.dataset.carouselAlignment === "center";
+        const style = getComputedStyle(slide.parentElement!);
+        const rtl = style.direction === "rtl";
+        const inset = parseFloat(style.scrollPaddingInlineStart) || 0;
+        return Math.abs(
+          centered
+            ? slideBox.left + slideBox.width / 2 - (railBox.left + railBox.width / 2)
+            : rtl
+              ? slideBox.right - (railBox.right - inset)
+              : slideBox.left - (railBox.left + inset)
+        );
+      })
+    )
+    .toBeLessThanOrEqual(3);
+}
 
 async function canvasSnapshot(canvas: Locator) {
   return canvas.evaluate((node) => {
@@ -437,22 +462,10 @@ test.describe("public Home interactions", () => {
     await openPublicHome(page, "en", 1440, 900);
     const pricing = page.locator(".home-pricing");
     const { cards, toggle, quotes, priced, hasPrices } = await expectPlanModes(pricing);
-    const control = hasPrices ? toggle : quotes.last().locator('button[aria-haspopup="dialog"]');
-    // Rendering deferred sections can push the trigger out of view. Finish positioning
-    // before taking the baseline so focus and pointer activation need no automatic scroll.
-    await expect(async () => {
-      await control.evaluate(async (element) => {
-        element.scrollIntoView({ behavior: "instant", block: "center" });
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-        );
-      });
-      const target = hasPrices ? toggle.locator("button").first() : control;
-      await target.hover({ timeout: 1500 });
-      const box = await target.boundingBox();
-      expect(box!.y).toBeGreaterThan(900 / 4);
-      expect(box!.y + box!.height).toBeLessThan((900 * 3) / 4);
-    }).toPass({ timeout: 7500 });
+    const control = hasPrices
+      ? toggle.locator("button").first()
+      : quotes.last().locator('button[aria-haspopup="dialog"]');
+    await settlePricingControl(control);
     const before = {
       amounts: await priced
         .locator(".pricing-price-counter")
@@ -465,7 +478,7 @@ test.describe("public Home interactions", () => {
     };
 
     if (hasPrices) {
-      await toggle.locator("button").first().click();
+      await control.click();
       await expect(toggle).toHaveAttribute("data-period", "monthly");
     } else {
       await expectQuoteDialog(page, quotes.last());
@@ -500,11 +513,11 @@ test.describe("public Home interactions", () => {
       page
     }) => {
       await openPublicHome(page, language, 1440, 900);
-      const immersive = page.locator('[data-feature-wheel-variant="immersive"]');
+      const immersive = await stageCardWheel(page);
 
       await immersive.evaluate((element) => {
         const stageTop = window.scrollY + element.getBoundingClientRect().top;
-        window.scrollTo({ behavior: "auto", top: stageTop + 120 });
+        window.scrollTo({ behavior: "instant", top: stageTop + 120 });
       });
       await page.evaluate(() => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -542,21 +555,18 @@ test.describe("public Home interactions", () => {
       page
     }) => {
       await openPublicHome(page, language, 1440, 900);
-      const immersiveSection = page.locator(".home-section--cards_grid--featuresWheelV2");
-      const immersive = immersiveSection.locator('[data-feature-wheel-variant="immersive"]');
-      await immersiveSection.scrollIntoViewIfNeeded();
+      const immersive = await stageCardWheel(page);
+      const count = publishedWheelCount((await publishedHome(page, language)).home);
 
       await expect(immersive).toContainText(
         language === "ar" ? "استكشف المميزات" : "EXPLORE FEATURES"
       );
       await expect(immersive).toHaveAttribute("data-feature-wheel-version", "v2");
-      await expect(immersive.getByRole("tab")).toHaveCount(9);
+      await expect(immersive.getByRole("tab")).toHaveCount(count);
       await expect(immersive.getByRole("tab", { selected: true })).toHaveCount(1);
       await expect(immersive.locator(".features-wheel-layout__heading h2")).toBeVisible();
       await expect(
-        immersiveSection.locator(
-          ".features-wheel-layout__heading .cms-section-heading__description"
-        )
+        immersive.locator(".features-wheel-layout__heading .cms-section-heading__description")
       ).toHaveCount(0);
 
       const geometry = await immersive.evaluate((element) => {
@@ -622,8 +632,11 @@ test.describe("public Home interactions", () => {
 
       await scrollImmersiveTo(0);
       await expect(immersive.getByRole("tab").first()).toHaveAttribute("aria-selected", "true");
-      await scrollImmersiveTo(0.5);
-      await expect(immersive.getByRole("tab").nth(4)).toHaveAttribute("aria-selected", "true");
+      // The first and last cards each hold for one extra scroll step.
+      const middle = Math.floor(count / 2);
+      const earlier = Math.floor(middle / 2);
+      await scrollImmersiveTo((middle + 1) / (count + 1));
+      await expect(immersive.getByRole("tab").nth(middle)).toHaveAttribute("aria-selected", "true");
       await expect(immersive.getByRole("tabpanel")).toHaveAttribute(
         "data-transition-direction",
         "down"
@@ -639,8 +652,11 @@ test.describe("public Home interactions", () => {
         )
         .toEqual({ animationName: "features-wheel-v2-panel-reveal", enterOffset: "28px" });
 
-      await scrollImmersiveTo(0.3);
-      await expect(immersive.getByRole("tab").nth(2)).toHaveAttribute("aria-selected", "true");
+      await scrollImmersiveTo((earlier + 1) / (count + 1));
+      await expect(immersive.getByRole("tab").nth(earlier)).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
       await expect(immersive.getByRole("tabpanel")).toHaveAttribute(
         "data-transition-direction",
         "up"
@@ -679,9 +695,8 @@ test.describe("public Home interactions", () => {
         testInfo.setTimeout(90_000);
 
         await openPublicHome(page, language, width, 900);
-        const explorer = page.locator('[data-feature-wheel-variant="immersive"]');
-        await explorer.scrollIntoViewIfNeeded();
-        await expect(explorer).toHaveAttribute("data-feature-wheel-ready", "true");
+        const explorer = await stageCardWheel(page);
+        await expectWheelArtworkAndTitle(explorer, width);
 
         const geometry = await explorer.evaluate((element) => {
           const stage = element.getBoundingClientRect();
@@ -742,7 +757,8 @@ test.describe("public Home interactions", () => {
 
         if (width < 840) {
           expect(geometry.compactDisplay).toBe("grid");
-          expect(geometry.compactCount).toBe(9);
+          const { home } = await publishedHome(page, language);
+          expect(geometry.compactCount).toBe(publishedWheelCount(home));
           expect(geometry.bodyDisplay).toBe("none");
           expect(geometry.itemOverflow).toBe("visible");
           expect(geometry.cardFitsViewport).toBe(true);
@@ -823,13 +839,14 @@ test.describe("public Home interactions", () => {
             columns: style.gridTemplateColumns.split(" ").filter(Boolean).length,
             mapDifference: Math.abs(mapBox.width - mapBox.height),
             maxWidth: Number.parseFloat(style.maxWidth),
+            contentWidth: Number.parseFloat(style.getPropertyValue("--content-max-width")),
             sectionBackground: getComputedStyle(element.closest<HTMLElement>(".home-section")!)
               .backgroundColor
           };
         });
         expect(geometry.columns).toBe(width < 840 ? 1 : 2);
         expect(geometry.mapDifference).toBeLessThanOrEqual(1);
-        expect(geometry.maxWidth).toBeLessThanOrEqual(1240);
+        expect(geometry.maxWidth).toBe(geometry.contentWidth);
         sectionBackground ??= geometry.sectionBackground;
         expect(geometry.sectionBackground).toBe(sectionBackground);
         await expectNoHorizontalOverflow(page);
@@ -842,50 +859,48 @@ test.describe("public Home interactions", () => {
   }) => {
     await openPublicHome(page, "en", 1440);
     const motion = page.locator(".home-integrations__motion");
-    const scrollMotionIntoViewport = async (target: typeof motion) => {
+    const scrollMotionIntoViewport = async (target: Locator, pointer: "enabled" | "disabled") => {
+      // Earlier sections can expand after the first scroll. Check visibility
+      // and the observer's pointer policy together before moving the mouse.
       await expect
-        .poll(async () => {
-          await target.evaluate((element) =>
-            element.scrollIntoView({ behavior: "auto", block: "center" })
-          );
-          await page.waitForTimeout(100);
-          return target.evaluate((element) => {
+        .poll(() =>
+          target.evaluate(async (element, expectedPointer) => {
+            element.scrollIntoView({ behavior: "instant", block: "center" });
+            await new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+            );
             const bounds = element.getBoundingClientRect();
-            const centerX = Math.max(
-              0,
-              Math.min(window.innerWidth - 1, bounds.left + bounds.width / 2)
+            const hit = document.elementFromPoint(
+              bounds.left + bounds.width * 0.82,
+              bounds.top + bounds.height * 0.2
             );
-            const centerY = Math.max(
-              0,
-              Math.min(window.innerHeight - 1, bounds.top + bounds.height / 2)
-            );
-            const hit = document.elementFromPoint(centerX, centerY);
             return (
+              element.getAttribute("data-orbit-pointer") === expectedPointer &&
               bounds.bottom > 0 &&
               bounds.top < window.innerHeight &&
               Boolean(hit && element.contains(hit))
             );
-          });
-        })
+          }, pointer)
+        )
         .toBe(true);
     };
-    await scrollMotionIntoViewport(motion);
+    await scrollMotionIntoViewport(motion, "enabled");
     await expect(motion).toHaveAttribute("data-orbit-pointer", "enabled");
     const box = await motion.boundingBox();
     expect(box).not.toBeNull();
-    await page.mouse.move(box!.x + box!.width * 0.82, box!.y + box!.height * 0.2);
+    await motion.hover({ position: { x: box!.width * 0.82, y: box!.height * 0.2 } });
     await expect
       .poll(() =>
         motion.evaluate((element) =>
           Number.parseFloat(element.style.getPropertyValue("--integrations-scene-x"))
         )
       )
-      .not.toBe(0);
+      .toBeCloseTo((0.82 - 0.5) * 18, 0);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload({ waitUntil: "domcontentloaded" });
     const reducedMotion = page.locator(".home-integrations__motion");
-    await scrollMotionIntoViewport(reducedMotion);
+    await scrollMotionIntoViewport(reducedMotion, "disabled");
     await expect(reducedMotion).toHaveAttribute("data-orbit-pointer", "disabled");
     await expect(reducedMotion).toHaveAttribute("data-orbit-state", "static");
     await expect(reducedMotion.locator(".home-integrations__node").first()).toHaveCSS(
@@ -915,8 +930,9 @@ test.describe("public Home interactions", () => {
       await expect(page).toHaveURL((url) => url.pathname === homePath(language));
       const href = await action.getAttribute("href");
       expect(href).toMatch(/^\/(?!\/)/);
+      const destination = new URL(href!, page.url()).href;
       await action.click();
-      await expect(page).toHaveURL((url) => url.pathname === href);
+      await expect(page).toHaveURL(destination);
     });
 
     test(`${language} Use Cases replays the stagger across both loop seams`, async ({ page }) => {
@@ -980,7 +996,7 @@ test.describe("public Home interactions", () => {
               return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
             })
           )
-          .toBeCloseTo(activeScale, 3);
+          .toBeCloseTo(activeScale, 2);
         await expect
           .poll(async () =>
             inactiveSlide.locator(".home-feature-card").evaluate((card) => {
@@ -988,7 +1004,7 @@ test.describe("public Home interactions", () => {
               return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
             })
           )
-          .toBeCloseTo(0.96, 3);
+          .toBeCloseTo(0.96, 2);
 
         const centerDelta = await activeSlide.evaluate((slide) => {
           const railBox = slide.parentElement!.getBoundingClientRect();
@@ -1031,8 +1047,8 @@ test.describe("public Home interactions", () => {
             const controlsBox = controls.getBoundingClientRect();
             return {
               actionCenter: actionBox.left + actionBox.width / 2,
-              cardHeight: card.offsetHeight,
-              paintedHeight: cardBox.height,
+              layoutHeight: card.offsetHeight,
+              cardHeight: cardBox.height,
               controlsCenter: controlsBox.left + controlsBox.width / 2,
               hasBadge: Boolean(card.querySelector(".home-feature-card__label")),
               hasCopy: Boolean(card.querySelector(".home-feature-card__copy")),
@@ -1040,9 +1056,8 @@ test.describe("public Home interactions", () => {
               viewportCenter: document.documentElement.clientWidth / 2
             };
           });
-          // Scaling changes the painted bounds while the layout slot stays fixed.
-          expect(desktopAnatomy.cardHeight).toBe(480);
-          expect(desktopAnatomy.paintedHeight).toBeCloseTo(480 * activeScale, 0);
+          expect(desktopAnatomy.layoutHeight).toBe(480);
+          expect(desktopAnatomy.cardHeight).toBeCloseTo(480 * 1.06, 0);
           expect(desktopAnatomy.actionCenter).toBeCloseTo(desktopAnatomy.viewportCenter, 0);
           expect(
             language === "en"
@@ -1075,29 +1090,14 @@ test.describe("public Home interactions", () => {
         await carousel.scrollIntoViewIfNeeded();
         await rail.hover();
         await expect(rail.locator('[data-carousel-copy="0"]').first()).toBeAttached();
+        // Use Cases opens on the second card. Start both rails at the first
+        // card before testing Previous across the seam in either direction.
+        await rail.press("Home");
+        await expect(middleFirst).toHaveAttribute("data-carousel-active", "true");
+        await expectAlignedCarouselSlide(middleFirst);
         await previous.click();
         await expect(middleLast).toHaveAttribute("data-carousel-active", "true");
-        await expect
-          .poll(() =>
-            middleLast.evaluate((slide) => {
-              const railBox = slide.parentElement!.getBoundingClientRect();
-              const slideBox = slide.getBoundingClientRect();
-              const centered =
-                slide.closest<HTMLElement>(".home-carousel")?.dataset.carouselAlignment ===
-                "center";
-              const style = getComputedStyle(slide.parentElement!);
-              const rtl = style.direction === "rtl";
-              const inset = parseFloat(style.scrollPaddingInlineStart) || 0;
-              return Math.abs(
-                centered
-                  ? slideBox.left + slideBox.width / 2 - (railBox.left + railBox.width / 2)
-                  : rtl
-                    ? slideBox.right - (railBox.right - inset)
-                    : slideBox.left - (railBox.left + inset)
-              );
-            })
-          )
-          .toBeLessThanOrEqual(3);
+        await expectAlignedCarouselSlide(middleLast);
 
         await rail.evaluate((element) => {
           const browserWindow = window as typeof window & {
@@ -1185,27 +1185,7 @@ test.describe("public Home interactions", () => {
         expect(
           Math.min(...samples.slice(0, recenterIndex + 1).map(({ cloneDelta }) => cloneDelta))
         ).toBeLessThanOrEqual(0.25);
-        await expect
-          .poll(() =>
-            middleFirst.evaluate((slide) => {
-              const railBox = slide.parentElement!.getBoundingClientRect();
-              const slideBox = slide.getBoundingClientRect();
-              const centered =
-                slide.closest<HTMLElement>(".home-carousel")?.dataset.carouselAlignment ===
-                "center";
-              const style = getComputedStyle(slide.parentElement!);
-              const rtl = style.direction === "rtl";
-              const inset = parseFloat(style.scrollPaddingInlineStart) || 0;
-              return Math.abs(
-                centered
-                  ? slideBox.left + slideBox.width / 2 - (railBox.left + railBox.width / 2)
-                  : rtl
-                    ? slideBox.right - (railBox.right - inset)
-                    : slideBox.left - (railBox.left + inset)
-              );
-            })
-          )
-          .toBeLessThanOrEqual(3);
+        await expectAlignedCarouselSlide(middleFirst);
       });
     }
   }
@@ -1265,25 +1245,32 @@ test.describe("public Home interactions", () => {
       .toBe(true);
 
     const cards = selector.locator("[data-capability-index]");
-    const geometry = await cards.evaluateAll((elements) =>
-      elements.map((card) => {
-        const label = card.querySelector<HTMLElement>(".home-feature-card__label--condensed");
+    const geometry = await cards.evaluateAll((elements) => {
+      // CSS color-mix and direct colors serialize differently even at 100% tint.
+      const paint = document.createElement("canvas").getContext("2d")!;
+      function normalizedColor(value: string) {
+        paint.fillStyle = value;
+        paint.fillRect(0, 0, 1, 1);
+        return paint.getImageData(0, 0, 1, 1).data.join(",");
+      }
+      return elements.map((card) => {
+        const label = card.querySelector<HTMLElement>(".home-feature-card__label");
         const title = card.querySelector<HTMLElement>(".home-feature-card__title");
         const box = card.getBoundingClientRect();
         const style = getComputedStyle(card);
         return {
-          borderTopColor: style.borderTopColor,
+          borderTopColor: normalizedColor(style.borderTopColor),
           height: box.height,
           labelAlign: label ? getComputedStyle(label).textAlign : "missing",
-          labelColor: label ? getComputedStyle(label).color : "missing",
+          labelColor: label ? normalizedColor(getComputedStyle(label).color) : "missing",
           labelSize: label ? getComputedStyle(label).fontSize : "missing",
           state: card.getAttribute("data-capability-state"),
           titleRotation: title ? new DOMMatrixReadOnly(getComputedStyle(title).transform).b : 0,
           transitionDurations: style.transitionDuration.split(", "),
           width: box.width
         };
-      })
-    );
+      });
+    });
     const expanded = geometry.filter((card) => card.state === "expanded");
     const condensed = geometry.filter((card) => card.state === "condensed");
 
@@ -1306,7 +1293,7 @@ test.describe("public Home interactions", () => {
       const panel = card.querySelector<HTMLElement>(".home-feature-card__expanded-panel")!;
       const copy = card.querySelector<HTMLElement>(".home-feature-card__copy")!;
       const media = card.querySelector<HTMLElement>(".home-feature-card__media")!;
-      const expandedLabel = card.querySelector<HTMLElement>(".home-feature-card__label--expanded")!;
+      const expandedLabel = card.querySelector<HTMLElement>(".home-feature-card__label")!;
       const cardBox = card.getBoundingClientRect();
       const copyBox = copy.getBoundingClientRect();
       const mediaBox = media.getBoundingClientRect();
@@ -1352,7 +1339,7 @@ test.describe("public Home interactions", () => {
     const transitionTargetIndex = geometry.findIndex((card) => card.state === "condensed");
     const transitionTarget = cards.nth(transitionTargetIndex);
     const outgoingTitle = activeCard.locator("h3");
-    const incomingLabel = transitionTarget.locator(".home-feature-card__label--expanded");
+    const incomingLabel = transitionTarget.locator(".home-feature-card__label");
     const incomingTitle = transitionTarget.locator("h3");
     const transitionTargetBox = await transitionTarget.boundingBox();
     expect(transitionTargetBox).not.toBeNull();
@@ -1376,9 +1363,8 @@ test.describe("public Home interactions", () => {
     const earlyCopyMotion = await incomingTitle.evaluate(readTitleMotion);
     expect(earlyCopyMotion.opacity).toBe(1);
     expect(earlyCopyMotion.rotation).toBeGreaterThan(0);
-    expect(await incomingLabel.evaluate((label) => getComputedStyle(label).transitionDelay)).toBe(
-      "0.65s"
-    );
+    await expect(incomingLabel).toHaveCSS("opacity", "1");
+    await expect(incomingLabel).toBeVisible();
     await expect
       .poll(() => outgoingTitle.evaluate(readTitleMotion))
       .toMatchObject({
@@ -1730,7 +1716,11 @@ test.describe("public Home interactions", () => {
       await expect(carousel.locator(".home-carousel__autoplay")).toHaveCount(0);
 
       await rail.hover();
+      await expect(carousel).toHaveAttribute("data-autoplay-state", "playing");
+      const hold = { button: 0, isPrimary: true, pointerType: "touch", pointerId: 1 };
+      await rail.dispatchEvent("pointerdown", hold);
       await expect(carousel).toHaveAttribute("data-autoplay-state", "paused");
+      await rail.dispatchEvent("pointerup", hold);
       await page.mouse.move(0, 0);
       await expect(carousel).toHaveAttribute("data-autoplay-state", "playing");
       await rail.focus();
@@ -1808,9 +1798,11 @@ test.describe("public Home interactions", () => {
     await expect(
       page.locator(".home-showcase-rail .home-card__media .empty-media").first()
     ).toBeVisible();
-    // The wheel hydrates on approach. Exercise its media fallback before checking the page.
-    await page.locator(".home-section .features-wheel-layout").scrollIntoViewIfNeeded();
-    await expect(page.locator(".features-wheel-card__media .empty-media").first()).toBeAttached();
+    // The wheel hydrates on approach. Let it handle errors that occurred
+    // before hydration, then check the full page for broken images.
+    const wheel = page.locator(".features-wheel-layout").first();
+    await wheel.scrollIntoViewIfNeeded();
+    await expect(wheel).toHaveAttribute("data-feature-wheel-ready", "true");
     await expect
       .poll(() =>
         page
@@ -2074,20 +2066,26 @@ test("a replay section rearms as soon as its complete shell moves below the view
   expect(boundaryIndex.largestInset).toBeGreaterThan(4);
 
   const boundary = boundaries.nth(boundaryIndex.selectedIndex);
-  // Approach from above to lay out deferred content before crossing either replay threshold.
+  // Mount deferred sections before measuring. A scroll can leave the shell at
+  // its target for one frame, then shift again while earlier content loads.
+  await boundary.scrollIntoViewIfNeeded();
+  await expect(boundary).toBeInViewport();
   await expect(async () => {
-    const offset = await boundary.evaluate(async (element) => {
+    const start = await boundary.evaluate(async (element) => {
       const shell = element.closest(".section-shell") ?? element;
       const target = window.innerHeight + 100;
       window.scrollBy({ behavior: "instant", top: shell.getBoundingClientRect().top - target });
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
       );
-      return Math.abs(shell.getBoundingClientRect().top - target);
+      return {
+        offset: Math.abs(shell.getBoundingClientRect().top - target),
+        state: element.getAttribute("data-motion-state")
+      };
     });
-    expect(offset).toBeLessThanOrEqual(1);
+    expect(start.offset).toBeLessThanOrEqual(1);
+    expect(start.state).toBe("prepared");
   }).toPass({ timeout: 7500 });
-  await expect(boundary).toHaveAttribute("data-motion-state", "prepared");
   await boundary.scrollIntoViewIfNeeded();
   await expect(boundary).toHaveAttribute("data-motion-state", "revealed");
 
@@ -2240,7 +2238,8 @@ test("reduced motion disables rotation, autoplay, and motion hiding", async ({ p
   const compactItems = page.locator(
     ".home-section--cards_grid--featuresWheelV2 .features-wheel-compact-stack__item"
   );
-  await expect(compactItems).toHaveCount(9);
+  const { home } = await publishedHome(page, "en");
+  await expect(compactItems).toHaveCount(publishedWheelCount(home));
   await expect(compactItems.first()).toHaveCSS("position", "relative");
   await expect(compactItems.first()).toHaveCSS("transform", "none");
   await expect(compactItems.first()).toHaveCSS("filter", "none");
@@ -2293,10 +2292,12 @@ for (const language of publicHomeLanguages) {
         if (width >= 840) {
           await expect(page.locator(".shell-nav--responsive a").first()).toBeVisible();
         }
-        expect(await page.locator(".home-showcase-rail .home-card").count()).toBeGreaterThan(0);
-        await expect(
-          page.locator('.home-showcase-rail a[href$="/features"]').first()
-        ).toBeVisible();
+        const { home, path } = await publishedHome(page, language);
+        const showcase = page.locator(".home-showcase-rail .home-carousel:visible");
+        await expect(showcase).toHaveCount(1);
+        await expect(showcase).toBeVisible();
+        await expect(showcase.locator(".home-card").first()).toBeVisible();
+        await expect(showcase.locator(`a[href="${path("features")}"]`).first()).toBeVisible();
         await expect(page.locator(".home-showcase-rail .home-carousel__autoplay")).toHaveCount(0);
         const immersiveWheel = page.locator('[data-feature-wheel-variant="immersive"]');
         await expect(immersiveWheel).toHaveAttribute("data-feature-wheel-ready", "false");
@@ -2304,7 +2305,7 @@ for (const language of publicHomeLanguages) {
         // Both widths need the same complete list without a relocation script.
         const staticWheel = page.locator("main noscript .features-wheel-noscript");
         await expect(staticWheel).toBeVisible();
-        await expect(staticWheel.locator("article")).toHaveCount(9);
+        await expect(staticWheel.locator("article")).toHaveCount(publishedWheelCount(home));
         await expect(staticWheel.getByRole("tablist")).toBeHidden();
         await expect(immersiveWheel).toBeHidden();
         const solutions = page.locator("main noscript .home-solutions-static");

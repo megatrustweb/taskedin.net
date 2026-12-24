@@ -107,6 +107,8 @@ describe("CMS real-controller OpenAPI request schemas", () => {
     ["post", "/api/v1/cms/popups/{id}/reset-dismissal", "PopupVersionDto"],
     ["post", "/api/v1/cms/pages/{id}/sections", "AddPageSectionDto"],
     ["patch", "/api/v1/cms/pages/{id}/sections/{sectionId}", "UpdatePageSectionDto"],
+    ["post", "/api/v1/cms/pages/blogs", "CreateBlogPageDto"],
+    ["patch", "/api/v1/cms/pages/blogs/{id}/taxonomy", "UpdateBlogPageTaxonomyDto"],
     ["patch", "/api/v1/settings/branding", "UpdateBrandingSettingsDto"],
     ["post", "/api/v1/navigation/items", "CreateNavigationItemDto"],
     ["patch", "/api/v1/navigation/items/{id}", "UpdateNavigationItemDto"],
@@ -114,6 +116,20 @@ describe("CMS real-controller OpenAPI request schemas", () => {
   ] as const)("documents %s %s with %s", (method, path, dtoName) => {
     expect(document.paths[path]?.[method]).toBeDefined();
     expect(requestSchemaRef(document, path, method)).toBe(`#/components/schemas/${dtoName}`);
+  });
+
+  it("documents an optional date-time for Blog creation and versioned settings", () => {
+    for (const name of ["CreateBlogPageDto", "UpdateBlogPageTaxonomyDto"]) {
+      expect(propertySchema(document, name, "publishedAt")).toMatchObject({
+        type: "string",
+        format: "date-time"
+      });
+      expect(requiredProperties(document, name)).not.toContain("publishedAt");
+    }
+    expect(requiredProperties(document, "CreateBlogPageDto")).toEqual(
+      expect.arrayContaining(["titleAr", "titleEn", "slugAr", "slugEn"])
+    );
+    expect(requiredProperties(document, "UpdateBlogPageTaxonomyDto")).toContain("expectedVersion");
   });
 
   it("documents optional nullable Page Section config", () => {

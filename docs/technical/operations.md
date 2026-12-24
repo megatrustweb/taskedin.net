@@ -53,6 +53,8 @@ styles and upstream errors do not inherit a year of caching. Unhashed or malform
 style names use the ordinary document policy. HTML, authenticated APIs, preview,
 and sandbox policies remain independent.
 
+The gateway also recognizes [named artwork URLs](media.md#filename-changes-and-existing-links) under `/uploads/public-design/<checksum>/`. Confirm that the original and named artwork have the same cache policy and that `/uploads/media/<uuid>/<name>` remains revalidated. The API can serve these aliases behind the existing generic uploads location before the independent gateway refresh.
+
 Gateway configuration is installed independently of application images. A commit
 changing the generator does not update the running gateway. Through the reviewed
 host operations path, retain the previous configuration, review the newly generated
@@ -131,14 +133,19 @@ The deployment controller journals previous release/image selection before chang
 
 The root-installed activation recovery wrapper and its systemd unit recover an interrupted journal under deployment/backup locks. Backup writer recovery is a separate mechanism. Review both states when an interrupted backup precedes deployment. A pending durable rollback must remain intact until recovery is confirmed.
 
-## Odoo simulation recovery
+## Odoo recovery
 
-Keep staging and production disabled. The worker supports local simulation only. For an isolated local test, use the [runtime settings](configuration.md#odoo) and the Admin test action. A successful health probe does not establish that a job was processed.
+Keep external delivery disabled in staging and production. A health probe confirms service availability only. The [Odoo log](admin-dashboard.md#odoo-in-forms) and the attempt audit record individual outcomes.
 
-1. Find the test log in `/odoo/logs` and check its simulation marker. A pending historical or excluded request stays in the CMS. Never mark old records eligible to clear a counter.
-2. For an eligible pending log, verify that both processes use the same local database, Redis namespace and runtime gate. Confirm its route is still enabled. Once availability returns, the worker polls for due work every five seconds. A scheduled delay can be longer.
-3. For a known failure, correct the cause before using the permitted retry action. If the version changed, refresh the log. If review is required, preserve the record and investigate the attempt audit. An expired lease or interrupted operation cannot safely be replayed from the dashboard.
-4. To pause, disable the policy in Admin. Previously claimed work may finish. To stop the local simulation completely, disable the runtime flag on both processes and restart them. Leave the saved requests and logs in place.
+1. Open `/forms/odoo` and check the mode and route. Historical and excluded requests stay in the CMS even if pending. A `SIM-` receipt is local. A live record belongs to its original connection binding.
+2. Check the [runtime settings](configuration.md#odoo) on both processes, including the database, Redis prefix and selected queue. The worker scans every five seconds. Respect a later scheduled retry time.
+3. For a known failure, correct the cause and use the eligible retry action. Refresh on a version conflict. For an uncertain result, use Verify with the original connection to read the existing lead. Check its external ID, the Taskedin reference and the verification timestamp. A mismatch, missing marker, timeout or incomplete search needs provider review. Keep the original record and avoid submitting it again. An expired lease or lost response blocks replay.
+4. To pause simulation, turn off the saved switch. To pause external requests, use the activation control. Already claimed work may finish. For a full stop, disable both runtime flags on both processes and restart them. Preserve requests, bindings, profile versions and logs.
+5. A stuck renewal or `RENEW` result may indicate a consumed refresh token. Pause delivery and verify the service account with the provider. Replace or clear the affected credentials through the authorized settings workflow. Run a new check before any approved reactivation. Never clear the rotation flag or rewrite a binding manually.
+
+## Provider recovery
+
+Keep restored databases isolated from external SMTP and Odoo services. Confirm that the matching encryption key is available from private recovery storage. Verify approved destinations, reset any compromised credentials, check pending jobs and review the independent delivery switches. A missing key or removed host can block a saved provider. [Restoring server mail settings](system-security-mail.md#configure-a-provider) clears the SMTP override and can resume a configured server transport. Verify the target first.
 
 ## Troubleshooting
 
@@ -159,7 +166,7 @@ and runtime logs private; there is no Outbox retry service.
 | Public page shows stale settings           | API process cache and Next.js 60-second revalidation                                                     | Verify saved data, then allow cache expiry or perform controlled service refresh                 |
 | Media row exists but image is missing      | Storage key, actual bytes, selected volume/bucket, public prefix/proxy                                   | Restore the matched bytes or fix configuration; do not invent a URL                              |
 | Admin login/logout fails                   | Cookie Secure/path/origin, gateway headers, Redis protection state, account status                       | Correct same-origin/TLS configuration and inspect safe auth responses                            |
-| Request saved, Odoo remains pending/failed | Simulation marker, runtime policy, enabled routes, worker and retry time                                 | Follow [simulation recovery](#odoo-simulation-recovery)                                          |
+| Request saved, Odoo remains pending/failed | Mode, provider binding, selected routes, worker and retry time                                           | Follow [Odoo recovery](#odoo-recovery)                                                           |
 | Content-sync refuses apply                 | Migration/target fingerprint, natural keys, plan/package hashes, media collision                         | Produce a new reviewed plan or reconcile the actual conflict                                     |
 | Release refused before activation          | Artifact size/hash, pinned host key, manifest/source/image identity, monotonic run number, disk capacity | Rebuild/retry the intended immutable candidate; do not weaken receiver validation                |
 | Writers remain stopped                     | Backup pending state and recovery unit health                                                            | Run the reviewed writer recovery under its lock; retain incomplete pair evidence                 |

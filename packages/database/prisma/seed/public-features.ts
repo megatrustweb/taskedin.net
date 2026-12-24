@@ -1,3 +1,4 @@
+import { featureWorkflowSections } from "./feature-workflow-sections.ts";
 import { publicFeatureDetailSeeds } from "./public-feature-details.ts";
 import type {
   PublicFeatureCategoryKey,
@@ -75,6 +76,8 @@ export const publicHomeFeatureMetadataSeeds: readonly PublicHomeFeatureMetadataS
 export const publicFeaturesIndexWidgetKeys = [
   "inner_hero",
   "feature_listing",
+  "rich_text",
+  "app_store_links",
   "cta_banner"
 ] as const;
 
@@ -123,7 +126,8 @@ export interface PublicFeaturesIndexWidgetSeed {
 
 export function buildPublicFeaturesIndexSeed(
   categoryIds: ReadonlyMap<PublicFeatureCategoryKey, string>,
-  heroMediaId?: string
+  heroMediaId?: string,
+  devicesMediaId?: string
 ): PublicFeaturesIndexWidgetSeed[] {
   const filterCategoryIds = [
     "task-management",
@@ -145,16 +149,20 @@ export function buildPublicFeaturesIndexSeed(
       ordering: 0,
       contentEn: {
         eyebrow: "Features directory",
-        title: "Everything your team needs to manage work",
-        description: "Tasks, meetings, and reports in one platform.",
+        title:
+          "Everything your team needs to [manage work / plan projects / run meetings / track progress]",
+        description:
+          "Assign tasks, capture decisions and see which projects need your attention in one workspace.",
         exploreLabel: "Explore features",
         primaryCtaLabel: "Start Free Trial",
         secondaryCtaLabel: "Talk to Sales"
       },
       contentAr: {
         eyebrow: "دليل المميزات",
-        title: "كل ما يحتاجه فريقك لإدارة العمل",
-        description: "المهام والاجتماعات والتقارير في منصة واحدة.",
+        title:
+          "كل ما يحتاجه فريقك [لإدارة العمل / لتخطيط المشاريع / لتنظيم الاجتماعات / لمتابعة التقدّم]",
+        description:
+          "وزّع المهام، وسجّل قرارات الاجتماعات، واعرف أي المشاريع يحتاج إلى متابعتك من مساحة عمل واحدة.",
         exploreLabel: "استكشف المميزات",
         primaryCtaLabel: "ابدأ التجربة المجانية",
         secondaryCtaLabel: "تحدث مع فريق المبيعات"
@@ -164,7 +172,7 @@ export function buildPublicFeaturesIndexSeed(
         ...(heroMediaId ? { mediaId: heroMediaId } : {}),
         primaryCtaExternalLinkKey: "free_trial",
         secondaryCtaLink: "/contact-us",
-        showBreadcrumbs: false,
+        showBreadcrumbs: true,
         presentation: {
           widgetKey: "inner_hero",
           preset: "featuresIndexHero",
@@ -174,7 +182,7 @@ export function buildPublicFeaturesIndexSeed(
           intensity: 35,
           layout: "stack",
           mediaPosition: "none",
-          motion: "none"
+          motion: "reveal"
         }
       },
       status: "ACTIVE"
@@ -214,20 +222,19 @@ export function buildPublicFeaturesIndexSeed(
       },
       status: "ACTIVE"
     },
+    ...featureWorkflowSections(devicesMediaId),
     {
       key: "cta_banner",
-      ordering: 2,
+      ordering: 4,
       contentEn: {
-        title: "Ready to Bring Your Team's Work\nInto One Place?",
-        description:
-          "Start a free trial, explore pricing, or reach out to our team. Taskedin works for operations teams of any size.",
+        title: "Ready to try Taskedin with your team?",
+        description: "Start a free trial or talk to our team about the way you work.",
         primaryCtaLabel: "Start Free Trial",
         secondaryCtaLabel: "Contact Us"
       },
       contentAr: {
-        title: "هل أنت مستعد لجمع عمل فريقك\nفي مكان واحد؟",
-        description:
-          "ابدأ تجربة مجانية أو استكشف الأسعار أو تواصل مع فريقنا. يناسب Taskedin فرق العمليات بمختلف أحجامها.",
+        title: "هل تود تجربة Taskedin مع فريقك؟",
+        description: "ابدأ تجربتك المجانية أو تحدّث مع فريقنا عن احتياجات العمل لديك.",
         primaryCtaLabel: "ابدأ التجربة المجانية",
         secondaryCtaLabel: "تواصل معنا"
       },

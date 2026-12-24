@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { publishedIndexPath } from "./helpers/published-page";
 
 import {
   aboutDirection,
-  aboutPath,
   expectAboutActionsSafe,
   expectAboutTitleScale,
   expectBreakpointNavigation,
@@ -35,7 +35,9 @@ test.describe("responsive bilingual public About", () => {
   }
 });
 
-test("origin timeline and collapsed capabilities remain keyboard usable", async ({ page }) => {
+const originalCard = '[role="listitem"] > .about-capability-card';
+
+test("origin timeline and expanding capabilities remain keyboard usable", async ({ page }) => {
   await openPublicAbout(page, "en", 1440);
 
   const timeline = page.locator(".about-origin-timeline__rail");
@@ -54,31 +56,151 @@ test("origin timeline and collapsed capabilities remain keyboard usable", async 
   await expect(timeline.locator("li").nth(1)).toHaveAttribute("data-about-timeline-active", "true");
 
   const capabilities = page.locator('[data-widget-preset="aboutCapabilities"]');
-  const cards = capabilities.locator(".home-feature-card");
-  await expect(cards).toHaveCount(5);
+  await capabilities.scrollIntoViewIfNeeded();
+  await expect(page.locator(".about-capabilities")).toHaveAttribute("data-loop", "true");
+  const cards = capabilities.locator(originalCard + " summary");
+  await expect(cards).toHaveCount(8);
   await cards.first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(cards.nth(1)).toBeFocused();
-  await expect(cards.nth(1)).toHaveAttribute("data-capability-state", "expanded");
+  await expect(capabilities.locator(".about-capabilities__track")).toHaveAttribute(
+    "data-active-index",
+    "1"
+  );
+  await expect(capabilities.locator(originalCard + "[open] summary")).toHaveCount(1);
 });
 
 test("the Arabic capability selector follows RTL arrows and keeps exactly one visible desktop panel", async ({
   page
 }) => {
   await openPublicAbout(page, "ar", 1440);
-  const cards = page.locator(".about-capability-card");
+  const section = page.locator(".about-capabilities");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-loop", "true");
+  const cards = section.locator(originalCard + " summary");
   await cards.first().focus();
   await page.keyboard.press("ArrowLeft");
   await expect(cards.nth(1)).toBeFocused();
-  await expect(cards.nth(1).locator(".home-feature-card__expanded-panel")).toBeVisible();
   await expect(
-    page.locator(".about-capability-card .home-feature-card__expanded-panel:visible")
-  ).toHaveCount(1);
+    page.locator(originalCard).nth(1).locator(".about-capability-card__panel")
+  ).toBeVisible();
+  await expect(page.locator(originalCard + "[open]")).toHaveCount(1);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(
-    page.locator(".about-capability-card .home-feature-card__expanded-panel:visible")
-  ).toHaveCount(5);
+  await expect(page.locator(originalCard + "[open]")).toHaveCount(1);
 });
+
+for (const language of publicAboutLanguages) {
+  test(
+    language + " expands the leading capability after autoplay, drag and wraparound",
+    async ({ page }) => {
+      const rtl = language === "ar";
+      await openPublicAbout(page, language, rtl ? 390 : 1440);
+      const section = page.locator(".about-capabilities");
+      const track = section.locator(".about-capabilities__track");
+      const cards = track.locator(originalCard);
+      await section.scrollIntoViewIfNeeded();
+      await page.mouse.move(2, 2);
+      await expect(section).toHaveAttribute("data-loop", "true");
+      await expect(section).toHaveAttribute("data-autoplay-state", "playing");
+      await expect(track).toHaveCSS("scrollbar-width", "none");
+      const expectLeading = async (index: number) => {
+        await expect(track).toHaveAttribute("data-active-index", String(index), { timeout: 12000 });
+        await expect(cards.nth(index)).toHaveAttribute("open", "");
+        await expect
+          .poll(() =>
+            cards.nth(index).evaluate((card) => {
+              const rail = card.closest(".about-capabilities__track")!;
+              const bounds = rail.getBoundingClientRect(),
+                box = card.getBoundingClientRect();
+              const inset = parseFloat(getComputedStyle(rail).paddingInlineStart);
+              const offset =
+                getComputedStyle(rail).direction === "rtl"
+                  ? bounds.right - box.right
+                  : box.left - bounds.left;
+              return Math.abs(offset - inset);
+            })
+          )
+          .toBeLessThanOrEqual(1);
+      };
+      await expectLeading(0);
+      // Upstream deferred sections can move the target while it enters the viewport.
+      // Re-aim the pointer until the card actually owns the hover, without scrolling
+      // the partially visible second card to the front on compact screens.
+      await expect(async () => {
+        const summary = cards.nth(1).locator("summary");
+        const point = await summary.evaluate((node) => {
+          const rail = node.closest(".about-capabilities__track")!.getBoundingClientRect();
+          window.scrollBy({ top: rail.y + (rail.height - innerHeight) / 2, behavior: "instant" });
+          const card = node.getBoundingClientRect();
+          return {
+            x: (Math.max(rail.left, card.left) + Math.min(rail.right, card.right)) / 2,
+            y: card.y + card.height / 2
+          };
+        });
+        await page.mouse.move(point.x, point.y);
+        expect(await summary.evaluate((node) => node.matches(":hover"))).toBe(true);
+      }).toPass({ timeout: 4000 });
+      await expect(section).toHaveAttribute("data-autoplay-state", "playing");
+      await expect(cards.nth(1)).toHaveAttribute("open", "");
+      const controls = section.locator(".about-capabilities__controls button");
+      await expect(controls).toHaveCount(2);
+      await controls.first().hover();
+      await expect(section).toHaveAttribute("data-autoplay-state", "playing");
+      // Finish closing the hovered card before observing the autoplay sequence.
+      await expect(cards.nth(1)).not.toHaveAttribute("open", "");
+      const steps = await track.evaluate(async (node) => {
+        const x = node.scrollLeft;
+        const sequence: Array<{ old: boolean; next: boolean; still: boolean }> = [];
+        const cards = Array.from(
+          node.querySelectorAll<HTMLDetailsElement>('[role="listitem"] > details')
+        );
+        return await new Promise<typeof sequence>((resolve) => {
+          const observer = new MutationObserver(() => {
+            sequence.push({
+              old: cards[0]!.open,
+              next: cards[1]!.open,
+              still: Math.abs(node.scrollLeft - x) < 1
+            });
+            if (sequence.length === 2) finish();
+          });
+          const timeout = window.setTimeout(finish, 10000);
+          function finish() {
+            window.clearTimeout(timeout);
+            observer.disconnect();
+            resolve(sequence);
+          }
+          observer.observe(node, { subtree: true, attributes: true, attributeFilter: ["open"] });
+        });
+      });
+      expect(steps).toEqual([
+        { old: true, next: true, still: true },
+        { old: false, next: true, still: true }
+      ]);
+      await expectLeading(1);
+      const box = (await track.boundingBox())!;
+      const start = rtl ? 40 : box.x + 630;
+      await page.mouse.move(start, box.y + 90);
+      await page.mouse.down();
+      await page.mouse.move(start + (rtl ? 300 : -315), box.y + 90, { steps: 12 });
+      await page.mouse.up();
+      await page.mouse.move(2, 2);
+      await expectLeading(2);
+      if (!rtl) {
+        await cards.nth(3).locator("summary").click();
+        await page.mouse.move(2, 2);
+        await expectLeading(3);
+      }
+      await track.focus();
+      await page.keyboard.press("End");
+      await expectLeading(7);
+      await page.keyboard.press(rtl ? "ArrowLeft" : "ArrowRight");
+      await expectLeading(0);
+      await controls.first().click();
+      await expectLeading(7);
+      await expectNoHorizontalOverflow(page);
+    }
+  );
+}
 
 test("all animated About blocks use the Home replay-on-scroll contract", async ({ page }) => {
   await openPublicAbout(page, "en", 1440);
@@ -157,13 +279,14 @@ test("reduced motion keeps all About content visible and disables enhancement mo
   await openPublicAbout(page, "en", 1440);
 
   await expectPublicAboutSectionOrder(page);
-  await expect(
-    page.locator('[data-widget-preset="aboutCapabilities"] .home-feature-card')
-  ).toHaveCount(5);
+  await expect(page.locator(originalCard)).toHaveCount(8);
   await expect(page.locator("#origin .about-origin-timeline__rail li")).toHaveCount(9);
-  await expect(
-    page.locator(".about-capability-card .home-feature-card__expanded-panel:visible")
-  ).toHaveCount(5);
+  await expect(page.locator(originalCard + " summary")).toHaveCount(8);
+  const rail = page.locator(".about-capabilities");
+  await rail.scrollIntoViewIfNeeded();
+  await expect(rail).toHaveAttribute("data-loop", "true");
+  await expect(rail).toHaveAttribute("data-autoplay-state", "disabled");
+  await expect(rail.locator(".about-capabilities__controls button")).toHaveCount(2);
   await expect(page.locator("#origin .about-origin-timeline__rail article:visible")).toHaveCount(9);
   expect(
     await page
@@ -181,23 +304,19 @@ test("reduced motion keeps all About content visible and disables enhancement mo
 
 for (const language of publicAboutLanguages) {
   test(`${language} About remains complete without JavaScript`, async ({ baseURL, browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const page = await context.newPage();
     try {
-      const response = await page.goto(`${baseURL}${aboutPath(language)}`, {
+      const response = await page.goto(await publishedIndexPath(page, language, "about-us"), {
         waitUntil: "domcontentloaded"
       });
       expect(response?.ok()).toBe(true);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator("html")).toHaveAttribute("dir", aboutDirection(language));
       await expectPublicAboutSectionOrder(page);
-      await expect(
-        page.locator('[data-widget-preset="aboutCapabilities"] .home-feature-card')
-      ).toHaveCount(5);
+      await expect(page.locator(originalCard)).toHaveCount(8);
       await expect(page.locator("#origin .about-origin-timeline__rail li")).toHaveCount(9);
-      await expect(
-        page.locator(".about-capability-card .home-feature-card__expanded-panel:visible")
-      ).toHaveCount(5);
+      await expect(page.locator(originalCard + " summary")).toHaveCount(8);
       await expect(
         page.locator("#origin .about-origin-timeline__rail article:visible")
       ).toHaveCount(9);

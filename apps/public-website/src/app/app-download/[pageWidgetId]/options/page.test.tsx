@@ -3,11 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ options: vi.fn(), notFound: vi.fn() }));
 
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-taskedin-language": "en" })
+}));
 vi.mock("next/navigation", () => ({
   notFound: mocks.notFound
 }));
 
 vi.mock("../../../../lib/api-client", () => ({
+  getPublicBootstrap: async () => ({ defaultLanguage: "en", media: [] }),
   getPublicAppDownloadOptions: mocks.options,
   isPublicApiNotFound: (error: unknown) =>
     Boolean(error && typeof error === "object" && "status" in error && error.status === 404)
@@ -58,7 +62,7 @@ describe("app download options page", () => {
     const markup = renderToStaticMarkup(await AppDownloadOptionsPage(pageProps));
 
     expect(markup).toContain("Download temporarily unavailable");
-    expect(markup).toContain("/brand/taskedin-favicon.png");
+    expect(markup).not.toContain("/brand/taskedin-favicon.png");
     expect(markup).not.toContain("store-badges");
   });
 });

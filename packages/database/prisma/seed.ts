@@ -13,6 +13,7 @@ import {
 import { createMediaStorage } from "@taskedin/media";
 import { taskedinBrandDefaults } from "./brand-defaults.js";
 import { blockIdentityKey, presentationPreset } from "./composition/legacy-composition-mapping.ts";
+import { relatedArticlesDefaults } from "./seed/cms/related-articles.ts";
 import {
   importPublicDesignMedia,
   resolvePublicDesignSeedPaths,
@@ -21,9 +22,11 @@ import {
 import { buildExternalLinkSeedData, buildExternalLinkSeedUpdate } from "./seed/external-links.ts";
 import { migratePublicFooterContentV2 } from "./seed/public-footer-refinement-migration.ts";
 import {
+  buildEarlierPublicFooterNavigationGroups,
   buildLegacyPublicFooterNavigationGroups,
   buildPreviousPublicFooterNavigationGroups,
-  buildPublicFooterNavigationGroups
+  buildPublicFooterNavigationGroups,
+  publicFooterNavigationLabels
 } from "./seed/public-footer-navigation.ts";
 import { buildPublicAboutSeed, publicAboutSeo } from "./seed/public-about.ts";
 import { isLegacyAboutPlaceholderComposition } from "./seed/about-page-migration.ts";
@@ -162,6 +165,7 @@ import {
   syncCompositionLineage,
   syncTemplateCatalog
 } from "./seed/cms/composition-seed.ts";
+import { articleParagraph, siteSummary } from "./seed/editorial-copy.ts";
 import { syncPermissionsAndRoles } from "./seed/cms/permissions.ts";
 import {
   syncRendererCatalog,
@@ -174,7 +178,7 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../.
 const mediaStorage = createMediaStorage({ repositoryRoot });
 let seedBlockDefinitionIds = new Map<string, string>();
 
-const localNote = "Local development placeholder. TBD - to be provided by client.";
+const localNote = "Review the seeded copy before publication.";
 
 const starterPages = [
   {
@@ -332,25 +336,22 @@ async function seedSettings(): Promise<void> {
   });
 
   const localContactDisplayValues = {
-    address: "TBD - to be provided by client",
     email: "hello@taskedin.com",
-    phone: "+1 (800) TASKEDIN",
-    whatsapp: "TBD - to be provided by client"
+    phone: "+1 (800) TASKEDIN"
   };
   const localBrandSeedData = {
     ...taskedinBrandDefaults,
-    brandShortDescriptionAr: "منصة عربية ذكية لإدارة الأعمال — محتوى محلي بانتظار الاعتماد.",
-    brandShortDescriptionEn:
-      "A smart Arabic business-management platform — local content pending approval.",
+    brandShortDescriptionAr: siteSummary.ar,
+    brandShortDescriptionEn: siteSummary.en,
     gradientValues: publicHomeTheme.gradients,
     fontFamilySettings: publicHomeTheme.fontRoles,
     buttonRadius: "12px",
     uiRadiusToken: "24px",
     contactDisplayValues: localContactDisplayValues,
-    footerDescriptionAr: "وصف محلي تجريبي. TBD - to be provided by client.",
-    footerDescriptionEn: localNote,
-    brandAssetAltTextAr: "عنصر علامة تجارية محلي تجريبي",
-    brandAssetAltTextEn: "Local development placeholder brand asset",
+    footerDescriptionAr: siteSummary.ar,
+    footerDescriptionEn: siteSummary.en,
+    brandAssetAltTextAr: "شعار تاسكدين",
+    brandAssetAltTextEn: "Taskedin logo",
     themeConfig: publicHomeTheme,
     headerConfig: publicHomeHeaderConfig
   };
@@ -363,7 +364,7 @@ async function seedSettings(): Promise<void> {
       ...localBrandSeedData,
       brandSlug: "taskedin",
       defaultSeoTitlePattern: "Taskedin - %s",
-      defaultSeoDescription: localNote
+      defaultSeoDescription: defaultLanguage === "AR" ? siteSummary.ar : siteSummary.en
     }
   });
 
@@ -513,10 +514,10 @@ async function upsertPage(input: {
     seoJson:
       input.seo ??
       ({
-        metaTitleAr: `${input.titleAr} - محلي تجريبي`,
-        metaTitleEn: `${input.titleEn} - Local development placeholder`,
-        metaDescriptionAr: "محتوى محلي تجريبي. TBD - to be provided by client.",
-        metaDescriptionEn: localNote
+        metaTitleAr: input.titleAr,
+        metaTitleEn: input.titleEn,
+        metaDescriptionAr: siteSummary.ar,
+        metaDescriptionEn: siteSummary.en
       } satisfies Prisma.InputJsonObject),
     ogJson: { localPlaceholder: true },
     publishedAt: input.starterPagePublication?.publishedAt,
@@ -984,9 +985,10 @@ async function seedPublicFaqContent(
 
 function featureIndexWidgets(
   categoryIds: ReadonlyMap<PublicFeatureCategoryKey, string>,
-  heroMediaId?: string
+  heroMediaId?: string,
+  devicesMediaId?: string
 ) {
-  return buildPublicFeaturesIndexSeed(categoryIds, heroMediaId).map((pageWidget) =>
+  return buildPublicFeaturesIndexSeed(categoryIds, heroMediaId, devicesMediaId).map((pageWidget) =>
     widget(pageWidget.key, pageWidget.ordering, {
       ar: pageWidget.contentAr as Prisma.InputJsonObject,
       en: pageWidget.contentEn as Prisma.InputJsonObject,
@@ -1025,8 +1027,8 @@ function onboardingPageWidgets() {
   );
 }
 
-function faqsPageWidgets() {
-  return buildPublicFaqsSeed().map((pageWidget) =>
+function faqsPageWidgets(publicDesignMediaIds: Readonly<Record<string, string>>) {
+  return buildPublicFaqsSeed(publicDesignMediaIds).map((pageWidget) =>
     widget(pageWidget.key, pageWidget.ordering, {
       ar: pageWidget.contentAr as Prisma.InputJsonObject,
       en: pageWidget.contentEn as Prisma.InputJsonObject,
@@ -1177,7 +1179,10 @@ async function migrateContactPageWidgets(
   ]);
 }
 
-async function migrateFaqsPageWidgets(faqsPage: Page | undefined): Promise<void> {
+async function migrateFaqsPageWidgets(
+  faqsPage: Page | undefined,
+  publicDesignMediaIds: Readonly<Record<string, string>>
+): Promise<void> {
   if (!faqsPage) return;
   const existing = await prisma.pageWidget.findMany({
     where: { pageId: faqsPage.id },
@@ -1194,7 +1199,7 @@ async function migrateFaqsPageWidgets(faqsPage: Page | undefined): Promise<void>
   ) {
     return;
   }
-  const replacements = faqsPageWidgets();
+  const replacements = faqsPageWidgets(publicDesignMediaIds);
   const definitions = await prisma.widgetDefinition.findMany({
     where: { key: { in: replacements.map((replacement) => replacement.key) } },
     select: { id: true, key: true }
@@ -1424,7 +1429,8 @@ async function migratePricingPageWidgets(pricingPage: Page | undefined): Promise
 async function migrateFeaturesIndexWidgets(
   featuresPage: Page | undefined,
   categoryIds: ReadonlyMap<PublicFeatureCategoryKey, string>,
-  heroMediaId?: string
+  heroMediaId?: string,
+  devicesMediaId?: string
 ): Promise<void> {
   if (!featuresPage) return;
   const existing = await prisma.pageWidget.findMany({
@@ -1442,7 +1448,7 @@ async function migrateFeaturesIndexWidgets(
   ) {
     return;
   }
-  const replacements = featureIndexWidgets(categoryIds, heroMediaId);
+  const replacements = featureIndexWidgets(categoryIds, heroMediaId, devicesMediaId);
   const definitions = await prisma.widgetDefinition.findMany({
     where: { key: { in: replacements.map((replacement) => replacement.key) } },
     select: { id: true, key: true }
@@ -2078,12 +2084,13 @@ async function seedPageWidgets(
     await migrateFeaturesIndexWidgets(
       pages.get("features"),
       featureCategoryIds,
-      publicDesignMediaIds["features-index-board"]
+      publicDesignMediaIds["features-index-board"],
+      publicDesignMediaIds["home-store-download-devices"]
     );
     await migratePricingPageWidgets(pages.get("pricing"));
     await migrateBlogsIndexWidgets(pages.get("blogs"));
     await migrateOnboardingPageWidgets(pages.get("onboarding"));
-    await migrateFaqsPageWidgets(pages.get("faqs"));
+    await migrateFaqsPageWidgets(pages.get("faqs"), publicDesignMediaIds);
     await migrateContactPageWidgets(pages.get("contact-us"), publicDesignMediaIds);
     for (const policyPage of publicPolicyPageSeeds) {
       await migratePolicyPageWidgets(pages.get(policyPage.pageKey), policyPage.pageKey);
@@ -2117,24 +2124,29 @@ async function seedPageWidgets(
 
   await createWidgetsForPage(
     pages.get("features"),
-    featureIndexWidgets(featureCategoryIds, publicDesignMediaIds["features-index-board"])
+    featureIndexWidgets(
+      featureCategoryIds,
+      publicDesignMediaIds["features-index-board"],
+      publicDesignMediaIds["home-store-download-devices"]
+    )
   );
 
   await createWidgetsForPage(pages.get("pricing"), pricingPageWidgets());
 
   await createWidgetsForPage(pages.get("blogs"), blogsIndexWidgets());
 
-  for (const { pageKey: key } of publicHomeCollections.blogPosts) {
+  for (const { pageKey: key, excerptAr, excerptEn } of publicHomeCollections.blogPosts) {
     await createWidgetsForPage(pages.get(key), [
       widget("inner_hero", 0, {
-        ar: { title: pages.get(key)?.titleAr, description: "مقال محلي تجريبي." },
-        en: { title: pages.get(key)?.titleEn, description: localNote },
+        ar: { title: pages.get(key)?.titleAr, description: excerptAr },
+        en: { title: pages.get(key)?.titleEn, description: excerptEn },
         config: { showBreadcrumbs: true }
       }),
       widget("blog_post_content", 1, {
-        ar: { html: "<p>Local development placeholder. TBD - to be provided by client.</p>" },
-        en: { html: `<p>${localNote}</p>` }
-      })
+        ar: { html: articleParagraph(excerptAr) },
+        en: { html: articleParagraph(excerptEn) }
+      }),
+      { key: "blog_listing", ordering: 2, ...relatedArticlesDefaults }
     ]);
   }
 
@@ -2142,7 +2154,7 @@ async function seedPageWidgets(
 
   await createWidgetsForPage(pages.get("onboarding"), onboardingPageWidgets());
 
-  await createWidgetsForPage(pages.get("faqs"), faqsPageWidgets());
+  await createWidgetsForPage(pages.get("faqs"), faqsPageWidgets(publicDesignMediaIds));
 
   await createWidgetsForPage(pages.get("contact-us"), contactPageWidgets(publicDesignMediaIds));
 
@@ -2430,9 +2442,10 @@ async function ensureAdditionalBlogPageWidgets(pages: Map<string, Page>): Promis
         config: { showBreadcrumbs: true }
       }),
       widget("blog_post_content", 1, {
-        ar: { html: "<p>محتوى محلي تجريبي. بانتظار اعتماد مسؤول المحتوى.</p>" },
-        en: { html: `<p>${localNote}</p>` }
-      })
+        ar: { html: articleParagraph(seed.excerptAr) },
+        en: { html: articleParagraph(seed.excerptEn) }
+      }),
+      { key: "blog_listing", ordering: 2, ...relatedArticlesDefaults }
     ]);
   }
 }
@@ -2470,8 +2483,6 @@ async function seedPublicBlogContent(
       where: { id: existing.id },
       data: {
         categoryId,
-        authorNameAr: "المؤلف قيد التحديد",
-        authorNameEn: "Author TBD",
         readingTimeMinutesAr: 6 + index,
         readingTimeMinutesEn: 4 + index,
         isFeatured: true,
@@ -2529,10 +2540,8 @@ async function seedPublicBlogContent(
         excerptEn: seed.excerptEn,
         ctaLabelAr: publicBlogCtaLabels.ar,
         ctaLabelEn: publicBlogCtaLabels.en,
-        contentAr: "<p>محتوى محلي تجريبي. بانتظار اعتماد مسؤول المحتوى.</p>",
-        contentEn: `<p>${localNote}</p>`,
-        authorNameAr: "المؤلف قيد التحديد",
-        authorNameEn: "Author TBD",
+        contentAr: articleParagraph(seed.excerptAr),
+        contentEn: articleParagraph(seed.excerptEn),
         readingTimeMinutesAr: seed.readingTimeMinutesAr,
         readingTimeMinutesEn: seed.readingTimeMinutesEn,
         isFeatured: false,
@@ -2630,8 +2639,8 @@ async function seedCollections(
     update: {
       nameAr: "تصنيف محلي تجريبي",
       nameEn: "Local Validation",
-      descriptionAr: "Local development placeholder.",
-      descriptionEn: localNote,
+      descriptionAr: "مزايا تاسكدين لإدارة مهام الفريق ومتابعتها.",
+      descriptionEn: "Taskedin features for organizing and tracking team tasks.",
       ordering: 0
     },
     create: {
@@ -2639,8 +2648,8 @@ async function seedCollections(
       nameEn: "Local Validation",
       slugAr: "local-validation",
       slugEn: "local-validation",
-      descriptionAr: "Local development placeholder.",
-      descriptionEn: localNote,
+      descriptionAr: "مزايا تاسكدين لإدارة مهام الفريق ومتابعتها.",
+      descriptionEn: "Taskedin features for organizing and tracking team tasks.",
       ordering: 0
     }
   });
@@ -2665,8 +2674,8 @@ async function seedCollections(
       excerptEn: blogSeed.excerptEn,
       ctaLabelAr: publicBlogCtaLabels.ar,
       ctaLabelEn: publicBlogCtaLabels.en,
-      contentAr: "<p>Local development placeholder. TBD - to be provided by client.</p>",
-      contentEn: `<p>${localNote}</p>`,
+      contentAr: articleParagraph(blogSeed.excerptAr),
+      contentEn: articleParagraph(blogSeed.excerptEn),
       coverMediaId: blogSeed.coverMediaId,
       status: "PUBLISHED" as const,
       publishedAt: new Date(publicHomeBlogPublishedAt + blogSeed.publishedAtOffsetMs),
@@ -2806,7 +2815,7 @@ function isUntouchedLegacyPricingSeo(value: Prisma.JsonValue | null | undefined)
     seo.metaTitleAr === "الأسعار - محلي تجريبي" &&
     seo.metaTitleEn === "Pricing - Local development placeholder" &&
     seo.metaDescriptionAr === "محتوى محلي تجريبي. TBD - to be provided by client." &&
-    seo.metaDescriptionEn === localNote
+    seo.metaDescriptionEn === "Local development placeholder. TBD - to be provided by client."
   );
 }
 
@@ -2942,7 +2951,9 @@ async function seedPricing(
       ? shouldReconcile
         ? await prisma.pricingPlan.update({ where: { id: existing.id }, data })
         : existing
-      : await prisma.pricingPlan.create({ data });
+      : await prisma.pricingPlan.create({
+          data: { ...data, showTrialButton: planSeed.showTrialButton }
+        });
     if (!shouldReconcile) continue;
 
     await prisma.pricingPlanModule.deleteMany({ where: { pricingPlanId: plan.id } });
@@ -3301,18 +3312,7 @@ async function migratePublicFooterDefaults(
   });
   if (!footer) return;
 
-  const requiredNavigationLabels = [
-    "Home",
-    "About",
-    "Features",
-    "Pricing",
-    "Blogs",
-    "Onboarding",
-    "FAQs",
-    "Contact",
-    "Dashboards & Detailed Reports",
-    "Task & Project Management"
-  ];
+  const requiredNavigationLabels = publicFooterNavigationLabels;
   const navigationItems = await prisma.navigationItem.findMany({
     where: {
       labelEn: {
@@ -3329,6 +3329,7 @@ async function migratePublicFooterDefaults(
   )
     ? {
         legacyNavigationGroups: buildLegacyPublicFooterNavigationGroups(navigationByLabel),
+        earlierNavigationGroups: buildEarlierPublicFooterNavigationGroups(navigationByLabel),
         ...(retiredNavigationByLabel.has("Smart Dashboards") &&
         retiredNavigationByLabel.has("Task Execution Tracking")
           ? {

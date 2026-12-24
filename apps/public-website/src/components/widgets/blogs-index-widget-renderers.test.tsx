@@ -1,7 +1,8 @@
 import { defaultPublicHeaderConfig, defaultPublicTheme } from "@taskedin/shared-types-validation";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 import type {
   JsonObject,
   PublicBlogPost,
@@ -11,6 +12,7 @@ import type {
   PublicPageWidget,
   SupportedLanguage
 } from "../../lib/types";
+import { enabledBlogQuery, blogListingConfig } from "../../lib/blog-listing-config";
 import { PublicPageRenderer } from "../public-page-renderer";
 import { LivePublicPageRenderer } from "../live-public-page-renderer";
 import { blogPaginationItems, blogQueryHref } from "./blogs-index-widgets";
@@ -248,6 +250,46 @@ describe("Blogs index widget renderers", () => {
     }
   );
 
+  it("defaults to a 3.5 second looping rail and respects explicit controls", () => {
+    const markup = renderBlogs("en", collections, [featured]);
+    expect(markup).toContain('data-autoplay="true"');
+    expect(markup).toContain('data-autoplay-interval="3500"');
+    expect(markup).toContain('data-loop="true"');
+    const manual = {
+      ...featured,
+      config: {
+        ...(featured.config as JsonObject),
+        autoplay: false,
+        loop: false,
+        autoplayIntervalMs: 5000
+      }
+    };
+    const configured = renderBlogs("ar", collections, [manual]);
+    expect(configured).toContain('data-autoplay="false"');
+    expect(configured).toContain('data-autoplay-interval="5000"');
+    expect(configured).toContain('data-loop="false"');
+  });
+
+  it("prevents stale URL filters when grid controls are disabled", () => {
+    const disabled = {
+      ...grid,
+      config: { ...(grid.config as JsonObject), categoriesEnabled: false, tagFilterEnabled: false }
+    };
+    const markup = renderBlogs("en", collections, [disabled]);
+    expect(markup).not.toContain("blogs-index-categories");
+    expect(markup).not.toContain("blogs-index-tag-filter");
+    expect(markup).toContain("blogs-index-search");
+    const query = { category: "projects", tag: "work", q: "task", page: 2 };
+    expect(enabledBlogQuery(query, blogListingConfig({ ...parent, widgets: [disabled] }))).toEqual({
+      ...query,
+      category: "",
+      tag: ""
+    });
+    expect(enabledBlogQuery(query, blogListingConfig({ ...parent, widgets: [grid] }))).toEqual(
+      query
+    );
+  });
+
   it("supports hiding, removing and moving either section independently", () => {
     const gridAlone = renderBlogs("en", collections, [grid]);
     expect(gridAlone).not.toContain("blogs-index-featured");
@@ -344,6 +386,7 @@ describe("Blogs index widget renderers", () => {
       noSharedLabel
     );
     expect(omitted).not.toContain('class="blogs-index-card__link"');
+    expect(omitted.match(/class="blogs-index-card__title"/g)).toHaveLength(6);
 
     const missingPagePosts = labelledPosts.map((post, index) =>
       index === 0 ? { ...post, page: null } : post
@@ -358,6 +401,7 @@ describe("Blogs index widget renderers", () => {
       }
     });
     expect(missingPage.match(/class="blogs-index-card__link"/g)).toHaveLength(7);
+    expect(missingPage.match(/class="blogs-index-card__title"/g)).toHaveLength(5);
   });
 
   it("preserves filters in canonical pagination links", () => {

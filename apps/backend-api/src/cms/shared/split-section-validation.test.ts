@@ -20,9 +20,9 @@ const input = {
   config: { presentation: orbit, hubMediaId }
 };
 
-function fixture(media: (typeof image)[]) {
+function fixture(media: (typeof image)[], key = "logo_grid") {
   const prisma = {
-    widgetDefinition: { findUnique: vi.fn().mockResolvedValue({ key: "logo_grid" }) },
+    widgetDefinition: { findUnique: vi.fn().mockResolvedValue({ key }) },
     mediaFile: { findMany: vi.fn().mockResolvedValue(media) }
   } as unknown as PrismaService;
   return {
@@ -32,6 +32,69 @@ function fixture(media: (typeof image)[]) {
 }
 
 describe("split section write contracts", () => {
+  it.each([
+    { widgetKey: "hero", preset: "homeHeroV2" },
+    { widgetKey: "cta_banner", preset: "default" }
+  ])("validates shared inline benefit media and color in $widgetKey", async (presentation) => {
+    const row = {
+      id: "planning",
+      iconKey: "calendar",
+      iconColor: "#71509c",
+      iconMediaId: hubMediaId
+    };
+    const draft = {
+      rendererDefinitionId: "section",
+      config: { presentation },
+      contentAr: { benefits: [{ ...row, label: "التخطيط" }] },
+      contentEn: { benefits: [{ ...row, label: "Planning" }] }
+    };
+    const { service } = fixture([image], presentation.widgetKey);
+    const saved = await service.validate(draft);
+    expect(saved).toMatchObject({ contentAr: draft.contentAr, contentEn: draft.contentEn });
+    expect(collectPublicMediaIds(saved)).toEqual([hubMediaId]);
+    await expect(fixture([], presentation.widgetKey).service.validate(draft)).rejects.toMatchObject(
+      {
+        response: { issues: [{ code: "INVALID_ID", path: "contentEn.benefits.0.iconMediaId" }] }
+      }
+    );
+    for (const iconColor of ["#007755", "red"]) {
+      const contentEn = { benefits: [{ ...row, iconColor }] };
+      await expect(service.validate({ ...draft, contentEn })).rejects.toThrow(BadRequestException);
+    }
+    const legacy = { benefits: ["1", "2", "3", "4"] };
+    const write = service.validate({ ...draft, contentAr: legacy, contentEn: legacy });
+    if (presentation.widgetKey === "hero") await expect(write).rejects.toThrow(BadRequestException);
+    else await expect(write).resolves.toMatchObject({ contentEn: legacy });
+  });
+
+  it("allows a single Trustpilot profile or managed key and keeps an unconfigured Hero valid", () => {
+    const normalize = (fields: Record<string, unknown>) =>
+      normalizeSectionConfig("hero", {
+        presentation: { widgetKey: "hero", preset: "homeHeroV2" },
+        showTrustpilot: true,
+        ...fields
+      });
+    const trustpilotUrl = "https://uk.trustpilot.com/review/example.test";
+    const proof = { showEvidence: true, evidenceStars: 5, trustpilotFirst: true };
+    expect(normalize(proof)).toMatchObject(proof);
+    for (const evidenceStars of [-1, 2.5, 6])
+      expect(() => normalize({ evidenceStars })).toThrow(BadRequestException);
+    expect(normalize({ trustpilotUrl })).toMatchObject({ trustpilotUrl });
+    expect(normalize({})).toMatchObject({ showTrustpilot: true });
+    expect(normalize({ trustpilotExternalLinkKey: "reviews" })).toMatchObject({
+      trustpilotExternalLinkKey: "reviews"
+    });
+    expect(() => normalize({ trustpilotUrl, trustpilotExternalLinkKey: "reviews" })).toThrow(
+      BadRequestException
+    );
+    for (const url of [
+      "https://www.trustpilot.com.example.test/review/example.test",
+      "https://www.trustpilot.com/account",
+      "http://trustpilot.com/review/example.test"
+    ]) {
+      expect(() => normalize({ trustpilotUrl: url })).toThrow(BadRequestException);
+    }
+  });
   it.each([checklist, numbered, orbit])("validates layout toggles for $preset", (value) => {
     const presentation = { ...value, swapSides: true, showHeadingUnderline: false };
     expect(normalizeSectionConfig(value.widgetKey, { presentation })).toMatchObject({

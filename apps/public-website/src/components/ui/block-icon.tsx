@@ -1,5 +1,36 @@
 import { isBlockIconKey, type BlockIconKey } from "@taskedin/shared-types-validation/block-icons";
+import type { ComponentProps } from "react";
 import {
+  Kanban,
+  ChartGantt,
+  CalendarRange,
+  AlarmClock,
+  GitPullRequest,
+  Milestone,
+  ListOrdered,
+  ListTree,
+  CalendarClock,
+  ClipboardCheck,
+  FileCheck2,
+  NotebookPen,
+  FileChartColumn,
+  Presentation,
+  UserCheck,
+  ContactRound,
+  Building,
+  Fingerprint,
+  QrCode,
+  ScreenShare,
+  MessagesSquare,
+  CalendarPlus,
+  MailOpen,
+  Inbox,
+  Bot,
+  BrainCircuit,
+  FilePenLine,
+  ChartLine,
+  TimerOff,
+  FolderOpen,
   Activity,
   Aperture,
   Award,
@@ -189,20 +220,49 @@ const icons: Record<BlockIconKey, LucideIcon> = {
   user: User,
   video: Video,
   wallet: Wallet,
+  kanban: Kanban,
+  "gantt-chart": ChartGantt,
+  "calendar-range": CalendarRange,
+  "alarm-clock": AlarmClock,
+  workflow: GitPullRequest,
+  milestone: Milestone,
+  "list-ordered": ListOrdered,
+  "list-filter": ListTree,
+  "calendar-clock": CalendarClock,
+  "clipboard-check": ClipboardCheck,
+  "file-check": FileCheck2,
+  "notebook-pen": NotebookPen,
+  "file-chart": FileChartColumn,
+  presentation: Presentation,
+  "user-check": UserCheck,
+  "contact-card": ContactRound,
+  "building-office": Building,
+  fingerprint: Fingerprint,
+  "scan-qr": QrCode,
+  "video-call": ScreenShare,
+  messages: MessagesSquare,
+  "calendar-plus": CalendarPlus,
+  mail: MailOpen,
+  inbox: Inbox,
+  bot: Bot,
+  "brain-circuit": BrainCircuit,
+  "file-signature": FilePenLine,
+  "chart-line": ChartLine,
+  "timer-off": TimerOff,
+  "folder-open": FolderOpen,
   zap: Zap
 };
 
 export function BlockIcon({
   iconKey,
-  className,
   size = 24,
-  fallback = "badge-check"
+  fallback = "badge-check",
+  ...props
 }: Readonly<{
   iconKey?: string;
-  className?: string;
-  size?: number;
   fallback?: "badge-check" | "plug";
-}>) {
+}> &
+  ComponentProps<LucideIcon>) {
   const Icon = icons[isBlockIconKey(iconKey) ? iconKey : fallback];
-  return <Icon aria-hidden className={className} size={size} />;
+  return <Icon aria-hidden size={size} {...props} />;
 }

@@ -1,4 +1,5 @@
 import type {
+  MaintenanceBlockConfig,
   SiteSeo,
   SiteAnalyticsMode,
   AnalyticsEventGroup,
@@ -28,6 +29,7 @@ export type JsonObject = { [key: string]: JsonValue };
 
 export interface PublicSiteSettings {
   visitorNotice?: "maintenance" | null;
+  maintenanceBlock?: MaintenanceBlockConfig;
   seo?: SiteSeo;
   analyticsMode?: SiteAnalyticsMode;
   analyticsEvents?: AnalyticsEventGroup[];
@@ -331,6 +333,7 @@ export interface PublicFeatureEnvelope extends PublicCollectionEnvelope<PublicFe
 
 export interface PublicBlogEnvelope extends PublicCollectionEnvelope<PublicBlogPost> {
   featuredItems: PublicBlogPost[];
+  relatedItems?: PublicBlogPost[];
   categories: PublicBlogFacet[];
   tags: PublicBlogFacet[];
   pagination: PublicBlogPagination;

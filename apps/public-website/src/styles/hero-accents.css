@@ -1,0 +1,99 @@
+.hero-accents {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  font-size: clamp(2.2rem, 3.85vw, 3.25rem);
+}
+.hero-accents__icon {
+  position: absolute;
+  inline-size: 1em;
+  block-size: 1em;
+  aspect-ratio: 1;
+  border-radius: 30%;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-elevated);
+  color: var(--color-primary);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)),
+    var(--shadow-card);
+}
+.hero-accents__icon .feature-category-icon {
+  margin: 0;
+  inline-size: 65%;
+  block-size: 65%;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  line-height: 0;
+}
+.hero-accents__icon .feature-category-icon :is(svg, .cms-media, picture, img) {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+.hero-accents__icon:first-child {
+  inset-inline-start: 7%;
+  inset-block-start: -0.76em;
+  rotate: -9deg;
+}
+.hero-accents[data-count="1"] > :first-child {
+  inset-inline-start: calc(50% - 0.5em);
+}
+.hero-accents__icon:nth-child(2) {
+  inset-inline-end: 6%;
+  inset-block-end: -0.56em;
+  rotate: 7deg;
+  color: var(--color-on-brand);
+  background: var(--color-primary-strong);
+}
+.hero-accents__icon:nth-child(3) {
+  inset-inline-end: 13%;
+  inset-block-start: -0.78em;
+  color: var(--color-secondary);
+  rotate: 9deg;
+}
+.hero-accents__icon[data-transparent] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary);
+}
+.hero-accents__icon[data-transparent] .feature-category-icon {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.hero-accents__icon:nth-child(4) {
+  inset-inline-start: 14%;
+  inset-block-end: -0.72em;
+  rotate: -5deg;
+}
+.hero-accents__icon:nth-child(5) {
+  inset-inline-end: 0;
+  inset-block-start: 43%;
+  color: var(--color-secondary);
+  rotate: -7deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-enhanced="true"] .hero-accents__icon {
+    animation: hero-accent-rise 4s ease-in-out infinite alternate;
+  }
+  [data-motion-enhanced="true"] .hero-accents__icon:nth-child(even) {
+    animation-delay: -2s;
+  }
+  [data-motion-enhanced="true"] .hero-accents__icon:nth-child(3n) {
+    animation-delay: -3s;
+  }
+}
+@keyframes hero-accent-rise {
+  from {
+    translate: 0 -4px;
+    rotate: -4deg;
+  }
+  to {
+    translate: 0 7px;
+    rotate: 6deg;
+  }
+}

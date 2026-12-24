@@ -89,6 +89,11 @@ export const arSystemAccessMessages = {
   "system.access.days": "مدة تذكّر الجلسة بالأيام",
   "system.access.allow": "السماح بتذكر تسجيل الدخول",
   "system.access.controls": "حماية الخادم",
+  "system.access.controlsHint":
+    "يعرض الملخص الإعدادات المحفوظة والقيم الافتراضية للخادم. تظهر التعديلات بعد حفظها.",
+  "system.access.captchaUnavailable": "التحقق غير متاح",
+  "system.access.captchaActive": "التحقق عبر Turnstile مطلوب",
+  "system.access.captchaForms": "يخص طلبات الخدمة وعروض الأسعار فقط.",
   "system.access.captcha": "التحقق الآلي لنماذج الطلبات",
   "system.access.captchaControl": "اشتراط التحقق عبر Turnstile لطلبات الخدمة وعروض الأسعار",
   "system.access.captchaMandated": "يفرض الخادم هذه الحماية. يمكن لمسؤول الخادم وحده إلغاؤها.",
@@ -98,10 +103,14 @@ export const arSystemAccessMessages = {
     "يلزم إعداد مفاتيح Turnstile واسم المضيف والإجراء على الخادم قبل تفعيل الحماية.",
   "system.access.captchaLost":
     "التحقق غير متاح. يتعذر استقبال طلبات الخدمة وعروض الأسعار حتى استعادة إعدادات الخادم أو إلغاء الحماية الاختيارية.",
-  "system.access.limits": "حدود محاولات الدخول للحساب والمصدر",
-  "system.access.seconds": "ثوانٍ",
-  "system.access.secureCookies": "علامة أمان ملفات تعريف الارتباط",
-  "system.access.staffMfa": "الموظفون الذين فعّلوا التحقق بخطوتين",
+  "system.access.limits": "حدود تسجيل الدخول المطبّقة",
+  "system.access.accountReset":
+    "عند بلوغ الحد، يتوقف الدخول مؤقتًا. يُصفّر العداد بعد مرور {duration} دون فشل جديد، بدءًا من آخر محاولة فاشلة أو نهاية الحظر.",
+  "system.access.sourceWindow":
+    "يحتسب الخادم جميع طلبات الدخول من المصدر نفسه خلال آخر {duration}.",
+  "system.access.secureCookies": "خاصية الأمان لملف تعريف ارتباط الجلسة",
+  "system.access.cookieHint": "عند تفعيلها، يرسل المتصفح ملف تعريف ارتباط الجلسة عبر HTTPS فقط.",
+  "system.access.staffMfa": "التحقق بخطوتين للحسابات النشطة",
   "system.access.email": "إعدادات البريد الإلكتروني",
   "system.access.mailDesc": "إدارة الرسائل الصادرة والتحقق من وضع الإرسال المهيأ على الخادم.",
   "system.access.templates": "قوالب البريد الإلكتروني",

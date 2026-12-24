@@ -74,3 +74,120 @@ export function defaultServiceRequestFormLabels(
     unavailableTitle: ar ? "أنواع الطلبات غير متاحة" : "Request types are not available"
   };
 }
+
+// Older page snapshots keep their authored values. Use the shorter copy only
+// for exact matches to the original starter text, separately for each locale.
+const messageGuidance = {
+  en: {
+    privacyNotice: "Leave out passwords, verification codes and confidential project details.",
+    previousNotice:
+      "Keep your account safe. Leave passwords, verification codes and private project details out of your message.",
+    cards: [
+      {
+        id: "stored-first",
+        title: "Your goal",
+        description: "Which task or project do you want to manage?",
+        previous: "Tell us what you want to do, such as assigning tasks or tracking a project."
+      },
+      {
+        id: "bilingual",
+        title: "Team size",
+        description: "For a quote, include the number of users.",
+        previous: "For a quote, tell us how many people will use Taskedin."
+      },
+      {
+        id: "validated",
+        title: "A demo for your team",
+        description: "Which workflow would you like to see?",
+        previous:
+          "Which workflow would you like to see, from a meeting decision to a completed task?"
+      },
+      {
+        id: "staff-access",
+        title: "Where you need help",
+        description: "Name the screen or tool you’re using.",
+        previous: "Name the screen or tool, such as the task list or project dashboard."
+      },
+      {
+        id: "accessible",
+        title: "What happened",
+        description: "Share your last step and any error message.",
+        previous: "Describe your last step and any error message you saw."
+      },
+      {
+        id: "queue-ready",
+        title: "How to reach you",
+        description: "Confirm your email and preferred language.",
+        previous: "Check your work email so we can follow up in Arabic or English."
+      }
+    ]
+  },
+  ar: {
+    privacyNotice: "لا تذكر كلمات المرور أو رموز التحقق أو تفاصيل المشاريع السرية.",
+    previousNotice:
+      "لحماية حسابك، لا تكتب كلمة المرور أو رموز التحقق أو معلومات مشروعاتك السرية في الرسالة.",
+    cards: [
+      {
+        id: "stored-first",
+        title: "هدفك من استخدام تاسكدين",
+        description: "ما المهمة أو المشروع الذي تريد إدارته؟",
+        previous: "اشرح ما تريد إنجازه، مثل توزيع المهام أو متابعة تقدّم مشروع."
+      },
+      {
+        id: "bilingual",
+        title: "حجم الفريق",
+        description: "لعرض السعر، حدّد عدد المستخدمين.",
+        previous: "لطلب عرض سعر، حدّد عدد الأشخاص الذين سيستخدمون تاسكدين."
+      },
+      {
+        id: "validated",
+        title: "عرض عملي لفريقك",
+        description: "ما الخطوات التي تودّ مشاهدتها؟",
+        previous: "ما الخطوات التي تودّ مشاهدتها؟ مثل تحويل قرارات اجتماع إلى مهام ومتابعة تنفيذها."
+      },
+      {
+        id: "staff-access",
+        title: "مكان المشكلة",
+        description: "اذكر اسم الشاشة أو الأداة.",
+        previous: "اذكر اسم الشاشة أو الأداة، مثل قائمة المهام أو لوحة متابعة المشروع."
+      },
+      {
+        id: "accessible",
+        title: "ما الذي حدث؟",
+        description: "صف آخر خطوة ورسالة الخطأ إن ظهرت.",
+        previous: "صف آخر خطوة نفّذتها وانقل رسالة الخطأ إن ظهرت."
+      },
+      {
+        id: "queue-ready",
+        title: "متابعة طلبك",
+        description: "راجع بريدك وحدّد لغة الرد المفضّلة.",
+        previous: "راجع بريد العمل واذكر إن كنت تفضّل المتابعة بالعربية أو الإنجليزية."
+      }
+    ]
+  }
+} as const;
+
+export function defaultServiceRequestGuidance(language: SupportedLanguage) {
+  const { cards, privacyNotice } = messageGuidance[language];
+  return {
+    cards: cards.map(({ id, title, description }) => ({ id, title, description })),
+    privacyNotice
+  };
+}
+
+export function serviceRequestTip(
+  language: SupportedLanguage,
+  id: string,
+  title: string,
+  description: string
+) {
+  const original = messageGuidance[language].cards.find(
+    (card) => card.id === id && card.title === title && card.previous === description
+  );
+  return original?.description ?? description;
+}
+
+export function serviceRequestPrivacy(language: SupportedLanguage, notice: string) {
+  const { previousNotice, privacyNotice } = messageGuidance[language];
+  return notice === previousNotice ? privacyNotice : notice;
+}

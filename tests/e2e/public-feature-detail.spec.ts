@@ -25,7 +25,7 @@ test.describe("published bilingual Feature Detail catalogue", () => {
         await expect(page.locator("main.site-main")).toBeVisible();
         await expect(page.locator("footer.shell-footer")).toBeVisible();
         await expectPublicFeatureDetailSectionOrder(page, guide);
-        await expectPublicFeatureDetailCounts(page, guide);
+        const heroImages = await expectPublicFeatureDetailCounts(page, guide);
         const widths = featureExamples.some((example) => slug === example)
           ? publicFeatureDetailWidths
           : [390, 1440];
@@ -33,7 +33,7 @@ test.describe("published bilingual Feature Detail catalogue", () => {
           await test.step(`${width}px`, async () => {
             await page.setViewportSize({ width, height: width < 600 ? 844 : 1_000 });
             await expectBreakpointNavigation(page, width);
-            await expectPublicFeatureDetailHeroLayout(page, width);
+            await expectPublicFeatureDetailHeroLayout(page, width, heroImages);
             await expectPublicFeatureDetailActionsSafe(page, language);
             await expectNoHorizontalOverflow(page);
             if (guide) {

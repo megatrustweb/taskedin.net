@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canWaitForApproach, createApproachGate } from "./island-approach";
+import {
+  canWaitForApproach,
+  createApproachGate,
+  resumePublicIslandsForNavigation
+} from "./island-approach";
 import { createRouteClientIsland } from "./route-client-island";
 
 const loaded = async () => undefined;
@@ -8,11 +12,13 @@ function browser() {
   const shell = {};
   const observe = vi.fn();
   const disconnect = vi.fn();
+  const margins: (string | undefined)[] = [];
   let notify: (entries: { isIntersecting: boolean }[]) => void;
   vi.stubGlobal(
     "IntersectionObserver",
     class {
-      constructor(callback: typeof notify) {
+      constructor(callback: typeof notify, options?: IntersectionObserverInit) {
+        margins.push(options?.rootMargin);
         notify = callback;
       }
       observe = observe;
@@ -36,6 +42,7 @@ function browser() {
   vi.stubGlobal("window", view);
   return {
     disconnect,
+    margins,
     enter: (isIntersecting: boolean) => notify([{ isIntersecting }]),
     observe,
     querySelector,
@@ -78,6 +85,76 @@ describe("Home island approach", () => {
     expect(load).toHaveBeenCalledOnce();
   });
 
+  it("reserves early loading for content and lets decorations wait for their paint area", () => {
+    const { margins } = browser();
+    const margin = vi.fn(() => "-112px 0px");
+    const artwork = createApproachGate(".artwork", loaded, margin);
+    expect(margin).not.toHaveBeenCalled();
+    const stopArtwork = artwork.observe();
+    const stopContent = createApproachGate(".carousel", loaded).observe();
+    expect(margins).toEqual(["-112px 0px", "640px 0px"]);
+    stopArtwork?.();
+    stopContent?.();
+  });
+
+  it("warms footer-only stars once on inner pages without delaying ordinary content", async () => {
+    const { querySelector, observe, enter, margins, view } = browser();
+    const footer = { matches: (selector: string) => selector === ".shell-footer" };
+    querySelector.mockImplementation((selector) => (selector === ".site-main" ? footer : null));
+    const closest = vi.fn(() => footer);
+    Object.assign(document, { querySelectorAll: () => [{ closest }, { closest }] });
+    expect(canWaitForApproach()).toBe(false);
+    const load = vi.fn(loaded);
+    const gate = createApproachGate(
+      "[data-stellar-background]",
+      load,
+      () => "-112px 0px",
+      "public"
+    );
+    gate.observe();
+    expect(closest).toHaveBeenCalledWith(".section-shell, .shell-footer");
+    expect(observe).toHaveBeenCalledExactlyOnceWith(footer);
+    expect(margins).toEqual(["640px 0px"]);
+    enter(false);
+    expect(load).not.toHaveBeenCalled();
+    enter(true);
+    await gate.ready;
+    expect(load).toHaveBeenCalledOnce();
+    view.location.hash = "#footer";
+    expect(canWaitForApproach("public")).toBe(false);
+    view.location.hash = "";
+    querySelector.mockReturnValueOnce({});
+    expect(canWaitForApproach("public")).toBe(false);
+  });
+
+  it.each(["query", "history"])(
+    "resumes only attached public islands for %s navigation",
+    async (mode) => {
+      const { shell, view } = browser();
+      Object.assign(shell, { matches: () => true });
+      const footer = vi.fn(loaded);
+      const removed = vi.fn(loaded);
+      const carousel = vi.fn(loaded);
+      const gate = createApproachGate(".stars", footer, undefined, "public");
+      gate.observe();
+      createApproachGate(".gone", removed, undefined, "public").observe()?.();
+      const stopCarousel = createApproachGate(".carousel", carousel).observe();
+      const navigate = () => {
+        if (mode === "query") resumePublicIslandsForNavigation();
+        else view.dispatchEvent(new Event("popstate"));
+      };
+      expect(footer).not.toHaveBeenCalled();
+      navigate();
+      navigate();
+      await gate.ready;
+      navigate();
+      expect(footer).toHaveBeenCalledOnce();
+      expect(removed).not.toHaveBeenCalled();
+      expect(carousel).not.toHaveBeenCalled();
+      stopCarousel?.();
+    }
+  );
+
   it("stops waiting if React replaces unhydrated markup before the observer fires", async () => {
     const { disconnect, observe } = browser();
     const gate = createApproachGate(".carousel", loaded);
@@ -88,6 +165,42 @@ describe("Home island approach", () => {
     expect(disconnect).toHaveBeenCalledOnce();
     expect(observe).toHaveBeenCalledOnce();
   });
+
+  it.each(["wheel", "pointerdown", "keydown"])(
+    "ignores %s inside unrelated dialogs and hydrates only the targeted island",
+    async (type) => {
+      const { view } = browser();
+      class ElementStub {
+        readonly selector: string;
+        constructor(selector: string) {
+          this.selector = selector;
+        }
+        closest(marker: string) {
+          return marker === this.selector ? this : null;
+        }
+      }
+      vi.stubGlobal("Element", ElementStub);
+      const gesture = (selector: string) => {
+        const event = new Event(type);
+        Object.defineProperty(event, "target", { value: new ElementStub(selector) });
+        view.dispatchEvent(event);
+      };
+      const loadTabs = vi.fn(loaded);
+      const loadWheel = vi.fn(loaded);
+      const tabs = createApproachGate(".home-tabs", loadTabs);
+      const wheel = createApproachGate(".features-wheel-layout", loadWheel);
+      tabs.observe();
+      const stop = wheel.observe();
+      gesture(".promotional-popup__dialog");
+      expect(loadTabs).not.toHaveBeenCalled();
+      expect(loadWheel).not.toHaveBeenCalled();
+      gesture(".home-tabs");
+      await tabs.ready;
+      expect(loadTabs).toHaveBeenCalledOnce();
+      expect(loadWheel).not.toHaveBeenCalled();
+      stop?.();
+    }
+  );
 
   it.each(["keydown", "pointerdown", "wheel", "hashchange"])(
     "starts on %s and releases detached observers",

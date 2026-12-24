@@ -61,7 +61,7 @@ describe("Home FAQ reference card styling", () => {
     const accent = declarations(".home-faq .home-faq__question::before");
     const answer = declarations(".home-faq .home-faq__answer-inner");
     const answerSurface = declarations(".home-faq .home-faq__answer");
-    const columns = declarations(".home-faq__list--two-columns");
+    const columns = declarations(":where(.home-section) .home-faq__list--two-columns");
 
     expect(question.get("padding-block")).toBe("8px");
     expect(question.get("padding-inline")).toBe("39px 16px");

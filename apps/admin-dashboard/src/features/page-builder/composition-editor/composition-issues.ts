@@ -63,6 +63,9 @@ export function resolveCompositionIssueTarget(
 
   if (segments[0] === "config" && segments[1]) {
     const key = segments[1];
+    if (preset === "homeHeroV2" && ["trustpilotUrl", "trustpilotExternalLinkKey"].includes(key)) {
+      return { tab: "content", targetId: `widget-${key}` };
+    }
     const config = getWidgetEditorConfig(section.rendererKey);
     const field = getWidgetEditorFields(section.rendererKey, preset).find(
       (candidate) => candidate.key === key

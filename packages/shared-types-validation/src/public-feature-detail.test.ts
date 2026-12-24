@@ -150,24 +150,84 @@ describe("Feature Detail localized content contracts", () => {
     }
   });
 
-  it("enforces the approved fixed item counts", () => {
+  it("allows one to twelve independently ordered cards or steps with unique IDs", () => {
+    const schemas = required(
+      contracts.publicFeatureDetailContentSchemaByPreset,
+      "publicFeatureDetailContentSchemaByPreset"
+    );
+    for (const [preset, key, base, example] of [
+      ["featureDetailProblem", "problems", problemContent, problemContent.problems[0]],
+      ["featureDetailProcess", "steps", processContent, processContent.steps[0]],
+      ["featureDetailBenefits", "benefits", benefitsContent, benefitsContent.benefits[0]],
+      ["featureDetailMedia", "mediaItems", mediaContent, mediaContent.mediaItems[0]],
+      ["featureDetailBenefits", "teamUseCases", benefitsContent, benefitsContent.teamUseCases[0]]
+    ] as const) {
+      const accepts = (items: unknown[]) =>
+        schemas[preset]?.safeParse({ ...base, [key]: items }).success;
+      const items = Array.from({ length: 13 }, (_, index) => ({
+        ...example,
+        id: `detail-${index}`
+      }));
+      expect(accepts(items.slice(0, 1))).toBe(true);
+      expect(accepts(items.slice(0, 12))).toBe(true);
+      expect(accepts(items)).toBe(false);
+      expect(accepts([])).toBe(false);
+      expect(accepts([example, example])).toBe(false);
+    }
+  });
+
+  it("limits colors to six-digit hex and icons to the gallery", () => {
+    const schema = required(
+      contracts.publicFeatureDetailProblemContentSchema,
+      "publicFeatureDetailProblemContentSchema"
+    );
+    const accepts = (iconColor: string, iconKey = "video-call") =>
+      schema.safeParse({
+        ...problemContent,
+        problems: [{ ...problemContent.problems[0], iconKey, iconColor }]
+      }).success;
+    expect(accepts("#70Ac35")).toBe(true);
+    expect(accepts("#70Ac35", "not-an-icon")).toBe(false);
+    expect(accepts("url(https://example.test)")).toBe(false);
+  });
+
+  it("allows media-only galleries and enforces a safe single optional tour destination", () => {
+    const gallery = required(contracts.publicFeatureDetailMediaContentSchema, "media");
+    expect(
+      gallery.safeParse({ ...mediaContent, mediaItems: [{ id: "film", mediaId: "movie" }] }).success
+    ).toBe(true);
+    expect(
+      gallery.safeParse({
+        ...mediaContent,
+        mediaItems: [{ id: "film", title: "<img>", mediaId: "movie" }]
+      }).success
+    ).toBe(false);
+    const hero = required(
+      contracts.publicFeatureDetailSettingsSchemaByPreset?.featureDetailHero,
+      "hero"
+    );
+    expect(
+      hero.safeParse({
+        showBreadcrumb: false,
+        showTour: true,
+        tourDestination: { pageId: "videos" }
+      }).success
+    ).toBe(true);
+    expect(hero.safeParse({ tourDestination: { pageId: "videos", link: "/about" } }).success).toBe(
+      false
+    );
+    expect(hero.safeParse({ tourDestination: { link: "javascript:alert(1)" } }).success).toBe(
+      false
+    );
+  });
+
+  it("keeps fixed trust counts", () => {
     const schemaByPreset = required(
       contracts.publicFeatureDetailContentSchemaByPreset,
       "publicFeatureDetailContentSchemaByPreset"
     );
     const truncated = [
       ["featureDetailHero", { ...heroContent, trustItems: heroContent.trustItems.slice(1) }],
-      ["featureDetailProblem", { ...problemContent, problems: problemContent.problems.slice(1) }],
-      ["featureDetailProcess", { ...processContent, steps: processContent.steps.slice(1) }],
-      [
-        "featureDetailBenefits",
-        { ...benefitsContent, benefits: benefitsContent.benefits.slice(1) }
-      ],
-      [
-        "featureDetailBenefits",
-        { ...benefitsContent, teamUseCases: benefitsContent.teamUseCases.slice(1) }
-      ],
-      ["featureDetailMedia", { ...mediaContent, mediaItems: mediaContent.mediaItems.slice(1) }],
       ["featureDetailCta", { ...ctaContent, trustItems: ctaContent.trustItems.slice(1) }]
     ] as const;
 

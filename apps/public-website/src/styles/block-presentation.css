@@ -40,38 +40,6 @@
   }
 }
 
-.section-shell[data-alignment="start"] {
-  --block-align: start;
-}
-.section-shell[data-alignment="center"] {
-  --block-align: center;
-}
-.section-shell[data-alignment="end"] {
-  --block-align: end;
-}
-.section-shell[data-alignment]
-  :is(
-    .home-hero__heading,
-    .cms-section-heading,
-    .policy-hero,
-    .policy-section-heading,
-    .policy-cta__copy,
-    .policy-document__article > h2,
-    .onboarding-library__heading > h2,
-    .onboarding-featured__copy > h2,
-    .blogs-index-card__copy h3,
-    .blogs-index-featured-card__copy h3
-  ) {
-  text-align: var(--block-align) !important;
-  justify-items: var(--block-align) !important;
-}
-.section-shell[data-alignment] :is(.home-hero__heading, .home-hero__copy) {
-  align-items: var(--block-align);
-}
-.section-shell[data-alignment] .cms-section-heading__eyebrow {
-  justify-content: var(--block-align) !important;
-}
-
 /* Preserve native gaps and column spans when the block uses its own design.
    Explicit layout and spacing controls override asynchronously loaded styles. */
 .section-shell {
@@ -239,9 +207,7 @@
   .feature-detail-hero__layout,
   .about-hero,
   .about-story,
-  .about-product-spotlight,
   .contact-hero,
-  .faqs-hero,
   .onboarding-hero,
   .blogs-index-hero,
   .home-blog__grid,

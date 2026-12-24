@@ -9,6 +9,12 @@ import {
 } from "./composition-state";
 import type { CompositionState, SectionEditorSubject } from "./types";
 import { projectedSections } from "./use-section-drag";
+import {
+  currentSectionId,
+  restoreStructureState,
+  structurePair,
+  structureRequest
+} from "./composition-history";
 
 function section(id: string, ordering: number): SectionEditorSubject {
   return {
@@ -31,6 +37,55 @@ function section(id: string, ordering: number): SectionEditorSubject {
 }
 
 describe("composition state", () => {
+  it("restores removed sections, keeps drafts local and remaps IDs across repeated undo", () => {
+    const a = section("a", 0),
+      b = section("b", 1);
+    const draft = { ...a, contentEn: { heading: "Unpublished" } };
+    const [undo, redo] = structurePair(
+      { sections: [a, b], drafts: { a: draft }, selectedId: "a" },
+      [b],
+      "a"
+    );
+    const aliases = new Map<string, string>();
+    const request = structureRequest(undo, [b], 5, aliases)!;
+    expect(request.sections[0]).toMatchObject({ contentEn: a.contentEn });
+    expect(request.sections[0]).not.toHaveProperty("id");
+    expect(request.sections[1]).toEqual({ id: "b" });
+    const next = restoreStructureState(
+      undo,
+      { sections: [b], drafts: {}, selectedId: "b" },
+      {
+        sections: [
+          { id: "restored", version: 1, ordering: 0 },
+          { id: "b", version: 2, ordering: 1 }
+        ]
+      },
+      aliases
+    );
+    expect(next.drafts.restored).toBe(draft);
+    expect(currentSectionId("a", aliases)).toBe("restored");
+    expect(structureRequest(redo, next.sections, 6, aliases)).toEqual({
+      expectedOwnerVersion: 6,
+      removed: [{ id: "restored", expectedSectionVersion: 1 }],
+      sections: [{ id: "b" }]
+    });
+    expect(structureRequest(redo, [...next.sections, section("other", 2)], 7, aliases)).toBeNull();
+    const concurrent = {
+      ...next.sections[0],
+      contentEn: { heading: "Another staff edit" },
+      version: 2
+    };
+    expect(structureRequest(redo, [concurrent, next.sections[1]], 7, aliases)).toBeNull();
+  });
+  it("keeps unsaved content when a template section is hidden outside the inspector", () => {
+    const a = section("a", 0);
+    const draft = { ...a, contentEn: { heading: "local" } };
+    const current = { sections: [a], drafts: { a: draft }, selectedId: "a" };
+    const hidden = { ...a, status: "DRAFT" as const, version: 2 };
+    const updated = reconcileCompositionState(current, [hidden]);
+    expect(updated.drafts.a).toEqual({ ...draft, status: "DRAFT" });
+    expect(reconcileCompositionState(updated, [a]).drafts.a).toEqual(draft);
+  });
   it("projects the same order as drop, keeping the original objects and hidden sections intact", () => {
     const input = [section("one", 0), section("two", 1), section("three", 2)];
     input[1]!.status = "DRAFT";

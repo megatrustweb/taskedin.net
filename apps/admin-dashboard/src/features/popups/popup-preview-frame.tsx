@@ -2,7 +2,15 @@
 
 import { Laptop, Monitor, RefreshCcw, Smartphone, Tablet, ZoomIn, ZoomOut } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode
+} from "react";
 
 import type { PopupResourceAccess } from "./popup-editor-load";
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
@@ -107,20 +115,21 @@ interface PopupPreviewIdentity {
 export function PopupPreviewCanvas({
   campaign,
   form,
-  initialLanguage,
+  historyControls,
+  language,
+  onLanguageChange,
   resources
 }: Readonly<{
   campaign: PopupPreviewIdentity | null;
   form: PopupFormState;
-  initialLanguage?: "ar" | "en";
+  historyControls?: ReactNode;
+  language: "ar" | "en";
+  onLanguageChange: (language: "ar" | "en") => void;
   resources: PopupPreviewResources;
 }>) {
   const i18n = useOptionalAdminI18n();
   const { direction, locale, number, t } = i18n;
   const { colorScheme, selection: appearanceSelection, setSelection } = usePreviewAppearance();
-  const [language, setLanguage] = useState<"ar" | "en">(
-    initialLanguage ?? resources.defaultLanguage
-  );
   const [viewport, setViewport] = useState<(typeof viewportModes)[number]["key"]>("desktop");
   const [zoom, setZoom] = useState(0.5);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -221,6 +230,7 @@ export function PopupPreviewCanvas({
             · {t("popups.preview.protectedRenderer")}
           </p>
         </div>
+        {historyControls}
         <div
           aria-label={t("popups.preview.width")}
           className="visual-viewport-switcher"
@@ -250,7 +260,7 @@ export function PopupPreviewCanvas({
             language === "en" ? "popups.preview.language.arabic" : "popups.preview.language.english"
           )}
           onAppearanceSelectionChange={setSelection}
-          onLanguageToggle={() => setLanguage((current) => (current === "en" ? "ar" : "en"))}
+          onLanguageToggle={() => onLanguageChange(language === "en" ? "ar" : "en")}
         >
           <div aria-label={t("popups.preview.zoom")} className="visual-zoom-controls" role="group">
             <EditorIconButton
@@ -352,6 +362,7 @@ export function PopupPreviewFrame({
   } & PopupPreviewResources
 >) {
   const { direction, t } = useOptionalAdminI18n();
+  const [language, setLanguage] = useState(initialLanguage ?? resources.defaultLanguage);
   return (
     <div className="standalone-page-preview" dir={direction}>
       <div className="standalone-page-preview__back">
@@ -361,7 +372,8 @@ export function PopupPreviewFrame({
       <PopupPreviewCanvas
         campaign={campaign}
         form={form}
-        initialLanguage={initialLanguage}
+        language={language}
+        onLanguageChange={setLanguage}
         resources={resources}
       />
     </div>

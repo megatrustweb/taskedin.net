@@ -64,6 +64,43 @@ describe("private preview public surface", () => {
     expect(mocks.render).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    "requests ranked cards only for published previews (published=%s)",
+    async (published) => {
+      const snapshot = {
+        ...page,
+        purpose: "BLOG_POST",
+        publishedAt: published ? "2026-11-12T09:30:00Z" : null,
+        widgets: [
+          {
+            status: "ACTIVE",
+            widgetDefinition: { key: "blog_listing" },
+            config: { presentation: { widgetKey: "blog_listing", preset: "blogsRelated" } }
+          }
+        ]
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValueOnce(
+          Response.json({
+            expiresAt: Date.now() + 600000,
+            page: snapshot,
+            media: [],
+            language: "en"
+          })
+        )
+      );
+      await renderPrivatePage(token, "en");
+      expect(mocks.collections).toHaveBeenCalledWith(new Set(["blog"]), {
+        blog: {
+          language: "en",
+          featuredLimit: 0,
+          ...(published ? { pageId: page.id, relatedLimit: 3, pageSize: 1 } : { pageSize: 3 })
+        }
+      });
+    }
+  );
+
   it("redeems in a POST body, renders the public page and applies localized draft metadata", async () => {
     const fetch = vi
       .fn()

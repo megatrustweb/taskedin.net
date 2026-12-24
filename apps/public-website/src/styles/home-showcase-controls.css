@@ -62,14 +62,15 @@
 
 @media (width < 600px) {
   .home-showcase-rail .home-card__body {
-    min-block-size: 116px;
-    padding: 16px 15px 0;
+    --compact-copy: 0.875rem;
+    min-block-size: 104px;
+    padding: 12px 10px 0;
   }
 
   .home-showcase-rail .home-card__badge {
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.35;
-    padding: 6px 8px;
+    padding: 5px 6px;
   }
 
   .home-showcase-rail .home-card__badge-icon {
@@ -77,11 +78,6 @@
     flex-basis: 16px;
     inline-size: 16px;
     margin-inline-end: 5px;
-  }
-
-  .home-showcase-rail .home-card__body p {
-    font-size: 15px;
-    line-height: 1.55;
   }
 
   .home-showcase-rail .home-card__media {
@@ -100,7 +96,7 @@
 }
 
 .home-showcase-rail .home-carousel__footer-action .cms-link {
-  min-block-size: 50px;
+  min-block-size: var(--action-height);
   min-inline-size: clamp(190px, 18vw, 286px);
 }
 

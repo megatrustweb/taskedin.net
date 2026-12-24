@@ -9,13 +9,15 @@ import { LegacyWidgetFamily } from "./families/legacy-widget-family";
 import { OnboardingWidgetFamily } from "./families/onboarding-widget-family";
 import { PolicyWidgetFamily } from "./families/policy-widget-family";
 import { PricingWidgetFamily } from "./families/pricing-widget-family";
+import { withSectionMedia } from "./section-media";
 import type { ResolvedPublicWidgetPresentation, WidgetBlockProps } from "./widget-types";
 
 function assertNeverPresentation(presentation: never): never {
   throw new Error(`Unhandled public widget presentation: ${String(presentation)}`);
 }
 
-export function WidgetBlock(props: Readonly<WidgetBlockProps>) {
+export function WidgetBlock(input: Readonly<WidgetBlockProps>) {
+  const props = withSectionMedia(input);
   const presentation: ResolvedPublicWidgetPresentation = props.widget.presentation;
   switch (presentation.dispatch) {
     case "about":

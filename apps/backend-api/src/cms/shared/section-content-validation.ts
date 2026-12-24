@@ -4,6 +4,10 @@ import { sanitizePolicyRichText } from "@taskedin/cms-page-builder-engine";
 import {
   CUSTOM_CODE_RENDERER_KEY,
   publicChecklistContentSchema,
+  publicDeviceHeroContentSchema,
+  publicListBannerContentSchema,
+  publicActionBannerContentSchema,
+  publicIntegrationIconKeys,
   publicIntegrationsContentSchema,
   publicBackdropCarouselContentSchema,
   publicPlatformCapabilitiesContentSchema,
@@ -11,6 +15,7 @@ import {
   publicPolicyDocumentContentSchema,
   publicPolicyHeroContentSchema,
   publicPolicyRelatedContentSchema,
+  publicQuoteCarouselContentSchema,
   publicSolutionTabsContentSchema,
   publicShowcaseSliderContentSchema
 } from "@taskedin/shared-types-validation";
@@ -19,13 +24,32 @@ import {
   articleGridLabels,
   blogContentSchema,
   featuredArticleLabels,
-  heroOverridesSchema
+  heroOverridesSchema,
+  relatedArticleLabels
 } from "./blog-section-validation.js";
 import { presentationPreset } from "./section-config-validation.js";
+import {
+  aboutHeroContent,
+  aboutBadgeIcons,
+  aboutPrincipleEffects,
+  aboutReasonIcons,
+  aboutCapabilityContent,
+  aboutStoryIcons,
+  aboutExamples
+} from "./about-section-validation.js";
+import { logoMarqueeContent } from "./logo-marquee-validation.js";
 import { normalizeFeatureDetailSectionContent } from "./feature-detail-section-validation.js";
 import { safeSectionValidationException, zodSectionIssues } from "./section-validation-error.js";
 import { validateAndCompareManagedRepeatedItems } from "./section-write-validation.helpers.js";
-import type { ZodIssue } from "zod";
+import { z, type ZodIssue } from "zod";
+
+const stepIcons = z.object({
+  steps: z
+    .array(
+      z.object({ id: z.string().optional(), iconKey: z.enum(publicIntegrationIconKeys).optional() })
+    )
+    .optional()
+});
 
 export interface NormalizedSectionContent {
   contentAr: Prisma.InputJsonObject;
@@ -34,6 +58,7 @@ export interface NormalizedSectionContent {
 
 const structuredPresets = new Set([
   "showcaseSlider",
+  "testimonialCarousel",
   "featuresWheelV2",
   "solutionTabs",
   "capabilityColumns",
@@ -92,8 +117,124 @@ export function normalizeSectionContent(
   if (rendererKey === "blog_listing" && preset === "blogsFeatured") {
     return parsedContent(parseLocalized(featuredArticleLabels));
   }
+  if (rendererKey === "blog_listing" && preset === "blogsRelated") {
+    return parsedContent(parseLocalized(relatedArticleLabels));
+  }
   if (rendererKey === "blog_listing" && preset === "blogsIndex") {
     return parsedContent(parseLocalized(articleGridLabels));
+  }
+  if (rendererKey === "how_it_works" && preset === "pricingExplainer") {
+    const { ar, en } = parseLocalized(stepIcons);
+    if ([...(ar.steps ?? []), ...(en.steps ?? [])].some((step) => step.iconKey)) {
+      assertSynchronized(ar.steps, en.steps, "Step icons must match.", "steps");
+    }
+  }
+  const deviceHero = rendererKey === "hero" && preset === "homeHeroV2";
+  const actionBanner =
+    rendererKey === "cta_banner" &&
+    (preset === "featuresIndex" || preset === "blogsIndexCta" || preset === "pricingCta");
+  if (
+    deviceHero ||
+    actionBanner ||
+    (rendererKey === "cta_banner" && (preset ?? "default") === "default")
+  ) {
+    const parsed = parseLocalized(
+      deviceHero
+        ? publicDeviceHeroContentSchema
+        : actionBanner
+          ? publicActionBannerContentSchema
+          : publicListBannerContentSchema
+    );
+    if (deviceHero)
+      assertSynchronized(
+        parsed.ar.evidenceLogos,
+        parsed.en.evidenceLogos,
+        "Customer logos must match.",
+        "evidenceLogos"
+      );
+    const sharedFields = (content: typeof parsed.ar) =>
+      (content.benefits ?? []).flatMap((row, index) =>
+        typeof row === "string"
+          ? []
+          : [
+              {
+                index,
+                id: row.id,
+                iconKey: row.iconKey,
+                iconColor: row.iconColor,
+                iconMediaId: row.iconMediaId
+              }
+            ]
+      );
+    assertSynchronized(
+      sharedFields(parsed.ar),
+      sharedFields(parsed.en),
+      "Benefit ordering, icons, media and colors must stay synchronized.",
+      "benefits"
+    );
+    return parsedContent(parsed);
+  }
+  if (rendererKey === "cards_grid" && preset === "aboutPrinciples") {
+    const { ar, en } = parseLocalized(aboutPrincipleEffects);
+    if (
+      [...(ar.cards_grid ?? []), ...(en.cards_grid ?? [])].some(
+        (item) => item.showBorderGlow !== undefined
+      )
+    ) {
+      assertSynchronized(ar.cards_grid, en.cards_grid, "Border effects must match.", "cards_grid");
+    }
+  }
+  if (rendererKey === "cards_grid" && preset === "aboutReasons") {
+    const { ar, en } = parseLocalized(aboutReasonIcons);
+    if ([...(ar.cards_grid ?? []), ...(en.cards_grid ?? [])].some((item) => item.iconKey)) {
+      assertSynchronized(ar.cards_grid, en.cards_grid, "Card icons must match.", "cards_grid");
+    }
+  }
+  if (rendererKey === "cta_banner" && preset === "aboutCta") {
+    const { ar, en } = parseLocalized(aboutBadgeIcons);
+    if (
+      [...(ar.badges ?? []), ...(en.badges ?? [])].some(
+        (item) => "iconKey" in item || "iconMediaId" in item
+      )
+    ) {
+      assertSynchronized(ar.badges, en.badges, "Badge icons must match.", "badges");
+    }
+  }
+  if (rendererKey === "rich_text" && preset === "aboutStory") {
+    const { ar, en } = parseLocalized(aboutStoryIcons);
+    assertSynchronized(ar.bullets, en.bullets, "Point icons must match.", "bullets");
+  }
+  if (rendererKey === "logo_grid" && preset === "aboutBrands") {
+    const { ar, en } = parseLocalized(aboutExamples);
+    assertSynchronized(
+      ar.workspaceExamples,
+      en.workspaceExamples,
+      "Example icons must match.",
+      "workspaceExamples"
+    );
+  }
+  if (rendererKey === "inner_hero" && (preset === "aboutHero" || preset === "contactHero")) {
+    const parsed = parseLocalized(aboutHeroContent);
+    assertSynchronized(parsed.ar.accents, parsed.en.accents, "Hero accents must match.", "accents");
+  }
+  if (rendererKey === "cards_grid" && preset === "aboutCapabilities") {
+    parseLocalized(aboutCapabilityContent);
+    validateAndCompareManagedRepeatedItems(contentAr, contentEn, {
+      collectionKey: "cards_grid",
+      prefix: "cta",
+      sharedKeys: [
+        "id",
+        "tone",
+        "featurePageId",
+        "featureCategoryId",
+        "link",
+        "ctaPageId",
+        "externalLinkKey"
+      ]
+    });
+  }
+  if (rendererKey === "logo_grid" && ["default", "aboutBrands"].includes(preset ?? "default")) {
+    parseLocalized(logoMarqueeContent);
   }
   if (!preset || !structuredPresets.has(preset)) {
     if (rendererKey === "inner_hero") parseLocalized(heroOverridesSchema);
@@ -150,6 +291,19 @@ export function normalizeSectionContent(
         "terminalCard"
       );
     }
+    return parsedContent(parsed);
+  }
+
+  if (rendererKey === "cards_grid" && preset === "testimonialCarousel") {
+    const parsed = parseLocalized(publicQuoteCarouselContentSchema);
+    const sharedFields = (content: typeof parsed.ar) =>
+      (content.testimonials ?? []).map(({ id, mediaId }) => ({ id, mediaId: mediaId ?? "" }));
+    assertSynchronized(
+      sharedFields(parsed.ar),
+      sharedFields(parsed.en),
+      "Quote IDs, ordering and speaker photos must stay synchronized.",
+      "testimonials"
+    );
     return parsedContent(parsed);
   }
 

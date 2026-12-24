@@ -6,13 +6,14 @@ import {
   CUSTOM_CODE_BLOCK_KEY,
   CUSTOM_CODE_RENDERER_KEY
 } from "../../../../shared-types-validation/src/custom-code.ts";
-import { launchChecklist } from "./custom-code-example.ts";
+import { productLanding } from "./custom-code-example.ts";
 import {
   blockIdentityKey,
   compositionMatchesTemplate,
   presentationPreset
 } from "../../composition/legacy-composition-mapping.ts";
 import { blockCatalog, type BlockCatalogEntry } from "./block-catalog.ts";
+import { relatedArticlesDefaults, relatedArticlesKey } from "./related-articles.ts";
 import {
   featureDetailDefaults,
   featureTemplateSections,
@@ -28,7 +29,7 @@ export type BlockSeedSource = {
 
 export type BlockSeedSources = ReadonlyMap<string, BlockSeedSource>;
 
-export const customCodeBlockSeedSource: BlockSeedSource = launchChecklist;
+export const customCodeBlockSeedSource: BlockSeedSource = productLanding;
 
 function canonicalBlockIdentity(input: {
   purpose: PagePurpose;
@@ -260,6 +261,7 @@ export function initialBlockSeedSources(
   );
   const featureSources = featureDetailDefaults("v1");
   for (const block of entries) {
+    if (block.key === relatedArticlesKey) sources.set(block.key, relatedArticlesDefaults);
     if (block.purpose === "FEATURE_DETAIL") {
       const source = featureSources.get(block.rendererKey);
       if (!source) throw new Error(`Missing Feature Detail default for ${block.key}.`);
@@ -374,6 +376,16 @@ export function collectBlockSeedSources(rows: readonly BlockSourceRow[]): BlockS
       rendererKey: row.widgetDefinition.key,
       config: row.config
     });
+    // FAQs reuse the Contact hero but own their help copy and support link.
+    if (key === "contact.inner_hero.contactHero" && row.page.purpose !== "CONTACT") continue;
+    // About owns its section copy, while Home supplies the shared Checklist defaults.
+    if (key === "home.benefits.mediaSplit" && row.page.purpose === "ABOUT") continue;
+    // The directory customizes these two sections only for its own page.
+    if (
+      row.page.purpose === "FEATURES_INDEX" &&
+      (key === "home.app_store_links.storeDownload" || key === "about.rich_text.aboutStory")
+    )
+      continue;
     // Page-authored scripts must never become defaults for unrelated pages.
     if (key === CUSTOM_CODE_BLOCK_KEY) {
       sources.set(key, customCodeBlockSeedSource);

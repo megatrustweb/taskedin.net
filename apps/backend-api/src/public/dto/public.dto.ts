@@ -77,6 +77,13 @@ export class PublicBlogQueryDto {
   featuredLimit = 3;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsIn([3])
+  relatedLimit?: 3;
+
+  @ValidateIf(
+    (query: PublicBlogQueryDto) => query.relatedLimit !== undefined || query.pageId !== undefined
+  )
   @IsUUID()
   pageId?: string;
 

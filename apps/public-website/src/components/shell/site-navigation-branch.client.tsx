@@ -1,5 +1,5 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { useRef } from "react";
+import { memo, useRef } from "react";
 
 import type { ShellLink, ShellNavigationItem } from "../../lib/public-shell-model";
 import { useMagneticPhone } from "../interaction/use-magnetic-phone";
@@ -99,6 +99,21 @@ function itemLink(item: ShellNavigationItem, label = item.label): NavigationLink
   };
 }
 
+const commonClass = "shell-nav-item shell-mobile-nav-item";
+
+// Drawer and group state only affect branches. Keep media and links in
+// unchanged leaves intact when the navigation enhances or another group opens.
+const NavigationLeaf = memo(function NavigationLeaf({
+  item
+}: Readonly<{ item: ShellNavigationItem }>) {
+  const link = itemLink(item);
+  return link ? (
+    <li className={commonClass} data-current={item.current ? "true" : "false"}>
+      <NavigationCmsLink link={link} />
+    </li>
+  ) : null;
+});
+
 export type NavigationBranchProps = {
   parentVisible?: boolean;
   desktop: boolean;
@@ -123,15 +138,8 @@ export function NavigationBranch({
   openIds
 }: Readonly<NavigationBranchProps>) {
   const pointerOpenSnapshotRef = useRef<boolean | null>(null);
+  if (item.children.length === 0) return <NavigationLeaf item={item} />;
   const directLink = itemLink(item);
-  const commonClass = "shell-nav-item shell-mobile-nav-item";
-  if (item.children.length === 0) {
-    return directLink ? (
-      <li className={commonClass} data-current={item.current ? "true" : "false"}>
-        <NavigationCmsLink link={directLink} />
-      </li>
-    ) : null;
-  }
 
   const open = openIds.has(item.id);
   // Closed menus can intersect the viewport while visually hidden.

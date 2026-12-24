@@ -3,207 +3,151 @@ import {
   defaultCustomCodeConfig
 } from "../../../../shared-types-validation/src/custom-code.ts";
 
-// Source stays in the Block snapshot. Nothing is injected into the parent page.
-const english = `<section class="sprint" aria-labelledby="sprint-title">
-  <header>
-    <p class="eyebrow">Taskedin · Weekly planning</p>
-    <h2 id="sprint-title">Turn meeting notes into a delivery plan</h2>
-    <p>Try this checklist for a new product launch. Open each step to see how to organize the work in Taskedin.</p>
-    <div hidden data-progress>
-      <span role="status" data-count></span>
-      <progress aria-label="Steps completed" value="0" max="3"></progress>
-      <button type="button" data-reset>Reset checklist</button>
-      <small>Progress in this example stays on this page.</small>
-    </div>
-  </header>
-  <div class="steps">
-    <details open>
-      <summary>Capture the decision</summary>
-      <p>Add the agreed launch date to the meeting notes. Link the design brief so the whole team works from the same version.</p>
-      <button hidden type="button" aria-pressed="false">Mark decision as recorded</button>
-    </details>
-    <details>
-      <summary>Give each task an owner</summary>
-      <p>Create separate tasks for writing the announcement, preparing visuals and reviewing the final page. Assign each task to one person and set a due date.</p>
-      <button hidden type="button" aria-pressed="false">Mark assignments as ready</button>
-    </details>
-    <details>
-      <summary>Review progress together</summary>
-      <p>Check the project board before launch. Add a comment to any blocked task with the decision needed and a date for the next update.</p>
-      <button hidden type="button" aria-pressed="false">Mark review as complete</button>
-    </details>
-  </div>
-</section>`;
+import { landingStyles as css } from "./custom-code-example-style.ts";
 
-const arabic = `<section class="sprint" aria-labelledby="sprint-title">
-  <header>
-    <p class="eyebrow">تاسكدين · التخطيط الأسبوعي</p>
-    <h2 id="sprint-title">حوّل محضر الاجتماع إلى خطة تنفيذ</h2>
-    <p>جرّب هذه القائمة عند إطلاق منتج جديد. افتح كل خطوة لتتعرف على طريقة تنظيم العمل في تاسكدين.</p>
-    <div hidden data-progress>
-      <span role="status" data-count></span>
-      <progress aria-label="الخطوات المكتملة" value="0" max="3"></progress>
-      <button type="button" data-reset>إعادة ضبط القائمة</button>
-      <small>يبقى تقدمك في هذا المثال داخل الصفحة فقط.</small>
+// The editor receives complete, independent HTML for each language. These
+// literals only assemble the seed, with no runtime templating or remote assets.
+function landing(language: "ar" | "en") {
+  const t = (ar: string, en: string) => (language === "ar" ? ar : en);
+  return `<main class="studio">
+  <section class="intro pair">
+    <div>
+      <p class="label"><b>Taskedin</b> ${t("مشاريع العملاء", "Client projects")}</p>
+      <h1>${t("من أول اجتماع إلى", "From first brief to")} <em>${t("التسليم النهائي", "final delivery")}</em></h1>
+      <p>${t("تابع إطلاق هوية بصرية في تاسكدين. حوّل طلبات العميل إلى مهام وحدّد موعداً لكل مراجعة.", "Follow a brand launch in Taskedin. Assign each task and set a date for every review.")}</p>
+      <details class="action">
+        <summary>${t("اعرض طلب العميل", "Read the client brief")}</summary>
+        <p>${t("نحتاج نسختين من الشعار، للخلفيات الفاتحة والداكنة. نراجع التصوّر يوم الثلاثاء ونستلم ملفات التصميم الأصلية يوم الخميس.", "We need two logo versions for light and dark backgrounds. Let’s review the concepts on Tuesday and collect the source files on Thursday.")}</p>
+      </details>
     </div>
-  </header>
-  <div class="steps">
-    <details open>
-      <summary>دوّن القرار</summary>
-      <p>سجّل موعد الإطلاق المتفق عليه في محضر الاجتماع. أرفق موجز التصميم حتى يرجع كل أفراد الفريق إلى النسخة نفسها.</p>
-      <button hidden type="button" aria-pressed="false">تم تسجيل القرار</button>
-    </details>
-    <details>
-      <summary>حدّد مسؤولًا لكل مهمة</summary>
-      <p>أنشئ مهام منفصلة لكتابة الإعلان وتجهيز الصور ومراجعة الصفحة. أسند كل مهمة إلى شخص واحد وحدّد موعد تسليمها.</p>
-      <button hidden type="button" aria-pressed="false">تم توزيع المهام</button>
-    </details>
-    <details>
-      <summary>راجع التقدم مع الفريق</summary>
-      <p>راجع لوحة المشروع قبل الإطلاق. أضف تعليقًا إلى كل مهمة متوقفة يوضح القرار المطلوب وموعد المتابعة التالي.</p>
-      <button hidden type="button" aria-pressed="false">اكتملت المراجعة</button>
-    </details>
-  </div>
-</section>`;
+    <aside class="board">
+      <div class="head">
+        <span>${t("نموذج مشروع", "Sample project")}</span>
+        <span class="people" aria-hidden="true"><i>${t("ع", "A")}</i><i>${t("م", "M")}</i><i>${t("ل", "L")}</i></span>
+      </div>
+      <strong>${t("إطلاق هوية بصرية", "Brand identity launch")}</strong>
+      <div class="meter" aria-hidden="true"></div>
+      <ul>
+        <li><i></i>${t("محضر الاجتماع", "Meeting brief")}<small>${t("مكتمل", "Done")}</small></li>
+        <li><i></i>${t("التصور الأول", "First concept")}<small>${t("قيد التصميم", "In design")}</small></li>
+        <li><i></i>${t("مراجعة العميل", "Client review")}<small>${t("مجدول", "Scheduled")}</small></li>
+      </ul>
+    </aside>
+  </section>
 
-const css = `.sprint {
-  --brand: var(--color-primary, #71509c);
-  --accent: var(--color-secondary, #6ebbb9);
-  --paper: var(--color-surface, #fff);
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-  gap: clamp(24px, 5vw, 72px);
-  align-items: start;
-  padding: clamp(22px, 5vw, 72px);
-  margin: clamp(10px, 2vw, 26px);
-  border-radius: 28px;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 8%, var(--paper)), color-mix(in srgb, var(--accent) 10%, var(--paper)));
-  color: var(--color-text-primary, #25212a);
-  font-size: 16px;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
+  <section class="plan">
+    <p class="label">${t("تخطيط المشروع", "Project setup")}</p>
+    <h2>${t("ثلاثة قرارات قبل بدء العمل", "Three decisions before you start")}</h2>
+    <ol>
+      <li><strong>${t("ما المطلوب؟", "What’s in scope?")}</strong>${t("أضف ملف الهوية وأمثلة من أعمال العميل إلى مساحة المشروع.", "Add the brand brief and examples of previous work to the project.")}</li>
+      <li><strong>${t("من المسؤول؟", "Who owns it?")}</strong>${t("أسند التصور الأول للمصمم وحدّد من سيراجع النسخة.", "Assign the concept to a designer and name the reviewer.")}</li>
+      <li><strong>${t("متى نراجع؟", "When do we review?")}</strong>${t("حدّد موعداً للمراجعة الداخلية قبل عرض النسخة على العميل.", "Set an internal review date ahead of the client presentation.")}</li>
+    </ol>
+  </section>
+
+  <section class="notes pair">
+    <div>
+      <p class="label">${t("الاجتماعات", "Meetings")}</p>
+      <h2>${t("حوّل محضر الاجتماع إلى مهمة", "Turn meeting notes into a task")}</h2>
+      <p>${t("احتفظ بطلب العميل مع المهمة ليعرف المصمم سبب التعديل عند فتحها.", "Keep the client’s request with the task so the designer knows why the change matters.")}</p>
+    </div>
+    <blockquote>
+      <p>${t("«نحتاج نسخة من الشعار تناسب خلفية داكنة.»", "“We need a logo that works on dark backgrounds.”")}</p>
+      <footer>${t("مهمة جديدة · إعداد نسخة فاتحة للشعار", "New task · Prepare a light logo variant")}</footer>
+    </blockquote>
+  </section>
+
+  <section class="calendar night pair">
+    <div>
+      <p class="label">${t("توزيع العمل", "Scheduling")}</p>
+      <h2>${t("نظرة على أسبوع الفريق", "A week at a glance")}</h2>
+      <p>${t("هل يحتاج المصمم إلى يوم إضافي؟ راجع أثر التأخير على موعد التسليم.", "If the designer needs another day, see how the delay affects review and delivery.")}</p>
+    </div>
+    <div class="timeline">
+      <div aria-hidden="true"><span>${t("أحد", "Sun")}</span><span>${t("اثنين", "Mon")}</span><span>${t("ثلاثاء", "Tue")}</span><span>${t("أربعاء", "Wed")}</span><span>${t("خميس", "Thu")}</span></div>
+      <strong>${t("التصميم", "Design")}</strong>
+      <strong>${t("المراجعة", "Review")}</strong>
+      <strong>${t("التسليم", "Delivery")}</strong>
+    </div>
+  </section>
+
+  <section class="review pair">
+    <div>
+      <p class="label">${t("تقارير المشروع", "Project reports")}</p>
+      <h2>${t("ما الذي يؤخّر التسليم؟", "What’s holding up delivery?")}</h2>
+    </div>
+    <div>
+      <details open><summary>${t("ما الذي لم يكتمل؟", "What’s still open?")}</summary><p>${t("قارن حالة المهام بموعد التسليم واعرض المتأخر منها على الفريق.", "Compare open tasks with the delivery date and bring overdue work to the team.")}</p></details>
+      <details><summary>${t("من يحتاج إلى مساعدة؟", "Who needs support?")}</summary><p>${t("راجع المهام الموزعة على كل عضو قبل إسناد طلب جديد له.", "Review each person’s assigned work before adding another request.")}</p></details>
+      <details><summary>${t("ماذا نرسل إلى العميل؟", "What can we share with the client?")}</summary><p>${t("لخّص ما اكتمل، وما ينتظر موافقته، وموعد إرسال النسخة التالية.", "Summarize completed work, approvals needed and when the next version will be ready.")}</p></details>
+    </div>
+  </section>
+
+  <section class="handoff">
+    <p class="label">${t("مراجعة التسليم", "Final check")}</p>
+    <h2>${t("هل الملف جاهز للإرسال؟", "Ready to send the files?")}</h2>
+    <ul>
+      <li>${t("اعتماد التصميم النهائي", "Final design approved")}</li>
+      <li>${t("إرفاق ملفات المصدر", "Source files attached")}</li>
+      <li>${t("تأكيد موعد التسليم", "Delivery time confirmed")}</li>
+    </ul>
+    <div class="progress"><output hidden></output></div>
+  </section>
+
+  <section class="closing night">
+    <p class="label">Taskedin</p>
+    <h2>${t("اختم المشروع برسالة واضحة", "Send a clear handoff")}</h2>
+    <p>${t("أرسل للعميل الملفات النهائية واحتفظ بنسخة من الرسالة مع المهمة.", "Share the final files with your client. Keep a copy of your message on the task.")}</p>
+    <details class="action">
+      <summary>${t("اعرض نموذج الرسالة", "View sample handoff")}</summary>
+      <p>${t("أهلاً بكم، أرفقنا نسختي الشعار المعتمدتين. ستجدون الملفات الجاهزة للنشر في مجلد «الشعار» والملفات القابلة للتعديل في «المصدر». يسعدنا تلقّي ملاحظاتكم هنا.", "Hi team, both approved logos are attached. You’ll find the ready-to-use versions in the Logos folder and editable files in Source. Please leave any feedback on this task.")}</p>
+    </details>
+  </section>
+</main>`;
 }
-.sprint [hidden] { display: none; }
-h2 {
-  font: 750 clamp(26px, 3.2vw, 38px)/1.24 var(--font-heading, system-ui, sans-serif);
-  margin-block: 8px 16px;
-  text-wrap: balance;
-}
-:lang(ar) h2 { line-height: 1.5; }
-p { margin: 0; }
-.eyebrow { color: var(--brand); font-weight: 700; }
-.steps { display: grid; gap: 12px; counter-reset: step; }
-details {
-  background: var(--paper);
-  border-radius: 18px;
-  padding: 0 20px;
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--brand) 7%, transparent);
-  counter-increment: step;
-}
-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-block: 18px;
-  cursor: pointer;
-  font-weight: 700;
-  list-style: none;
-}
-summary::-webkit-details-marker { display: none; }
-summary::before {
-  content: counter(step, decimal-leading-zero);
-  flex: none;
-  white-space: nowrap;
-  color: var(--brand);
-}
-summary::after { content: "+"; margin-inline-start: auto; color: var(--brand); }
-details[open] summary::after { content: "−"; }
-details[data-done] summary::before { content: "✓"; }
-details p { padding-block-end: 18px; }
-button {
-  min-height: 44px;
-  border: 1px solid var(--brand);
-  border-radius: 12px;
-  padding: 8px 16px;
-  margin-block-end: 16px;
-  color: var(--brand);
-  background: var(--paper);
-  font: inherit;
-  cursor: pointer;
-}
-button[aria-pressed="true"] { color: var(--paper); background: var(--brand); }
-button:disabled { opacity: .65; cursor: default; }
-button:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 3px;
-}
-[data-progress] { margin-block-start: 24px; }
-[data-count] { font-weight: 700; }
-progress {
-  accent-color: var(--brand);
-  display: block;
-  width: 100%;
-  height: 14px;
-  margin-block: 6px 16px;
-}
-small { display: block; }
-@media (max-width: 740px) {
-  .sprint { grid-template-columns: minmax(0, 1fr); }
-  details { padding-inline: 14px; }
-}`;
 
 const javascript = `(() => {
-  const board = document.querySelector(".sprint");
-  if (!board) return;
-
-  const meter = board.querySelector("progress");
-  const heading = board.querySelector("[data-count]");
-  const reset = board.querySelector("[data-reset]");
-  const panel = board.querySelector("[data-progress]");
-  const actions = Array.from(board.querySelectorAll("details button"));
-  if (!meter || !heading || !reset || !panel || !actions.length) return;
-
-  const locale = document.documentElement.lang;
-  const number = new Intl.NumberFormat(locale);
-  const isDone = button => button.getAttribute("aria-pressed") === "true";
-
-  function refresh() {
-    const completed = actions.filter(isDone).length;
-    const count = number.format(completed);
-    const total = number.format(actions.length);
-    meter.max = actions.length;
-    meter.value = completed;
-    heading.textContent = locale === "ar"
-      ? "الخطوات المكتملة " + count + " من " + total
-      : count + " of " + total + " steps complete";
-    reset.disabled = completed === 0;
-  }
-
-  function update(button, done) {
-    button.setAttribute("aria-pressed", String(done));
-    button.closest("details").toggleAttribute("data-done", done);
-  }
-
-  for (const button of actions) {
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      update(button, !isDone(button));
+  const list = document.querySelector(".handoff");
+  if (!list) return;
+  const status = list.querySelector("output");
+  const items = Array.from(list.querySelectorAll("li"));
+  if (!status || !items.length) return;
+  const ar = document.documentElement.lang === "ar";
+  const actions = items.map(item => {
+    const action = document.createElement("button");
+    action.type = "button";
+    action.textContent = item.textContent;
+    action.setAttribute("aria-pressed", "false");
+    action.addEventListener("click", () => {
+      const checked = action.getAttribute("aria-pressed") === "true";
+      action.setAttribute("aria-pressed", String(!checked));
       refresh();
     });
-  }
-
-  reset.addEventListener("click", () => {
-    actions.forEach(button => update(button, false));
-    actions[0].closest("details").querySelector("summary").focus();
-    refresh();
+    item.replaceChildren(action);
+    return action;
   });
-
-  panel.hidden = false;
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.textContent = ar ? "ابدأ من جديد" : "Start over";
+  reset.addEventListener("click", () => {
+    actions.forEach(action => action.setAttribute("aria-pressed", "false"));
+    refresh();
+    actions[0].focus();
+  });
+  status.after(reset);
+  status.hidden = false;
+  function refresh() {
+    const count = actions.filter(action => action.getAttribute("aria-pressed") === "true").length;
+    reset.disabled = count === 0;
+    status.textContent = count === actions.length
+      ? (ar ? "كل الملفات جاهزة للتسليم" : "All files ready for delivery")
+      : (ar ? "اكتمل " + count + " من " + actions.length : count + " of " + actions.length + " ready");
+  }
   refresh();
 })();`;
 
-export const launchChecklist = customCodeWriteSchema.parse({
-  contentAr: { version: 1, frameTitle: "قائمة التخطيط لإطلاق منتج في تاسكدين", html: arabic },
-  contentEn: { version: 1, frameTitle: "Plan a product launch with Taskedin", html: english },
+export const productLanding = customCodeWriteSchema.parse({
+  contentAr: { version: 1, frameTitle: "إدارة مشاريع العملاء في تاسكدين", html: landing("ar") },
+  contentEn: { version: 1, frameTitle: "Client projects in Taskedin", html: landing("en") },
   config: { ...defaultCustomCodeConfig(), css, javascript }
 });

@@ -34,6 +34,8 @@ export function SiteHeader({
       <HeaderMotionController />
       {model.header.marketingBannerText ? (
         <MarketingBanner
+          backgroundColor={model.header.bannerBackgroundColor}
+          textColor={model.header.bannerTextColor}
           dismissLabel={model.labels.closeBanner}
           preview={preview}
           text={model.header.marketingBannerText}

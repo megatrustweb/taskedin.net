@@ -25,6 +25,8 @@ A page save can span several requests. Inspect the first failed response and kee
 
 ## Source map
 
+The [visual editing guide](../../docs/technical/admin-dashboard.md#visual-editing-history) covers Undo, Redo and Article Body formatting. The shared history and focus helpers live under `src/features/editor-safety`. Each editor owns its draft and persistence adapter.
+
 | Path                   | Responsibility                                                            |
 | ---------------------- | ------------------------------------------------------------------------- |
 | `src/app`              | Public auth screens and protected module routes                           |
@@ -44,25 +46,42 @@ Site Settings opens [General](../../docs/technical/general-settings.md), Header 
 
 The [Page editor](../../docs/technical/page-builder.md) manages search and sharing images independently. Page and taxonomy menus use a shared [deletion review](../../docs/technical/cms-deletions.md). Templates and Blocks support archive and restore.
 
+## System settings
+
+At `/system/file-uploads`, review allowed formats and per-file limits in Upload rules, manage Image optimization and inspect Storage by format. Edits require `system.uploads.write` and apply to future uploads. Storage inspection requires `media.read` and starts on demand. Tab changes retain inspection results until refresh.
+
+At `/system/security`, Server protection summarizes saved settings and server defaults. The account threshold counts failed attempts, while the source limit counts all sign-in requests over its rolling window. The panel distinguishes enrollment among active staff, the Secure cookie flag and CAPTCHA configuration for requests and quotes.
+
 ## Popups
 
 The [Popups menu](../../docs/technical/admin-dashboard.md#popups) owns campaign editing, type defaults and leads. Use the existing visual editor to edit a default snapshot or a campaign independently.
 
 ## Pricing and quotes
 
-The Pricing menu opens searchable lists at `/pricing/plans`, `/pricing/modules` and `/pricing/comparison-table`. Each list has dedicated `/new` and `/:id` editors. The shared catalog workflow lives in `src/features/pricing`. Plans default to **Request a quote**. Editors can switch to **Fixed price** or **Starting from**, inspect both languages in the card preview and select included modules. Module editors choose an image from the Media Library.
+The Pricing menu opens plans at `/pricing/plans`, a module list at `/pricing/modules` and the quote inbox. Create plans at `/pricing/plans/new` and edit existing records at `/pricing/plans/:id`. The live card preview supports both languages, monthly and yearly billing, and quote-only plans. An editor can add an editable bilingual copy of a catalog feature or write a custom entry. The module dialog supports Media Library images, gallery fallback icons and optional page or external destinations. A link to `/pricing/modules?edit=<id>` opens that dialog. The delete dialog checks current usage before removing a module. Deleting a plan preserves previous quote details. Comparison rows and plan columns are managed inside the Comparison Table block.
 
-Staff use `/pricing/quote-requests` and `/pricing/quote-requests/:id` to review requests and confirm stage changes. These screens in `src/features/pricing-quotes` require Forms permissions. See [Pricing and quote requests](../../docs/technical/admin-dashboard.md#pricing-and-quote-requests) for stage transitions and version checks.
+Staff use `/pricing/quote-requests` and `/pricing/quote-requests/:id` to review requests and confirm stage changes. These screens in `src/features/pricing-quotes` require `quotes.read` for viewing and `quotes.write` for stage changes. See [Pricing and quote requests](../../docs/technical/admin-dashboard.md#pricing-and-quote-requests) for stage transitions and version checks.
 
-## Odoo simulation
+## Requests & Odoo
 
-Open `/odoo` for aggregate activity and `/odoo/logs` for paged results. Entries distinguish local simulations from records outside the simulation. A queue receipt confirms acceptance for processing. Refresh the log to see the final result. A successful simulation confirms local processing only.
+The sidebar groups four destinations. Each retains its own permissions. Service request workflow and delivery status are independent.
 
-Staff with `odoo.read` can inspect the current settings and logs. With `odoo.configure`, staff can select the eligible CRM request types at `/odoo/settings`, adjust the phone field and optional details at `/odoo/field-mapping`, and save with a version check. The server determines whether local simulation is available. When enabled, **Run a simulation** creates a synthetic request using saved settings. The screen accepts no credentials, free-form payloads or network destinations.
+- **Service Requests** at `/forms/requests` requires `forms.read`. Open a request for details or use `forms.write` to change its workflow status. **Export CSV** also requires `forms.export`. The confirmation explains that the file includes all service requests regardless of inbox filters. It includes pricing quotes only with `quotes.read` and excludes synthetic tests and popup leads.
+- **Request Types** at `/forms/request-types` requires `forms.read`. Staff with `forms.types.write` can maintain the bilingual options. Creating a type does not add it to Odoo routing.
+- **Odoo Sync** at `/forms/odoo` requires `odoo.read`. Choose a status total to filter the paged log. Open `/forms/odoo?status=FAILED` to review failures. Only server-approved rows offer a retry to staff with `odoo.retry`. Confirm the destination mode before retrying. A queue receipt confirms acceptance for processing. Refresh to see the result.
+- **Odoo Settings** at `/forms/odoo/settings` requires `odoo.read`. With `odoo.configure`, staff save routing, field mapping, duplicate windows and retry overrides together using the current version. Live changes require identity verification. In local simulation mode, **Run a simulation** creates one synthetic request from the saved settings. Technical support stays outside Odoo routing. Select **Popup leads** to include all contact campaigns or limit delivery to up to 100 selected campaigns.
 
-The `/odoo/failed-queue` view lists failed operations. Only staff with `odoo.retry` can request another attempt for a server-approved simulated record. Check uncertain outcomes before considering any further action. Technical support and popup leads stay outside this simulation.
+The **Connection** tab opens directly at `/forms/odoo/settings?section=connection`. Separate permissions govern credential management (`odoo.credentials.manage`), connection checks (`odoo.connection.test`) and activation or pause (`odoo.activate`). The server controls available destinations and live eligibility. When the server permits new HTTPS destinations, approving one requires both credential and activation access, explicit consent and fresh credentials. Saved secret values never return to the browser.
+
+The connection check reads the service identity and field metadata. **Create and verify a test lead** additionally writes a real CRM record with synthetic data. This action requires both check and activation permissions, a paused live connection, a successful check within 15 minutes, explicit confirmation and identity verification. If the response is lost, inspect the log before retrying. The same browser tab retains the request reference while the outcome is unknown. **Verify record** in the log lets staff with check access reconcile eligible records without creating another lead.
+
+The **Duplicates & retries** tab opens at `/forms/odoo/settings?section=delivery`. By default, identical submissions within five minutes reuse the original receipt silently. Later matching requests within 24 hours update the repeat count and timestamp in the inbox and synchronization log. Both windows start at the original submission. Set either window to zero to disable it. Leave the maximum attempt count or initial delay blank to use the corresponding server default.
+
+Previous `/odoo` links and `/forms/export` redirect to the corresponding controls. Opening a link never triggers a download, retry or activation.
 
 ## Article editing
+
+Use the [Related Articles Block](../../docs/technical/admin-dashboard.md#editing-a-blog-article) for an automatic selection after Article Body. The generic section inspector manages the heading and fallback link label in both languages.
 
 Blog post pages use the standard composition inspector. The page title and the saved article settings supply the title, excerpt, cover, author, reading times, category and tags. Saving the article settings refreshes the protected preview. The header can override the title and introduction independently in each language and select a shared cover. Clearing an override restores the linked value. Other page purposes keep the standard inner hero controls.
 

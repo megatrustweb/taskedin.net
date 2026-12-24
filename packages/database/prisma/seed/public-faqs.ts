@@ -235,7 +235,15 @@ export interface PublicFaqsWidgetSeed {
   status: "ACTIVE";
 }
 
-export function buildPublicFaqsSeed(): PublicFaqsWidgetSeed[] {
+export function buildPublicFaqsSeed(
+  publicDesignMediaIds: Readonly<Record<string, string>> = {}
+): PublicFaqsWidgetSeed[] {
+  const mediaId = publicDesignMediaIds["contact-hero"];
+  const accents = [
+    { id: "search", iconKey: "search" },
+    { id: "support", iconKey: "headset" },
+    { id: "answers", iconKey: "help" }
+  ];
   return [
     {
       key: "inner_hero",
@@ -244,32 +252,26 @@ export function buildPublicFaqsSeed(): PublicFaqsWidgetSeed[] {
         eyebrow: "Help Center",
         title: "Answers to Your Taskedin Questions",
         description:
-          "Learn how to assign tasks, follow up after meetings and see what your team has finished.",
+          "Search the FAQs for help with tasks, meetings and reports. If you still have a question, contact our support team.",
         secondaryCtaLabel: "Contact Support",
-        visualTitle: "Taskedin Dashboard",
-        visualStatus: "Overview",
-        visualRowOne: "Tasks & Workspaces",
-        visualRowTwo: "Meetings & Decisions",
-        visualRowThree: "Reports & Dashboards"
+        mediaAlt: "Taskedin workspace preview on a laptop",
+        accents
       },
       contentAr: {
         eyebrow: "مركز المساعدة",
         title: "إجابات عن أسئلتك حول Taskedin",
         description:
-          "تعرّف على طريقة إسناد المهام ومتابعة قرارات الاجتماعات ومعرفة ما أنجزه فريقك.",
+          "ابحث في الأسئلة الشائعة عن المهام والاجتماعات والتقارير، أو تواصل مع فريق الدعم إذا احتجت إلى مساعدة إضافية.",
         secondaryCtaLabel: "تواصل مع الدعم",
-        visualTitle: "لوحة معلومات Taskedin",
-        visualStatus: "نظرة عامة",
-        visualRowOne: "المهام ومساحات العمل",
-        visualRowTwo: "الاجتماعات والقرارات",
-        visualRowThree: "التقارير ولوحات المعلومات"
+        mediaAlt: "معاينة مساحة عمل Taskedin على حاسوب محمول",
+        accents
       },
       config: {
-        localPlaceholder: true,
+        ...(mediaId ? { mediaId } : {}),
         secondaryCtaLink: "/contact-us",
         presentation: {
           widgetKey: "inner_hero",
-          preset: "faqsHero",
+          preset: "contactHero",
           alignment: "start",
           background: "soft",
           density: "spacious",

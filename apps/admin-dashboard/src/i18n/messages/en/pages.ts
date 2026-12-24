@@ -8,6 +8,8 @@ export const enPagesMessages = {
   "pages.source.search": "Search templates",
   "pages.source.noMatches": "No matching templates.",
   "pages.source.emptyAppend": "This template has no sections to append.",
+  "pages.source.unavailable": "You do not have permission to apply templates to this page.",
+  "pages.source.busy": "Wait for the current operation to finish before applying a template.",
   "pages.source.unsaved": "Save or revert your changes before applying a template.",
   "pages.source.stale": "This page changed. Close this dialog and review the latest sections.",
   "pages.source.append": "Append sections from {name}",

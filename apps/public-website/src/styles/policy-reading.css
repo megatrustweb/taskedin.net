@@ -86,7 +86,7 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.policy-toc__nested a {
+:where(.policy-toc) .policy-toc__nested a {
   padding-inline-start: 36px;
 }
 .policy-toc a:is(:hover, :focus-visible) {

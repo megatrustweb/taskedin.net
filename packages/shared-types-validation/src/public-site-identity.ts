@@ -2,7 +2,7 @@ type BrandNames = Readonly<{ brandNameAr?: string | null; brandNameEn?: string |
 
 export const TASKEDIN_NAME_AR = "تاسكدين";
 export const TASKEDIN_NAME_EN = "Taskedin";
-export const TASKEDIN_SITE_NAME = `${TASKEDIN_NAME_AR} - ${TASKEDIN_NAME_EN}.`;
+export const TASKEDIN_SITE_NAME = `${TASKEDIN_NAME_AR} - ${TASKEDIN_NAME_EN}`;
 export const TASKEDIN_TITLE_TEMPLATE = `%s | ${TASKEDIN_SITE_NAME}`;
 
 function safeBrandName(value: string | null | undefined, fallback: string) {
@@ -21,5 +21,5 @@ export function taskedinBrandNames(branding?: BrandNames | null) {
 
 export function taskedinSiteName(branding?: BrandNames | null) {
   const names = taskedinBrandNames(branding);
-  return `${names.ar} - ${names.en}.`;
+  return `${names.ar} - ${names.en}`;
 }

@@ -1,5 +1,12 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../components/media/media-picker", () => ({
+  MediaPicker: ({ controls }: { controls: ReactNode }) => (
+    <div data-media-control="">{controls}</div>
+  )
+}));
 
 import { AdminI18nTestProvider } from "../../i18n/test-utils";
 import { PopupBenefitsEditor } from "./popup-benefits-editor";

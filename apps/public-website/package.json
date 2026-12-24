@@ -1,6 +1,6 @@
 {
   "name": "@taskedin/public-website",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Next.js public marketing website rendered from the Taskedin CMS.",
   "type": "module",
@@ -19,17 +19,17 @@
     "@taskedin/cms-page-builder-engine": "workspace:*",
     "@taskedin/shared-types-validation": "workspace:*",
     "lucide-react": "^1.20.0",
-    "next": "16.4.5",
+    "next": "16.5.3",
     "qrcode.react": "4.2.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "zod": "4.6.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "postcss": "8.5.29",
     "typescript": "6.0.3",
-    "vitest": "4.1.9"
+    "vitest": "4.1.12"
   }
 }

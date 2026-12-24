@@ -20,6 +20,146 @@ async function openHomeEditor(page: Page) {
 
 test.use({ viewport: { width: 1600, height: 960 }, reducedMotion: "reduce" });
 
+test("Section images can be shared, localized and restored without saving", async ({ page }) => {
+  test.setTimeout(90_000);
+  const preview = await openHomeEditor(page);
+  const media = preview.locator(".home-hero__device--browser [data-media-id]").first();
+  await expect(media).toHaveAttribute("data-media-id", /.+/, { timeout: 35_000 });
+  const original = await media.getAttribute("data-media-id");
+  await page.locator(".visual-section-row__main").first().click();
+  const field = page.locator("#section-inspector-panel .media-picker-field").filter({
+    hasText: "Desktop product media"
+  });
+  const arabic = field.getByRole("button", { name: /separate image for Arabic/ });
+  const shared = field.getByRole("button", { name: "Shared", exact: true });
+  await expect(shared).toHaveAttribute("aria-pressed", "true");
+  await arabic.click();
+  await expect(arabic).toHaveAttribute("aria-pressed", "true");
+  await field.locator(":scope > button").click();
+  const dialog = page.locator(".media-dialog-backdrop");
+  const replacement = dialog.locator(`[data-media-id]:not([data-media-id="${original}"])`).first();
+  await replacement.click();
+  const alternate = await replacement.getAttribute("data-media-id");
+  await dialog.locator(".media-chooser-confirm .button").click();
+  await expect(media).toHaveAttribute("data-media-id", original!);
+  await page.locator(".visual-preview-language-toggle").click();
+  await expect(media).toHaveAttribute("data-media-id", alternate!);
+  await expect(arabic).toHaveAttribute("aria-pressed", "true");
+  const undo = page.locator("[data-history-action=undo]:visible").first();
+  await undo.click();
+  await expect(media).toHaveAttribute("data-media-id", original!);
+  await page.locator("[data-history-action=redo]:visible").first().click();
+  await expect(media).toHaveAttribute("data-media-id", alternate!);
+  const options = await page.request.get(`${adminBaseUrl()}/api/v1/media/options`);
+  expect(options.ok()).toBe(true);
+  const file = (
+    (await options.json()) as { id: string; altTextAr?: string; captionAr?: string }[]
+  ).find((item) => item.id === alternate);
+  expect(file).toBeDefined();
+  const fields = field.locator("details").filter({ hasText: "Media text for this section" });
+  await fields.locator("summary").click();
+  const alt = fields.locator("textarea").first();
+  const caption = fields.locator("textarea").last();
+  await expect(alt).toHaveValue(file?.altTextAr?.trim() ?? "");
+  await expect(caption).toHaveValue(file?.captionAr?.trim() ?? "");
+  await caption.fill("تعليق لهذه الصورة فقط");
+  await caption.blur();
+  await undo.click();
+  await expect(caption).toHaveValue(file?.captionAr?.trim() ?? "");
+  await page.locator("[data-history-action=redo]:visible").first().click();
+  await expect(caption).toHaveValue("تعليق لهذه الصورة فقط");
+  await field.getByRole("button", { name: /both languages/ }).click();
+  await expect(shared).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".visual-preview-language-toggle").click();
+  await expect(media).toHaveAttribute("data-media-id", alternate!);
+});
+
+test("Device Hero keeps authored title and description breaks in both languages", async ({
+  page
+}) => {
+  test.setTimeout(90000);
+  const frame = await openHomeEditor(page);
+  await page.locator(".visual-section-row__main").first().click();
+  for (const language of ["en", "ar"] as const) {
+    if (language === "ar") await page.locator(".visual-preview-language-toggle").click();
+    const lines = language === "en" ? ["Work", "Together"] : ["نعمل", "معًا"];
+    const input = page.locator("#widget-title-" + language);
+    const title = frame.locator(".home-hero__headline");
+    await input.fill(lines.join("\n"));
+    await expect(title).toHaveText(lines.join(" "));
+    await expect
+      .poll(() =>
+        title.evaluate((el) =>
+          Math.round(
+            el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+          )
+        )
+      )
+      .toBe(2);
+    const description = page.locator("#widget-description-" + language);
+    await description.fill(lines.join("\n"));
+    await expect(frame.locator(".home-hero__description p")).toHaveText(lines);
+  }
+});
+
+test("Wide Device View starts covered and reveals inside the editor", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const preview = await openHomeEditor(page);
+  const track = preview.locator(".store-scroll-track").first();
+  const panel = track.locator("xpath=..");
+  const mask = track.locator(".section-scroll-mask");
+  await expect(mask).toHaveCSS("opacity", "1", { timeout: 35000 });
+  await expect(track.locator(".section-scroll-mask__mark")).toBeVisible();
+  const height = await panel.evaluate((node) => node.clientHeight);
+  expect(height).toBeLessThanOrEqual(860);
+  expect(height).toBeGreaterThanOrEqual(480);
+  await expect
+    .poll(async () => {
+      const bounds = await panel.boundingBox();
+      if (!bounds) return false;
+      if (Math.abs(bounds.y - 210) > 5) {
+        await page.evaluate(
+          (y) => window.scrollBy({ top: y - 210, behavior: "instant" }),
+          bounds.y
+        );
+        return false;
+      }
+      return true;
+    })
+    .toBe(true);
+  const box = await panel.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.wheel(0, Math.round(height * 0.87));
+  await expect(mask).toHaveCSS("opacity", "0");
+  await expect(track.locator(".section-scroll-mask__mark")).toBeVisible();
+  await panel.evaluate((node) => (node.scrollTop = 0));
+  await expect(mask).toHaveCSS("opacity", "1");
+});
+test("Tabbed Slides responds to both preview and inspector selection without editing", async ({
+  page
+}) => {
+  test.setTimeout(90_000);
+  const preview = await openHomeEditor(page);
+  const tabs = preview.locator(".home-tabs__tab");
+  await expect(tabs.nth(2)).toBeVisible({ timeout: 35_000 });
+  const undo = page.locator("[data-history-action=undo]:visible").first();
+  await expect(undo).toBeDisabled();
+  const items = page
+    .locator("#section-inspector-panel [data-history-item] > header button[aria-expanded]")
+    .filter({ hasText: /^Tab \d/ });
+  for (const language of ["en", "ar"]) {
+    if (language === "ar") await page.getByRole("button", { name: "Preview in Arabic" }).click();
+    await expect(preview.locator(".admin-live-preview")).toHaveAttribute("lang", language);
+    await tabs.nth(1).click();
+    await expect(items.nth(2)).toBeVisible();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await items.nth(2).click();
+    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(undo).toBeDisabled();
+  }
+});
+
 test("Visual editor paints the hover outline over successive sections in both directions", async ({
   page
 }) => {
@@ -169,7 +309,10 @@ test("Style previews independent fill and decoration layers without writing the 
   const panel = page.locator("#widget-background-panel");
   const paint = section.locator("[data-section-fill]");
   await panel.locator('[data-fill-mode="solid"]').click();
+  await panel.locator("[data-color-picker]").first().click();
   await panel.getByLabel("Hex color", { exact: true }).first().fill("#edf1f5");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Escape");
   await expect(paint).toHaveCSS("background-color", "rgb(237, 241, 245)");
   await panel.locator('[data-fill-mode="linear"]').click();
   await panel.getByRole("button", { name: "Add color stop" }).click();

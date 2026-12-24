@@ -1,5 +1,5 @@
 import { blockButtonStyle } from "@taskedin/shared-types-validation/button-styles";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 
 import { resolvePublicMediaUrl } from "../../lib/public-media";
 import { TASKEDIN_FAVICON_PATH } from "../../lib/site-metadata";
@@ -27,6 +27,11 @@ export function CompanyProfileWidget({
     bootstrap.branding?.companyProfileMediaId?.trim() ||
     "";
   const profileMedia = profileMediaId ? mediaById.get(profileMediaId) : undefined;
+  const description =
+    language === "ar"
+      ? profileMedia?.captionAr || profileMedia?.altTextAr
+      : profileMedia?.captionEn || profileMedia?.altTextEn;
+  const descriptionId = description ? `${widget.id}-download-description` : undefined;
   const href = (profileMedia ? resolvePublicMediaUrl(profileMedia.url) : "") || configuredUrl || "";
   const label = contentText(widget, "buttonLabel", "primaryCtaLabel", "ctaLabel");
   const faviconMediaId = bootstrap.branding?.faviconMediaId?.trim() ?? "";
@@ -61,13 +66,22 @@ export function CompanyProfileWidget({
                 sizes="48px"
               />
             ) : (
-              <Image alt="" height={48} src={TASKEDIN_FAVICON_PATH} width={50} />
+              <img
+                {...getImageProps({ alt: "", height: 48, src: TASKEDIN_FAVICON_PATH, width: 50 })
+                  .props}
+              />
             )}
           </div>
           <WidgetHeading widget={widget} />
         </div>
         <div className="home-widget__actions home-company-profile__actions">
+          {descriptionId && (
+            <span hidden id={descriptionId}>
+              {description}
+            </span>
+          )}
           <ActionLink
+            ariaDescribedBy={descriptionId}
             buttonStyle={blockButtonStyle(widget.config, "primary")}
             eventName="company_profile_download_click"
             href={href}

@@ -41,23 +41,27 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       suppressHydrationWarning
     >
       <head>
-        {hints.map((href) => (
+        {hints.map(({ href, fetchPriority }) => (
           <link
             key={href}
             rel="preload"
             as="font"
             type="font/woff2"
             crossOrigin="anonymous"
+            fetchPriority={fetchPriority}
             href={href}
           />
         ))}
         <MotionBootstrap nonce={nonce} />
-        <ArabicHomeFont language={language} nonce={nonce} path={path} />
+        {!hints.some((hint) => hint.fetchPriority === "high") && (
+          <ArabicHomeFont language={language} nonce={nonce} path={path} />
+        )}
       </head>
       <body>
         <PublicColorSchemeProvider initialPreference={colorSchemePreference}>
           <PublicPageLoaderPreferenceProvider>
-            <PublicPageLoaderGuard />
+            {/* The CMS owns progress and retry feedback for its embedded previews. */}
+            {path !== "/admin-preview" && <PublicPageLoaderGuard />}
             {children}
           </PublicPageLoaderPreferenceProvider>
         </PublicColorSchemeProvider>

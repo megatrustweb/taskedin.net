@@ -19,7 +19,8 @@ export const publicFeatureIconKeys = [
   "server"
 ] as const;
 
-export const publicFeatureIconKeySchema = z.enum(publicFeatureIconKeys);
+// Keep the legacy order above for existing seeds and default icon selection.
+export const publicFeatureIconKeySchema = z.enum(blockIconKeys);
 export type PublicFeatureIconKey = z.infer<typeof publicFeatureIconKeySchema>;
 
 export const featureDirectoryFields = [
@@ -32,7 +33,7 @@ export const featureDirectoryFields = [
 ] as const;
 export type FeatureDirectoryDisplay = Record<(typeof featureDirectoryFields)[number], boolean>;
 
-// Category cards use the full CMS icon gallery, independently of feature detail icons.
+// Cards and category artwork use the same managed icon gallery.
 export const featureCategoryIconKeys = blockIconKeys;
 export const featureCategoryIconKeySchema = z.enum(featureCategoryIconKeys);
 export const publicFeatureCategorySchema = z

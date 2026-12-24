@@ -18,6 +18,7 @@ import {
   widgetEditorConfigs
 } from "./registry-core";
 import { StructuredSectionEditor } from "./structured-section-editor";
+import { SectionImages, useSectionImages } from "../composition-editor/localized-image-control";
 import type {
   SectionEditorSubject,
   SectionEditorTab,
@@ -45,9 +46,12 @@ export type {
 
 export function WidgetEditorRegistry(props: WidgetEditorProps) {
   const { locale } = useOptionalAdminI18n();
+  const images = useSectionImages(props.value, props.onChange);
   return (
     <InitialFieldLanguage.Provider value={locale}>
-      <WidgetEditor key={props.widget.id} {...props} />
+      <SectionImages.Provider value={images.context}>
+        <WidgetEditor key={props.widget.id} {...props} onChange={images.onChange} />
+      </SectionImages.Provider>
     </InitialFieldLanguage.Provider>
   );
 }

@@ -1,5 +1,7 @@
 import { asObject } from "./i18n";
-import type { PublicPage, PublicPageWidget } from "./types";
+import type { PublicPage, PublicPageWidget, SupportedLanguage } from "./types";
+
+export const relatedArticleLimit = 3 as const;
 
 function integerConfig(value: unknown, fallback: number, minimum: number, maximum: number) {
   const parsed = typeof value === "number" ? value : Number(value);
@@ -34,6 +36,7 @@ export function blogListingConfig(page: PublicPage) {
     (widget) => !listingPreset(widget) || listingPreset(widget) === "default"
   );
   const config = asObject(home?.config);
+  const filters = asObject(grid?.config);
   const selectedBlogPostIds = Array.isArray(config?.selectedBlogPostIds)
     ? [...new Set(config.selectedBlogPostIds)]
         .filter(
@@ -53,7 +56,41 @@ export function blogListingConfig(page: PublicPage) {
       )
     ),
     hasGrid: Boolean(grid),
+    hasRelated: active.some((widget) => listingPreset(widget) === "blogsRelated"),
+    searchEnabled: filters.searchEnabled !== false,
+    categoriesEnabled: filters.categoriesEnabled !== false,
+    tagFilterEnabled: filters.tagFilterEnabled !== false,
     pageSize: articlePageSize(asObject(grid?.config).pageSize),
     selectedBlogPostIds
+  };
+}
+
+export function blogPostRequest(
+  pageId: string,
+  language: SupportedLanguage,
+  settings: ReturnType<typeof blogListingConfig>
+) {
+  return {
+    featuredLimit: settings.featuredLimit,
+    language,
+    pageId,
+    pageSize: 1,
+    ...(settings.hasRelated ? { relatedLimit: relatedArticleLimit } : {})
+  };
+}
+
+// A stale URL must not silently filter a grid whose controls have been disabled.
+export function enabledBlogQuery(
+  query: { q: string; category: string; tag: string; page: number },
+  settings: Pick<
+    ReturnType<typeof blogListingConfig>,
+    "searchEnabled" | "categoriesEnabled" | "tagFilterEnabled"
+  >
+) {
+  return {
+    q: settings.searchEnabled ? query.q : "",
+    category: settings.categoriesEnabled ? query.category.slice(0, 200) : "",
+    tag: settings.tagFilterEnabled ? query.tag.slice(0, 200) : "",
+    page: Math.min(100000, query.page)
   };
 }

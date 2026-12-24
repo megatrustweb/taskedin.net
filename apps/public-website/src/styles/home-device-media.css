@@ -25,7 +25,7 @@
   line-height: 1.6;
   margin-block: 11px 0;
   margin-inline: auto;
-  max-inline-size: 640px;
+  max-inline-size: none;
 }
 
 .home-hero__copy .home-widget__actions {
@@ -124,6 +124,11 @@
   inline-size: 89.489%;
   inset-block-start: 0;
   left: -2.51%;
+}
+
+.home-hero__device--browser.home-hero__device--primary {
+  inset-inline: 0;
+  margin-inline: auto;
 }
 
 .home-hero__device--mobile {

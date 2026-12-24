@@ -66,14 +66,26 @@ describe("public Features seed", () => {
   });
 
   it("builds the hero, filterable grid, and CTA composition", () => {
-    const widgets = buildPublicFeaturesIndexSeed(categoryIds, "features-board-media");
+    const widgets = buildPublicFeaturesIndexSeed(
+      categoryIds,
+      "features-board-media",
+      "devices-media"
+    );
     expect(widgets.map((widget) => widget.key)).toEqual(publicFeaturesIndexWidgetKeys);
-    expect(widgets.map((widget) => widget.ordering)).toEqual([0, 1, 2]);
+    expect(widgets.map((widget) => widget.ordering)).toEqual([0, 1, 2, 3, 4]);
     expect(
       widgets.map((widget) => (widget.config.presentation as { preset: string }).preset)
-    ).toEqual(["featuresIndexHero", "featuresIndexGrid", "featuresIndex"]);
-    expect(widgets[0]?.contentEn.title).toBe("Everything your team needs to manage work");
-    expect(widgets[0]?.contentAr.title).toBe("كل ما يحتاجه فريقك لإدارة العمل");
+    ).toEqual([
+      "featuresIndexHero",
+      "featuresIndexGrid",
+      "aboutStory",
+      "storeDownload",
+      "featuresIndex"
+    ]);
+    expect(widgets[0]?.contentEn.title).toContain("[manage work /");
+    expect(widgets[0]?.contentAr.title).toContain("[لإدارة العمل /");
+    expect(widgets[2]?.contentAr.steps).toHaveLength(3);
+    expect(widgets[3]?.config.mediaId).toBe("devices-media");
     expect(widgets[0]?.config.mediaId).toBe("features-board-media");
     expect(widgets[1]?.config.presentation).toMatchObject({ alignment: "center" });
     for (const content of [widgets[1]?.contentEn, widgets[1]?.contentAr]) {

@@ -12,8 +12,10 @@ import {
   IsUUID,
   Matches,
   Min,
+  ValidateBy,
   ValidateNested
 } from "class-validator";
+import { editorialRow, type WorkingRow } from "../editorial/editorial.dto.js";
 import { UpdateBlogPageTaxonomyDto, UpdatePageDto } from "../pages/dto/pages.dto.js";
 
 export class PreviewContentDto {
@@ -44,6 +46,18 @@ export class CreatePrivatePreviewDto extends UpdatePageDto {
   @ValidateNested({ each: true })
   @Type(() => PreviewDraftDto)
   drafts!: PreviewDraftDto[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ArrayUnique((item?: WorkingRow) => item?.id)
+  @ValidateBy(
+    {
+      name: "previewRow",
+      validator: { validate: (item: unknown) => editorialRow.safeParse(item).success }
+    },
+    { each: true }
+  )
+  rows?: WorkingRow[];
 
   @IsOptional()
   @IsObject()

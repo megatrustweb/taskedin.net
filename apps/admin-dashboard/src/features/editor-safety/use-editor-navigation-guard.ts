@@ -16,7 +16,6 @@ import type { UnsavedChangesDialogProps } from "./unsaved-changes-dialog";
 
 export {
   canInterceptEditorNavigation,
-  confirmEditorHistoryNavigation,
   createEditorNavigationPermit,
   createEditorNavigationQueue,
   dispatchEditorAuthNavigationBypass,
@@ -37,7 +36,6 @@ export function useEditorNavigationGuard(sources: readonly EditorDirtySource[]):
   const authBypassRef = useRef(false);
   const approvedRef = useRef(false);
   const approvalTimerRef = useRef<number | null>(null);
-  const restoringHistoryRef = useRef(false);
   const permitRef = useRef(createEditorNavigationPermit());
   const queueRef = useRef(createEditorNavigationQueue());
   const restoreFocusRef = useRef<HTMLElement>(null);
@@ -144,7 +142,6 @@ export function useEditorNavigationGuard(sources: readonly EditorDirtySource[]):
       enqueue,
       nativePromptRef,
       permitRef,
-      restoringHistoryRef,
       keepEditing
     });
   }, [approveNavigation, enqueue, keepEditing]);

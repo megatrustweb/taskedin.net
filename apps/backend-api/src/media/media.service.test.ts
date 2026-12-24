@@ -43,6 +43,7 @@ function createService(overrides: Record<string, unknown> = {}) {
     brandingSettings: { findMany: vi.fn().mockResolvedValue([]) },
     blogPost: { findMany: vi.fn().mockResolvedValue([]) },
     pricingModule: { findMany: vi.fn().mockResolvedValue([]) },
+    pricingPlan: { findMany: vi.fn().mockResolvedValue([]) },
     featureCategory: { findMany: vi.fn().mockResolvedValue([]) },
     featureCardPresentation: { findMany: vi.fn().mockResolvedValue([]) },
     onboardingVideo: { findMany: vi.fn().mockResolvedValue([]) },
@@ -607,6 +608,42 @@ describe("MediaService usages", () => {
     }
   );
 
+  it("reports feature icons and prevents deleting a referenced image in a batch", async () => {
+    const { prisma, service, storage } = createService();
+    const file = {
+      id: "icon",
+      mimeType: "image/png",
+      deletedAt: null,
+      storageKey: "media/icon.png"
+    };
+    const plan = { id: "starter", nameAr: "بداية", nameEn: "Starter" };
+    prisma.mediaFile.findFirst.mockResolvedValue(file);
+    prisma.mediaFile.findMany.mockResolvedValue([file]);
+    prisma.pricingPlan.findMany.mockResolvedValue([plan]);
+    expect((await service.usages(file.id)).items).toContainEqual({
+      type: "Pricing plan",
+      id: "starter",
+      label: "Starter",
+      href: "/pricing/plans/starter"
+    });
+    await expect(
+      service.bulkAction({ ids: ["icon", "unrelated"], action: "DELETE_PERMANENT" })
+    ).rejects.toMatchObject({
+      status: 409,
+      response: { code: "PRICING_IMAGE_IN_USE", plans: [plan] }
+    });
+    expect(prisma.pricingPlan.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: {
+          OR: ["icon", "unrelated"].map((iconMediaId) => ({
+            featuresJson: { path: ["features"], array_contains: [{ iconMediaId }] }
+          }))
+        }
+      })
+    );
+    expect(storage.delete).not.toHaveBeenCalled();
+  });
+
   it("links back to the pricing module and blocks single, batch and folder image deletion", async () => {
     const { prisma, service, storage } = createService();
     const file = {
@@ -625,7 +662,7 @@ describe("MediaService usages", () => {
       type: "Pricing module",
       label: "Tasks",
       id: module.id,
-      href: "/pricing/modules/module"
+      href: "/pricing/modules?edit=module"
     });
     for (const operation of [
       () => service.remove(file.id),
@@ -733,7 +770,13 @@ describe("MediaService usages", () => {
     });
     expect(prisma.popupCampaign.findMany).toHaveBeenCalledWith({
       where: {
-        OR: [{ sharedMediaId: "media-1" }, { mediaIdAr: "media-1" }, { mediaIdEn: "media-1" }]
+        OR: [
+          { sharedMediaId: "media-1" },
+          { mediaIdAr: "media-1" },
+          { mediaIdEn: "media-1" },
+          { contentAr: { path: ["benefits"], array_contains: [{ iconMediaId: "media-1" }] } },
+          { contentEn: { path: ["benefits"], array_contains: [{ iconMediaId: "media-1" }] } }
+        ]
       },
       select: { id: true, nameAr: true, nameEn: true }
     });

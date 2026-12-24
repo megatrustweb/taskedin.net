@@ -5,6 +5,10 @@ import { FooterController } from "./footer.controller.js";
 
 function createHarness() {
   const prisma = {
+    mediaFile: {
+      findUnique: vi.fn().mockResolvedValue({ mimeType: "image/webp", deletedAt: null })
+    },
+    externalLink: { findUnique: vi.fn().mockResolvedValue({ id: "managed_1" }) },
     footerSection: {
       create: vi.fn().mockResolvedValue({ id: "footer_1" }),
       findMany: vi.fn().mockResolvedValue([{ id: "footer_1", ordering: 0, version: 1 }]),
@@ -35,6 +39,37 @@ const content = {
 };
 
 describe("FooterController bootstrap invalidation", () => {
+  it("checks the menu's own media and link before a versioned, audited save", async () => {
+    const { controller, prisma, audit, cache } = createHarness();
+    const contentEn = {
+      version: 1,
+      floatingContact: {
+        items: [
+          { id: "help", externalLinkKey: "support", iconMediaId: "badge" },
+          { id: "info", url: "/en/info", label: "Information", iconKey: "messages" }
+        ]
+      }
+    };
+    const save = () =>
+      controller.update("footer_1", { ...content, contentEn, expectedVersion: 1 }, {
+        id: "staff_1"
+      } as never);
+    prisma.mediaFile.findUnique.mockResolvedValueOnce({ mimeType: "application/pdf" });
+    await expect(save()).rejects.toThrow(/available footer image/);
+    expect(prisma.footerSection.updateMany).not.toHaveBeenCalled();
+    expect(cache.invalidate).not.toHaveBeenCalled();
+    await save();
+    expect(prisma.externalLink.findUnique).toHaveBeenCalledWith({ where: { key: "support" } });
+    expect(prisma.mediaFile.findUnique).toHaveBeenCalledWith({ where: { id: "badge" } });
+    expect(prisma.footerSection.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "footer_1", version: 1 },
+        data: expect.objectContaining({ contentEn, version: { increment: 1 } })
+      })
+    );
+    expect(audit.write).toHaveBeenCalledTimes(1);
+    expect(cache.invalidate).toHaveBeenCalledWith(PUBLIC_BOOTSTRAP_CACHE_KEY);
+  });
   it("invalidates after successful create, update, and reorder audits", async () => {
     const { audit, cache, controller } = createHarness();
 

@@ -64,6 +64,20 @@ const value: WidgetEditorValue = {
 };
 
 describe("feature highlights editor state", () => {
+  it("keeps custom colors across languages, sources and reorder", () => {
+    const items = [
+      createEmptyFeatureHighlight("manual", "#0a12bc"),
+      { ...createEmptyFeatureHighlight("category", "#aabbcc"), featureCategoryId: "one" },
+      { ...createEmptyFeatureHighlight("page", "#EFD230"), featurePageId: "two" }
+    ];
+    const saved = writeFeatureHighlights(value, moveFeatureHighlight(items, 0, 2));
+    expect(readFeatureHighlights(saved).map((item) => item.tone)).toEqual([
+      "#aabbcc",
+      "#EFD230",
+      "#0a12bc"
+    ]);
+    expect(writeFeatureHighlights(saved, readFeatureHighlights(saved))).toEqual(saved);
+  });
   it("stores a category, tone and image independently of feature and manual cards", () => {
     const reference = {
       id: "linked",

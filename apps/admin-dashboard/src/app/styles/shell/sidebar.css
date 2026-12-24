@@ -16,6 +16,8 @@
 }
 
 html[data-admin-color-scheme="dark"] .app-shell {
+  --primary-fill: var(--admin-brand-fill-dark, var(--admin-brand-primary));
+  --accent: var(--admin-brand-secondary-dark, var(--admin-secondary));
   --admin-primary: var(--admin-dark-primary-strong);
   --admin-color-surface: var(--admin-dark-surface);
   --admin-color-text: var(--admin-dark-text);
@@ -24,6 +26,8 @@ html[data-admin-color-scheme="dark"] .app-shell {
 
 @media (prefers-color-scheme: dark) {
   html[data-admin-color-scheme="system"] .app-shell {
+    --primary-fill: var(--admin-brand-fill-dark, var(--admin-brand-primary));
+    --accent: var(--admin-brand-secondary-dark, var(--admin-secondary));
     --admin-primary: var(--admin-dark-primary-strong);
     --admin-color-surface: var(--admin-dark-surface);
     --admin-color-text: var(--admin-dark-text);

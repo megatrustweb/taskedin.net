@@ -12,7 +12,7 @@ export const publicFaqsWidths = [390, 720, 1024, 1440, 1728] as const;
 export const publicFaqsLanguages = ["en", "ar"] as const satisfies readonly PublicHomeLanguage[];
 
 export const publicFaqsSectionOrder = [
-  ["inner_hero", "faqsHero"],
+  ["inner_hero", "contactHero"],
   ["faq_accordion", "faqsDirectory"],
   ["cards_grid", "faqsNextSteps"],
   ["cta_banner", "faqsCta"]
@@ -44,12 +44,14 @@ export async function openPublicFaqs(
 }
 
 export async function expectPublicFaqsSectionOrder(page: Page) {
-  const actual = await page.locator("main .faqs-section").evaluateAll((sections) =>
-    sections.map((section) => {
-      const widget = section.querySelector<HTMLElement>(".faqs-widget");
-      return [widget?.dataset.widgetKey ?? "", widget?.dataset.widgetPreset ?? ""];
-    })
-  );
+  const actual = await page
+    .locator("main .faqs-section, main .contact-section--inner_hero--contactHero")
+    .evaluateAll((sections) =>
+      sections.map((section) => {
+        const widget = section.querySelector<HTMLElement>(".faqs-widget, .contact-hero");
+        return [widget?.dataset.widgetKey ?? "", widget?.dataset.widgetPreset ?? ""];
+      })
+    );
   expect(actual).toEqual(publicFaqsSectionOrder);
 }
 
@@ -103,7 +105,9 @@ export async function expectPublishedFaqs(page: Page, language: PublicHomeLangua
   }
   await expectFaqResultCount(page, language, records.length);
   // Include collapsed answers and every section, not just currently visible text.
-  const copy = (await page.locator("main .faqs-widget").allTextContents()).join("\n");
+  const copy = (await page.locator("main .faqs-widget, main .contact-hero").allTextContents()).join(
+    "\n"
+  );
   expect(copy).not.toMatch(
     /TBD|CMS|content management system|نظام (?:إدارة )?المحتوى|إدارة محتوى الموقع/iu
   );
@@ -113,7 +117,7 @@ export async function expectFaqActionsSafe(page: Page) {
   await expect(page.locator('main a[href="#"], main a[href*="example.invalid"]')).toHaveCount(0);
   await expect(page.locator("main .faqs-next-step-card a[href]")).toHaveCount(4);
   for (const action of await page
-    .locator("main .faqs-hero .home-widget__actions .cms-link, main .faqs-cta .cms-link")
+    .locator("main .contact-hero .home-widget__actions .cms-link, main .faqs-cta .cms-link")
     .all()) {
     const box = await action.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

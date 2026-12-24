@@ -17,7 +17,8 @@ export const sectionDecorationKinds = [
   "halo",
   "rings",
   "mesh",
-  "fallingRays"
+  "fallingRays",
+  "scrollMask"
 ] as const;
 export type SectionDecorationKind = (typeof sectionDecorationKinds)[number];
 export type SectionGradientStop = { color: string; position: number };
@@ -31,6 +32,7 @@ export type SectionDecoration = {
   opacity: number;
   scale: number;
   animated: boolean;
+  reverse?: boolean;
 };
 export type SectionBackground = {
   version?: 1;
@@ -96,8 +98,10 @@ function validDecorations(value: unknown) {
   if (!Array.isArray(value) || value.length > 4) return false;
   const seen = new Set<string>();
   for (const entry of value) {
-    if (!record(entry) || !fields(entry, ["kind", "color", "opacity", "scale", "animated"]))
-      return false;
+    if (!record(entry)) return false;
+    const keys = ["kind", "color", "opacity", "scale", "animated"];
+    if (entry.kind === "scrollMask" && typeof entry.reverse === "boolean") keys.push("reverse");
+    if (!fields(entry, keys)) return false;
     const { kind, color: tint, opacity, scale, animated } = entry;
     if (
       typeof kind !== "string" ||

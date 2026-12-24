@@ -8,7 +8,7 @@ import { RequirePermissions } from "../../common/decorators/permissions.decorato
 import { strictValidationPipe } from "../../common/validation/strict-validation-pipe.js";
 import {
   PricingPlanDto,
-  PricingComparisonRowDto,
+  PricingModuleDeleteDto,
   PricingModuleDto,
   PricingVersionDto
 } from "./pricing.dto.js";
@@ -51,6 +51,16 @@ export class PricingController {
     return this.pricing.updatePricingPlan(id, dto, actor?.id);
   }
 
+  @Delete("pricing-plans/:id")
+  @RequirePermissions("pricing.write")
+  deletePricingPlan(
+    @Param("id") id: string,
+    @Query(strictValidationPipe(PricingVersionDto)) query: PricingVersionDto,
+    @CurrentStaff() actor?: AuthenticatedStaff
+  ) {
+    return this.pricing.deletePricingPlan(id, query.updatedAt, actor?.id);
+  }
+
   @Get("pricing-modules")
   @RequirePermissions("pricing.read")
   pricingModules() {
@@ -82,54 +92,32 @@ export class PricingController {
     return this.pricing.updatePricingModule(id, dto, actor?.id);
   }
 
+  @Get("pricing-modules/:id/usage")
+  @RequirePermissions("pricing.read")
+  pricingModuleUsage(@Param("id") id: string, @CurrentStaff() actor?: AuthenticatedStaff) {
+    return this.pricing.pricingModuleUsage(id, actor?.permissions);
+  }
+
   @Delete("pricing-modules/:id")
   @RequirePermissions("pricing.write")
   deletePricingModule(
     @Param("id") id: string,
-    @Query(strictValidationPipe(PricingVersionDto)) query: PricingVersionDto,
+    @Query(strictValidationPipe(PricingModuleDeleteDto)) query: PricingModuleDeleteDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
-    return this.pricing.deletePricingModule(id, query.updatedAt, actor?.id);
+    return this.pricing.deletePricingModule(
+      id,
+      query.updatedAt,
+      actor?.id,
+      query.usageVersion,
+      actor?.permissions
+    );
   }
 
+  // Existing blocks can import the legacy rows. All edits use the owner section's mutation.
   @Get("pricing-comparison-rows")
   @RequirePermissions("pricing.read")
   pricingComparisonRows() {
     return this.pricing.pricingComparisonRows();
-  }
-
-  @Get("pricing-comparison-rows/:id")
-  @RequirePermissions("pricing.read")
-  pricingComparisonRow(@Param("id") id: string) {
-    return this.pricing.pricingComparisonRow(id);
-  }
-
-  @Post("pricing-comparison-rows")
-  @RequirePermissions("pricing.write")
-  createPricingComparisonRow(
-    @Body(strictValidationPipe(PricingComparisonRowDto)) dto: PricingComparisonRowDto,
-    @CurrentStaff() actor?: AuthenticatedStaff
-  ) {
-    return this.pricing.createPricingComparisonRow(dto, actor?.id);
-  }
-
-  @Patch("pricing-comparison-rows/:id")
-  @RequirePermissions("pricing.write")
-  updatePricingComparisonRow(
-    @Param("id") id: string,
-    @Body(strictValidationPipe(PricingComparisonRowDto)) dto: PricingComparisonRowDto,
-    @CurrentStaff() actor?: AuthenticatedStaff
-  ) {
-    return this.pricing.updatePricingComparisonRow(id, dto, actor?.id);
-  }
-
-  @Delete("pricing-comparison-rows/:id")
-  @RequirePermissions("pricing.write")
-  deletePricingComparisonRow(
-    @Param("id") id: string,
-    @Query(strictValidationPipe(PricingVersionDto)) query: PricingVersionDto,
-    @CurrentStaff() actor?: AuthenticatedStaff
-  ) {
-    return this.pricing.deletePricingComparisonRow(id, query.updatedAt, actor?.id);
   }
 }

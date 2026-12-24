@@ -17,6 +17,19 @@ describe("public FAQ seed", () => {
     expect(widgets.map((widget) => widget.ordering)).toEqual([0, 1, 2, 3]);
   });
 
+  it("uses the shared hero image with FAQ copy, symbols and a support action", () => {
+    const [hero] = buildPublicFaqsSeed({ "contact-hero": "workspace" });
+    expect(hero?.config).toMatchObject({
+      mediaId: "workspace",
+      secondaryCtaLink: "/contact-us",
+      presentation: { preset: "contactHero" }
+    });
+    expect(hero?.config).not.toHaveProperty("primaryCtaLink");
+    expect(hero?.contentAr.accents).toEqual(hero?.contentEn.accents);
+    expect(hero?.contentEn.accents).toHaveLength(3);
+    expect(hero?.contentEn).not.toHaveProperty("visualTitle");
+  });
+
   it("provides independently authored bilingual categories and starter FAQs", () => {
     expect(publicFaqCategorySeeds).toHaveLength(8);
     expect(publicFaqItemSeeds).toHaveLength(12);

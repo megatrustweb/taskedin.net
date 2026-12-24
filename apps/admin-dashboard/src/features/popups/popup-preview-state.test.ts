@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { ExternalLink, MediaFile } from "../../lib/types";
-import { createEmptyPopupForm } from "./popup-editor-state";
+import {
+  createEmptyPopupForm,
+  addPopupBenefit,
+  removePopupBenefit,
+  popupFormToWriteInput,
+  popupDetailToForm,
+  reorderPopupBenefit
+} from "./popup-editor-state";
 import { popupFormToPreview } from "./popup-preview-state";
 
 const media = (id: string, overrides: Partial<MediaFile> = {}): MediaFile => ({
@@ -51,6 +58,57 @@ function validForm() {
 }
 
 describe("popupFormToPreview", () => {
+  const project = (form: ReturnType<typeof validForm>) =>
+    popupFormToPreview({
+      campaignId: "campaign-1",
+      defaultLanguage: "ar",
+      externalLinks: [],
+      form,
+      language: "en",
+      media: [media("shared"), media("icon")],
+      pages: [],
+      publicRevision: 1
+    });
+  it("previews an empty offer and a new blank benefit without relaxing save validation", () => {
+    const empty = removePopupBenefit(validForm(), "benefit-1");
+    expect(project(empty)).toMatchObject({ content: { benefits: [] } });
+    const draft = addPopupBenefit(empty, "new");
+    expect(project(draft)).toMatchObject({
+      content: { benefits: [{ id: "new", text: "Benefit 1" }] }
+    });
+    draft.benefits[0]!.en = "Fast setup";
+    expect(project(draft)).toMatchObject({
+      content: { benefits: [{ id: "new", text: "Fast setup" }] }
+    });
+    expect(draft.benefits[0]?.ar).toBe("");
+    expect(() => popupFormToWriteInput(draft)).toThrow();
+  });
+  it("round trips gallery art, localized media and order through the strict write schema", () => {
+    const form = validForm();
+    form.benefits.push(
+      { id: "two", ar: "٢", en: "second" },
+      {
+        id: "three",
+        ar: "٣",
+        en: "third",
+        iconColor: "#7863ac",
+        iconKey: "cloud",
+        mediaIdEn: "icon",
+        mediaIdAr: "other"
+      }
+    );
+    const reordered = reorderPopupBenefit(form, "three", 0);
+    expect(reordered.benefits.map((row) => row.id)).toEqual(["three", "benefit-1", "two"]);
+    const saved = popupFormToWriteInput(reordered);
+    expect(popupDetailToForm(saved).benefits[0]).toMatchObject(form.benefits[2]!);
+    expect(project(reordered)).toMatchObject({
+      benefitImages: [{ id: "icon", url: "/uploads/icon.webp" }]
+    });
+    expect(() =>
+      popupFormToWriteInput({ ...form, benefits: [{ ...form.benefits[0]!, iconColor: "url(x)" }] })
+    ).toThrow();
+  });
+
   it("resolves localized current form content and locale media without mutating the form", () => {
     const form = validForm();
     form.mediaIdAr = "arabic";

@@ -1,6 +1,7 @@
 .figure {
+  container: media-strip / inline-size;
   min-inline-size: 0;
-  padding: 14px;
+  padding: 10px;
   display: grid;
   gap: 12px;
   background: var(--surface-muted);
@@ -18,6 +19,70 @@
 
 .figureHeader {
   justify-content: space-between;
+  font-size: 0.86rem;
+}
+
+.figureHeader > span {
+  color: var(--admin-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.assets {
+  display: grid;
+  align-items: start;
+  min-inline-size: 0;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.asset {
+  min-inline-size: 0;
+  display: grid;
+  gap: 10px;
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.share {
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  text-align: start;
+  font: inherit;
+  font-size: 0.825rem;
+  line-height: 1.55;
+  color: var(--admin-color-primary, var(--primary));
+  cursor: pointer;
+}
+
+.share:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.share:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.actions > button {
+  min-block-size: 36px;
+  white-space: normal;
+  height: auto;
+  min-inline-size: 0;
+}
+
+@container media-strip (min-width: 490px) {
+  .assets:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .asset:only-child {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .asset:only-child .image {
+    grid-row: 1 / span 3;
+  }
 }
 
 .image {
@@ -27,12 +92,13 @@
   overflow-wrap: anywhere;
 }
 
-.image img {
+.image :is(img, video) {
   inline-size: 100%;
   max-block-size: 200px;
   object-fit: contain;
   border-radius: 8px;
-  background: var(--admin-color-surface-raised);
+  background: var(--surface-muted);
+  aspect-ratio: 16 / 9;
 }
 
 .hint {
@@ -45,4 +111,36 @@
 
 .continuation textarea[class] {
   min-block-size: 140px;
+}
+
+.headerField {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--admin-color-surface-raised);
+}
+.headerField .share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 34px;
+  justify-self: start;
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--admin-color-text-muted);
+  font-size: 0.8rem;
+}
+.source::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }

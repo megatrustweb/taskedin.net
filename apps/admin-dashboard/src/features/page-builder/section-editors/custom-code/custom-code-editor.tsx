@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LocalizedLanguageSelect } from "../../../../components/localized-field";
+import { useFieldLanguage } from "../../../../components/preview-field-language";
 import { Button, Field, TextInput } from "../../../../components/ui";
 import type { WidgetEditorProps } from "../types";
 import { issueMessage } from "../issue-fields";
@@ -18,8 +19,7 @@ import {
   updateCustomCodeFrameTitle,
   updateCustomCodeHtml,
   updateCustomCodeJavascriptEnabled,
-  updateCustomCodeSharedSource,
-  type CustomCodeEditorLanguage
+  updateCustomCodeSharedSource
 } from "./custom-code-editor-state";
 import {
   CustomCodeAdvancedSettings,
@@ -64,7 +64,7 @@ export function CustomCodeEditor({
   value
 }: WidgetEditorProps) {
   const { locale, t } = useOptionalAdminI18n();
-  const [language, setLanguage] = useState<CustomCodeEditorLanguage>(locale);
+  const [language, setLanguage] = useFieldLanguage(locale);
   const [sourceTab, setSourceTab] = useState<SourceTab>("html");
   const [fullScreen, setFullScreen] = useState(false);
   const activatedIssuePathRef = useRef<string | null>(null);
@@ -88,7 +88,7 @@ export function CustomCodeEditor({
     if (path.endsWith(".html")) setSourceTab("html");
     if (path === "config.css") setSourceTab("css");
     if (path === "config.javascript") setSourceTab("javascript");
-  }, [issues]);
+  }, [issues, setLanguage]);
 
   return (
     <div className={`${styles.editor}${fullScreen ? ` ${styles.fullScreen}` : ""}`}>

@@ -46,6 +46,23 @@ describe("FeatureWheelCompactStack helpers", () => {
     });
   });
 
+  it("keeps at most two recessed layers as additional cards reach the same anchor", () => {
+    const base = { itemDistance: 140, stackTop: 88, nextCardTop: 88 };
+    const single = featureWheelCompactStackTarget(base);
+    const double = featureWheelCompactStackTarget({ ...base, followingCardTop: 88 });
+    expect(single.lift).toBe(-6);
+    expect(double.lift).toBe(-12);
+    expect(double.scale).toBeLessThan(single.scale);
+    expect(
+      featureWheelCompactStackTarget({
+        ...base,
+        nextCardTop: -7500,
+        followingCardTop: -6900
+      })
+    ).toEqual(double);
+    expect(featureWheelCompactStackTarget({ ...base, followingCardTop: 500 })).toEqual(single);
+  });
+
   it("locks the header only while the compact stack owns the viewport", () => {
     expect(
       featureWheelCompactStackHeaderLocked({

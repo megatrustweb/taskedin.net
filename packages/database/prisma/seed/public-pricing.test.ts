@@ -42,8 +42,9 @@ describe("public Pricing seed", () => {
       expect(Number(plan.monthlyPrice)).toBeGreaterThan(0);
       expect(Number(plan.yearlyPrice)).toBeGreaterThan(0);
       expect(plan.moduleKeys.length).toBeGreaterThan(0);
-      expect(plan.ctaLabelEn).toBe("30 Days Free Trial");
-      expect(plan.ctaLabelAr).toBe("تجربة مجانية لمدة 30 يومًا");
+      expect(plan.showTrialButton).toBe(true);
+      expect(plan.ctaLabelEn).toBe("Try free for 14 days");
+      expect(plan.ctaLabelAr).toBe("جرّب مجانًا لمدة 14 يومًا");
     }
     expect(pricingPlanSeeds.map((plan) => plan.nameEn)).toEqual(["Starter", "Pro", "Business"]);
     expect(pricingPlanSeeds.map((plan) => plan.descriptionEn)).toEqual([

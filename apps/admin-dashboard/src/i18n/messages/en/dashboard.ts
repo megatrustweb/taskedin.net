@@ -51,7 +51,7 @@ export const enDashboardMessages = {
   "dashboard.attention.pageDrafts.description.zero": "No page drafts are awaiting publication.",
   "dashboard.attention.pageDrafts.title": "Page drafts",
   "dashboard.attention.pricingReadiness.description":
-    "{count} of {target} required plans are published.",
+    "You have {count} published plans. Publish between one and {target} plans.",
   "dashboard.attention.pricingReadiness.title": "Pricing readiness",
   "dashboard.attention.title": "Needs attention",
   "dashboard.content.archived": "Archived",
@@ -102,7 +102,7 @@ export const enDashboardMessages = {
   "dashboard.quickActions.description": "Start the most common workflows permitted for your role.",
   "dashboard.quickActions.eyebrow": "Shortcuts",
   "dashboard.quickActions.managePricing.description":
-    "Check the three-plan publication and comparison workflow.",
+    "Review published plans and their comparison table.",
   "dashboard.quickActions.managePricing.title": "Manage pricing",
   "dashboard.quickActions.newBlogPost.description":
     "Prepare bilingual editorial content and publication metadata.",

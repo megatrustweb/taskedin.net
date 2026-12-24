@@ -1,12 +1,12 @@
 const overlays: symbol[] = [];
-const lockListeners = new Set<() => void>();
+const lockListeners = new Set<(locked: boolean) => void>();
 let previousOverflow = "";
 
 export function pageScrollLocked() {
   return overlays.length > 0;
 }
 
-export function onPageScrollLocked(listener: () => void) {
+export function onPageScrollLockChange(listener: (locked: boolean) => void) {
   lockListeners.add(listener);
   return () => lockListeners.delete(listener);
 }
@@ -25,7 +25,7 @@ export function acquireOverlayLock() {
   }
   overlays.push(token);
   if (overlays.length === 1) {
-    for (const listener of lockListeners) listener();
+    for (const listener of lockListeners) listener(true);
   }
   const isTopmost = () => overlays.at(-1) === token && !document.querySelector("dialog[open]");
   return {
@@ -46,7 +46,10 @@ export function acquireOverlayLock() {
       const index = overlays.indexOf(token);
       if (index === -1) return;
       overlays.splice(index, 1);
-      if (!overlays.length) document.body.style.overflow = previousOverflow;
+      if (!overlays.length) {
+        document.body.style.overflow = previousOverflow;
+        for (const listener of lockListeners) listener(false);
+      }
     }
   };
 }

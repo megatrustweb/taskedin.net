@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
+import { useThumbnailHover, useThumbnailViewport } from "./thumbnail-scheduler";
 import { usePreviewUrl } from "./preview-origin";
 import { blockPreviewPurpose } from "./preview-context";
 import { useAdminColorScheme } from "../../../components/shell/admin-color-scheme-provider";
@@ -169,12 +170,13 @@ export function BlockPreviewThumbnail({
 }: Readonly<{ block: PreviewBlockSummary; previewBaseUrl: string }>) {
   const { locale, t } = useOptionalAdminI18n();
   const { preference: adminColorScheme } = useAdminColorScheme();
-  const { rootRef, shouldLoad } = useApproachViewport();
+  const { rootRef, shouldLoad, release } = useThumbnailViewport(true);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [frameScale, setFrameScale] = useState(0.2);
   const [instance, setInstance] = useState(0);
+  const documentTimeRef = useRef<number | undefined>(undefined);
   const lastPostedPayloadRef = useRef<PreviewPayload | null>(null);
   const payload = useMemo(
     () => buildBlockThumbnailPayload(block, locale, adminColorScheme),
@@ -182,6 +184,16 @@ export function BlockPreviewThumbnail({
   );
   const iframeUrl = usePreviewUrl(previewBaseUrl, locale, 0, block.key);
   const iframeOrigin = useMemo(() => new URL(iframeUrl).origin, [iframeUrl]);
+  useThumbnailHover(iframeRef, iframeOrigin, ready && !failed);
+  useEffect(() => {
+    if (ready || failed) {
+      release.current?.();
+      return;
+    }
+    if (!shouldLoad) return;
+    const timeout = window.setTimeout(() => setFailed(true), 45000);
+    return () => window.clearTimeout(timeout);
+  }, [ready, failed, release, shouldLoad, iframeUrl, instance]);
   const title = t("pageBuilder.preview.thumbnailTitle", {
     name: localizedBlockName(block, locale)
   });
@@ -202,19 +214,32 @@ export function BlockPreviewThumbnail({
     return () => observer.disconnect();
   }, [instance, rootRef, shouldLoad]);
 
-  const postPayload = useCallback(() => {
-    if (
-      postBlockPreviewPayloadIfReady(
-        true,
-        iframeRef.current?.contentWindow ?? null,
-        iframeOrigin,
-        payload
-      )
-    ) {
-      lastPostedPayloadRef.current = payload;
-    }
-    setReady(true);
-  }, [iframeOrigin, payload]);
+  const postPayload = useCallback(
+    (documentTime?: number) => {
+      // A document can announce readiness both on mount and after iframe load.
+      if (
+        documentTime !== undefined &&
+        documentTimeRef.current === documentTime &&
+        lastPostedPayloadRef.current === payload
+      ) {
+        setReady(true);
+        return;
+      }
+      if (
+        postBlockPreviewPayloadIfReady(
+          true,
+          iframeRef.current?.contentWindow ?? null,
+          iframeOrigin,
+          payload
+        )
+      ) {
+        documentTimeRef.current = documentTime;
+        lastPostedPayloadRef.current = payload;
+        setReady(true);
+      }
+    },
+    [iframeOrigin, payload]
+  );
 
   usePreviewBridge({
     iframeRef,
@@ -264,7 +289,7 @@ export function BlockPreviewThumbnail({
             className="block-preview-thumbnail__frame"
             data-preview-instance={instance}
             key={blockPreviewFrameKey(block.id, block.version, instance)}
-            loading="lazy"
+            loading="eager"
             onError={() => setFailed(true)}
             onLoad={() =>
               notifyBlockPreviewFrameLoaded(
@@ -296,24 +321,20 @@ export function BlockPickerPreviewThumbnail({
   previewBaseUrl: string;
 }>) {
   const { locale, t } = useOptionalAdminI18n();
-  const { rootRef, shouldLoad } = useApproachViewport(true);
+  const { rootRef, shouldLoad } = useThumbnailViewport(false);
   const [definition, setDefinition] = useState<PreviewBlockSummary | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!shouldLoad || definition || failed) return;
     let active = true;
-    // Skip transient cards when typing or scrolling through the catalogue.
-    const timer = window.setTimeout(() => {
-      void resolveBlockPreview(loadBlockDefinition, block.id).then((result) => {
-        if (!active) return;
-        if (result.status === "error") setFailed(true);
-        else setDefinition(blockDefinitionToPreviewSummary(result.block));
-      });
-    }, 120);
+    void resolveBlockPreview(loadBlockDefinition, block.id).then((result) => {
+      if (!active) return;
+      if (result.status === "error") setFailed(true);
+      else setDefinition(blockDefinitionToPreviewSummary(result.block));
+    });
     return () => {
       active = false;
-      window.clearTimeout(timer);
     };
   }, [block.id, definition, failed, loadBlockDefinition, shouldLoad]);
 
@@ -343,33 +364,4 @@ function PreviewLoading() {
       <span />
     </span>
   );
-}
-
-function useApproachViewport(releaseWhenHidden = false) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    if (!("IntersectionObserver" in window)) {
-      setShouldLoad(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.at(-1)?.isIntersecting ?? false;
-        if (releaseWhenHidden) {
-          setShouldLoad(visible);
-          return;
-        }
-        if (!visible) return;
-        setShouldLoad(true);
-        observer.disconnect();
-      },
-      { rootMargin: "180px" }
-    );
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [releaseWhenHidden]);
-  return { rootRef, shouldLoad };
 }

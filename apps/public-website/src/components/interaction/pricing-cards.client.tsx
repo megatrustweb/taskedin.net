@@ -1,155 +1,99 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import type { PricingPlanView } from "../widgets/pricing-plan-view";
-import { PlanActions, PlanModules, PlanLimits, QuoteSummary } from "./pricing-offer";
-import { ChecklistMark } from "../ui/checklist-mark";
-import { FormattedManagedText } from "../ui/formatted-managed-text";
+import type { PlanOffer } from "../widgets/plan-offer-content";
+import { PlanActions, QuoteSummary } from "./pricing-offer";
 import { HomePricingPrice } from "./home-pricing-price";
 import { observeHomeItems } from "./home-item-motion";
 
 export function PricingCards({
-  campaign,
-  displayMode,
   labels,
   language,
   defaultBillingPeriod,
-  monthlyLabel,
+  showBilling,
   plans,
-  yearlyLabel
+  staticCatalogue = false,
+  yearly
 }: Readonly<{
-  campaign: { label: string; endsAtLabel: string } | null;
-  displayMode: "annualSavings" | "seasonalOffer";
   labels: {
     beforePrice: string;
     currentPrice: string;
-    features: string;
-    popular: string;
     save: string;
     billedAnnually: string;
   };
   language: "ar" | "en";
   defaultBillingPeriod: "monthly" | "yearly";
-  monthlyLabel: string;
-  plans: PricingPlanView[];
-  yearlyLabel: string;
+  showBilling: boolean;
+  plans: PlanOffer[];
+  staticCatalogue?: boolean;
+  yearly: boolean;
 }>) {
   const grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (grid.current) return observeHomeItems(grid.current, ".home-pricing__card", "pricingReveal");
+    if (!grid.current) return;
+    return observeHomeItems(grid.current, ".home-pricing__card", "pricingReveal");
   }, [plans]);
-  const [yearly, setYearly] = useState(defaultBillingPeriod === "yearly");
   const hasPrices = plans.some((plan) => !plan.quote);
-  const showBilling = hasPrices && Boolean(monthlyLabel && yearlyLabel);
   return (
     <div
-      className="home-pricing__experience"
-      data-display-mode={hasPrices ? displayMode : undefined}
+      className="home-pricing__grid"
+      ref={grid}
+      data-billing-period={hasPrices ? (yearly ? "yearly" : "monthly") : undefined}
+      data-default-billing-period={hasPrices ? defaultBillingPeriod : undefined}
+      role="list"
     >
-      {hasPrices && campaign?.label ? (
-        <div className="home-pricing__offer" role="status">
-          <span>
-            <Sparkles aria-hidden size={18} />
-            {campaign.label}
-          </span>
-          {campaign.endsAtLabel ? <strong>{campaign.endsAtLabel}</strong> : null}
-        </div>
-      ) : null}
-      {showBilling ? (
-        <div
-          className="home-pricing__billing"
-          data-period={yearly ? "yearly" : "monthly"}
-          role="group"
-          aria-label={`${monthlyLabel} / ${yearlyLabel}`}
-        >
-          <button aria-pressed={!yearly} onClick={() => setYearly(false)} type="button">
-            {monthlyLabel}
-          </button>
-          <button aria-pressed={yearly} onClick={() => setYearly(true)} type="button">
-            {yearlyLabel}
-          </button>
-        </div>
-      ) : null}
-      <div
-        className="home-pricing__grid"
-        ref={grid}
-        data-billing-period={hasPrices ? (yearly ? "yearly" : "monthly") : undefined}
-        data-default-billing-period={hasPrices ? defaultBillingPeriod : undefined}
-        role="list"
-      >
-        {plans.map((plan) => {
-          const price = yearly ? plan.yearly : plan.monthly;
-          return (
-            <article
-              className="home-pricing__card"
-              data-highlighted={plan.highlighted || undefined}
-              data-pricing-type={
-                plan.quote ? "REQUEST_QUOTE" : plan.startingFrom ? "STARTING_FROM" : "FIXED"
-              }
-              key={plan.key}
-              role="listitem"
-            >
-              {plan.highlighted && labels.popular ? (
-                <p className="home-pricing__popular">{labels.popular}</p>
-              ) : null}
-              <header className="home-pricing__card-header">
-                {plan.name ? <h3 className="home-pricing__plan-name">{plan.name}</h3> : null}
-                {plan.description ? (
-                  <div className="home-pricing__description">
-                    <FormattedManagedText text={plan.description} />
-                  </div>
-                ) : null}
-              </header>
-              {plan.quote ? (
+      {plans.map((plan) => {
+        const priceProps = {
+          currency: plan.currency,
+          startingFrom: plan.startingFrom,
+          labels,
+          language,
+          missingPriceLabel: plan.missingPriceLabel
+        };
+        return (
+          <article
+            className="home-pricing__card"
+            data-highlighted={plan.highlighted || undefined}
+            data-pricing-type={
+              plan.quote ? "REQUEST_QUOTE" : plan.startingFrom ? "STARTING_FROM" : "FIXED"
+            }
+            key={plan.key}
+            role="listitem"
+          >
+            {plan.introduction}
+            {plan.quote ? (
+              <div className="home-pricing__quote-slot">
                 <QuoteSummary quote={plan.quote} />
-              ) : (
-                <div className="home-pricing__price-slot">
+              </div>
+            ) : (
+              <div className="home-pricing__price-slot">
+                <HomePricingPrice
+                  {...priceProps}
+                  active
+                  price={yearly ? plan.yearly : plan.monthly}
+                  yearly={yearly}
+                />
+                {showBilling ? (
                   <HomePricingPrice
-                    active
-                    currency={plan.currency}
-                    startingFrom={plan.startingFrom}
-                    labels={labels}
-                    language={language}
-                    missingPriceLabel={plan.missingPriceLabel}
-                    price={price}
-                    yearly={yearly}
+                    {...priceProps}
+                    active={false}
+                    price={yearly ? plan.monthly : plan.yearly}
+                    yearly={!yearly}
                   />
-                  {showBilling ? (
-                    <HomePricingPrice
-                      active={false}
-                      currency={plan.currency}
-                      startingFrom={plan.startingFrom}
-                      labels={labels}
-                      language={language}
-                      missingPriceLabel={plan.missingPriceLabel}
-                      price={yearly ? plan.monthly : plan.yearly}
-                      yearly={!yearly}
-                    />
-                  ) : null}
-                </div>
-              )}
-              {plan.features.length || plan.limits.length ? (
-                <div className="home-pricing__features">
-                  {labels.features ? <h4>{labels.features}</h4> : null}
-                  <ul>
-                    {plan.features.map((feature, index) => (
-                      <li key={`${plan.key}-${index}`}>
-                        <ChecklistMark size={20} />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <PlanLimits limits={plan.limits} />
-                </div>
-              ) : null}
-              <PlanModules modules={plan.modules} />
-              <PlanActions plan={plan} language={language} period={yearly ? "yearly" : "monthly"} />
-            </article>
-          );
-        })}
-      </div>
+                ) : null}
+              </div>
+            )}
+            {plan.inclusions}
+            <PlanActions
+              plan={plan}
+              language={language}
+              period={yearly ? "yearly" : "monthly"}
+              staticCatalogue={staticCatalogue}
+            />
+          </article>
+        );
+      })}
     </div>
   );
 }

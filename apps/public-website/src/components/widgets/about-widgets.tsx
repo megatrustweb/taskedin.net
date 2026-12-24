@@ -3,13 +3,17 @@ import {
   cardButtonSlot,
   type BlockButtonStyle
 } from "@taskedin/shared-types-validation/button-styles";
-import { Images, ChartNoAxesCombined, ListChecks, UsersRound } from "lucide-react";
+import { BlockIcon } from "../ui/block-icon";
+import { CmsMedia } from "../ui/cms-media";
+import { selectPublicMedia } from "../../lib/public-media";
+import { RunningBorder } from "../ui/running-border";
+import { AboutAccentGrid } from "../interaction/pointer-glow-grid.client";
+import { Images } from "lucide-react";
 import { AboutHeading, AboutWidgetFrame, aboutPresentation } from "./about-layout";
 
 import { AboutOriginTimelineIsland } from "../interaction/about-origin-timeline-island.client";
-// Render the panels with the page. The deferred Home island can stream
-// them into a hidden Suspense continuation that needs JavaScript to move.
-import { CapabilitySelector } from "../interaction/capability-selector.client";
+import { AboutCapabilityRail } from "./about-capability-rail";
+
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import {
   ActionLink,
@@ -25,7 +29,8 @@ import {
 } from "./home-widget-helpers";
 import { LogoMarquee, type LogoMarqueeItem } from "./logo-marquee";
 import type { AboutCapablePublicWidgetPresentation, WidgetBlockProps } from "./widget-types";
-import { AboutCapabilityCard, buildAboutTimelineItems } from "./about-experience-parts";
+import { HeroAccents, WidgetSymbol } from "./hero-accents";
+import { WorkspaceExamples, buildAboutTimelineItems } from "./about-experience-parts";
 
 function localizedMediaId(props: Pick<WidgetBlockProps, "language" | "widget">) {
   return configText(
@@ -55,19 +60,7 @@ function AboutHeroWidget(props: Readonly<WidgetBlockProps>) {
           required
           sizes="(max-width: 839px) 94vw, 48vw"
         />
-        {localizedMediaId(props) ? (
-          <div className="about-hero__accents" aria-hidden="true">
-            <span>
-              <ListChecks />
-            </span>
-            <span>
-              <UsersRound />
-            </span>
-            <span>
-              <ChartNoAxesCombined />
-            </span>
-          </div>
-        ) : null}
+        {localizedMediaId(props) ? <HeroAccents {...props} preset="aboutHero" /> : null}
       </div>
     </AboutWidgetFrame>
   );
@@ -86,17 +79,19 @@ function AboutCard({
   bootstrap: WidgetBlockProps["bootstrap"];
   language: WidgetBlockProps["language"];
   mediaById: WidgetBlockProps["mediaById"];
-  preset: "aboutReasons" | "aboutPrinciples" | "aboutCapabilities" | "aboutResults";
+  preset: "aboutReasons" | "aboutPrinciples" | "aboutResults";
 }>) {
   const object = itemObject(item);
   const title = itemText(item, "title", "label");
   const description = itemText(item, "description", "body");
   const iconMediaId = configText(object, "iconMediaId");
   const value = itemText(item, "value");
+  const iconKey = configText(object, "iconKey");
   const actionLabel = itemText(item, "ctaLabel", "buttonLabel");
   const action = resolveRepeatedItemDestination({ bootstrap, language }, item);
   return (
     <article className={`about-card about-card--${preset}`}>
+      {preset === "aboutPrinciples" && object.showBorderGlow !== false && <RunningBorder />}
       {iconMediaId && preset !== "aboutResults" ? (
         <WidgetMedia
           decorative
@@ -104,9 +99,13 @@ function AboutCard({
           language={language}
           mediaById={mediaById}
           mediaId={iconMediaId}
-          sizes="40px"
+          sizes={preset === "aboutReasons" ? "56px" : "(width < 1200px) 224px, 300px"}
           wrapperClassName="about-card__icon"
         />
+      ) : preset === "aboutReasons" && iconKey ? (
+        <span className="about-card__icon">
+          <BlockIcon iconKey={iconKey} size={29} />
+        </span>
       ) : null}
       {value ? <strong className="about-card__value">{value}</strong> : null}
       {title ? <h3>{title}</h3> : null}
@@ -129,10 +128,13 @@ function AboutCardsWidget(props: Readonly<WidgetBlockProps>) {
   const presentation = aboutPresentation(widget);
   if (presentation.widgetKey !== "cards_grid") return null;
   const preset = presentation.preset;
+  if (preset === "aboutCapabilities") return <AboutCapabilityRail {...props} />;
   const items = contentItems(widget, "cards_grid", "cards", "items").filter((item) =>
     Boolean(itemText(item, "title", "label", "description", "value"))
   );
   if (!hasHeading(widget) && items.length === 0) return null;
+  const Grid =
+    preset === "aboutReasons" && presentation.motion !== "none" ? AboutAccentGrid : "div";
   const cards = items.map((item, index) => (
     <AboutCard
       buttonStyle={blockButtonStyle(widget.config, cardButtonSlot(item, index))}
@@ -144,17 +146,6 @@ function AboutCardsWidget(props: Readonly<WidgetBlockProps>) {
       preset={preset}
     />
   ));
-  const direction = language === "ar" ? "rtl" : "ltr";
-  const capabilityCards = items.map((item, index) => (
-    <AboutCapabilityCard
-      index={index}
-      item={item}
-      key={`${configText(itemObject(item), "id") || itemText(item, "title")}-${index}`}
-      language={language}
-      mediaById={mediaById}
-    />
-  ));
-
   return (
     <AboutWidgetFrame
       className={`about-cards about-cards--${preset}`}
@@ -162,30 +153,14 @@ function AboutCardsWidget(props: Readonly<WidgetBlockProps>) {
       widget={widget}
     >
       <AboutHeading widget={widget} />
-      {preset === "aboutCapabilities" ? (
-        capabilityCards.length ? (
-          <CapabilitySelector
-            direction={direction}
-            initialIndex={0}
-            intensity={presentation.intensity}
-            sectionMotion={presentation.motion}
-            widgetId={widget.id}
-          >
-            {capabilityCards}
-          </CapabilitySelector>
-        ) : null
-      ) : (
-        <div className="about-card-grid" role="list">
-          {cards.map((card, index) => (
-            <div key={`${widget.id}-card-${index}`} role="listitem">
-              {card}
-            </div>
-          ))}
-        </div>
-      )}
-      {preset === "aboutCapabilities" ? (
-        <WidgetActions {...props} presentation="slideArrow" />
-      ) : null}
+      <Grid className="about-card-grid" role="list">
+        {cards.map((card, index) => (
+          <div key={`${widget.id}-card-${index}`} role="listitem">
+            {card}
+          </div>
+        ))}
+      </Grid>
+      {preset !== "aboutResults" ? <WidgetActions {...props} /> : null}
     </AboutWidgetFrame>
   );
 }
@@ -232,7 +207,10 @@ function AboutStoryWidget(props: Readonly<WidgetBlockProps>) {
             {bullets.map((item, index) => {
               const label = typeof item === "string" ? item : itemText(item, "label", "title");
               return label ? (
-                <li key={`${configText(itemObject(item), "id") || index}`}>{label}</li>
+                <li key={`${configText(itemObject(item), "id") || index}`}>
+                  <WidgetSymbol item={item} language={props.language} mediaById={props.mediaById} />
+                  <FormattedManagedText text={label} />
+                </li>
               ) : null;
             })}
           </ul>
@@ -247,7 +225,9 @@ function AboutStoryWidget(props: Readonly<WidgetBlockProps>) {
                 {itemText(step, "label", "title") ? (
                   <h3>{itemText(step, "label", "title")}</h3>
                 ) : null}
-                {itemText(step, "description") ? <p>{itemText(step, "description")}</p> : null}
+                {itemText(step, "description") ? (
+                  <FormattedManagedText text={itemText(step, "description")} />
+                ) : null}
               </div>
             </li>
           ))}
@@ -257,55 +237,18 @@ function AboutStoryWidget(props: Readonly<WidgetBlockProps>) {
   );
 }
 
-function AboutProductSpotlightWidget(props: Readonly<WidgetBlockProps>) {
-  const { language, mediaById, widget } = props;
-  const callouts = contentItems(widget, "bullets", "callouts");
-  if (!hasHeading(widget) && !localizedMediaId(props)) return null;
-  return (
-    <AboutWidgetFrame
-      className="about-product-spotlight"
-      headingId={`${widget.id}-heading`}
-      widget={widget}
-    >
-      <div className="about-product-spotlight__copy">
-        <AboutHeading widget={widget} />
-        {callouts.length ? (
-          <ul className="about-product-spotlight__callouts">
-            {callouts.map((callout, index) => {
-              const label =
-                typeof callout === "string" ? callout : itemText(callout, "label", "title");
-              return label ? (
-                <li key={`${configText(itemObject(callout), "id") || index}`}>{label}</li>
-              ) : null;
-            })}
-          </ul>
-        ) : null}
-        <WidgetActions {...props} />
-      </div>
-      <div className="about-product-spotlight__media">
-        <WidgetMedia
-          fallbackAlt={contentText(widget, "mediaAlt", "title")}
-          language={language}
-          mediaById={mediaById}
-          mediaId={localizedMediaId(props)}
-          required
-          sizes="(max-width: 839px) 94vw, 52vw"
-        />
-      </div>
-    </AboutWidgetFrame>
-  );
-}
-
 function AboutBrandsWidget(props: Readonly<WidgetBlockProps>) {
   const { language, mediaById, widget } = props;
   const logos = contentItems(widget, "logos", "items").filter((item) =>
     Boolean(itemText(item, "label", "name", "title") || configText(itemObject(item), "mediaId"))
   );
-  if (!hasHeading(widget) && logos.length === 0) return null;
+  const examples = contentItems(widget, "workspaceExamples");
+  if (!hasHeading(widget) && logos.length === 0 && !examples.length) return null;
   const marqueeLogos: LogoMarqueeItem[] = logos.map((logo, index) => {
     const object = itemObject(logo);
     const label = itemText(logo, "label", "name", "title");
     return {
+      hideLabel: widget.config.showLogoLabels === false || !label,
       iconKey: configText(object, "iconKey"),
       key: configText(object, "id") || `${label}-${index}`,
       label,
@@ -320,13 +263,18 @@ function AboutBrandsWidget(props: Readonly<WidgetBlockProps>) {
         <div className="about-brands__marquee">
           <LogoMarquee
             language={language}
+            logoGap={
+              typeof widget.config.logoGap === "number"
+                ? Math.min(160, Math.max(12, widget.config.logoGap))
+                : 56
+            }
             logos={marqueeLogos}
             mediaById={mediaById}
             metrics={[]}
             metricsLabel={language === "ar" ? "مؤشرات المؤسسات" : "Organization metrics"}
           />
         </div>
-      ) : (
+      ) : examples.length ? null : (
         <p className="about-brands__empty" role="status">
           <Images aria-hidden="true" size={26} />
           {language === "ar"
@@ -334,13 +282,17 @@ function AboutBrandsWidget(props: Readonly<WidgetBlockProps>) {
             : "Customer logos are pending approval and Media Library selection."}
         </p>
       )}
+      <WorkspaceExamples items={examples} />
     </AboutWidgetFrame>
   );
 }
 
 function AboutCtaWidget(props: Readonly<WidgetBlockProps>) {
-  const { widget } = props;
+  const { widget, language, mediaById } = props;
   const badges = contentItems(widget, "badges", "benefits");
+  // Only badge rows have validated image references. Legacy benefits keep their gallery icons.
+  const supportsImages =
+    badges === widget.content.badges || badges === widget.fallbackContent.badges;
   if (!hasHeading(widget)) return null;
   return (
     <AboutWidgetFrame className="about-cta" headingId={`${widget.id}-heading`} widget={widget}>
@@ -353,7 +305,29 @@ function AboutCtaWidget(props: Readonly<WidgetBlockProps>) {
           <ul>
             {badges.map((badge, index) => {
               const label = typeof badge === "string" ? badge : itemText(badge, "label", "title");
-              return label ? <li key={`${label}-${index}`}>{label}</li> : null;
+              const item = itemObject(badge);
+              const image = selectPublicMedia(mediaById, {
+                mediaId: supportsImages ? configText(item, "iconMediaId") : "",
+                language,
+                usage: "decorative",
+                required: false
+              });
+              return label ? (
+                <li key={configText(item, "id") || index}>
+                  {image ? (
+                    <span
+                      aria-hidden="true"
+                      className="feature-category-icon"
+                      style={{ inlineSize: 19, blockSize: 19, marginInlineEnd: 0 }}
+                    >
+                      <CmsMedia media={image} sizes="19px" />
+                    </span>
+                  ) : (
+                    <BlockIcon iconKey={configText(item, "iconKey") || "check"} size={19} />
+                  )}
+                  <span>{label}</span>
+                </li>
+              ) : null;
             })}
           </ul>
         ) : null}
@@ -375,8 +349,6 @@ export function AboutWidget({
       return <AboutTimelineWidget {...props} />;
     case "rich_text":
       return <AboutStoryWidget {...props} />;
-    case "media_gallery":
-      return <AboutProductSpotlightWidget {...props} />;
     case "logo_grid":
       return <AboutBrandsWidget {...props} />;
     case "cta_banner":

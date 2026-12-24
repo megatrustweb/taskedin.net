@@ -84,7 +84,8 @@ describe("AdminSidebar", () => {
     });
     expect(markup).toContain('data-sidebar-mode="collapsed"');
     expect(markup).toContain('aria-label="Pricing navigation"');
-    expect(markup).toContain("Comparison Table");
+    expect(markup).toContain("Plan Modules");
+    expect(markup).not.toContain("Comparison Table");
   });
 
   it("groups general settings without deferred tabs in the sidebar", () => {
@@ -135,7 +136,8 @@ describe("AdminSidebar", () => {
 
     expect(markup).toContain('aria-label="تنقل لوحة التحكم"');
     expect(markup).toContain('aria-label="تنقل الأسعار"');
-    expect(markup).toContain("جدول المقارنة");
+    expect(markup).toContain("وحدات الخطط");
+    expect(markup).not.toContain("جدول المقارنة");
     expect(markup).toContain('aria-label="توسيع الشريط الجانبي"');
   });
 });

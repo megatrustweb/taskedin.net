@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import postcss, { type AtRule, type Rule } from "postcss";
 import { describe, expect, it } from "vitest";
 
-const css = ["feature-detail.css", "feature-detail-sections.css", "feature-detail-responsive.css"]
+const css = [
+  "feature-detail.css",
+  "feature-detail-sections.css",
+  "feature-detail-responsive.css",
+  "feature-detail-steps.css"
+]
   .map((fileName) => readFileSync(new URL(`../../styles/${fileName}`, import.meta.url), "utf8"))
   .join("\n");
 const root = postcss.parse(css);
@@ -67,6 +72,21 @@ describe("Feature Detail responsive styles", () => {
     );
   });
 
+  it("pauses the entire border trail only on bootstrap or an offscreen grid", () => {
+    const borderRules: Rule[] = [];
+    root.walkRules(/\.running-border/, (rule) => {
+      borderRules.push(rule);
+    });
+    expect(borderRules).toHaveLength(1);
+    const [pause] = borderRules;
+    expect(pause.selectors.map((selector) => selector.replace(/\s+/g, " "))).toEqual([
+      'html[data-motion-bootstrap]:not([data-motion-bootstrap="pending"]) .feature-detail-problem-grid:not([data-border-loop]) .running-border rect',
+      '.feature-detail-problem-grid[data-border-loop="paused"] .running-border rect'
+    ]);
+    expect(declaration(pause, "animation-play-state")).toBe("paused");
+    expect(declaration(pause, "animation")).toBeUndefined();
+  });
+
   it("uses logical layout properties and touch-safe actions", () => {
     expect(css).toContain("padding-inline");
     expect(css).toContain("margin-inline");
@@ -87,28 +107,21 @@ describe("Feature Detail responsive styles", () => {
     expect(declaration(arabicHeroTitle, "min-block-size")).toBe("3.24em");
   });
 
-  it("matches the approved desktop card and workflow grids", () => {
-    expect(declaration(rules(".feature-detail-problem-grid")[0], "grid-template-columns")).toBe(
-      "repeat(6, minmax(0, 1fr))"
+  it("balances variable row sizes and keeps steps responsive to their container", () => {
+    expect(css).toMatch(
+      /\.feature-detail-problem-grid,\s*\.feature-detail-benefits-grid\s*\{\s*grid-template-columns:\s*repeat\(6,/
     );
-    expect(
-      declaration(rules(".feature-detail-problem-card:nth-child(-n + 2)")[0], "grid-column")
-    ).toBe("span 3");
-    expect(
-      declaration(rules(".feature-detail-problem-card:nth-child(n + 3)")[0], "grid-column")
-    ).toBe("span 2");
-    expect(declaration(rules(".feature-detail-process-list")[0], "grid-template-columns")).toBe(
-      "repeat(5, minmax(0, 1fr))"
-    );
-    expect(declaration(rules(".feature-detail-benefits-grid")[0], "grid-template-columns")).toBe(
-      "repeat(3, minmax(0, 1fr))"
-    );
+    expect(css).toContain(":nth-child(3n + 2)");
+    expect(css).toContain(":nth-child(3n + 4)");
+    expect(declaration(rules(".feature-detail-process-list")[0], "flex-flow")).toBe("row wrap");
+    expect(css).toContain("animation-timeline: view()");
     expect(declaration(rules(".feature-detail-team-grid")[0], "grid-template-columns")).toBe(
       "repeat(2, minmax(0, 1fr))"
     );
-    expect(declaration(rules(".feature-detail-media-grid")[0], "grid-template-columns")).toBe(
-      "repeat(3, minmax(0, 1fr))"
-    );
+    expect(declaration(rules(".feature-detail-media-grid")[0], "justify-content")).toBe("center");
+    expect(declaration(rules(".feature-detail-media-grid")[0], "--gallery-columns")).toBe("3");
+    expect(css).toContain(":nth-child(5n + 1)");
+    expect(declaration(rules(".feature-detail-process-step")[0], "background")).toBeUndefined();
     expect(declaration(rules(".feature-detail-related-grid")[0], "grid-template-columns")).toBe(
       "repeat(4, minmax(0, 1fr))"
     );

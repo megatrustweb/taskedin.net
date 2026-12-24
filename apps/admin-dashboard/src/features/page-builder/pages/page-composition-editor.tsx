@@ -4,6 +4,7 @@ import type { PublicMedia } from "@taskedin/shared-types-validation";
 import { useMemo, type Ref } from "react";
 
 import type { CmsPage } from "../../../lib/types";
+import { ArticleSource } from "../section-editors/article/article-source";
 import { CompositionEditor } from "../composition-editor/composition-editor";
 import { pageCapabilities } from "../composition-editor/composition-state";
 import type {
@@ -22,6 +23,7 @@ export function PageCompositionEditor({
   callbacks,
   draftsRef,
   isWorking,
+  canPublish,
   canSave,
   issues,
   issueRequest,
@@ -32,9 +34,10 @@ export function PageCompositionEditor({
   previewMedia
 }: Readonly<{
   blocks: BlockSummary[];
-  callbacks: CompositionMutationCallbacks;
+  callbacks?: CompositionMutationCallbacks;
   draftsRef: Ref<CompositionDraftHandle>;
   isWorking: boolean;
+  canPublish?: boolean;
   canSave: boolean;
   issues?: CompositionEditorProps["issues"];
   issueRequest?: CompositionEditorProps["issueRequest"];
@@ -49,27 +52,29 @@ export function PageCompositionEditor({
 
   return (
     <div className="page-composition-workspace" aria-busy={isWorking} inert={isWorking}>
-      <CompositionEditor
-        {...callbacks}
-        blockOptions={blockOptions}
-        capabilities={pageCapabilities}
-        issues={issues}
-        issueRequest={issueRequest}
-        blockSource={blockSource}
-        owner={pageToCompositionOwner(page)}
-        pageSave={{
-          draftsRef,
-          footer: (
-            <div className="visual-section-inspector__footer page-save-footer">
-              <PageSaveButton isWorking={isWorking} canSave={canSave} />
-            </div>
-          )
-        }}
-        onDirtySectionsChange={onDirtySectionsChange}
-        previewBaseUrl={previewBaseUrl}
-        previewMedia={previewMedia}
-        sections={sections}
-      />
+      <ArticleSource.Provider value={page.purpose === "BLOG_POST" ? page : null}>
+        <CompositionEditor
+          {...callbacks}
+          blockOptions={blockOptions}
+          capabilities={pageCapabilities}
+          issues={issues}
+          issueRequest={issueRequest}
+          blockSource={blockSource}
+          owner={pageToCompositionOwner(page)}
+          pageSave={{
+            draftsRef,
+            footer: (
+              <div className="visual-section-inspector__footer page-save-footer">
+                <PageSaveButton canPublish={canPublish} isWorking={isWorking} canSave={canSave} />
+              </div>
+            )
+          }}
+          onDirtySectionsChange={onDirtySectionsChange}
+          previewBaseUrl={previewBaseUrl}
+          previewMedia={previewMedia}
+          sections={sections}
+        />
+      </ArticleSource.Provider>
     </div>
   );
 }

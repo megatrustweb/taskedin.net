@@ -90,7 +90,7 @@
   min-inline-size: 44px;
 }
 
-.home-showcase-rail .home-carousel__autoplay {
+:is(.home-showcase-rail, .home-testimonials) .home-carousel__autoplay {
   align-items: center;
   background: var(--color-surface);
   border: 1px solid var(--color-primary);
@@ -104,7 +104,7 @@
   padding: 0;
 }
 
-.home-showcase-rail .home-carousel__autoplay svg {
+:is(.home-showcase-rail, .home-testimonials) .home-carousel__autoplay svg {
   block-size: 18px;
   inline-size: 18px;
 }

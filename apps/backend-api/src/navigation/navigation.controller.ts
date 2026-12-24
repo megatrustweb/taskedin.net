@@ -1,5 +1,16 @@
-import { Body, Controller, Get, Inject, Param, Patch, Post, ParseUUIDPipe } from "@nestjs/common";
-import { ApiBearerAuth, ApiBody, ApiTags } from "@nestjs/swagger";
+import {
+  Body,
+  Controller,
+  Delete,
+  Query,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  ParseUUIDPipe
+} from "@nestjs/common";
+import { ApiBearerAuth, ApiBody, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { AuditService } from "../audit/audit.service.js";
 import {
   CurrentStaff,
@@ -11,6 +22,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import { PublicReadCacheService } from "../common/cache/public-read-cache.service.js";
 import {
   CreateNavigationItemDto,
+  DeleteNavigationItemDto,
   ReorderNavigationDto,
   UpdateNavigationItemDto
 } from "./dto/navigation.dto.js";
@@ -60,6 +72,17 @@ export class NavigationController {
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
     return this.service.update(id, dto, actor?.id);
+  }
+
+  @Delete("items/:id")
+  @ApiQuery({ name: "expectedVersion", type: Number })
+  @RequirePermissions("navigation.write")
+  remove(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Query(strictValidationPipe(DeleteNavigationItemDto)) dto: DeleteNavigationItemDto,
+    @CurrentStaff() actor?: AuthenticatedStaff
+  ) {
+    return this.service.remove(id, dto.expectedVersion, actor?.id);
   }
 
   @Patch("reorder")

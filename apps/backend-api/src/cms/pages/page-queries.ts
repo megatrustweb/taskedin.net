@@ -47,7 +47,18 @@ export async function listPages(
         ]
       : undefined
   };
-  const totalItems = await prisma.page.count({ where });
+  // Options span all matching pages, including references to archived templates.
+  // Ignore only the current template so the editor can switch directly to another.
+  const [totalItems, sourceTemplates] = await Promise.all([
+    prisma.page.count({ where }),
+    scope === "features" || scope === "blogs"
+      ? prisma.template.findMany({
+          where: { sourcePages: { some: { ...where, sourceTemplateId: undefined } } },
+          select: taxonomyNames,
+          orderBy: [{ nameEn: "asc" }, { id: "asc" }]
+        })
+      : undefined
+  ]);
   const totalPages = Math.max(1, Math.ceil(totalItems / filters.pageSize));
   const page = Math.min(filters.page, totalPages);
   const items = await prisma.page.findMany({
@@ -78,6 +89,7 @@ export async function listPages(
   });
   return {
     items,
+    ...(sourceTemplates && { sourceTemplates }),
     pagination: {
       page,
       pageSize: filters.pageSize,

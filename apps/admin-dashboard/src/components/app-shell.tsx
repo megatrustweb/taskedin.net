@@ -21,6 +21,7 @@ import { AdminNavigationHistoryProvider } from "./shell/admin-navigation-history
 import { AdminRouteProgress } from "./shell/admin-route-progress";
 import { AdminSidebar } from "./shell/admin-sidebar";
 import { buildAdminThemeStyle, resolveAdminTheme } from "./shell/admin-theme";
+import { useAdminBranding } from "./shell/use-admin-branding";
 import { loadAdminShellData, type AdminShellData } from "./shell/shell-bootstrap";
 import { buildAdminBreadcrumbs, resolveSidebarLocation } from "./shell/sidebar-navigation";
 import {
@@ -31,7 +32,11 @@ import {
 } from "./shell/shell-state";
 import { useFocusTrap } from "./shell/use-focus-trap";
 import { PageBreadcrumbProvider } from "./shell/page-breadcrumb-context";
-import { BrandingProvider, PageMediaContext } from "./shell/branding-context";
+import {
+  BrandingProvider,
+  BrandingSavedProvider,
+  PageMediaContext
+} from "./shell/branding-context";
 
 const emptyShellData: AdminShellData = {
   branding: null,
@@ -63,6 +68,11 @@ export function ProtectedShell({ children }: Readonly<{ children: React.ReactNod
   const [shellData, setShellData] = useState<AdminShellData>(emptyShellData);
   const siteUrl = usePublishedSiteUrl(shellData.siteSettings?.siteUrl);
   const siteRevision = useRef(0);
+  const brandingRevision = useRef(0);
+  const brandingSaved = useCallback((branding: NonNullable<AdminShellData["branding"]>) => {
+    brandingRevision.current++;
+    setShellData((previous) => ({ ...previous, branding }));
+  }, []);
   const publishedSite = useMemo(
     () => ({
       siteUrl,
@@ -113,13 +123,17 @@ export function ProtectedShell({ children }: Readonly<{ children: React.ReactNod
     if (!staff) return;
     let active = true;
     const revision = siteRevision.current;
+    const previousBrandingRevision = brandingRevision.current;
     void loadAdminShellData(api, staff).then((data) => {
       if (active) {
         // A slow initial response must not overwrite an address saved in this session.
         const savedWhileLoading = revision !== siteRevision.current;
-        setShellData((previous) =>
-          savedWhileLoading ? { ...data, siteSettings: previous.siteSettings } : data
-        );
+        const brandingSavedWhileLoading = previousBrandingRevision !== brandingRevision.current;
+        setShellData((previous) => ({
+          ...data,
+          siteSettings: savedWhileLoading ? previous.siteSettings : data.siteSettings,
+          branding: brandingSavedWhileLoading ? previous.branding : data.branding
+        }));
       }
     });
     return () => {
@@ -154,6 +168,7 @@ export function ProtectedShell({ children }: Readonly<{ children: React.ReactNod
     };
   }, [dismissLayers, shellState.flyoutGroupKey, shellState.isStaffMenuOpen]);
 
+  useAdminBranding(staff ? shellData.branding : null);
   if (isLoading || !staff) {
     return <StaffSessionLoader />;
   }
@@ -203,7 +218,9 @@ export function ProtectedShell({ children }: Readonly<{ children: React.ReactNod
             <AdminNavigationHistoryProvider currentHref={currentHref}>
               <BrandingProvider value={shellData.branding}>
                 <PageMediaContext.Provider value={shellData.media}>
-                  <PublishedSiteProvider value={publishedSite}>{children}</PublishedSiteProvider>
+                  <BrandingSavedProvider value={brandingSaved}>
+                    <PublishedSiteProvider value={publishedSite}>{children}</PublishedSiteProvider>
+                  </BrandingSavedProvider>
                 </PageMediaContext.Provider>
               </BrandingProvider>
             </AdminNavigationHistoryProvider>

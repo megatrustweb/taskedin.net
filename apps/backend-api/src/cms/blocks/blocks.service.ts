@@ -4,6 +4,7 @@ import { CUSTOM_CODE_RENDERER_KEY } from "@taskedin/shared-types-validation";
 
 import { AuditService } from "../../audit/audit.service.js";
 import { PrismaService } from "../../database/prisma.service.js";
+import { blockIdentityUpdate } from "../shared/block-identity.js";
 import { optimisticUpdate } from "../shared/optimistic-update.js";
 import { PreviewMediaService } from "../shared/preview-media.service.js";
 import { SectionWriteValidationService } from "../shared/section-write-validation.service.js";
@@ -175,6 +176,7 @@ export class BlocksService {
 
     return {
       ...definition,
+      ...blockIdentityUpdate(definition),
       renderer: {
         id: block.widgetDefinitionId,
         key: widgetDefinition.key,
@@ -281,6 +283,7 @@ function summaryItem(block: SummaryListBlock, usage: Map<string, BlockUsage>) {
     nameEn,
     descriptionAr,
     descriptionEn,
+    ...blockIdentityUpdate(block),
     category,
     styleKey,
     status,

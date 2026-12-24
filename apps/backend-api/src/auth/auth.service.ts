@@ -198,11 +198,10 @@ export class AuthService {
     };
     try {
       if (!(await this.passwordResetProtection.allow({ email, source }))) return response;
-      if (
-        this.config.get("MAIL_TRANSPORT") !== "smtp" ||
-        (this.invites && !(await this.invites.available()))
-      )
-        return response;
+      const available = this.systemMail
+        ? await this.systemMail.available()
+        : this.config.get("MAIL_TRANSPORT") === "smtp";
+      if (!available) return response;
       const staff = await this.prisma.staffUser.findUnique({ where: { email } });
       if (!staff || staff.status !== "ACTIVE") return response;
 
@@ -228,31 +227,27 @@ export class AuthService {
         });
       });
 
-      if (this.config.get("MAIL_TRANSPORT") === "smtp") {
+      try {
+        if (!this.passwordResetMailer) throw new Error("Password reset mailer is unavailable.");
+        await this.passwordResetMailer.sendReset({ to: staff.email, token, ttlMinutes: ttl });
+      } catch {
         try {
-          if (!this.passwordResetMailer) throw new Error("Password reset mailer is unavailable.");
-          await this.passwordResetMailer.sendReset({ to: staff.email, token, ttlMinutes: ttl });
+          await this.prisma.passwordResetToken.deleteMany({ where: { id: resetToken.id } });
         } catch {
-          try {
-            await this.prisma.passwordResetToken.deleteMany({ where: { id: resetToken.id } });
-          } catch {
-            this.logger.error("Password reset token cleanup failed after delivery failure.");
-          }
-          try {
-            await this.audit.write({
-              actorId: staff.id,
-              action: "auth.password_reset_delivery_failed",
-              entityType: "StaffUser",
-              entityId: staff.id,
-              metadata: { channel: "smtp" }
-            });
-          } catch {
-            this.logger.error("Password reset delivery failure audit could not be recorded.");
-          }
+          this.logger.error("Password reset token cleanup failed after delivery failure.");
         }
-        return response;
+        try {
+          await this.audit.write({
+            actorId: staff.id,
+            action: "auth.password_reset_delivery_failed",
+            entityType: "StaffUser",
+            entityId: staff.id,
+            metadata: { channel: "smtp" }
+          });
+        } catch {
+          this.logger.error("Password reset delivery failure audit could not be recorded.");
+        }
       }
-
       return response;
     } finally {
       await this.passwordResetProtection.completeResponse(startedAt);

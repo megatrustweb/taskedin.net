@@ -47,18 +47,36 @@ export function LogoMetricCounter({
 
     let frame = 0;
     let startedAt = 0;
+    const animateCounter = () => {
+      startedAt = 0;
+      setDisplayValue(0);
+      frame = window.requestAnimationFrame(function animate(timestamp) {
+        if (!startedAt) startedAt = timestamp;
+        const progress = Math.min(1, (timestamp - startedAt) / 1_100);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setDisplayValue(Math.round(value * eased));
+        if (progress < 1) frame = window.requestAnimationFrame(animate);
+      });
+    };
+    const root = document.documentElement;
+    if (root.dataset.thumbnailMotion) {
+      const sync = () => {
+        window.cancelAnimationFrame(frame);
+        if (root.dataset.thumbnailMotion === "playing") animateCounter();
+        else setDisplayValue(value);
+      };
+      sync();
+      window.addEventListener("taskedin:thumbnail-motion", sync);
+      return () => {
+        window.removeEventListener("taskedin:thumbnail-motion", sync);
+        window.cancelAnimationFrame(frame);
+      };
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        setDisplayValue(0);
-        frame = window.requestAnimationFrame(function animate(timestamp) {
-          if (!startedAt) startedAt = timestamp;
-          const progress = Math.min(1, (timestamp - startedAt) / 1_100);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setDisplayValue(Math.round(value * eased));
-          if (progress < 1) frame = window.requestAnimationFrame(animate);
-        });
+        animateCounter();
       },
       { threshold: 0.45 }
     );

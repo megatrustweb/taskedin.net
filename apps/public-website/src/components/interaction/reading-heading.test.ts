@@ -8,6 +8,15 @@ const headings = (...positions: number[]) =>
   }));
 
 describe("article reading position", () => {
+  it("retains an early native target when hydration clears the URL fragment", () => {
+    const items = headings(-62, 216, 405).map((entry, index) => ({
+      ...entry,
+      matches: (selector: string) => selector === ":target" && index === 1
+    }));
+    expect(readingHeading(items, 844, "", false)).toBe("section-1");
+    expect(readingHeading(items, 844, "#section-2", false)).toBe("section-0");
+    expect(readingHeading(items.slice(0, 1), 844, "", false)).toBe("section-0");
+  });
   it("tracks a tapped heading at the native padding plus margin offset", () => {
     expect(readingHeading(headings(-95, 216, 420), 844, "#section-1", false)).toBe("section-1");
     expect(readingHeading(headings(-95, 231.5, 420), 823, "#section-1", false)).toBe("section-1");

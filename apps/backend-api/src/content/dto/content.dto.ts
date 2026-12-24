@@ -15,8 +15,9 @@ import {
   MinLength
 } from "class-validator";
 import { Transform } from "class-transformer";
+import { IsPastPublicationDate } from "../blog-publication-date.js";
 import {
-  publicFeatureIconKeys,
+  publicFeatureIconKeySchema,
   type PublicFeatureIconKey
 } from "@taskedin/shared-types-validation";
 
@@ -92,7 +93,7 @@ export class FeatureCardDetailsDto {
   @MaxLength(120)
   ctaLabelEn?: string;
 
-  @IsIn(publicFeatureIconKeys)
+  @IsIn(publicFeatureIconKeySchema.options)
   iconKey!: PublicFeatureIconKey;
 
   @IsBoolean()
@@ -199,8 +200,7 @@ export class BlogPostDto {
   @IsIn(pageStatuses)
   status?: (typeof pageStatuses)[number];
 
-  @IsOptional()
-  @IsString()
+  @IsPastPublicationDate()
   publishedAt?: string;
 
   @IsOptional()

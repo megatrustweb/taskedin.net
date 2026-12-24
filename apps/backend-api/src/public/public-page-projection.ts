@@ -1,3 +1,5 @@
+import type { PrismaService } from "../database/prisma.service.js";
+import { publicComparisonConfigs } from "./public-pricing-widgets.js";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@taskedin/database/client";
 import { validateCustomCodePolicy } from "@taskedin/cms-page-builder-engine";
@@ -93,7 +95,10 @@ type PublicPageSummaryRow = Prisma.PageGetPayload<{
 }>;
 
 // Keep executable custom code in the sandbox. Only return validated frame data to the page.
-function projectPublicWidget(widget: SafePageRow["widgets"][number]) {
+function projectPublicWidget(
+  widget: SafePageRow["widgets"][number],
+  comparison?: Prisma.JsonObject
+) {
   const widgetDefinition = widget.widgetDefinition
     ? {
         id: widget.widgetDefinition.id,
@@ -107,7 +112,7 @@ function projectPublicWidget(widget: SafePageRow["widgets"][number]) {
       id: widget.id,
       contentAr: widget.contentAr,
       contentEn: widget.contentEn,
-      config: widget.config,
+      config: comparison ?? widget.config,
       ordering: widget.ordering,
       widgetDefinition
     };
@@ -168,7 +173,8 @@ export function projectPublicPageSummary(row: PublicPageSummaryRow) {
   };
 }
 
-export function projectPublicPage(row: SafePageRow) {
+export async function projectPublicPage(row: SafePageRow, prisma: PrismaService) {
+  const comparisons = await publicComparisonConfigs(prisma, row.widgets ?? []);
   const { parent, ...summary } = projectPublicPageSummary(row);
 
   return {
@@ -205,7 +211,7 @@ export function projectPublicPage(row: SafePageRow) {
         : undefined
     })),
     widgets: (row.widgets ?? []).flatMap((widget) => {
-      const projected = projectPublicWidget(widget);
+      const projected = projectPublicWidget(widget, comparisons.get(widget.id));
       return projected ? [projected] : [];
     })
   };

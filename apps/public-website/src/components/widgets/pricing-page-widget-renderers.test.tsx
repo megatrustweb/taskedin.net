@@ -28,6 +28,31 @@ function render(
 }
 
 describe("Pricing page renderers", () => {
+  it.each([
+    ["ar", 4],
+    ["en", 4],
+    ["ar", 5],
+    ["en", 5]
+  ] as const)("includes all %s cards and comparison actions for %i plans", (language, count) => {
+    const markup = render(language, bootstrap, {
+      ...collections,
+      pricing: {
+        ...collections.pricing,
+        plans: [
+          ...plans,
+          { ...plan("custom", 3), pricingType: "REQUEST_QUOTE" },
+          ...(count === 5 ? [plan("partner", 4)] : [])
+        ]
+      }
+    });
+    expect(markup.match(/<article class="pricing-plan-card/g)).toHaveLength(count);
+    expect(markup.match(/scope="col"/g)).toHaveLength(count + 1);
+    expect(markup).toMatch(new RegExp(`colspan="${count + 1}" scope="colgroup"`, "i"));
+    const footer = markup.split("<tfoot>")[1]!.split("</tfoot>")[0]!;
+    expect(footer.match(/<td/g)).toHaveLength(count);
+    expect(footer.match(/aria-haspopup="dialog"/g)).toHaveLength(1);
+  });
+
   it.each(["ar", "en"] as const)(
     "uses the saved billing settings and formatted steps in %s",
     (language) => {
@@ -77,7 +102,9 @@ describe("Pricing page renderers", () => {
     expect(markup).not.toContain(".00");
     expect(markup).toContain("Contact us");
     expect(markup).toContain('data-media-id="tasks-icon"');
-    expect(markup).toContain('title="Plan module"');
+    expect(markup).toMatch(/<h4 id="[^"]+">Modules<\/h4>/);
+    expect(markup).toContain('role="tooltip"');
+    expect(markup).toContain('<span class="sr-only">Plan module</span>');
     expect(markup).toContain('aria-pressed="true"');
     expect(markup).toContain('data-pricing-enhanced="false"');
     expect(markup).toContain('class="pricing-billing-toggle" data-period="monthly"');
@@ -98,12 +125,38 @@ describe("Pricing page renderers", () => {
   it("renders independently managed Arabic content and RTL billing controls", () => {
     const markup = render("ar");
     expect(markup).toContain("اختر باقتك");
+    expect(markup).toMatch(/<h4 id="[^"]+">الوحدات<\/h4>/);
     expect(markup).toContain("سؤال الأسعار");
     expect(markup).toContain('class="pricing-plans-ui" data-pricing-enhanced="false" dir="rtl"');
     expect(markup).toContain(
       '<bdi class="cms-localized-number" dir="ltr" lang="ar">٢٠</bdi> مستخدم'
     );
   });
+
+  it.each(["ar", "en"] as const)(
+    "keeps the %s card hierarchy without a visible title",
+    (language) => {
+      const source = page();
+      const widget = source.widgets![1]!;
+      for (const key of ["contentAr", "contentEn"] as const) {
+        widget[key] = { ...(widget[key] as object), title: "", modulesLabel: "" };
+      }
+      const markup = renderToStaticMarkup(
+        <PublicPageRenderer
+          bootstrap={bootstrap}
+          collections={collections}
+          language={language}
+          page={source}
+        />
+      );
+      expect(markup).toContain(
+        `<h2 class="sr-only">${language === "ar" ? "الباقات" : "Plans"}</h2>`
+      );
+      expect(markup).toContain(language === "ar" ? "الوحدات المشمولة" : "Included modules");
+      expect(markup.match(/data-active="false"/g)).toHaveLength(3);
+      expect(markup.match(/data-pricing-amount=/g)).toHaveLength(2);
+    }
+  );
 
   it.each(["ar", "en"] as const)("keeps quote-only plans free of price data in %s", (language) => {
     const markup = render(language, bootstrap, {
@@ -122,10 +175,12 @@ describe("Pricing page renderers", () => {
     expect(markup).not.toMatch(
       /pricing-billing-toggle|pricing-price-counter|data-billing-period|<del|data-pricing-amount|example.test\/subscribe/
     );
-    expect(markup.match(/aria-haspopup="dialog"/g)).toHaveLength(3);
-    expect(markup.match(/command="show-modal"/g)).toHaveLength(3);
+    expect(markup.match(/aria-haspopup="dialog"/g)).toHaveLength(6);
+    expect(markup.split("<tfoot>")[1]?.match(/aria-haspopup="dialog"/g)).toHaveLength(3);
+    expect(markup).not.toContain("data-plan-trial");
+    expect(markup.match(/command="show-modal"/g)).toHaveLength(6);
     expect(markup).not.toMatch(/<a[^>]+aria-haspopup="dialog"/);
-    expect(markup.match(/<noscript><a/g)).toHaveLength(3);
+    expect(markup.match(/<noscript><a/g)).toHaveLength(6);
     expect(markup).toContain(language === "ar" ? "تسعير مخصص" : "Tailored to you");
     expect(markup).toContain(language === "ar" ? "احصل على عرض" : "Request a quote");
     expect(markup).toContain(language === "ar" ? "/فريق/تواصل" : "/en/team/get-in-touch");
@@ -141,12 +196,14 @@ describe("Pricing page renderers", () => {
         pricing: {
           ...collections.pricing,
           plans: [
-            { ...plan("starter", 0), pricingType: "FIXED" },
-            { ...plan("growth", 1), pricingType: "STARTING_FROM" },
+            { ...plan("starter", 0), pricingType: "FIXED", showTrialButton: true },
+            { ...plan("growth", 1), pricingType: "STARTING_FROM", showTrialButton: false },
             {
               ...plan("enterprise", 2),
               pricingType: "REQUEST_QUOTE",
               showTrialButton: true,
+              ctaLabelAr: null,
+              ctaLabelEn: null,
               ctaExternalLinkKey: "free_trial"
             }
           ]
@@ -155,8 +212,69 @@ describe("Pricing page renderers", () => {
       expect(markup).toContain("pricing-billing-toggle");
       expect(markup).toContain(language === "ar" ? "يبدأ من" : "Starting from");
       expect(markup.match(/data-pricing-amount=/g)).toHaveLength(2);
-      expect(markup.match(/aria-haspopup="dialog"/g)).toHaveLength(1);
-      expect(markup.match(/href="https:\/\/example.test\/trial"/g)).toHaveLength(2);
+      expect(markup.match(/aria-haspopup="dialog"/g)).toHaveLength(2);
+      expect(markup.match(/data-plan-trial=/g)).toHaveLength(2);
+      expect(markup.match(/href="https:\/\/example.test\/subscribe"/g)).toHaveLength(4);
+      expect(markup.match(/href="https:\/\/example.test\/trial"/g)).toHaveLength(3);
+      expect(markup).toContain(
+        language === "ar" ? "جرّب مجانًا لمدة 14 يومًا" : "Try free for 14 days"
+      );
+    }
+  );
+
+  it("preserves the quote label and skips the trial when its URL is already the primary action", () => {
+    const markup = render(
+      "en",
+      {
+        ...bootstrap,
+        externalLinks: [
+          ...bootstrap.externalLinks,
+          { ...bootstrap.externalLinks[1]!, key: "alias", id: "alias" }
+        ]
+      },
+      {
+        ...collections,
+        pricing: {
+          ...collections.pricing,
+          plans: [
+            { ...plan("starter", 0), ctaExternalLinkKey: "alias", showTrialButton: true },
+            {
+              ...plan("growth", 1),
+              pricingType: "REQUEST_QUOTE",
+              ctaLabelEn: "Explore free",
+              ctaExternalLinkKey: "free_trial",
+              showTrialButton: true
+            }
+          ]
+        }
+      }
+    );
+    expect(markup.match(/data-plan-trial=/g)).toHaveLength(1);
+    expect(markup).toContain("Explore free");
+    expect(markup).not.toContain("Try free for 14 days");
+  });
+
+  it.each([{ isActive: false }, { visibleInEn: false }, { url: "javascript:alert(1)" }])(
+    "omits unavailable trials without losing the subscription action (%o)",
+    (settings) => {
+      const markup = render(
+        "en",
+        {
+          ...bootstrap,
+          externalLinks: bootstrap.externalLinks.map((link) =>
+            link.key === "free_trial" ? { ...link, ...settings } : link
+          )
+        },
+        {
+          ...collections,
+          pricing: {
+            ...collections.pricing,
+            plans: [{ ...plan("starter", 0), showTrialButton: true }]
+          }
+        }
+      );
+      expect(markup).not.toContain("data-plan-trial");
+      expect(markup).toContain('href="https://example.test/subscribe"');
     }
   );
 

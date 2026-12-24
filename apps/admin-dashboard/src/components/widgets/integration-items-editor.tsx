@@ -1,14 +1,12 @@
 "use client";
 import { isBlockIconKey } from "@taskedin/shared-types-validation/block-icons";
 
-import { X } from "lucide-react";
 import { BlockIconPicker } from "./block-icon-picker";
 import { SortableItemCards } from "./sortable-item-cards";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { LocalizedField } from "../localized-field";
 import { CompositionImagePicker } from "../../features/page-builder/composition-editor/composition-image-picker";
-import { Button } from "../ui";
 import {
   createEmptyIntegrationItem,
   moveIntegrationItem,
@@ -71,19 +69,11 @@ export function IntegrationItemsEditor({
           />
           <div className="showcase-card-editor__media-field">
             <CompositionImagePicker
+              mediaPath={["integrations", item.id, "mediaId"]}
               label={t("widgets.integrations.logo")}
               onChange={(mediaId) => update(index, (current) => ({ ...current, mediaId }))}
               value={item.mediaId}
             />
-            {item.mediaId ? (
-              <Button
-                onClick={() => update(index, (current) => ({ ...current, mediaId: "" }))}
-                type="button"
-                variant="secondary"
-              >
-                <X aria-hidden size={14} /> {t("common.actions.clear")}
-              </Button>
-            ) : null}
           </div>
           <BlockIconPicker
             label={t("widgets.integrations.fallbackIcon")}

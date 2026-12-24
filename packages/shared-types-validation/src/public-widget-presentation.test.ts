@@ -60,7 +60,6 @@ const approvedPresets = [
   ["benefits", "editorialFeature"],
   ["benefits", "featureDetailBenefits"],
   ["media_gallery", "default"],
-  ["media_gallery", "aboutProductSpotlight"],
   ["media_gallery", "featureDetailMedia"],
   ["feature_listing", "default"],
   ["feature_listing", "capabilityColumns"],
@@ -80,6 +79,7 @@ const approvedPresets = [
   ["blog_listing", "default"],
   ["blog_listing", "blogsFeatured"],
   ["blog_listing", "blogsIndex"],
+  ["blog_listing", "blogsRelated"],
   ["company_profile_download", "default"],
   ["contact_info", "default"],
   ["contact_info", "contactDetails"],
@@ -182,6 +182,7 @@ describe("publicWidgetPresentationSchema", () => {
 
     expect(schema.safeParse({ widgetKey: "hero", preset: "cinematic" }).success).toBe(false);
     expect(schema.safeParse({ widgetKey: "inner_hero", preset: "cinematic" }).success).toBe(false);
+    expect(schema.safeParse({ widgetKey: "inner_hero", preset: "faqsHero" }).success).toBe(false);
     expect(
       schema.safeParse({ widgetKey: "feature_listing", preset: "featureSlider" }).success
     ).toBe(false);

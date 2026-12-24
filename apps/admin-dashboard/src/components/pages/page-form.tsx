@@ -15,6 +15,7 @@ import type { CmsPage } from "../../lib/types";
 import { Button } from "../ui";
 import { ApiClientError } from "../../lib/api-client";
 import { PageBasicSection } from "./page-basic-section";
+import { PageDataPanel } from "./page-data-panel";
 import { PageMetadataSections } from "./page-metadata-sections";
 import { usePageImages } from "./page-images";
 import { PageSearchPreview } from "./page-search-preview";
@@ -43,7 +44,12 @@ export interface PageFormProps {
   initial?: Partial<PageFormValue>;
   templates: TemplateSummary[];
   pages: CmsPage[];
-  onSubmit: (value: PageFormValue, metadataDirty: boolean) => Promise<void | false>;
+  canPublish?: boolean;
+  onSubmit: (
+    value: PageFormValue,
+    metadataDirty: boolean,
+    intent?: "draft" | "publish"
+  ) => Promise<void | false>;
   onSubmittingChange?: (busy: boolean) => void;
   submitDisabled?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
@@ -91,6 +97,7 @@ function PageFormContent({
   pages,
   onSubmit,
   onSubmittingChange,
+  canPublish,
   submitDisabled = false,
   onDirtyChange,
   submitLabel,
@@ -264,7 +271,10 @@ function PageFormContent({
       const submitted = { ...form, parentId: form.parentId || undefined };
       const accepted = await onSubmit(
         { ...displayForm, parentId: submitted.parentId },
-        metadataDirty
+        metadataDirty,
+        (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish"
+          ? "publish"
+          : "draft"
       );
       if (accepted === false) return;
       baselineRef.current = submitted;
@@ -289,6 +299,18 @@ function PageFormContent({
     }
   }
 
+  const beside = renderBesideBasic?.(form);
+  const metadata = {
+    change,
+    onSelectPageImage: selectImage,
+    initiallyOpen: !pageId,
+    onPreviewLanguageChange: previewPurpose ? setPreviewLanguage : undefined,
+    form: displayForm,
+    formId,
+    issues: visibleIssues,
+    manual
+  };
+  const social = beside && <PageMetadataSections {...metadata} section="social" />;
   const panels = (
     <>
       <div className="page-form-section-pair">
@@ -309,29 +331,16 @@ function PageFormContent({
           templateMode={templateMode}
           templates={templates}
         />
-        {renderBesideBasic?.(form)}
       </div>
 
-      <PageMetadataSections
-        change={change}
-        onSelectPageImage={selectImage}
-        initiallyOpen={!pageId}
-        onPreviewLanguageChange={previewPurpose ? setPreviewLanguage : undefined}
-        form={displayForm}
-        formId={formId}
-        issues={visibleIssues}
-        manual={manual}
-      />
+      <PageMetadataSections {...metadata} section={beside ? "search" : "all"} />
     </>
   );
 
-  return (
-    <form
-      className="page-details-form"
-      id={formId}
-      inert={isSubmitting && Boolean(onSubmittingChange)}
-      onSubmit={(event) => void submit(event)}
-    >
+  const inert = isSubmitting && Boolean(onSubmittingChange);
+  const onSubmitForm = (event: React.FormEvent<HTMLFormElement>) => void submit(event);
+  const pageForm = (
+    <form className="page-details-form" id={formId} inert={inert} onSubmit={onSubmitForm}>
       {(failure ?? externalFailure) ? (
         <EditorErrorSummary
           failure={(failure ?? externalFailure)!}
@@ -342,31 +351,65 @@ function PageFormContent({
         />
       ) : null}
 
-      {previewPurpose ? (
-        <PageSearchPreview
-          defaultLanguage={defaultLanguage}
-          image={selectedImage}
-          form={displayForm}
-          language={previewLanguage}
-          onLanguageChange={setPreviewLanguage}
-          pages={pages}
-          purpose={previewPurpose}
-          siteUrl={siteUrl}
-        >
-          {panels}
-        </PageSearchPreview>
-      ) : (
+      {pageId ? (
         panels
+      ) : (
+        <PageDataPanel beside={beside} below={social}>
+          {panels}
+        </PageDataPanel>
       )}
 
       {additionalFields}
       {showSubmitButton ? (
         <div className="page-form-actions">
-          <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? t("pages.form.saving") : submitLabel}
-          </Button>
+          {canPublish !== undefined ? (
+            <>
+              <Button variant="secondary" disabled={isSubmitting} type="submit" value="draft">
+                {t("pageBuilder.actions.draft")}
+              </Button>
+              {canPublish && (
+                <Button disabled={isSubmitting} type="submit" value="publish">
+                  {t("pageBuilder.actions.publishChanges")}
+                </Button>
+              )}
+            </>
+          ) : (
+            <Button disabled={isSubmitting} type="submit">
+              {isSubmitting ? t("pages.form.saving") : submitLabel}
+            </Button>
+          )}
         </div>
       ) : null}
     </form>
+  );
+
+  if (!pageId) return pageForm;
+  const data = (
+    <PageDataPanel
+      beside={beside}
+      below={
+        <form inert={inert} onSubmit={onSubmitForm}>
+          {social}
+        </form>
+      }
+    >
+      {pageForm}
+    </PageDataPanel>
+  );
+  return previewPurpose ? (
+    <PageSearchPreview
+      defaultLanguage={defaultLanguage}
+      image={selectedImage}
+      form={displayForm}
+      language={previewLanguage}
+      onLanguageChange={setPreviewLanguage}
+      pages={pages}
+      purpose={previewPurpose}
+      siteUrl={siteUrl}
+    >
+      {data}
+    </PageSearchPreview>
+  ) : (
+    data
   );
 }

@@ -6,7 +6,7 @@ export type SolutionTabItem = {
   id: string;
   label: string;
   slides: SolutionSlide[];
-  tone: "teal" | "purple" | "blue" | "rose" | "green";
+  tone: "teal" | "purple" | "blue" | "rose" | "green" | `#${string}`;
 };
 
 export type SolutionSliderLabels = {

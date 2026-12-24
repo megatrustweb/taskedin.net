@@ -272,18 +272,21 @@ test("the no-JavaScript chooser stays bilingual, focusable, and overflow-free", 
   try {
     for (const width of [360, 720, 1024, 1440, 1728]) {
       await page.setViewportSize({ width, height: 900 });
-      const response = await page.goto(`/app-download/${target!.id}/options`, {
+      const response = await page.goto(`/app-download/${target!.id}/options?lang=en`, {
         waitUntil: "domcontentloaded"
       });
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { name: "Choose your store" })).toBeVisible();
-      await expect(page.getByText("اختر متجر التطبيقات", { exact: true })).toBeVisible();
+      await expect(page.getByText("اختر متجر التطبيقات", { exact: true })).toHaveCount(0);
       const iosLink = page.getByRole("link", { name: "Download Taskedin on the App Store" });
       const androidLink = page.getByRole("link", { name: "Get Taskedin on Google Play" });
       await expect(iosLink).toHaveAttribute("href", iosUrl);
       await expect(androidLink).toHaveAttribute("href", androidUrl);
       await expect(iosLink.locator("img")).toBeVisible();
       await expect(androidLink.locator("img")).toBeVisible();
+      const boxes = await Promise.all([iosLink.boundingBox(), androidLink.boundingBox()]);
+      expect(boxes[0]?.width).toBe(boxes[1]?.width);
+      expect(boxes[0]?.height).toBe(boxes[1]?.height);
       await iosLink.focus();
       await expect(iosLink).toBeFocused();
       expect(

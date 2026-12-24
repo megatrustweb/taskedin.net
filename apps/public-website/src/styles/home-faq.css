@@ -72,7 +72,7 @@
   margin-block-start: 28px;
 }
 
-.home-faq__list--two-columns {
+:where(.home-section) .home-faq__list--two-columns {
   align-items: start;
   column-gap: 28px;
   inline-size: min(100%, 1080px);
@@ -80,7 +80,7 @@
   row-gap: 14px;
 }
 
-.home-faq__column {
+:where(.home-section) .home-faq__column {
   align-content: start;
   display: grid;
   gap: 10px;
@@ -252,7 +252,7 @@
     justify-content: flex-start;
   }
 
-  .home-faq__list--two-columns {
+  :where(.home-section) .home-faq__list--two-columns {
     inline-size: 100%;
     margin-inline: 0;
   }

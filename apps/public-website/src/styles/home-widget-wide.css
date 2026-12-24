@@ -126,7 +126,7 @@
   margin: 0;
 }
 
-.home-feature-card[data-category-card],
+:where(.home-section) .home-feature-card[data-category-card],
 .features-wheel-card[data-category-card] {
   position: relative;
   isolation: isolate;
@@ -144,11 +144,13 @@
   outline-offset: -4px;
 }
 
-.home-feature-card[data-capability-state="condensed"] .feature-category-card-link {
+:where(.home-section)
+  .home-feature-card[data-capability-state="condensed"]
+  .feature-category-card-link {
   display: none;
 }
 
-.home-feature-card[data-category-card] .home-feature-card__copy a {
+:where(.home-section) .home-feature-card[data-category-card] .home-feature-card__copy a {
   position: relative;
   z-index: 2;
 }

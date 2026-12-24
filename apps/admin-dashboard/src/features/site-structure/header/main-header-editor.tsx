@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { resolvePublicHeaderConfig, type PublicMedia } from "@taskedin/shared-types-validation";
+import {
+  isFooterOnlyNavigationItem,
+  resolvePublicHeaderConfig,
+  type PublicMedia
+} from "@taskedin/shared-types-validation";
 import { Button, LoadingState } from "../../../components/ui";
 import { useAuth } from "../../../lib/auth-context";
 import { hasPermission } from "../../../lib/rbac";
@@ -8,12 +12,14 @@ import type { BrandingSettings } from "../../../lib/types";
 import { useAdminI18n } from "../../../i18n/admin-i18n-provider";
 import type { AdminMessageKey } from "../../../i18n/messages/catalog";
 import { sameEditorBaseline } from "../../editor-safety/editor-dirty-state";
+import { useVisualHistory } from "../../editor-safety/visual-history";
 import { compositionPreviewImage } from "../../page-builder/composition-editor/composition-media";
 import { SiteVisualEditor } from "../site-visual-editor";
+import { restoreMenuDraft } from "./header-menu-state";
 import { isStructureConflict } from "../structure-shared";
 import { useStructureData } from "../use-structure-data";
 import { persistHeader, validateHeader, type HeaderDraft } from "./header-state";
-import { HeaderControls } from "./header-controls";
+import { HeaderControls, type HeaderPanel } from "./header-controls";
 
 interface HeaderProps {
   initialItemId?: string;
@@ -91,20 +97,52 @@ function HeaderWorkspace({
   const [stamp, setStamp] = useState(brand?.updatedAt);
   const [language, setLanguage] = useState(initialLanguage ?? locale);
   const [baseline, setBaseline] = useState<HeaderDraft>(() => ({
-    navigation: data.navigation,
+    navigation: data.navigation.filter((item) => !isFooterOnlyNavigationItem(item)),
     header: brand ? resolvePublicHeaderConfig(brand.headerConfig).data : undefined
   }));
   const [draft, setDraft] = useState(baseline);
   const [media, setMedia] = useState<PublicMedia[]>([]);
   const [selected, setSelected] = useState<string | null>(initialItemId ?? null);
-  const [panel, setPanel] = useState<"items" | "settings">("items");
+  const [panel, setPanel] = useState<HeaderPanel>("items");
   const [message, setMessage] = useState<AdminMessageKey | null>(null);
   const [partial, setPartial] = useState(false);
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
+  const createdIds = useRef(new Map<string, string>());
   const dirty = !sameEditorBaseline(draft, baseline);
-  function update(next: HeaderDraft) {
-    if (saving.current) return;
+  const location = { language, selected, panel };
+  const history = useVisualHistory<typeof location & { draft: HeaderDraft }>(
+    `header:${staff?.id}:${canEdit}:${canBrand}`,
+    (entry) => {
+      setSelected(createdIds.current.get(entry.selected ?? "") ?? entry.selected);
+      setPanel(entry.panel);
+      setLanguage(entry.language);
+      applyDraft({
+        ...entry.draft,
+        navigation: restoreMenuDraft(
+          entry.draft.navigation,
+          baseline.navigation,
+          createdIds.current
+        )
+      });
+    },
+    busy || (!canEdit && !canBrand)
+  );
+
+  function update(next: HeaderDraft, nextSelected = selected) {
+    if (saving.current || (!canEdit && !canBrand) || sameEditorBaseline(draft, next)) return;
+    history.record(
+      { ...location, draft },
+      { ...location, selected: nextSelected, draft: next },
+      {
+        group: [panel, selected, language].join(":")
+      }
+    );
+    setSelected(nextSelected);
+    applyDraft(next);
+  }
+
+  function applyDraft(next: HeaderDraft) {
     setMessage(null);
     setPartial(false);
     setDraft(next);
@@ -115,7 +153,7 @@ function HeaderWorkspace({
     if (!canBrand && !sameEditorBaseline(baseline.header, draft.header)) return;
     const invalid = validateHeader(draft);
     if (invalid) {
-      setPanel(invalid.id ? "items" : "settings");
+      setPanel(invalid.id ? "items" : invalid.actions ? "actions" : "settings");
       setSelected(invalid.id);
       if (invalid.language) setLanguage(invalid.language);
       setMessage("structure.shell.review");
@@ -127,6 +165,8 @@ function HeaderWorkspace({
     setPartial(false);
     try {
       const result = await persistHeader(baseline, draft, {
+        create: (payload) => api.createNavigationItem(payload),
+        remove: (id, version) => api.removeNavigationItem(id, version),
         update: (id, payload) => api.updateNavigationItem(id, payload),
         reorder: (items) => api.reorderNavigation(items),
         saveHeader: async (headerConfig) => {
@@ -135,6 +175,17 @@ function HeaderWorkspace({
           setStamp(saved.updatedAt);
         }
       });
+      // A committed removal can no longer be undone as an edit to the old row.
+      if (
+        baseline.navigation.some(
+          (row) => !result.accepted.navigation.some((current) => current.id === row.id)
+        )
+      ) {
+        history.clear();
+        createdIds.current.clear();
+      }
+      for (const [temp, id] of result.createdIds) createdIds.current.set(temp, id);
+      setSelected((current) => result.createdIds.get(current ?? "") ?? current);
       setBaseline(result.accepted);
       setDraft(result.remaining);
       setPartial(!!result.error && result.accepted !== baseline);
@@ -156,6 +207,7 @@ function HeaderWorkspace({
   return (
     <SiteVisualEditor
       kind="header"
+      history={history}
       draft={{ ...draft, media: media.filter((item) => referenced.has(item.id)) }}
       language={language}
       onLanguageChange={setLanguage}

@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Trash2 } from "lucide-react";
-import { comparisonCellSummary } from "../../components/admin/pricing-comparison-form";
+import { PricingModuleIcon } from "./pricing-module-icon";
 import {
   TableDateTime,
   TableIconButton,
@@ -18,19 +18,14 @@ export function pricingColumns(
   kind: PricingKind,
   data: PricingData | undefined,
   i18n: AdminTranslator,
-  onDelete?: (item: PricingTableRow) => void
+  onDelete?: (item: PricingTableRow) => void,
+  onEditModule?: (id: string) => void
 ) {
   const { t, locale, number } = i18n;
   const columns: ColumnDef<PricingTableRow>[] = [
     {
       id: "name",
-      header: t(
-        kind === "plans"
-          ? "pricing.plans.fields.name"
-          : kind === "modules"
-            ? "content.fieldGroups.name"
-            : "pricing.comparison.table.feature"
-      ),
+      header: t(kind === "plans" ? "pricing.plans.fields.name" : "content.fieldGroups.name"),
       enableSorting: true,
       cell: ({ row }) => (
         <BilingualTableTitle locale={locale} ar={row.original.nameAr} en={row.original.nameEn} />
@@ -46,7 +41,7 @@ export function pricingColumns(
         cell: ({ row }) => {
           const plan = row.original.plan;
           return plan ? (
-            <div className="stack">
+            <div className="stack" style={{ justifyItems: "start", alignItems: "start" }}>
               {t(`pricing.mode.${plan.pricingType}`)}
               {plan.isMostPopular ? (
                 <Badge tone="orange">{t("pricing.plans.mostPopular")}</Badge>
@@ -75,7 +70,7 @@ export function pricingColumns(
         cell: ({ row }) => number(row.original.plan?.modules?.length ?? 0)
       }
     );
-  } else if (kind === "modules") {
+  } else {
     const media = new Map(data?.media.map((item) => [item.id, item]));
     columns.unshift({
       id: "image",
@@ -85,9 +80,9 @@ export function pricingColumns(
         const item = id && media.get(id);
         return item ? (
           <MediaThumbnail item={item} key={item.id} />
-        ) : (
-          t(id ? "pricing.modules.imageSelected" : "content.values.notProvided")
-        );
+        ) : row.original.module ? (
+          <PricingModuleIcon item={row.original.module} />
+        ) : null;
       }
     });
     columns.push(
@@ -114,27 +109,6 @@ export function pricingColumns(
         cell: ({ row }) => number(row.original.usage.length)
       }
     );
-  } else {
-    columns.push({
-      id: "group",
-      header: t("pricing.comparison.fields.groupLabel"),
-      enableSorting: true,
-      cell: ({ row }) => {
-        const group = row.original.comparison?.group;
-        return group ? (
-          <BilingualTableTitle ar={group.labelAr} en={group.labelEn} locale={locale} />
-        ) : (
-          t("pricing.comparison.legacyGroup")
-        );
-      }
-    });
-    for (const plan of data?.plans ?? []) {
-      columns.push({
-        id: `plan-${plan.id}`,
-        header: localizedName(plan, locale),
-        cell: ({ row }) => comparisonCellSummary(row.original.comparison?.cells[plan.key], i18n)
-      });
-    }
   }
   columns.push(
     {
@@ -160,19 +134,25 @@ export function pricingColumns(
         const name = localizedName(item, locale);
         return (
           <div className="admin-table-row-actions">
-            <TableIconLink
-              href={`${catalog[kind].href}/${encodeURIComponent(item.id)}`}
-              icon={<Pencil aria-hidden size={17} />}
-              label={t("content.taxonomy.editNamed", { name })}
-            />
-            {kind !== "plans" ? (
+            {kind === "modules" ? (
               <TableIconButton
-                icon={<Trash2 aria-hidden size={17} />}
-                label={t("content.taxonomy.deleteNamed", { name })}
-                onClick={() => onDelete(item)}
-                tone="danger"
+                icon={<Pencil aria-hidden size={17} />}
+                label={t("content.taxonomy.editNamed", { name })}
+                onClick={() => onEditModule?.(item.id)}
               />
-            ) : null}
+            ) : (
+              <TableIconLink
+                href={`${catalog[kind].href}/${encodeURIComponent(item.id)}`}
+                icon={<Pencil aria-hidden size={17} />}
+                label={t("content.taxonomy.editNamed", { name })}
+              />
+            )}
+            <TableIconButton
+              icon={<Trash2 aria-hidden size={17} />}
+              label={t("content.taxonomy.deleteNamed", { name })}
+              onClick={() => onDelete(item)}
+              tone="danger"
+            />
           </div>
         );
       }

@@ -1,4 +1,8 @@
-type HeadingPosition = { id: string; getBoundingClientRect: () => { top: number } };
+type HeadingPosition = {
+  id: string;
+  getBoundingClientRect: () => { top: number };
+  matches?: (selector: string) => boolean;
+};
 
 // Track the last heading above the reading line, including the offset reserved
 // for the sticky header. Closely spaced headings may share the same viewport.
@@ -11,7 +15,11 @@ export function readingHeading(
   const line = Math.max(165, Math.min(230, height * 0.23));
   // Near the end of a short article two links can reach the same scroll offset.
   // Honor the chosen heading while it remains in the reading area.
-  const selected = hash && elements.find((element) => "#" + element.id === hash);
+  // Before hydration a native link can still be the document's :target even
+  // after router history initialization has replaced the URL's fragment.
+  const selected = elements.find((element) =>
+    hash ? "#" + element.id === hash : element.matches?.(":target")
+  );
   if (selected) {
     const top = selected.getBoundingClientRect().top;
     // Native touch navigation adds the root scroll padding (88px) to the

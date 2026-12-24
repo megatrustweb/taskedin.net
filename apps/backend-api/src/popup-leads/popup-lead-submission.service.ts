@@ -10,10 +10,12 @@ import type { Prisma } from "@taskedin/database/client";
 import type { PopupLeadReceipt, PopupLeadSubmissionInput } from "@taskedin/shared-types-validation";
 
 import { PrismaService } from "../database/prisma.service.js";
+import { captureDelivery } from "../odoo/odoo-policy.js";
+import { OdooQueueService } from "../odoo/odoo-queue.service.js";
+import { intakeHash, lockIntake, popupReceipt, repeatedPopup } from "../public/intake-repeats.js";
 import { resolvePopupLeadContext } from "./popup-lead-context.js";
 import { SystemMailer } from "../system-mail/system-mailer.js";
 
-const receiptSelect = { id: true, status: true, createdAt: true } as const;
 type ReceiptRow = { id: string; status: "NEW" | "IN_PROGRESS" | "RESOLVED"; createdAt: Date };
 
 @Injectable()
@@ -22,36 +24,80 @@ export class PopupLeadSubmissionService {
 
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
-    @Inject(SystemMailer) private readonly mail?: SystemMailer
+    @Inject(SystemMailer) private readonly mail?: SystemMailer,
+    @Inject(OdooQueueService) private readonly queue?: OdooQueueService
   ) {}
 
   async submit(input: PopupLeadSubmissionInput): Promise<PopupLeadReceipt> {
+    const dedupeHash = intakeHash("popup", input, [
+      input.popupCampaignId,
+      input.firstName,
+      input.lastName,
+      input.companyName,
+      input.role
+    ]);
+    const submissionKey = input.idempotencyKey.toLowerCase();
+    const idempotencyKey = `popup-lead-${submissionKey}`;
+    const intent = { idempotencyKey, fingerprint: dedupeHash, dedupeHash };
     try {
       const existing = await this.findByIdempotencyKey(this.prisma, input.idempotencyKey);
-      if (existing) return toReceipt(checkReplay(existing, input));
+      if (existing) return toReceipt(checkReplay(existing, input, dedupeHash));
 
-      const created = await this.prisma.$transaction(async (transaction) => {
-        const repeated = await this.findByIdempotencyKey(transaction, input.idempotencyKey);
-        if (repeated) return { receipt: checkReplay(repeated, input), fresh: false };
+      const created = await this.prisma.$transaction(
+        async (transaction) => {
+          const alias = await lockIntake(transaction, intent);
+          if (alias?.popupLeadSubmission)
+            return { receipt: alias.popupLeadSubmission, fresh: false };
+          const repeated = await this.findByIdempotencyKey(transaction, submissionKey);
+          if (repeated) return { receipt: checkReplay(repeated, input, dedupeHash), fresh: false };
 
-        const context = await resolvePopupLeadContext(transaction, input);
-        const receipt = await transaction.popupLeadSubmission.create({
-          data: {
-            ...context,
-            ...input,
-            language: context.language
-          },
-          select: receiptSelect
-        });
-        return { receipt, fresh: true };
-      });
+          const context = await resolvePopupLeadContext(transaction, input);
+          const previous = await repeatedPopup(transaction, intent);
+          if (previous) return { receipt: previous, fresh: false };
+
+          const delivery = await captureDelivery(
+            transaction,
+            "popup_lead",
+            context.popupCampaignId
+          );
+          const routed = delivery.simulation || !!delivery.liveBinding;
+          const receipt = await transaction.popupLeadSubmission.create({
+            data: {
+              ...input,
+              ...context,
+              idempotencyKey: submissionKey,
+              dedupeHash,
+              ...(routed ? { odooSyncStatus: "PENDING" as const } : {})
+            },
+            select: popupReceipt
+          });
+          const log = routed
+            ? await transaction.odooSyncLog.create({
+                data: { ...delivery, popupLeadSubmissionId: receipt.id, idempotencyKey },
+                select: { id: true, version: true }
+              })
+            : undefined;
+          return { receipt, fresh: true, log };
+        },
+        { isolationLevel: "ReadCommitted" }
+      );
       if (created.fresh) this.mail?.notify("POPUP");
+      if (created.log) {
+        const result = await this.queue?.enqueueSyncJob({
+          popupLeadSubmissionId: created.receipt.id,
+          idempotencyKey,
+          syncLogId: created.log.id,
+          version: created.log.version,
+          targetObject: "CRM_LEAD"
+        });
+        if (!result?.queued) this.mail?.notify("INTEGRATION");
+      }
       return toReceipt(created.receipt);
     } catch (error) {
       if (error instanceof HttpException) throw error;
       if (isIdempotencyConflict(error)) {
-        const raced = await this.safeRaceLookup(input.idempotencyKey);
-        if (raced) return toReceipt(checkReplay(raced, input));
+        const raced = await this.safeRaceLookup(submissionKey);
+        if (raced) return toReceipt(checkReplay(raced, input, dedupeHash));
       }
       this.logger.error({ code: "popup_lead.submission_failed" });
       throw new InternalServerErrorException({
@@ -67,7 +113,7 @@ export class PopupLeadSubmissionService {
   ) {
     return client.popupLeadSubmission.findUnique({
       where: { idempotencyKey },
-      select: { ...receiptSelect, popupCampaignId: true }
+      select: { ...popupReceipt, popupCampaignId: true, dedupeHash: true }
     });
   }
 
@@ -81,10 +127,14 @@ export class PopupLeadSubmissionService {
 }
 
 function checkReplay(
-  row: ReceiptRow & { popupCampaignId: string | null },
-  input: PopupLeadSubmissionInput
+  row: ReceiptRow & { popupCampaignId: string | null; dedupeHash: string | null },
+  input: PopupLeadSubmissionInput,
+  dedupeHash: string
 ) {
-  if (row.popupCampaignId !== input.popupCampaignId) {
+  if (
+    row.popupCampaignId !== input.popupCampaignId ||
+    (row.dedupeHash && row.dedupeHash !== dedupeHash)
+  ) {
     throw new ConflictException({
       code: "POPUP_LEAD_UNAVAILABLE",
       message: "This popup is no longer available. Reload the page and try again."

@@ -1,6 +1,9 @@
 import {
+  isFooterOnlyNavigationItem,
   resolvePublicFooterContent,
+  type BlockButtonStyle,
   type PublicFeatureIconKey,
+  type PublicFooterContent,
   type PublicMedia,
   type PublicNavigationMetadata
 } from "@taskedin/shared-types-validation";
@@ -42,6 +45,7 @@ export interface ShellLink {
 }
 
 export interface ShellHeaderAction extends ShellLink {
+  buttonStyle?: BlockButtonStyle;
   emphasis: "primary" | "secondary" | "text";
 }
 
@@ -319,23 +323,13 @@ function externalShellLink(
 }
 
 function structuredGroup(
-  group: {
-    id: string;
-    title: { ar?: string | null; en?: string | null };
-    items: Array<{
-      id: string;
-      label: { ar?: string | null; en?: string | null };
-      navigationItemId: string;
-    }>;
-  },
+  group: PublicFooterContent["navigationGroups"][number],
   navigationById: ReadonlyMap<string, ShellNavigationItem>,
+  bootstrap: PublicBootstrap,
   language: SupportedLanguage
 ): ShellFooterGroup | null {
-  const groupLinks = group.items.flatMap((reference) => {
-    const item = navigationById.get(reference.navigationItemId);
-    if (!item) return [];
-    const label = localizedString(language, reference.label, item.label);
-    const link = navigationLink(item, reference.id, label);
+  const groupLinks = group.items.flatMap((reference, index) => {
+    const link = footerLink(reference, index, navigationById, bootstrap, language, group.id);
     return link ? [link] : [];
   });
   if (groupLinks.length === 0) return null;
@@ -378,7 +372,7 @@ export function sanitizeLegacyFooterHtml(input: unknown): string | null {
   return restored.trim() || null;
 }
 
-function legacyLocalizedLabel(
+function footerLocalizedLabel(
   row: Record<string, unknown>,
   language: SupportedLanguage,
   fallback = ""
@@ -408,7 +402,7 @@ function legacyLocalizedLabel(
   );
 }
 
-function legacyLink(
+export function footerLink(
   row: Record<string, unknown>,
   index: number,
   navigationById: ReadonlyMap<string, ShellNavigationItem>,
@@ -422,7 +416,7 @@ function legacyLink(
   if (typeof row.navigationItemId === "string") {
     const navigation = navigationById.get(row.navigationItemId);
     if (!navigation) return null;
-    const label = legacyLocalizedLabel(row, language, navigation.label);
+    const label = footerLocalizedLabel(row, language, navigation.label);
     return label ? navigationLink(navigation, id, label) : null;
   }
 
@@ -432,7 +426,7 @@ function legacyLink(
       ar: external?.labelAr,
       en: external?.labelEn
     });
-    const label = legacyLocalizedLabel(row, language, fallback);
+    const label = footerLocalizedLabel(row, language, fallback);
     return label
       ? externalShellLink(
           { externalLinkKey: row.externalLinkKey, id, label: { ar: label, en: label } },
@@ -444,7 +438,7 @@ function legacyLink(
   }
 
   const target = directTarget(typeof row.url === "string" ? row.url : row.href);
-  const label = legacyLocalizedLabel(row, language);
+  const label = footerLocalizedLabel(row, language);
   if (!target || !label) return null;
   const href =
     target.kind === "internal"
@@ -494,7 +488,7 @@ function legacyFooterGroup(
   const rows = Array.isArray(object.links) ? object.links : [];
   const groupLinks = rows.flatMap((candidate, index) => {
     if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return [];
-    const link = legacyLink(
+    const link = footerLink(
       candidate as Record<string, unknown>,
       index,
       navigationById,
@@ -522,6 +516,16 @@ function legacyFooterPlacement(value: JsonValue): "navigation" | "policy" {
 }
 
 type FooterReference = ReturnType<typeof resolvePublicFooterContent>["data"]["socialLinks"][number];
+
+export function contactNavigation(
+  site: PublicBootstrap,
+  language: SupportedLanguage,
+  media: ReadonlyMap<string, PublicMedia>
+) {
+  return flattenNavigation(
+    navigationTree(site.navigation, site.externalLinks, language, media, "")
+  );
+}
 
 function footerReferences(
   references: readonly FooterReference[],
@@ -584,11 +588,12 @@ function structuredFooter(
   section: PublicFooterSection,
   value: JsonValue,
   navigationById: ReadonlyMap<string, ShellNavigationItem>,
-  externalLinks: PublicExternalLink[],
+  bootstrap: PublicBootstrap,
   language: SupportedLanguage,
   mediaById: ReadonlyMap<string, PublicMedia>,
   defaultProfile?: string | null
 ) {
+  const { externalLinks } = bootstrap;
   const resolved = resolvePublicFooterContent(value);
   if (resolved.issues.length) return false;
   const data = resolved.data;
@@ -602,13 +607,13 @@ function structuredFooter(
 
   accumulator.groups.push(
     ...data.navigationGroups.flatMap((group) => {
-      const normalized = structuredGroup(group, navigationById, language);
+      const normalized = structuredGroup(group, navigationById, bootstrap, language);
       return normalized ? [normalized] : [];
     })
   );
   accumulator.policyGroups.push(
     ...data.policyGroups.flatMap((group) => {
-      const normalized = structuredGroup(group, navigationById, language);
+      const normalized = structuredGroup(group, navigationById, bootstrap, language);
       return normalized ? [normalized] : [];
     })
   );
@@ -680,7 +685,7 @@ function footerModel(
       section,
       value,
       navigationById,
-      bootstrap.externalLinks,
+      bootstrap,
       language,
       mediaById,
       bootstrap.branding?.companyProfileMediaId
@@ -756,6 +761,7 @@ function headerActions(bootstrap: PublicBootstrap, language: SupportedLanguage) 
               tracking: tracking(destination.externalLinkKey, "header")
             }
           : {}),
+        ...(action.buttonStyle ? { buttonStyle: action.buttonStyle } : {}),
         emphasis: action.emphasis,
         href: destination.href,
         id: action.id,
@@ -803,6 +809,8 @@ export function buildPublicShellModel(
     footer: footerModel(bootstrap, language, navigation, mediaById),
     header: {
       actions: headerActions(bootstrap, language),
+      bannerTextColor: bootstrap.header.bannerTextColor,
+      bannerBackgroundColor: bootstrap.header.bannerBackgroundColor,
       marketingBannerText: bootstrap.header.bannerText?.[language]?.trim() || null,
       mobileMenuLabel:
         localizedString(language, bootstrap.header.mobileMenuLabel) ||
@@ -825,7 +833,8 @@ export function buildPublicShellModel(
         eventParams: { from: language, to: alternateLanguage }
       }
     },
-    navigation
+    // Header-only removals can leave a top-level destination in use by the footer.
+    navigation: navigation.filter((item) => !isFooterOnlyNavigationItem(item))
   };
 }
 

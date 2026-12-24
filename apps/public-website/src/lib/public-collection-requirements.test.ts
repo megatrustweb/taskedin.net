@@ -43,7 +43,7 @@ function requirements(purpose: PagePurpose, widgets: PublicPageWidget[]) {
 }
 
 describe("resolvePublicCollectionRequirements", () => {
-  it.each(["featuresWheelV2", "showcaseSlider"])(
+  it.each(["featuresWheelV2", "showcaseSlider", "aboutCapabilities"])(
     "loads features for linked cards in %s",
     (preset) => {
       const source = widget("cards_grid", { widgetKey: "cards_grid", preset });
@@ -80,6 +80,15 @@ describe("resolvePublicCollectionRequirements", () => {
       widget("feature_listing", {
         preset: "featuresIndexGrid",
         widgetKey: "feature_listing"
+      }),
+      ["features"]
+    ],
+    [
+      "Feature detail hero without related cards",
+      "FEATURE_DETAIL",
+      widget("feature_detail_hero", {
+        preset: "featureDetailHero",
+        widgetKey: "feature_detail_hero"
       }),
       ["features"]
     ],

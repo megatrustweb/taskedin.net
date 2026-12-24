@@ -108,6 +108,16 @@ export const enPageBuilderMessages = {
   "pageBuilder.actions.resizeSidebar": "Resize Sections sidebar",
   "pageBuilder.actions.retryPreview": "Retry preview",
   "pageBuilder.actions.saveMetadata": "Save metadata",
+  "pageBuilder.page.staleDraft":
+    "The published version changed after this draft was saved. Review the changes before discarding the draft.",
+  "pageBuilder.page.discardDraft": "Discard saved draft",
+  "pageBuilder.page.discardExplanation":
+    "This permanently removes the saved draft. The published version stays available.",
+  "pageBuilder.actions.draft": "Save as draft",
+  "pageBuilder.actions.publishChanges": "Save and publish",
+  "pageBuilder.page.unpublished": "Saved draft · Changes are not published",
+  "pageBuilder.page.publishedChanges": "Changes published",
+  "pageBuilder.page.draftFallback": "Draft saved. Review the document before publishing.",
   "pageBuilder.actions.savePage": "Save Page",
   "pageBuilder.actions.saveSection": "Save Section",
   "pageBuilder.actions.selectNamed": "Select {name}",
@@ -189,6 +199,9 @@ export const enPageBuilderMessages = {
   "pageBuilder.composition.blocksAvailable.two": "2 available",
   "pageBuilder.composition.blocksAvailable.zero": "None available",
   "pageBuilder.composition.defaultNoticeLabel": "Defaults for future additions",
+  "pageBuilder.composition.delete.draft":
+    "This removes the section from the preview. Undo or redo before saving. The website changes only when you save the page.",
+  "pageBuilder.composition.saveStructure": "Save the pending section changes first to continue.",
   "pageBuilder.composition.delete.description":
     "This removes the Section from this composition. This action cannot be undone.",
   "pageBuilder.composition.delete.title": "Delete {name}?",
@@ -292,6 +305,11 @@ export const enPageBuilderMessages = {
   "pageBuilder.preview.viewport.mobile": "Mobile",
   "pageBuilder.preview.viewport.tablet": "Tablet",
   "pageBuilder.preview.viewport.wide": "Wide",
+  "pageBuilder.preview.viewport.responsive": "Responsive",
+  "pageBuilder.preview.matchWide": "Match wide windows or simulate a 1728px screen",
+  "pageBuilder.preview.customWidth": "Preview width in pixels",
+  "pageBuilder.preview.customHeight": "Preview height in pixels",
+  "pageBuilder.preview.matchWindow": "Match the browser window or enter a custom size",
   "pageBuilder.preview.width": "Preview width",
   "pageBuilder.preview.zoom": "Preview zoom",
   "pageBuilder.preview.zoomIn": "Zoom in",

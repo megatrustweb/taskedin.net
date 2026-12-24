@@ -39,6 +39,19 @@ function mediaRow(overrides: Record<string, unknown> = {}) {
 }
 
 describe("collectPublicMediaIds", () => {
+  it("keeps captions plain and ignores text overrides during file discovery", () => {
+    expect(toPublicMedia(mediaRow({ captionEn: " Dashboard ", captionAr: "صورة" }))).toMatchObject({
+      captionEn: "Dashboard",
+      captionAr: "صورة"
+    });
+    expect(toPublicMedia(mediaRow({ captionEn: "<b>text</b>" }))).not.toHaveProperty("captionEn");
+    expect(
+      collectPublicMediaIds({
+        mediaText: [{ id: "unused", mediaId: "wrong" }],
+        mobileMediaId: "phone"
+      })
+    ).toEqual(["phone"]);
+  });
   it("only drops the retired Device Hero background, keeping SEO, sharing and other backgrounds", () => {
     const hero = {
       presentation: { preset: "homeHeroV2" },
@@ -207,6 +220,33 @@ describe("collectPublicMediaIds", () => {
 });
 
 describe("toPublicMedia", () => {
+  it("updates every public size on rename without changing any persisted object URLs", () => {
+    const path = "/uploads/public-design/" + "1".repeat(64);
+    const size = "/uploads/public-design/" + "2".repeat(64);
+    const row = mediaRow({
+      fileName: "Team Logo.png",
+      publicUrl: path + ".png",
+      mimeType: "image/png",
+      metadata: {
+        variants: [{ url: size + ".webp", width: 320, height: 87, mimeType: "image/webp" }]
+      }
+    });
+    expect(toPublicMedia(row)).toMatchObject({
+      url: path + "/team-logo.png",
+      variants: [{ url: size + "/team-logo-320w.webp" }]
+    });
+    const renamed = toPublicMedia({ ...row, fileName: "شعار جديد.jpg" });
+    const label = encodeURIComponent("شعار-جديد");
+    expect(renamed).toMatchObject({
+      id: row.id,
+      url: path + "/" + label + ".png",
+      variants: [{ url: size + "/" + label + "-320w.webp" }]
+    });
+    expect(renamed).not.toHaveProperty("fileName");
+    expect(row.publicUrl).toBe(path + ".png");
+    expect(row.metadata.variants[0]?.url).toBe(size + ".webp");
+  });
+
   it("serves legacy originals and responsive variants through the current host", () => {
     const row = mediaRow({ publicUrl: "http://localhost:4000/uploads/hero.webp" });
     row.metadata.variants[0].url = "http://127.0.0.1:4000/uploads/hero-640.webp";

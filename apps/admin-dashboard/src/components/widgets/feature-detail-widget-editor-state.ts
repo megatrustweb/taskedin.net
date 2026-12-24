@@ -16,6 +16,8 @@ export type FeatureDetailEditorItem = {
   actionPageId: string;
   description: LocalizedFeatureDetailText;
   iconKey: PublicFeatureIconKey;
+  iconColor: string;
+  showBorderGlow: boolean;
   id: string;
   label: LocalizedFeatureDetailText;
   mediaId: string;
@@ -76,7 +78,7 @@ function itemId(item: JsonObject, fallback: string): string {
   return stringValue(item.id) || fallback;
 }
 
-function emptyItem(id: string): FeatureDetailEditorItem {
+export function emptyFeatureDetailItem(id: string): FeatureDetailEditorItem {
   return {
     actionExternalLinkKey: "",
     actionLabel: { ar: "", en: "" },
@@ -84,6 +86,8 @@ function emptyItem(id: string): FeatureDetailEditorItem {
     actionPageId: "",
     description: { ar: "", en: "" },
     iconKey: "layers",
+    iconColor: "",
+    showBorderGlow: true,
     id,
     label: { ar: "", en: "" },
     mediaId: "",
@@ -91,6 +95,15 @@ function emptyItem(id: string): FeatureDetailEditorItem {
     preserved: { ar: {}, en: {} },
     title: { ar: "", en: "" }
   };
+}
+
+export function hasFlexibleItems(preset: FeatureDetailPreset) {
+  return (
+    preset === "featureDetailProblem" ||
+    preset === "featureDetailProcess" ||
+    preset === "featureDetailMedia" ||
+    preset === "featureDetailBenefits"
+  );
 }
 
 function readItems(
@@ -114,13 +127,17 @@ function readItems(
     ...englishById.keys(),
     ...[...arabicById.keys()].filter((id) => !englishById.has(id))
   ];
-  while (ids.length < definition.count) ids.push(`${preset}-${definition.key}-${ids.length + 1}`);
+  const count = hasFlexibleItems(preset) && ids.length ? ids.length : definition.count;
+  for (let i = 1; ids.length < count; i++) {
+    const id = `${preset}-${definition.key}-${i}`;
+    if (!ids.includes(id)) ids.push(id);
+  }
 
-  return ids.slice(0, definition.count).map((id) => {
+  return ids.slice(0, count).map((id) => {
     const en = englishById.get(id) ?? {};
     const ar = arabicById.get(id) ?? {};
     return {
-      ...emptyItem(id),
+      ...emptyFeatureDetailItem(id),
       actionExternalLinkKey:
         stringValue(en.actionExternalLinkKey) || stringValue(ar.actionExternalLinkKey),
       actionLabel: { ar: stringValue(ar.actionLabel), en: stringValue(en.actionLabel) },
@@ -128,6 +145,8 @@ function readItems(
       actionPageId: stringValue(en.actionPageId) || stringValue(ar.actionPageId),
       description: { ar: stringValue(ar.description), en: stringValue(en.description) },
       iconKey: iconValue(en.iconKey, ar.iconKey),
+      showBorderGlow: (en.showBorderGlow ?? ar.showBorderGlow) !== false,
+      iconColor: stringValue(en.iconColor) || stringValue(ar.iconColor),
       label: { ar: stringValue(ar.label), en: stringValue(en.label) },
       mediaId: stringValue(en.mediaId) || stringValue(ar.mediaId),
       openInNewTab: booleanValue(en.openInNewTab) || booleanValue(ar.openInNewTab),
@@ -166,14 +185,20 @@ function serializedItem(
   key: CollectionDefinition["key"]
 ): JsonObject {
   const output: JsonObject = { ...item.preserved[language], id: item.id };
-  if (key === "trustItems") {
+  if (key !== "steps" && key !== "mediaItems") {
     output.iconKey = item.iconKey;
+    setOptional(output, "iconColor", item.iconColor);
+    if (key === "problems") {
+      if (!item.showBorderGlow) output.showBorderGlow = false;
+      else delete output.showBorderGlow;
+    }
+  }
+  if (key === "trustItems") {
     output.label = item.label[language];
     return output;
   }
   output.title = item.title[language];
   output.description = item.description[language];
-  if (key !== "steps" && key !== "mediaItems") output.iconKey = item.iconKey;
   if (key !== "mediaItems") return output;
 
   output.mediaId = item.mediaId;
@@ -202,8 +227,9 @@ export function writeFeatureDetailEditorState<Value extends WidgetEditorValue>(
   }
 
   const featureDetail: JsonObject = {};
-  if (preset === "featureDetailHero" && state.heroMediaId) {
-    featureDetail.mediaId = state.heroMediaId;
+  if (preset === "featureDetailHero") {
+    Object.assign(featureDetail, objectValue(value.config.featureDetail));
+    setOptional(featureDetail, "mediaId", state.heroMediaId);
   }
   if (preset === "featureDetailRelated") {
     featureDetail.relatedFeaturePageIds = state.relatedFeaturePageIds;

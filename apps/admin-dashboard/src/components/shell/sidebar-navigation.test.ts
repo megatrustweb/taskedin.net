@@ -143,10 +143,10 @@ describe("sidebar navigation", () => {
   });
 
   it("builds breadcrumbs from the same navigation source", () => {
-    expect(buildAdminBreadcrumbs(location("/pricing/comparison-table"), en)).toEqual([
+    expect(buildAdminBreadcrumbs(location("/pricing/modules"), en)).toEqual([
       { label: "Admin", href: "/dashboard" },
       { label: "Pricing" },
-      { label: "Comparison Table", href: "/pricing/comparison-table" }
+      { label: "Plan Modules", href: "/pricing/modules" }
     ]);
   });
 
@@ -166,10 +166,10 @@ describe("sidebar navigation", () => {
   });
 
   it("translates breadcrumbs at render time without changing route matching", () => {
-    expect(buildAdminBreadcrumbs(location("/pricing/comparison-table"), ar)).toEqual([
+    expect(buildAdminBreadcrumbs(location("/pricing/modules"), ar)).toEqual([
       { label: "الإدارة", href: "/dashboard" },
       { label: "الأسعار" },
-      { label: "جدول المقارنة", href: "/pricing/comparison-table" }
+      { label: "وحدات الخطط", href: "/pricing/modules" }
     ]);
   });
 });

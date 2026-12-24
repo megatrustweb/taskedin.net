@@ -91,11 +91,15 @@ Source: [auth controller](../../apps/backend-api/src/auth/auth.controller.ts), [
 | GET    | `/public/app-download/:pageWidgetId/options` | Available managed platform destinations; no-store                                                   |
 | GET    | `/public/custom-code/:pageWidgetId`          | Optional `language`; validated published sandbox source; no-store                                   |
 
+[Public media](../../packages/shared-types-validation/src/public-media.ts) and popup artwork may include `imageRevision`, a positive safe integer derived from the Media Library record's last update in milliseconds. Use it to key optimized image copies while keeping `url` unchanged. The API supplies it for PNG, JPEG, WebP and AVIF files with a library UUID or public design checksum, including [named aliases](media.md#filename-changes-and-existing-links). This requires a matching MIME type, a valid update time and no managed variants. Offer popup icons in `benefitImages` retain `id` and `url`. The API can also supply a small managed `variant` for the 26px slot or the pair `mimeType` and `imageRevision` for on-demand optimization.
+
 `GET /public/features` returns `items`, `categories`, `indexPage` and `media`. The index summary provides the published, reachable Features route and localized slugs, or `null` when unavailable. Category cards use the localized category slug as the `category` filter on that route. A category appears when it has a publicly reachable Feature or an active card on a reachable published Page. Draft-only references remain private.
 
 Each [public category](../../packages/shared-types-validation/src/public-feature.ts) includes its bilingual names, descriptions and slugs, plus `imageMediaId`, `iconMediaId` and the gallery fallback `iconKey`. The same fields are available on `items[].category` when assigned. The response includes available referenced files once in `media`.
 
 Blog query fields are `language`, `q` (maximum 120 characters), `category`, `tag`, `page` (minimum 1), `pageSize` (1–24; default 6), `featuredLimit` (0–6; default 3), optional `pageId`, and comma-separated `ids` containing up to three UUID v4 values. Unknown query fields are rejected.
+
+For article details, pass `relatedLimit=3` with a valid `pageId` to include `relatedItems`. Other limits and requests for related items without a Page ID are rejected. The [ranked selection](public-website.md#blog-post-v2) returns up to three distinct published cards on reachable `BLOG_POST` Pages, excluding the requested Page. Their covers share the response's deduplicated `media` array. Missing or unpublished articles produce an empty selection. The detail record, pagination and featured list remain independent. Omitting the parameter skips ranking and omits the field.
 
 Contact requests require `fullName` (2–160), `email` (maximum 220), `country` (canonical ISO code), active `requestTypeId` (UUID), and `message` (20–4000). Optional fields are `companyName`, `phone`, `city`, up to three `attachmentMediaIds` (UUID v4), `captchaToken` and a UUID v4 `idempotencyKey`. Existing attachment IDs must reference allowed nondeleted media. The controller has no public upload endpoint.
 
@@ -113,6 +117,10 @@ Source: [public controller](../../apps/backend-api/src/public/public.controller.
 
 ## Pages, Blocks, and Templates
 
+The two editorial POST endpoints and the private preview creation endpoint accept JSON up to 1 MiB for grouped changes. Other JSON requests retain the normal 100 KiB limit.
+
+For each owner, `GET /cms/pages/:id/editorial` or `GET /cms/templates/:id/editorial` returns its private working copy for authorized editors. Version zero means no saved copy. POST to the same path with `ownerVersion`, `draftVersion`, the existing `draftId` if applicable and an `intent` of `draft` or `publish`. Use POST to the corresponding `/editorial/discard` with the draft ID and version after explicit confirmation. Page writes require domain access and `pages.write`. Section writes require `page_builder.write`, Template application requires `templates.read`, and publication requires `pages.publish` and the matching collection publish permission. Template writes require `templates.write`. See the [typed document](../../apps/backend-api/src/cms/editorial/editorial.dto.ts).
+
 For a `BLOG_POST`, `GET /cms/pages/:id/preview-data` additionally requires `blog.read` alongside `pages.read`. The authenticated response includes the linked `page.blogPost` presentation fields when available, with cover and inline images in the media collection. Missing access returns 403. Public article requests continue to use the published collection filtered by Page ID. The [Blog Post section contract](page-builder.md#blog-post-sections) describes the existing section write payload extensions.
 
 | Methods | Paths                                                                                                                                                                                   | Required permission                                                                      |
@@ -125,6 +133,7 @@ For a `BLOG_POST`, `GET /cms/pages/:id/preview-data` additionally requires `blog
 | POST    | `/cms/pages/:id/apply-template`, `/cms/pages/:id/sections`                                                                                                                              | `page_builder.write`                                                                     |
 | PATCH   | `/cms/pages/:id/sections/reorder`, `/cms/pages/:id/sections/:sectionId`, `/cms/pages/:id/sections/:sectionId/visibility`                                                                | `page_builder.write`                                                                     |
 | POST    | `/cms/pages/:id/sections/:sectionId/duplicate`                                                                                                                                          | `page_builder.write`                                                                     |
+| POST    | `/cms/pages/:id/sections/history`                                                                                                                                                       | `page_builder.write` and the applicable editorial write permission                       |
 | DELETE  | `/cms/pages/:id/sections/:sectionId`                                                                                                                                                    | `page_builder.write`; version preconditions in query                                     |
 | POST    | `/cms/deletions/preview`, `/cms/deletions/confirm`                                                                                                                                      | [Record-specific write and publishing permissions](cms-deletions.md)                     |
 | PATCH   | `/cms/blocks/:id/status`                                                                                                                                                                | `blocks.write`                                                                           |
@@ -134,6 +143,7 @@ For a `BLOG_POST`, `GET /cms/pages/:id/preview-data` additionally requires `blog
 | PATCH   | `/cms/blocks/:id`                                                                                                                                                                       | `blocks.write`; defaults only                                                            |
 | GET     | `/cms/templates`, `/cms/templates/key-availability`, `/cms/templates/:id`, `/cms/templates/:id/dependencies`                                                                            | `templates.read`                                                                         |
 | POST    | `/cms/templates`, `/cms/templates/:id/duplicate`, `/cms/templates/:id/sections`, `/cms/templates/:id/sections/:sectionId/duplicate`                                                     | `templates.write`                                                                        |
+| POST    | `/cms/templates/:id/sections/history`                                                                                                                                                   | `templates.write`                                                                        |
 | PATCH   | `/cms/templates/:id`, `/cms/templates/:id/status`, `/cms/templates/:id/sections/reorder`, `/cms/templates/:id/sections/:sectionId`, `/cms/templates/:id/sections/:sectionId/visibility` | `templates.write`                                                                        |
 | DELETE  | `/cms/templates/:id/sections/:sectionId`                                                                                                                                                | `templates.write`; version preconditions in query                                        |
 | GET     | `/cms/app-download-metrics/:subjectId`                                                                                                                                                  | `pages.read`                                                                             |
@@ -142,9 +152,23 @@ Page list query supports `status`, `templateId`, `parentId`, `search`, `page`, a
 
 The Blocks list accepts a design `family` and source `category` independently. The response includes all available `categories` regardless of pagination. Usage counts represent distinct readable owners. The usage endpoints accept `page` and `pageSize` and include active and hidden section counts. A default update cannot change the registered presentation preset.
 
+For `GET /cms/pages` with `scope=features` or `scope=blogs`, the response includes `sourceTemplates` with each referenced template's `id`, `nameAr` and `nameEn`. The options use the same permission, purpose, status, search and taxonomy constraints as the matching rows. Only the template filter and pagination are omitted from the options query.
+
+The `POST /cms/pages/features` body accepts a gallery key in `details.iconKey`. Selecting a template outside the original Feature presets requires `templates.read` and `page_builder.write` in addition to the existing Feature creation permissions. The backend assigns `FEATURE_DETAIL` and its collection parent regardless of the template's purpose. The `POST /cms/pages/blogs` body accepts the same optional listing fields, cover and taxonomy as the versioned settings update. Creation has no `expectedVersion` field. Invalid references fail the transaction.
+
 Page and Template section creation also accept `featureDetailLayout` (`v1`, `v2` or `v3`) for manual additions to mixed Feature Detail compositions. The field is optional for existing clients.
 
 The [Page builder contract](page-builder.md) explains snapshot ownership and composition mode. Exact payloads: [Pages](../../apps/backend-api/src/cms/pages/dto/pages.dto.ts), [Templates](../../apps/backend-api/src/cms/templates/dto/templates.dto.ts), [sections](../../apps/backend-api/src/cms/composition/dto/composition.dto.ts), [Blocks](../../apps/backend-api/src/cms/blocks/dto/blocks.dto.ts).
+
+### Undo and redo of saved section structure
+
+Both `POST .../:id/sections/history` routes accept [one structural change](../../apps/backend-api/src/cms/composition/dto/section-history.dto.ts) with `expectedOwnerVersion`, `sections` in the desired order and an explicit `removed` array. Each array permits up to 200 entries. The 100 KiB JSON request limit still applies.
+
+- Supply each existing section exactly once, either as `{ id }` in `sections` or as `{ id, expectedSectionVersion }` in `removed`. Retained sections keep their content, visibility and versions. Use `removed: []` for pure restores or reorders.
+- Restore a deleted section with `{ blockDefinitionId, contentAr, contentEn, config, status }`. Supply an object or `null` for config and `ACTIVE`, `DRAFT` or `ARCHIVED` for status. Template snapshots may include `isRequired`. The server validates the active Block, renderer, presentation, content, settings and references, then assigns a fresh ID. Previously deleted QR metrics and source-section links cannot be reconstructed.
+- The owner version, structure, active custom-code limit and audit event commit together. Pages switch to `CUSTOM` and return `page`. Templates increment their revision and return `ownerVersion` and `ownerRevision`. Both responses include `sections` with `{ id, ordering, version }` in final order. Clients must adopt the returned identities and versions for subsequent steps. The API stores no undo stack.
+
+Unchanged structure, unknown or duplicate IDs and omitted removals return 400. Stale versions return 409 with `COMPOSITION_CONFLICT`. Removing a Page section with QR metrics or a Template section referenced by a Page returns 409 with `SECTION_HISTORY_DEPENDENCY`. On conflict, refresh the editor before making additional structural changes.
 
 ## Popup campaigns
 
@@ -164,7 +188,24 @@ Lifecycle operations carry version preconditions. Conflict checks and database c
 
 The list at `GET /cms/pages?scope=general|features|blogs` applies scope before pagination. Editorial scopes also require the corresponding collection read permission. `POST /cms/pages/features` and `POST /cms/pages/blogs` create the Page, Template snapshots, and collection metadata together. Each requires Pages write and the corresponding collection write permission.
 
-`GET /cms/pages/blogs/:id/settings` retrieves the record by Page ID. `PATCH /cms/pages/blogs/:id/taxonomy` saves the category, tags, and listing settings with `expectedVersion`. `PATCH /content/blog-posts/:id/schedule` uses the BlogPost ID and accepts an ISO timestamp with an offset, or `null` to cancel, plus `expectedPageVersion`. It requires both `blog.publish` and `pages.publish`.
+`GET /cms/pages/blogs/:id/settings` retrieves the record by Page ID. `PATCH /cms/pages/blogs/:id/taxonomy` saves the category, tags, and listing settings with `expectedVersion`.
+
+### Blog article dates
+
+| Request                               | Field              | Behavior                                                                 |
+| ------------------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `POST /cms/pages/blogs`               | `publishedAt`      | Sets the date of a new draft.                                            |
+| `PATCH /cms/pages/blogs/:id/taxonomy` | `publishedAt`      | Updates the Page and BlogPost together using `expectedVersion`.          |
+| `POST /cms/pages/:id/editorial`       | `blog.publishedAt` | Saves the date with the working copy. Resubmit edited values on publish. |
+| `POST /cms/pages/:id/private-preview` | `blog.publishedAt` | Applies the date to the private snapshot only.                           |
+
+Supply an ISO 8601 timestamp strictly in the past with `Z` or a numeric offset and up to millisecond precision. For example, `2023-08-18T19:30:00+03:00` reads back as `post.publishedAt` equal to `2023-08-18T16:30:00.000Z` in Blog settings. Invalid dates, missing offsets, `null`, and present or future instants return HTTP 400 with `VALIDATION_FAILED` and a `PAST_TIMESTAMP_REQUIRED` issue at the submitted field path. The same input validation applies to standalone records under `/content/blog-posts`.
+
+Omit the field to keep the stored date. Undated drafts receive their first publication time when published. A draft of a published article keeps its proposed change private until publication. Republish and bulk publish preserve article dates. When older records disagree, the article date takes precedence over the Page date.
+
+Changing the date leaves visibility and scheduling unchanged. To schedule a draft, `PATCH /content/blog-posts/:id/schedule` uses the BlogPost ID and accepts a future ISO timestamp with an offset, or `null` to cancel, plus `expectedPageVersion`. It requires both `blog.publish` and `pages.publish`.
+
+### Content collections
 
 Collection routes below are under `/content`. Each listed collection supports `GET /<collection>`, `GET /<collection>/:id`, `POST /<collection>`, and `PATCH /<collection>/:id`, except Feature metadata, which uses Page identity and `PUT`.
 
@@ -173,11 +214,15 @@ Collection routes below are under `/content`. Each listed collection supports `G
 | `feature-categories`                                                   | `features.read/write`  |
 | `blog-categories`, `blog-tags`, `blog-posts`                           | `blog.read/write`      |
 | `faq-categories`, `faqs`, `onboarding-categories`, `onboarding-videos` | `pages.read/write`     |
-| `pricing-plans`, `pricing-modules`, `pricing-comparison-rows`          | `pricing.read/write`   |
+| `pricing-plans`, `pricing-modules`                                     | `pricing.read/write`   |
 
-[Pricing plans](../../apps/backend-api/src/content/pricing/pricing.dto.ts) default to `REQUEST_QUOTE`. Publishing `FIXED` or `STARTING_FROM` requires monthly and yearly prices plus a three-letter currency code. Quote mode preserves stored prices while returning null amounts, pre-discount amounts and currency publicly. A null `quoteRequestTypeId` selects the default quote type. A visible trial button uses `ctaExternalLinkKey`.
+[Pricing plans](../../apps/backend-api/src/content/pricing/pricing.dto.ts) default to `REQUEST_QUOTE`. Publishing `FIXED` or `STARTING_FROM` requires monthly and yearly prices plus a three-letter currency code. Quote mode preserves stored prices while returning null amounts, pre-discount amounts and currency publicly. A null `quoteRequestTypeId` selects the default quote type. The `showTrialButton` flag is independent of the pricing type. It defaults to true on creation and retains its saved value on partial updates. A new quote with both trial fields omitted uses `free_trial`. Explicitly enabling a quote trial requires a managed `ctaExternalLinkKey`. Numeric plans use that key for the primary action and resolve their trial separately through `free_trial`. Setting `featuresJson.ctaContactPage` to `true` and `ctaExternalLinkKey` to `null` routes the primary action to Contact instead. Numeric plans can store `featuresJson.trialLabel` as a localized `{ ar, en }` object. Public `details` omit the label when the trial is hidden and omit both fields for quote plans. Switching between quote and numeric pricing changes the purpose of the action fields, so supply the new labels and key with the switch.
 
-Pricing PATCH bodies include the original ISO `updatedAt`. Deleting a module or comparison row requires `pricing.write` and `DELETE /content/{pricing-modules|pricing-comparison-rows}/:id?updatedAt=...`. Stale versions return 409. Archive plans through PATCH. A linked module returns `409 PRICING_MODULE_IN_USE` with the referencing plans. A module's `iconMediaId` references an active library image. Removing a linked image returns `409 PRICING_IMAGE_IN_USE` with the referencing modules.
+The catalog supports up to five published plans at once. Pricing PATCH bodies and DELETE query strings require the original ISO `updatedAt`. Mutations require `pricing.write`. Stale versions return 409. Use `DELETE /content/pricing-plans/:id` for permanent removal. Previous quote snapshots and delivery logs remain intact.
+
+Module writes accept an optional gallery `iconKey`, library image `iconMediaId` and at most one of `linkPageId` or `linkUrl` (absolute HTTP or HTTPS without credentials). Removing a linked image returns `409 PRICING_IMAGE_IN_USE`. Use `GET /content/pricing-modules/:id/usage` with `pricing.read` for affected plans, CMS owners and a usage version. To confirm a linked deletion pass this `usageVersion` with `updatedAt` to `DELETE /content/pricing-modules/:id`. Missing or outdated confirmation returns 409. Refresh usage and request confirmation again.
+
+`GET /content/pricing-comparison-rows` remains read-only for older tables. Comparison edits use the existing versioned section write for the owning page, template or block. See the [comparison schema](../../packages/shared-types-validation/src/pricing-comparison-block.ts). The public page projection omits hidden rows, removed modules and cells outside the visible published plans.
 
 `GET /content/features` and `/content/features/:pageId` require `features.read`; `PUT /content/features/:pageId` requires `features.write`. `GET /content/faq-link-pages` requires `pages.read` and supplies related Page options. Collection status changes are validated inside the collection services; a catalogue permission's existence does not imply a separate publish endpoint.
 
@@ -212,6 +257,7 @@ Feature Categories, Blog Categories, and Blog Tags list responses include a rela
 | GET            | `/navigation/items/:id`, `/footer/sections/:id`                                           | `navigation.read`                                               |
 | POST           | `/navigation/items`, `/footer/sections`                                                   | `navigation.write`                                              |
 | PATCH          | `/navigation/items/:id`, `/navigation/reorder`, `/footer/sections/:id`, `/footer/reorder` | `navigation.write`                                              |
+| DELETE         | `/navigation/items/:id?expectedVersion=N`                                                 | `navigation.write`                                              |
 | GET / PATCH    | `/settings/site`                                                                          | `settings.read` / `settings.write`                              |
 | GET / PATCH    | `/settings/branding`                                                                      | `branding.read` / `branding.write`                              |
 | GET            | `/settings/external-links`                                                                | `external_links.read`                                           |
@@ -228,25 +274,36 @@ Sources: [content controller](../../apps/backend-api/src/content/content.control
 
 ## Media, requests, and external delivery
 
-| Methods      | Paths                                                                                                   | Permissions and notes                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| GET          | `/media`, `/media/options`, `/media/folders`, `/media/:id`, `/media/:id/location`, `/media/:id/usages`  | `media.read`                                                  |
-| POST         | `/media/upload`                                                                                         | `media.write`; multipart field `file` plus validated metadata |
-| POST         | `/media/metadata`, `/media/folders`, `/media/:id/edit`                                                  | `media.write`                                                 |
-| PATCH        | `/media/bulk`, `/media/folders/:id`, `/media/:id`                                                       | `media.write`                                                 |
-| DELETE       | `/media/folders/:id`, `/media/:id`, `/media/:id/permanent`                                              | `media.write`; usages and deletion policy apply               |
-| GET          | `/forms/request-types`, `/forms/submissions`, `/forms/submissions/:id`, `/forms/submissions/export.csv` | `forms.read`; export currently uses this permission           |
-| POST / PATCH | `/forms/request-types` / `/forms/request-types/:id`                                                     | `forms.write`                                                 |
-| PATCH        | `/forms/submissions/:id/status`                                                                         | `forms.write`                                                 |
-| GET          | `/forms/quotes`, `/forms/quotes/:id`                                                                    | `forms.read`                                                  |
-| PATCH        | `/forms/quotes/:id/status`                                                                              | `forms.write` with `{ stage, version }`                       |
-| POST         | `/forms/popup-leads/search`                                                                             | `forms.read`; search filters in request body                  |
-| GET          | `/forms/popup-leads/:id`                                                                                | `forms.read`                                                  |
-| PATCH        | `/forms/popup-leads/:id/status`                                                                         | `forms.write`; version precondition                           |
-| GET          | `/odoo/settings`, `/odoo/sync-logs`, `/odoo/sync-logs/:id`                                              | `odoo.read`                                                   |
-| PATCH        | `/odoo/settings`                                                                                        | `odoo.read` and `odoo.configure`                              |
-| POST         | `/odoo/simulate`                                                                                        | `odoo.read` and `odoo.configure`                              |
-| POST         | `/odoo/sync-logs/:id/retry`                                                                             | `odoo.read` and `odoo.retry`                                  |
+| Methods      | Paths                                                                                                  | Permissions and notes                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| GET          | `/media`, `/media/options`, `/media/folders`, `/media/:id`, `/media/:id/location`, `/media/:id/usages` | `media.read`                                                                     |
+| POST         | `/media/upload`                                                                                        | `media.write`; multipart field `file` plus validated metadata                    |
+| POST         | `/media/metadata`, `/media/folders`, `/media/:id/edit`                                                 | `media.write`                                                                    |
+| PATCH        | `/media/bulk`, `/media/folders/:id`, `/media/:id`                                                      | `media.write`                                                                    |
+| DELETE       | `/media/folders/:id`, `/media/:id`, `/media/:id/permanent`                                             | `media.write`; usages and deletion policy apply                                  |
+| GET          | `/forms/request-types`, `/forms/submissions`, `/forms/submissions/:id`                                 | `forms.read`                                                                     |
+| GET          | `/forms/submissions/export.csv`                                                                        | `forms.read` and `forms.export`, plus `quotes.read` to include quotes            |
+| POST / PATCH | `/forms/request-types` / `/forms/request-types/:id`                                                    | `forms.types.write`                                                              |
+| PATCH        | `/forms/submissions/:id/status`                                                                        | `forms.write`                                                                    |
+| GET          | `/forms/quotes`, `/forms/quotes/:id`                                                                   | `quotes.read`                                                                    |
+| PATCH        | `/forms/quotes/:id/status`                                                                             | `quotes.write` with `{ stage, version }`                                         |
+| POST         | `/forms/popup-leads/search`                                                                            | `popup_leads.read` with search filters in request body                           |
+| GET          | `/forms/popup-leads/:id`                                                                               | `popup_leads.read`                                                               |
+| PATCH        | `/forms/popup-leads/:id/status`                                                                        | `popup_leads.write` and current version                                          |
+| GET          | `/odoo/settings`, `/odoo/sync-logs`, `/odoo/sync-logs/:id`                                             | `odoo.read`                                                                      |
+| PATCH        | `/odoo/settings`                                                                                       | `odoo.read` and `odoo.configure`                                                 |
+| GET          | `/odoo/campaigns`                                                                                      | `odoo.read` and `odoo.configure`                                                 |
+| POST         | `/odoo/connection/trial`                                                                               | `odoo.read`, `odoo.connection.test` and `odoo.activate`                          |
+| POST         | `/odoo/sync-logs/:id/verify`                                                                           | `odoo.read` and `odoo.connection.test`                                           |
+| POST         | `/odoo/simulate`                                                                                       | `odoo.read` and `odoo.configure`                                                 |
+| POST         | `/odoo/sync-logs/:id/retry`                                                                            | `odoo.read` and `odoo.retry`                                                     |
+| GET          | `/odoo/connection`                                                                                     | `odoo.read`                                                                      |
+| PATCH        | `/odoo/connection`                                                                                     | `odoo.read` and `odoo.credentials.manage`                                        |
+| POST         | `/odoo/connection/test`                                                                                | `odoo.read` and `odoo.connection.test`, plus `odoo.credentials.manage` for login |
+| POST         | `/odoo/connection/refresh`                                                                             | `odoo.read`, `odoo.connection.test` and `odoo.credentials.manage`                |
+| POST         | `/odoo/connection/activation`                                                                          | `odoo.read` and `odoo.activate`                                                  |
+| GET / PATCH  | `/system/email/provider`                                                                               | `system.read`, `system.write` and `system.email.configure`                       |
+| POST         | `/system/email/test`                                                                                   | `system.email.test`                                                              |
 
 The [quote list](../../apps/backend-api/src/forms/quotes.controller.ts) supports `page`, `pageSize`, `search`, `plan`, `stage`, `sort` and `order`. Submit the returned `quoteVersion` as `version` when changing stage. Stale or invalid [transitions](../../packages/shared-types-validation/src/quote-stages.ts) return 409.
 
@@ -256,16 +313,34 @@ Create a [request type](../../apps/backend-api/src/forms/dto/forms.dto.ts) with 
 
 Writes and their audit entries share a transaction. Refresh after a 409 for a stale edit, duplicate key, protected pricing type or linked quote plans. Unknown IDs return 404.
 
-The inbox excludes pricing quotes. CSV includes service requests and quotes, excluding Odoo test records, independently of inbox filters. The client requests UTF-8 CSV only on confirmation and downloads it locally. JSON error responses use the normal API error path.
+The inbox excludes pricing quotes. CSV export includes service requests and, with `quotes.read`, quotes. It excludes Odoo fixtures and runs independently of inbox filters. The client requests UTF-8 CSV only on confirmation. JSON errors use the normal API error path.
 
-### Odoo simulation API
+### Odoo API
 
-Odoo reads use `Cache-Control: no-store`. Cookie-authenticated mutations require the trusted Admin origin. Successful changes write audit records. The [shared contract](../../packages/shared-types-validation/src/odoo.ts) defines the accepted values.
+Admin navigation uses `/forms/odoo` and `/forms/odoo/settings`. API paths retain the `/odoo` prefix under `/api/v1`. Reads bypass caching. Cookie-authenticated writes check the trusted Admin origin. Successful writes record audit events. See the [routing schema](../../packages/shared-types-validation/src/odoo.ts) and [connection schema](../../packages/shared-types-validation/src/provider-profile.ts).
 
-- Settings reads include the runtime `mode` (`DISABLED` or `SIMULATION`). PATCH accepts only `version`, `enabled`, unique `routes` and `mapping`. Mapping requires `phoneField` (`phone` or `mobile`) plus boolean `includeCity`, `includeCompany` and `includeCountry`. Enabling requires an available simulator and at least one route.
-- Simulation accepts an empty request and creates a server-owned fixture using the first saved route. The response contains `logId` and `queued`.
-- Log queries accept optional `status`, `page` (default 1) and `pageSize` (1–100, default 20). The response contains `items`, `page`, `pageSize`, `total`, `totalPages` and unfiltered status `counts`. List and detail share a limited projection with `version`, `simulation`, `needsReview` and `canRetry`. Customer details and payload snapshots stay out of the response.
-- Retry requires the current log `version` and returns `queued`. Refresh after a 409. A stale version, disabled simulation or ineligible retry cannot proceed.
+**Routing and logs**
+
+- Settings expose `mode` (`DISABLED`, `SIMULATION` or `LIVE`) and report live activation separately. PATCH takes `version`, `enabled`, unique `routes` and `mapping`. Use `phoneField` (`phone` or `mobile`) and booleans `includeCity`, `includeCompany` and `includeCountry`. The `enabled` flag is for simulation and requires a route. Live mode requires a fresh `proof` for policy changes.
+- Optional policy fields include `dedupeMinutes` (0–60), `repeatHours` (0–168), `maxAttempts` (1–10), `backoffMs` (1–300000) and `popupCampaignIds` (up to 100 unique contact campaign IDs). Null retry settings restore server defaults. An empty campaign list permits all contact campaigns only when the `popup_lead` route is selected.
+- Simulation accepts an empty request only in active simulation mode. The API creates a server-owned fixture on the first route and returns `logId` and `queued`.
+- Log queries support `status`, `page` (default 1) and `pageSize` (1–100, default 20). Results include `items`, pagination and unfiltered status `counts`. The safe log projection includes `version`, `simulation`, `live`, `needsReview` and `canRetry`. Customer details and payload snapshots stay private.
+- Retry accepts the current log `version` and returns `queued`. Refresh after a 409. Eligibility depends on the route, active mode, matching live binding where applicable and a known failure without an external ID or outstanding lease.
+
+**Connection**
+
+All connection mutations take the current profile `version` and `proof` with the staff account password and a second-factor `code` when enrolled. The profile version is independent of the routing version. A stale change returns 409. The [controller](../../apps/backend-api/src/odoo/connection.controller.ts) returns the updated status and check results. Only credential managers receive approved origins and saved connection identifiers. Passwords, app keys and tokens are write-only.
+
+- PATCH accepts `connection` with an approved `origin` and `database`. Supply a complete login group (`login`, `accountPassword`, `appKey`), a token pair (`accessToken`, `refreshToken`) or both when creating a profile. The flags `removeLogin` and `removeTokens` clear groups. Use `connection: null` to remove the profile. Changes invalidate prior checks.
+- Test verifies the current identity and CRM field set. Optional `login: true` first requests tokens using the saved login. Refresh claims the saved token pair for renewal and checks the result. Both actions require paused delivery and may contact the approved provider. Neither creates a lead.
+- A new HTTPS destination outside the static list additionally requires server opt-in and `odoo.activate`. Changes to destination or database require complete credentials.
+- Trial takes profile `version`, `proof` and a UUIDv4 `requestId`. It requires a paused, recently checked live profile. The request ID is scoped to the operator and replays the original receipt. No customer fields are accepted.
+- Verify takes log `version` and `proof`. An eligible record must belong to the same connection. It may renew credentials and read leads but never creates a lead. Both endpoints return a safe log projection with `verifiedAt`, `canVerify`, source IDs, `test`, `repeatCount` and `lastRepeatAt`.
+- Activation takes `active`. Enabling requires a live runtime, an approved profile with tokens, no renewal in progress, simulation disabled, a route and a `READY` check within 15 minutes covering the mapped fields. Pausing invalidates the prior check.
+
+**Email provider**
+
+The [SMTP contract](system-security-mail.md#configure-a-provider) uses its own version and top-level staff proof fields. A test requires `providerVersion`, `policyVersion` and `language`. The server derives the recipient from the verified staff account.
 
 See [Media](media.md) and [Integrations and jobs](integrations-and-jobs.md) for domain limits. Source controllers include [media](../../apps/backend-api/src/media/media.controller.ts), [forms](../../apps/backend-api/src/forms/forms.controller.ts), [popup leads](../../apps/backend-api/src/popup-leads/admin-popup-leads.controller.ts) and [Odoo](../../apps/backend-api/src/odoo/odoo.controller.ts).
 

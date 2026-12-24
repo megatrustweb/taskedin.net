@@ -19,6 +19,14 @@ describe("CmsLink navigation", () => {
     );
   });
 
+  it("keeps current-page fragments native and uses the router for other pages", () => {
+    const internal = (href: string) =>
+      CmsLink({ children: "Read more", href, kind: "internal", state: "enabled" });
+    expect(internal("#contact-request")?.type).toBe("a");
+    expect(internal("/pricing#plans")?.type).toBe(Link);
+    expect(internal("#")).toBeNull();
+  });
+
   it("keeps an external destination as a native anchor with its browsing context", () => {
     const element = CmsLink({
       children: "Taskedin app",

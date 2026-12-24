@@ -47,10 +47,11 @@ describe("initial feature template content", () => {
       );
       expect(sections[0].config).toMatchObject({
         featureDetailLayout: "v1",
-        featureDetail: { mediaId: bindings.mediaIds["home-hero-browser"] },
+        featureDetail: {},
         primaryCtaExternalLinkKey: "free_trial",
         secondaryCtaLink: "/pricing"
       });
+      expect(sections[0].config.featureDetail).not.toHaveProperty("mediaId");
       expect(sections.at(-1).config.secondaryCtaLink).toBe("/contact-us");
     }
     for (const content of [v1[4].contentAr, v1[4].contentEn]) {

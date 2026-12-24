@@ -1,7 +1,8 @@
+import { publicSolutionTabTones } from "@taskedin/shared-types-validation/section-background";
 import type { JsonObject, JsonValue } from "../../lib/types";
 
-export const solutionTabTones = ["teal", "purple", "blue", "rose", "green"] as const;
-export type SolutionTabTone = (typeof solutionTabTones)[number];
+export const solutionTabTones = publicSolutionTabTones;
+export type SolutionTabTone = (typeof solutionTabTones)[number] | `#${string}`;
 
 type LocalizedText = { ar: string; en: string };
 
@@ -58,7 +59,8 @@ function booleanValue(value: JsonValue | undefined) {
 }
 
 function toneValue(value: JsonValue | undefined): SolutionTabTone {
-  return solutionTabTones.includes(value as SolutionTabTone) ? (value as SolutionTabTone) : "teal";
+  if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) return value as SolutionTabTone;
+  return solutionTabTones.find((tone) => tone === value) ?? "teal";
 }
 
 function recordId(record: JsonObject, index: number, prefix: string) {

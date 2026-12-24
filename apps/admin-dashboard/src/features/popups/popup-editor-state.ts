@@ -1,3 +1,4 @@
+import type { BlockIconKey } from "@taskedin/shared-types-validation/block-icons";
 import {
   defaultPopupLeadFormLabels,
   normalizePersistedPopupLeadFormLabels,
@@ -18,6 +19,11 @@ import { popupIssueMessageKey } from "./popup-localization";
 
 export interface PopupBenefitForm {
   id: string;
+  iconKey?: BlockIconKey;
+  iconColor?: string;
+  sharedMediaId?: string;
+  mediaIdAr?: string;
+  mediaIdEn?: string;
   ar: string;
   en: string;
 }
@@ -94,7 +100,10 @@ export function popupDetailToForm(
     benefits: (offer?.contentEn.benefits ?? []).map((benefit, index) => ({
       id: benefit.id,
       en: benefit.text,
-      ar: offer?.contentAr.benefits[index]?.text ?? ""
+      ar: offer?.contentAr.benefits[index]?.text ?? "",
+      iconKey: benefit.iconKey,
+      iconColor: benefit.iconColor,
+      ...benefitMediaFields(benefit.iconMediaId, offer?.contentAr.benefits[index]?.iconMediaId)
     })),
     contactLabels:
       detail.kind === "CONTACT_FORM"
@@ -114,6 +123,11 @@ export function popupDetailToForm(
     delaySeconds: detail.delayMs / 1000,
     priority: detail.priority
   };
+}
+
+function benefitMediaFields(en?: string, ar?: string) {
+  if (!en && !ar) return {};
+  return en === ar ? { sharedMediaId: en } : { mediaIdEn: en, mediaIdAr: ar };
 }
 
 export function popupFormToWriteInput(
@@ -207,8 +221,18 @@ export function movePopupBenefit(form: PopupFormState, id: string, offset: -1 | 
   const index = form.benefits.findIndex((benefit) => benefit.id === id);
   const target = index + offset;
   if (index < 0 || target < 0 || target >= form.benefits.length) return form;
+  return reorderPopupBenefit(form, id, target);
+}
+
+export function reorderPopupBenefit(
+  form: PopupFormState,
+  id: string,
+  target: number
+): PopupFormState {
+  const index = form.benefits.findIndex((item) => item.id === id);
+  if (index < 0 || index === target || target < 0 || target >= form.benefits.length) return form;
   const benefits = [...form.benefits];
-  [benefits[index], benefits[target]] = [benefits[target]!, benefits[index]!];
+  benefits.splice(target, 0, ...benefits.splice(index, 1));
   return { ...form, benefits };
 }
 
@@ -244,7 +268,17 @@ function localizedOfferContent(form: PopupFormState, language: LocalizedFieldLan
   return {
     headline: form.headline[language],
     description: form.description[language],
-    benefits: form.benefits.map((benefit) => ({ id: benefit.id, text: benefit[language] })),
+    benefits: form.benefits.map((benefit) => {
+      const iconMediaId =
+        (language === "ar" ? benefit.mediaIdAr : benefit.mediaIdEn) || benefit.sharedMediaId;
+      return {
+        id: benefit.id,
+        text: benefit[language],
+        ...(benefit.iconKey && { iconKey: benefit.iconKey }),
+        ...(benefit.iconColor && { iconColor: benefit.iconColor }),
+        ...(iconMediaId && { iconMediaId })
+      };
+    }),
     ctaLabel: form.ctaLabel[language],
     dismissLabel: form.dismissLabel[language],
     closeLabel: form.closeLabel[language],

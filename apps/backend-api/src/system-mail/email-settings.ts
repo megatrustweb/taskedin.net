@@ -135,14 +135,21 @@ export class EmailSettings {
       return { version: version + 1 };
     });
   }
-  async test(actorId: string, to: string, language: string) {
+  async test(
+    actorId: string,
+    to: string,
+    language: string,
+    providerVersion: number,
+    policyVersion: number
+  ) {
     await this.audit.write({
       actorId,
       entityId: actorId,
       entityType: "StaffUser",
-      action: "system.email.test"
+      action: "system.email.test",
+      metadata: { version: providerVersion }
     });
-    return this.mail.test(to, language);
+    return this.mail.test(to, language, { providerVersion, policyVersion });
   }
   retry(id: string, actorId: string) {
     return this.mail.retry(id, actorId, this.audit);

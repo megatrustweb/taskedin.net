@@ -1,3 +1,4 @@
+import { isSliderPreset } from "./slider-fields";
 import {
   CUSTOM_CODE_RENDERER_KEY,
   isPublicPresentationWidgetKey
@@ -79,24 +80,17 @@ const presetFields: Record<string, string[]> = {
     "primaryCta",
     "secondaryCta",
     "exploreLabel",
+    "showBreadcrumbs",
     "mediaId"
   ],
   blogsIndexHero: ["title", "description", "eyebrow", "primaryCta", "secondaryCta", "mediaId"],
-  featuresIndex: ["title", "description", "primaryCta", "secondaryCta"],
-  blogsIndexCta: ["title", "description", "primaryCta", "secondaryCta"],
+  featuresIndex: ["title", "description", "primaryCta", "secondaryCta", "supportNote"],
+  blogsIndexCta: ["title", "description", "primaryCta", "secondaryCta", "supportNote"],
   pricingHero: heading,
-  pricingCta: actionHeading,
+  pricingCta: [...actionHeading, "supportNote"],
   pricingFaq: [...heading, "categoryKey", "initialExpandedIndex"],
   contactHero: [...actionHeading, "mediaId", "mediaAlt"],
   contactHelpPaths: heading,
-  faqsHero: [
-    ...actionHeading,
-    "visualTitle",
-    "visualStatus",
-    "visualRowOne",
-    "visualRowTwo",
-    "visualRowThree"
-  ],
   faqsNextSteps: heading,
   faqsCta: actionHeading,
   onboardingHero: [...actionHeading, "mediaId"],
@@ -126,9 +120,12 @@ export function getWidgetEditorFields(widgetKey?: string | null, preset = "defau
           !field.excludePresets?.includes(preset)
       )
       .map((field) =>
-        preset === "showcaseSlider" && sliderAccessibility.has(field.key)
-          ? { ...field, tab: "advanced" as const }
-          : field
+        preset === "featuresIndexHero" && field.key === "showBreadcrumbs"
+          ? { ...field, defaultValue: true, tab: "content" as const }
+          : ["showcaseSlider", "useCasesSlider", "testimonialCarousel"].includes(preset) &&
+              sliderAccessibility.has(field.key)
+            ? { ...field, tab: "advanced" as const }
+            : field
       ) ?? []
   );
 }
@@ -197,6 +194,7 @@ export function getWidgetEditorTabs(widget: SectionEditorSubject): WidgetEditorT
     typeof presentation.preset === "string"
       ? presentation.preset
       : "default";
+  if (isSliderPreset(preset)) return ["content", "style", "advanced"];
   if (
     isFeatureDetailEditorPair(widgetKey, preset) ||
     preset === "featuresIndexGrid" ||

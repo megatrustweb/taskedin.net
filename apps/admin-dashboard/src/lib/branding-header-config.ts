@@ -1,5 +1,6 @@
 import {
   defaultPublicHeaderConfig,
+  isBlockButtonStyle,
   resolvePublicHeaderConfig,
   type PublicHeaderConfig
 } from "@taskedin/shared-types-validation";
@@ -44,6 +45,7 @@ function editableHeaderAction(value: unknown): PublicHeaderAction | null {
     id: action.id,
     label: { ar: label.ar, en: label.en },
     ...destination,
+    ...(isBlockButtonStyle(action.buttonStyle) ? { buttonStyle: action.buttonStyle } : {}),
     emphasis,
     visibility: {
       ar: typeof visibility?.ar === "boolean" ? visibility.ar : true,

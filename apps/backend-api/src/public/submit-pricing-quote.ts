@@ -10,6 +10,7 @@ import type { SystemMailer } from "../system-mail/system-mailer.js";
 import type { OdooQueueService } from "../odoo/odoo-queue.service.js";
 import { captureDelivery } from "../odoo/odoo-policy.js";
 import type { PublicServiceRequestDto } from "./dto/public.dto.js";
+import { intakeHash, lockIntake, repeatedForm } from "./intake-repeats.js";
 
 function quoteFingerprint(input: PublicPricingQuoteInput) {
   const { fullName, companyName, email, phone, country, teamSize, pricingPlanId, message } = input;
@@ -79,7 +80,11 @@ async function prepareQuote(tx: Prisma.TransactionClient, input: PublicPricingQu
   return { requestTypeId: type.id, snapshot, message };
 }
 
-async function replayQuote(prisma: PrismaService, key: string, input: PublicPricingQuoteInput) {
+async function replayQuote(
+  prisma: Pick<Prisma.TransactionClient, "formSubmission">,
+  key: string,
+  input: PublicPricingQuoteInput
+) {
   const prior = await prisma.formSubmission.findUnique({
     where: { idempotencyKey: key },
     select: { id: true, quoteSnapshot: true }
@@ -108,47 +113,69 @@ export async function submitPricingQuote(
   );
   if (!result.success) throw new BadRequestException("Invalid pricing quote request.");
   const input = result.data;
-  const idempotencyKey = `pricing-quote-${input.idempotencyKey}`;
-  const previous = await replayQuote(prisma, idempotencyKey, input);
+  const submittedKey = `pricing-quote-${input.idempotencyKey}`;
+  const idempotencyKey = submittedKey.toLowerCase();
+  const previous = await replayQuote(prisma, submittedKey, input);
   if (previous) return previous;
   const { fullName, companyName, email, phone, country, pricingPlanId } = input;
+  const fingerprint = quoteFingerprint(input);
   const save = () =>
-    prisma.$transaction(async (tx) => {
-      const { snapshot, message, requestTypeId } = await prepareQuote(tx, input);
-      const delivery = await captureDelivery(tx, "pricing_quote");
-      const submission = await tx.formSubmission.create({
-        data: {
+    prisma.$transaction(
+      async (tx) => {
+        const alias = await lockIntake(tx, { idempotencyKey, fingerprint });
+        if (alias?.formSubmission) return { id: alias.formSubmission.id };
+        const replay = await replayQuote(tx, idempotencyKey, input);
+        if (replay) return replay;
+        const { snapshot, message, requestTypeId } = await prepareQuote(tx, input);
+        const dedupeHash = intakeHash("quote", input, [
+          pricingPlanId,
+          requestTypeId,
           fullName,
           companyName,
-          email,
-          phone,
           country,
-          pricingPlanId,
-          idempotencyKey,
-          requestTypeId,
-          quoteSnapshot: snapshot,
-          quoteStatus: "NEW",
-          message
-        },
-        select: { id: true }
-      });
-      const log = await tx.odooSyncLog.create({
-        data: {
-          formSubmissionId: submission.id,
-          idempotencyKey,
-          ...delivery,
-          status: "PENDING",
-          payloadSnapshot: {
-            requestTypeId,
+          input.teamSize,
+          [...(input.pricingModuleIds ?? [])].sort(),
+          input.message?.trim() ?? ""
+        ]);
+        const repeat = await repeatedForm(tx, { idempotencyKey, fingerprint, dedupeHash });
+        if (repeat) return { id: repeat.id };
+        const delivery = await captureDelivery(tx, "pricing_quote");
+        const submission = await tx.formSubmission.create({
+          data: {
+            fullName,
+            companyName,
+            email,
+            phone,
+            country,
             pricingPlanId,
-            teamSize: input.teamSize,
-            moduleIds: input.pricingModuleIds ?? []
-          }
-        },
-        select: { id: true, version: true }
-      });
-      return { id: submission.id, syncLogId: log.id, version: log.version, delivery };
-    });
+            idempotencyKey,
+            dedupeHash,
+            requestTypeId,
+            quoteSnapshot: snapshot,
+            quoteStatus: "NEW",
+            message
+          },
+          select: { id: true }
+        });
+        const log = await tx.odooSyncLog.create({
+          data: {
+            formSubmissionId: submission.id,
+            idempotencyKey,
+            ...delivery,
+            status: "PENDING",
+            payloadSnapshot: {
+              requestTypeId,
+              pricingPlanId,
+              teamSize: input.teamSize,
+              moduleIds: input.pricingModuleIds ?? []
+            }
+          },
+          select: { id: true, version: true }
+        });
+        return { id: submission.id, syncLogId: log.id, version: log.version, delivery };
+      },
+      { isolationLevel: "ReadCommitted" }
+    );
   let saved;
   try {
     saved = await save();
@@ -159,8 +186,9 @@ export async function submitPricingQuote(
     }
     throw error;
   }
+  if (!("delivery" in saved)) return { id: saved.id };
   mail?.notify("QUOTE");
-  if (saved.delivery.simulation) {
+  if (saved.delivery.simulation || saved.delivery.liveBinding) {
     const result = await queue.enqueueSyncJob({
       formSubmissionId: saved.id,
       idempotencyKey,

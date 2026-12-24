@@ -2,8 +2,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding-block: 22px 18px;
-  border-block: 1px solid var(--blogs-border);
+  padding: clamp(14px, 1.65vw, 24px);
+  border: 1px solid var(--blogs-border);
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, var(--blogs-muted-surface), var(--color-surface));
 }
 
 .blogs-index-search {
@@ -14,15 +16,14 @@
 }
 
 .blogs-index-search > input[type="search"],
-.blogs-index-tag-filter,
-.blogs-index-search .button {
+.blogs-index-tag-filter {
   min-block-size: 48px;
   border-radius: var(--radius-control);
 }
 
 .blogs-index-search > input[type="search"],
 .blogs-index-tag-filter {
-  background: var(--blogs-muted-surface);
+  background: var(--color-surface-elevated);
   border: 1px solid var(--blogs-border);
   padding-inline: 16px;
   min-inline-size: 0;
@@ -54,14 +55,13 @@
   min-inline-size: 0;
   flex: 1;
   cursor: pointer;
-  background: var(--blogs-muted-surface);
+  background: var(--color-surface-elevated);
   min-block-size: 44px;
   border: 0;
 }
 
-.blogs-index-search .button {
-  padding-inline: clamp(20px, 3vw, 44px);
-  font-size: 15px;
+.blogs-index-categories a {
+  background: var(--color-surface-elevated);
 }
 
 .blogs-index-categories {
@@ -107,6 +107,32 @@
   gap: 8px;
 }
 
+.blogs-index-pagination {
+  padding-block-start: clamp(18px, 2vw, 30px);
+  border-block-start: 1px solid var(--blogs-border);
+  gap: clamp(10px, 2vi, 24px);
+}
+.blogs-index-pagination > div {
+  background: var(--blogs-muted-surface);
+  padding: 5px;
+  gap: 3px;
+  border-radius: calc(var(--radius-control) + 5px);
+}
+.blogs-index-pagination > :is(a, span) {
+  gap: 8px;
+  font-weight: 700;
+}
+.blogs-index-pagination > div :is(a, span) {
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.blogs-index-pagination > div a[aria-current] {
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+.blogs-index-pagination a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .blogs-index-pagination :is(a, span) {
   min-inline-size: 44px;
   min-block-size: 44px;
@@ -116,6 +142,8 @@
 
 .blogs-index-pagination > span[aria-disabled="true"] {
   border-color: transparent;
+  color: var(--color-text-muted);
+  background: var(--blogs-muted-surface);
 }
 
 @media (max-width: 839px) {
@@ -142,9 +170,23 @@
 }
 
 @media (max-width: 599px) {
-  .blogs-index-pagination,
+  .blogs-index-pagination {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
   .blogs-index-pagination > div {
-    gap: 4px;
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+    gap: 0;
+    padding: 3px;
+  }
+  .blogs-index-pagination > div :is(a, span) {
+    min-inline-size: clamp(32px, 10vi, 44px);
+    padding-inline: 3px;
+  }
+  .blogs-index-pagination > div span[aria-hidden] {
+    min-inline-size: 20px;
   }
 
   .blogs-index-pagination > :is(a, span) {
@@ -152,11 +194,62 @@
     padding-inline: 6px;
   }
 
-  .blogs-index-search .button {
-    flex: 0 0 auto;
-  }
-
   .blogs-index-tag-filter {
     padding-inline: 10px;
+  }
+}
+
+.blogs-index-discovery,
+.blogs-index-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+  scroll-margin-block-start: 100px;
+}
+
+.blogs-index-loading > div {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--blogs-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  aspect-ratio: 1/1.1;
+}
+.blogs-index-loading > div::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  background:
+    linear-gradient(var(--blogs-muted-surface) 0 0) top/100% 54% no-repeat,
+    linear-gradient(var(--blogs-border) 0 0) 12% 65%/67% 5% no-repeat,
+    linear-gradient(var(--blogs-muted-surface) 0 0) 40% 77%/90% 3% no-repeat,
+    linear-gradient(var(--blogs-muted-surface) 0 0) 16% 84%/76% 3% no-repeat;
+}
+[dir="rtl"] .blogs-index-loading > div::before {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blogs-index-loading > div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 22%,
+      color-mix(in srgb, var(--color-primary) 7%, transparent),
+      transparent 78%
+    );
+    animation: blogs-index-sweep 1.4s ease-in-out infinite;
+  }
+  [dir="rtl"] .blogs-index-loading > div::after {
+    animation-direction: reverse;
+  }
+}
+@keyframes blogs-index-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
   }
 }

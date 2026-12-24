@@ -5,6 +5,9 @@
   "description": "Prisma schema, migrations, and seed utilities for Taskedin CMS.",
   "type": "module",
   "exports": {
+    "./profile-encryption": "./scripts/profile-encryption.ts",
+    "./odoo-connection": "./scripts/odoo-connection.ts",
+    "./public-address": "./scripts/public-address.ts",
     "./client": {
       "types": "./generated/prisma-client/index.d.ts",
       "default": "./generated/prisma-client/index.js"
@@ -34,6 +37,6 @@
   "devDependencies": {
     "prisma": "6.11.1",
     "tsx": "^4.20.0",
-    "vitest": "4.1.9"
+    "vitest": "4.1.12"
   }
 }

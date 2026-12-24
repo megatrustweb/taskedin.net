@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 export function resolveSharpSourceContract(requireFrom) {
@@ -57,4 +58,24 @@ export function sourceAddonFromCache(paths, contract) {
   const loaded = paths.find((path) => path === contract.sourceAddon);
   assert.ok(loaded, "Sharp did not load its exact versioned source addon");
   return loaded;
+}
+
+export const nextApps = ["public-website", "admin-dashboard"].map((app) =>
+  createRequire(new URL(`../../apps/${app}/package.json`, import.meta.url))
+);
+
+// Native builds compile one addon. A second Sharp installation, even at the
+// same version, could silently select an x86-64-v2 binary on the staging host.
+export function resolveSharedSharpContract(apiRequire) {
+  const contract = resolveSharpSourceContract(apiRequire);
+  for (const app of nextApps) {
+    const optimizer = createRequire(app.resolve("next/dist/server/image-optimizer/sharp"));
+    const nextContract = resolveSharpSourceContract(optimizer);
+    assert.equal(
+      nextContract.sourceAddon,
+      contract.sourceAddon,
+      "Next.js and the API must resolve the same Sharp source addon"
+    );
+  }
+  return contract;
 }

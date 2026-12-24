@@ -37,6 +37,31 @@ const semanticColorsSchema = z
   .strict()
   .prefault({});
 
+// Missing overrides follow their semantic role so existing themes remain live.
+const lightEffectsSchema = z.strictObject({
+  ratingStar: hexColorSchema.optional(),
+  trustpilot: hexColorSchema.optional(),
+  decorationPrimary: hexColorSchema.optional(),
+  decorationSecondary: hexColorSchema.optional(),
+  onBrand: hexColorSchema.optional(),
+  textSubtle: hexColorSchema.optional(),
+  surfaceInset: hexColorSchema.optional(),
+  footerSurface: hexColorSchema.optional()
+});
+
+const darkColorsSchema = lightEffectsSchema.extend({
+  primary: hexColorSchema.optional(),
+  secondary: hexColorSchema.optional(),
+  accent: hexColorSchema.optional(),
+  textPrimary: hexColorSchema.optional(),
+  textMuted: hexColorSchema.optional(),
+  surface: hexColorSchema.optional(),
+  surfaceSoft: hexColorSchema.optional(),
+  surfaceElevated: hexColorSchema.optional(),
+  section: hexColorSchema.optional(),
+  canvas: hexColorSchema.optional()
+});
+
 const gradientSchema = z
   .object({
     from: hexColorSchema,
@@ -70,10 +95,19 @@ export const publicFontRoleFamilies = {
   systemArabic: {
     family: "system-ui",
     fallback: ["Tahoma", "Arial", "sans-serif"]
+  },
+  deviceArabic: {
+    family: "Tahoma",
+    fallback: ["system-ui", "Arial", "sans-serif"]
   }
 } as const;
 
-export const publicFontRoleTokens = ["montserratAlternates", "inter", "systemArabic"] as const;
+export const publicFontRoleTokens = [
+  "montserratAlternates",
+  "inter",
+  "systemArabic",
+  "deviceArabic"
+] as const;
 
 const englishFontRolesSchema = z
   .object({
@@ -83,8 +117,8 @@ const englishFontRolesSchema = z
   .strict();
 const arabicFontRolesSchema = z
   .object({
-    body: z.literal("systemArabic"),
-    display: z.literal("systemArabic")
+    body: z.enum(["systemArabic", "deviceArabic"]),
+    display: z.enum(["systemArabic", "deviceArabic"])
   })
   .strict();
 
@@ -112,8 +146,7 @@ const typeScaleSchema = z
     body: typeStyleSchema.default({ fontSize: 16, lineHeight: 26, fontWeight: 400 }),
     label: typeStyleSchema.default({ fontSize: 14, lineHeight: 20, fontWeight: 500 })
   })
-  .strict()
-  .prefault({});
+  .strict();
 
 const spacingSchema = z
   .object({
@@ -238,9 +271,17 @@ export const publicThemeConfigSchema = z
     version: z.literal(1).default(1),
     mode: z.literal("light").default("light"),
     semanticColors: semanticColorsSchema,
+    lightEffects: lightEffectsSchema.optional(),
+    darkColors: darkColorsSchema.optional(),
     gradients: gradientsSchema,
     fontRoles: fontRolesSchema,
-    typeScale: typeScaleSchema,
+    typeScale: typeScaleSchema.prefault({}),
+    typeScaleAr: typeScaleSchema.optional(),
+    colorPresets: z
+      .array(hexColorSchema)
+      .max(24)
+      .refine((values) => new Set(values).size === values.length)
+      .optional(),
     spacing: spacingSchema,
     containers: containersSchema,
     sectionPadding: sectionPaddingSchema,
@@ -255,6 +296,23 @@ export const publicThemeConfigSchema = z
 export type PublicThemeConfig = z.infer<typeof publicThemeConfigSchema>;
 
 export const defaultPublicTheme: PublicThemeConfig = publicThemeConfigSchema.parse({});
+
+export function publicTypeScale(theme: PublicThemeConfig, language: "en" | "ar") {
+  return language === "ar" ? (theme.typeScaleAr ?? theme.typeScale) : theme.typeScale;
+}
+
+export function publicLightEffects(theme: PublicThemeConfig) {
+  return {
+    ratingStar: theme.lightEffects?.ratingStar ?? "#ff9900",
+    trustpilot: theme.lightEffects?.trustpilot ?? "#00b67a",
+    decorationPrimary: theme.lightEffects?.decorationPrimary ?? theme.semanticColors.primary,
+    decorationSecondary: theme.lightEffects?.decorationSecondary ?? theme.semanticColors.secondary,
+    onBrand: theme.lightEffects?.onBrand ?? "#ffffff",
+    textSubtle: theme.lightEffects?.textSubtle ?? "#756d7f",
+    surfaceInset: theme.lightEffects?.surfaceInset ?? "#f2eff5",
+    footerSurface: theme.lightEffects?.footerSurface ?? "#000000"
+  };
+}
 
 export type PublicConfigResolution<T> = {
   data: T;

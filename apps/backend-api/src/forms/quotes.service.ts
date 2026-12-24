@@ -14,6 +14,8 @@ const summary = {
   pricingPlanId: true,
   quoteStatus: true,
   quoteVersion: true,
+  repeatCount: true,
+  lastRepeatAt: true,
   quoteSnapshot: true,
   createdAt: true,
   updatedAt: true

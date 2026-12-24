@@ -2,23 +2,26 @@
 
 The dashboard uses the same-origin `/api/v1` endpoints. The features below are for staff accounts. The API stores settings and audit records in PostgreSQL. An account must have the relevant permission, present its current password and, when enrolled, a second factor to change sensitive settings. Administrative writes check the trusted dashboard origin.
 
-| Dashboard                                                | Operation                                                      | Permission                                      |
-| -------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
-| `/system/security`                                       | Read protection status, sign-in policy and current sessions    | `system.read`                                   |
-| `/system/security`                                       | Save sign-in policy                                            | `system.write`                                  |
-| `/system/security`                                       | Revoke another session                                         | `system.sessions.revoke`                        |
-| `/profile`                                               | Set up or disable the signed-in user's authenticator           | Signed-in staff                                 |
-| `/system/email`                                          | Inspect delivery mode and policy                               | `system.read`                                   |
-| `/system/email`                                          | Enable or pause delivery and edit sender name or reply address | `system.write`                                  |
-| `/system/email`                                          | Send a test to the operator's own address                      | `system.email.test`                             |
-| `/system/email/templates`, `/system/email/notifications` | Read or edit bilingual copy, delivery language and recipients  | `system.read` to view, `system.write` to change |
-| `/system/email/logs`                                     | Filter delivery attempts by event and status                   | `system.read`                                   |
+| Dashboard                                                | Operation                                                      | Permission                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------- |
+| `/system/security`                                       | Read protection status, sign-in policy and current sessions    | `system.read`                                           |
+| `/system/security`                                       | Save sign-in policy                                            | `system.write`                                          |
+| `/system/security`                                       | Revoke another session                                         | `system.sessions.revoke`                                |
+| `/profile`                                               | Set up or disable the signed-in user's authenticator           | Signed-in staff                                         |
+| `/system/email`                                          | Inspect delivery mode and policy                               | `system.read`                                           |
+| `/system/email`                                          | Enable or pause delivery and edit sender name or reply address | `system.write`                                          |
+| `/system/email`                                          | Inspect, change or remove the SMTP provider                    | `system.read`, `system.write`, `system.email.configure` |
+| `/system/email`                                          | Send a test to the operator's own address                      | `system.email.test`                                     |
+| `/system/email/templates`, `/system/email/notifications` | Read or edit bilingual copy, delivery language and recipients  | `system.read` to view, `system.write` to change         |
+| `/system/email/logs`                                     | Filter delivery attempts by event and status                   | `system.read`                                           |
 
-Policy and template writes carry a version. Reload the resource before retrying a stale edit. Empty policy limits restore server defaults.
+Policy, provider and template writes carry a version. Reload the resource before retrying a stale edit. Empty policy limits restore server defaults.
 
 ## Sign-in and sessions
 
 Cookie-authenticated changes require the exact configured dashboard origin. In development only (`APP_ENV=local` normalizes to `development`), a loopback origin on the same protocol and explicit admin port can be used if it is also listed exactly in `CORS_ORIGINS`. This allows a local browser and a LAN device to use the same instance. The public website's port is excluded. An origin mismatch returns `ADMIN_ORIGIN_REQUIRED` before password verification. A failed proof returns `VERIFICATION_FAILED`.
+
+The Server protection panel separates the effective account and source limits and their time windows. It also reports staff authenticator coverage, CAPTCHA availability and requirements, and whether session cookies require HTTPS.
 
 - The API applies the account failure threshold (3–10) and source request threshold (5–30) to new sign-in attempts. The existing Redis and development memory stores retain their windows, existing counters and progressive blocking rules.
 - A configured password minimum (12–64 characters) applies to staff setup, temporary passwords, password changes and resets. Existing passwords continue to work.
@@ -51,7 +54,23 @@ The public reset response stays generic. Review the delivery log without exposin
 
 ## Mail delivery
 
-`MAIL_TRANSPORT` controls transport selection. The default is disabled. The legacy `EMAIL_PROVIDER` value alone does not enable mail. SMTP uses `ADMIN_SITE_URL`, `SMTP_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS_MODE` and an optional paired `SMTP_USERNAME` and `SMTP_PASSWORD` from the server environment. Use TLS or required STARTTLS for real delivery. For local capture use a trusted local SMTP sink and capture mode. Transport secrets stay outside the dashboard and delivery logs.
+The API reads the active provider and delivery policy on each send. The same settings govern password resets, account invitations, password notices, staff notifications, retries and tests. **Allow outbound email** pauses or resumes all of these independently of provider selection.
+
+Until an operator saves a dashboard provider, `MAIL_TRANSPORT` selects server delivery and defaults to disabled. The legacy `EMAIL_PROVIDER` value alone does not enable mail. The server SMTP configuration uses `ADMIN_SITE_URL`, `SMTP_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS_MODE` and an optional paired `SMTP_USERNAME` and `SMTP_PASSWORD`. The dashboard never imports those credentials.
+
+### Configure a provider
+
+1. Set a valid `ADMIN_SITE_URL`, a private `INTEGRATION_ENCRYPTION_KEY` and a comma-separated list of exact trusted SMTP hostnames in `SMTP_ALLOWED_HOSTS` on the API. Keep the key in protected server storage and retain it for recovery. Restrict outbound network access to the approved destinations.
+2. In **Email settings**, choose **Configure provider**. Select the approved host, TLS mode, port and sender address. If the provider requires authentication, enter its username. Confirm your own identity and supply the provider password in the separate SMTP field. With unchanged host, port, security mode and username, leave the SMTP password blank to retain it. Turning off SMTP authentication removes both credentials.
+3. Saving activates the dashboard profile even if the previous server transport was disabled. Check the independent delivery switch and use **Send test to my account**. Review the result and email log before retrying. **Restore server settings** removes the entire saved profile and reverts to the server configuration. The delivery switch retains its previous state.
+
+The API validates dashboard destinations on every send. External hosts require TLS on connect or mandatory STARTTLS. The connection uses a checked public address and verifies the original hostname for TLS. A DNS response containing a restricted address blocks delivery. Outside production, an explicitly approved loopback host or private `mailpit` service permits capture on port 1025 without SMTP credentials. An unreadable saved profile or a withdrawn host stops delivery until the configuration is repaired or explicitly restored.
+
+`GET /system/email/provider` returns approved choices, status, version and saved non-secret settings including password presence. `PATCH /system/email/provider` requires fresh proof, the current version and `settings` containing `host`, `port`, `tls`, `sender`, `username` and the write-only `secret`. Send `settings: null` for explicit restoration. A single transaction updates the encrypted profile and records the actor, version and dashboard override state. No password or transport response appears in the audit metadata.
+
+### Test and diagnose
+
+`POST /system/email/test` accepts fresh proof, `language`, `providerVersion` and `policyVersion` from the current email overview. The API resolves the destination from the verified active staff account. Stale versions require a reload. The endpoint accepts up to three requests per minute.
 
 Test delivery distinguishes an SMTP server accepting a message from local capture. Neither confirms inbox delivery. A pending record without a later result requires investigation before any manual resend. Logs store the event, locale, a masked recipient, status and a generic failure code.
 

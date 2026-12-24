@@ -1,0 +1,311 @@
+@import "./scroll-mask-sky.css";
+
+/* Other decorations still reveal during entry. Wide Device View uses its
+   own non-sticky ancestor as a clock for the pinned stage. */
+.store-scroll-track {
+  display: contents;
+  --store-height: 100svh;
+  --store-inset: max(0px, (100svh - var(--store-height)) / 2);
+  --brand-home: clamp(62px, var(--store-height) * 0.115, 108px);
+}
+@media (width < 840px) {
+  .store-scroll-track {
+    --store-height: min(100svh, clamp(594px, 100vi + 266px, 746px));
+    --brand-home: clamp(46px, var(--store-height) * 0.09, 66px);
+  }
+}
+@property --section-opening {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 120%;
+}
+
+.section-scroll-mask__mark,
+.section-scroll-mask {
+  display: none;
+}
+
+.section-scroll-mask[data-animated="false"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  z-index: -1;
+  opacity: calc(var(--mask-alpha) * 0.25);
+  background: radial-gradient(
+    ellipse,
+    transparent calc(60% - 12% * var(--mask-scale)),
+    var(--mask-tint)
+  );
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 88%) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    html:not([data-motion-profile="off"])
+      .site-shell:not([data-motion-profile="off"])
+      .section-scroll-mask[data-animated="true"] {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      background: radial-gradient(
+        ellipse farthest-corner at 50% 54%,
+        transparent calc(var(--section-opening) - 16% * var(--mask-scale)),
+        color-mix(in srgb, var(--mask-tint) 74%, var(--color-primary))
+          calc(var(--section-opening) - 5% * var(--mask-scale)),
+        var(--mask-tint) var(--section-opening)
+      );
+      animation: section-open-mask linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 88%;
+    }
+    @supports (view-timeline-name: --store-visit) and (animation-range: contain 0% contain 90%) {
+      html:not([data-motion-profile="off"])
+        .site-shell:not([data-motion-profile="off"])
+        .store-scroll-track:has(> .section-shell > .section-scroll-mask[data-animated="true"]) {
+        display: block;
+        --store-run: calc(var(--store-height) * 0.95);
+        view-timeline-name: --store-visit;
+        view-timeline-inset: var(--store-inset);
+        background: var(--color-section);
+      }
+      html:not([data-motion-profile="off"])
+        .site-shell:not([data-motion-profile="off"])
+        .store-scroll-track:has(
+          > .section-shell > .section-scroll-mask[data-animated="true"]
+        )::after {
+        content: "";
+        display: block;
+        block-size: var(--store-run);
+      }
+      html:not([data-motion-profile="off"])
+        .site-shell:not([data-motion-profile="off"])
+        .store-scroll-track:has(.section-scroll-mask[data-animated="true"])
+        > .section-shell {
+        position: sticky;
+        inset-block-start: var(--store-inset);
+        min-block-size: var(--store-height);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: end;
+        padding-block: calc(var(--brand-home) + clamp(32px, 4vi, 54px)) 0;
+      }
+      html:not([data-motion-profile="off"])
+        .site-shell:not([data-motion-profile="off"])
+        .store-scroll-track:has(.section-scroll-mask[data-animated="true"])
+        .home-store-download
+        .home-app-layout__media
+        img {
+        max-block-size: calc(var(--store-height) * 0.55);
+        object-position: center bottom;
+        object-fit: contain;
+      }
+      html:not([data-motion-profile="off"])
+        .site-shell:not([data-motion-profile="off"])
+        .store-scroll-track
+        .section-scroll-mask[data-animated="true"] {
+        animation-name: store-reveal;
+        animation-timeline: --store-visit;
+        animation-range: contain 0% contain calc(var(--store-height) * 0.8);
+        --sky-base: color-mix(in srgb, var(--mask-tint) 78%, var(--color-inverse-surface));
+        --mist: color-mix(in srgb, var(--color-primary) 56%, var(--sky-base));
+        --edge: color-mix(in srgb, var(--color-secondary) 32%, var(--sky-base));
+        background:
+          radial-gradient(ellipse at 14% 2%, var(--mist), transparent 62%),
+          radial-gradient(ellipse at 89% 99%, var(--edge), transparent 52%),
+          linear-gradient(132deg, var(--mask-tint), var(--sky-base));
+        mask-image: radial-gradient(
+          ellipse farthest-corner at center,
+          transparent calc(var(--section-opening) - 33% * var(--mask-scale)),
+          color-mix(in srgb, currentColor 40%, transparent)
+            calc(var(--section-opening) - 22% * var(--mask-scale)),
+          currentColor var(--section-opening)
+        );
+        display: grid;
+        place-items: center;
+        overflow: clip;
+      }
+    }
+    :is(.section-shell, .section-surface):has(:focus-visible) > .section-scroll-mask,
+    :is(.section-shell, .section-surface):has(:target) > .section-scroll-mask {
+      display: none !important;
+    }
+  }
+}
+
+@keyframes section-open-mask {
+  from {
+    --section-opening: 0%;
+    opacity: var(--mask-alpha);
+  }
+  52% {
+    opacity: var(--mask-alpha);
+  }
+  to {
+    --section-opening: 133%;
+    opacity: 0;
+  }
+}
+
+@keyframes store-reveal {
+  0%,
+  21% {
+    --section-opening: 0%;
+    opacity: var(--mask-alpha);
+  }
+  57% {
+    opacity: var(--mask-alpha);
+  }
+  98%,
+  100% {
+    --section-opening: 145%;
+    opacity: 0;
+  }
+}
+
+@keyframes store-brand-dock {
+  0%,
+  8% {
+    top: 50%;
+    scale: 1.15;
+  }
+  38%,
+  100% {
+    top: var(--brand-home);
+    scale: 0.86;
+  }
+}
+@keyframes store-brand-float {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes store-orbits {
+  from {
+    scale: 0.91;
+    rotate: -26deg;
+  }
+  to {
+    scale: 3.4;
+    rotate: 46deg;
+  }
+}
+@keyframes store-drift {
+  to {
+    translate: 1.8% 4%;
+    transform: rotate(17deg);
+  }
+}
+
+@supports (view-timeline-name: --store-visit) and (animation-range: contain 0% contain 90%) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .store-scroll-track .section-scroll-mask[data-animated="true"]::before,
+    .store-scroll-track .section-scroll-mask[data-animated="true"]::after {
+      content: "";
+      position: absolute;
+      inline-size: min(84vw, var(--store-height) * 1.07);
+      aspect-ratio: 1.6;
+      border-radius: 50%;
+      color: color-mix(in srgb, var(--color-secondary) 45%, var(--color-on-dark));
+      border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+      background:
+        radial-gradient(circle at 10% 20%, currentColor 3px, transparent 4px),
+        radial-gradient(circle at 98% 64%, currentColor 4px, transparent 5px),
+        radial-gradient(
+          ellipse closest-side,
+          transparent 97%,
+          color-mix(in srgb, currentColor 9%, transparent) 99%,
+          transparent
+        );
+      box-shadow: inset 0 0 3rem color-mix(in srgb, var(--color-primary) 25%, transparent);
+      animation:
+        store-orbits linear both,
+        store-drift 4s ease-in-out infinite alternate;
+      animation-timeline: --store-visit, auto;
+      animation-range:
+        contain 0% contain var(--store-run),
+        normal;
+      pointer-events: none;
+    }
+    .store-scroll-track .section-scroll-mask[data-animated="true"]::after {
+      transform: rotate(52deg);
+      inline-size: min(66vw, var(--store-height) * 0.88);
+      aspect-ratio: 1.14;
+      color: color-mix(in srgb, var(--color-primary) 30%, var(--color-on-dark));
+      animation-direction: normal, alternate-reverse;
+      animation-duration: auto, 7s;
+    }
+    html:not([data-motion-profile="off"])
+      .site-shell:not([data-motion-profile="off"])
+      .store-scroll-track
+      .section-scroll-mask__mark {
+      position: absolute;
+      z-index: 5;
+      display: flex;
+      pointer-events: none;
+      left: 50%;
+      translate: -50% -50%;
+      inline-size: clamp(138px, 19vi, 206px);
+      font-size: clamp(22px, 2vw, 32px);
+      animation: store-brand-dock linear both;
+      animation-timeline: --store-visit;
+      animation-range: contain 0% contain calc(var(--store-height) * 0.8);
+    }
+    .section-scroll-mask__mark > * {
+      display: block;
+      background: transparent;
+      inline-size: 100%;
+      text-align: center;
+      animation: store-brand-float 2.2s ease-in-out alternate infinite;
+      /* Follow the logo's ink, including while its image is loading. */
+      filter: drop-shadow(0 0 2px var(--color-on-dark)) drop-shadow(0 0 5px var(--color-on-dark))
+        drop-shadow(0 0 8px color-mix(in srgb, var(--color-on-dark) 74%, transparent));
+    }
+    .section-scroll-mask[data-reverse],
+    .section-scroll-mask__mark[data-reverse] {
+      animation-direction: reverse !important;
+    }
+    .store-scroll-track .section-scroll-mask[data-reverse]::before {
+      animation-direction: reverse, alternate;
+    }
+    .store-scroll-track .section-scroll-mask[data-reverse]::after {
+      animation-direction: reverse, alternate-reverse;
+    }
+    .section-scroll-mask__mark img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: clamp(44px, 6vi, 76px);
+      object-fit: contain;
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .section-scroll-mask[data-reverse] {
+      animation-direction: reverse !important;
+    }
+    .store-scroll-track:has(.section-scroll-mask[data-animated="true"])
+      .home-store-download
+      .home-app-layout--store-download {
+      min-block-size: calc(
+        var(--store-run, 0px) / 0.95 - var(--brand-home) - clamp(32px, 4vi, 54px)
+      );
+      grid-template-rows: minmax(min-content, 1fr) auto;
+      align-items: stretch;
+      gap: clamp(16px, 2.7svh, 32px);
+    }
+    .store-scroll-track .home-store-download .home-store-download__intro {
+      grid-template-rows: auto minmax(min-content, 1fr);
+      align-items: start;
+      row-gap: clamp(16px, 2.7svh, 32px);
+    }
+    .store-scroll-track .home-store-download__intro .home-widget__actions {
+      align-self: center;
+      margin-block: 0;
+    }
+  }
+}

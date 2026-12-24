@@ -1,3 +1,4 @@
+import type { PublicPageResponse } from "../../../apps/public-website/src/lib/types";
 import { expect, type Page } from "@playwright/test";
 import {
   defaultPublicHomeLanguage,
@@ -18,6 +19,24 @@ export const publicBlogsSectionOrder = [
 
 export function blogsPath(language: PublicHomeLanguage) {
   return language === defaultPublicHomeLanguage ? "/blogs" : `/${language}/blogs`;
+}
+
+// Resolve both independently authored slugs, including the child article.
+export async function blogArticlePath(page: Page, language: PublicHomeLanguage) {
+  const response = await page.request.get("/api/v1/public/page-by-path", { params: { path: "/" } });
+  expect(response.ok()).toBe(true);
+  const { routeCatalogue, defaultLanguage } = (await response.json()) as PublicPageResponse;
+  const article = routeCatalogue.find((item) => item.slugEn === "local-validation-readiness");
+  const index = routeCatalogue.find((item) => item.id === article?.parentId);
+  if (!article || !index) throw Error("Missing published article fixture");
+  const prefix = language === defaultLanguage ? "" : "/" + language;
+  return (
+    prefix +
+    "/" +
+    (language === "ar" ? index.slugAr : index.slugEn) +
+    "/" +
+    (language === "ar" ? article.slugAr : article.slugEn)
+  );
 }
 
 export async function openPublicBlogs(
@@ -48,7 +67,9 @@ export async function expectPublicBlogsSectionOrder(page: Page) {
 }
 
 export async function expectBlogCollectionCtas(page: Page, language: PublicHomeLanguage) {
-  const actions = page.locator(".blogs-index-card__link");
+  const actions = page.locator(
+    '.blogs-index-card .blogs-index-card__link, .blogs-index-featured [role="listitem"] .blogs-index-card__link'
+  );
   await expect(actions).toHaveCount(9);
   const expectedLabel = language === "ar" ? "اقرأ المقال" : "Read article";
   expect(await actions.allTextContents()).toEqual(

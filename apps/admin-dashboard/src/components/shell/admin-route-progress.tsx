@@ -28,7 +28,6 @@ export function AdminRouteProgress({
   const pendingRef = useRef(false);
   const pendingRouteRef = useRef<AdminRoutePendingState | null>(null);
   const pendingStartedAtRef = useRef(0);
-  const previousHrefRef = useRef(currentHref);
   const finishTimerRef = useRef<number | null>(null);
   const fallbackTimerRef = useRef<number | null>(null);
 
@@ -77,17 +76,12 @@ export function AdminRouteProgress({
   );
 
   useEffect(() => {
-    if (previousHrefRef.current === currentHref) return;
-    previousHrefRef.current = currentHref;
-    const activePendingRoute = pendingRouteRef.current;
-    if (
-      !activePendingRoute ||
-      !isAdminRoutePendingDestination(currentHref, activePendingRoute.destinationHref)
-    ) {
-      return;
+    // A fast push/back can settle on the already rendered URL before React
+    // observes the intermediate entry. Check the new pending request too.
+    if (pendingRoute && isAdminRoutePendingDestination(currentHref, pendingRoute.destinationHref)) {
+      finishPending();
     }
-    finishPending();
-  }, [currentHref, finishPending]);
+  }, [currentHref, pendingRoute, finishPending]);
 
   useEffect(() => {
     function handleDocumentClick(event: MouseEvent) {
@@ -112,7 +106,9 @@ export function AdminRouteProgress({
     }
 
     function handleHistoryNavigation() {
-      startPending(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+      const destination = `${window.location.pathname}${window.location.search}`;
+      if (!pendingRef.current && isAdminRoutePendingDestination(currentHref, destination)) return;
+      startPending(destination);
     }
 
     function handleApprovedNavigation(event: Event) {

@@ -1,12 +1,16 @@
 "use client";
 
+import { Coins } from "lucide-react";
+import { EditorPanel } from "../../components/editor-panel";
 import { pricingTypes } from "@taskedin/shared-types-validation";
 import type { Dispatch, SetStateAction } from "react";
-import type { PricingPlanForm } from "../../components/admin/pricing-plan-form";
+import { changePricingType, type PricingPlanForm } from "../../components/admin/pricing-plan-form";
 import { LocalizedField } from "../../components/localized-field";
 import { Field, SelectInput, TextInput } from "../../components/ui";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import type { PublicRequestType } from "../../lib/types";
+
+import styles from "./pricing-catalog.module.css";
 
 const priceFields = [
   ["monthlyPrice", "pricing.plans.fields.monthlyPrice"],
@@ -28,18 +32,15 @@ export function PricingModeFields({
   const { t, locale } = useAdminI18n();
   const isQuote = form.pricingType === "REQUEST_QUOTE";
   return (
-    <fieldset className="pricing-admin-fieldset">
-      <legend>{t("pricing.mode.title")}</legend>
-      <div className="grid cols-2">
+    <EditorPanel icon={Coins} title={t("pricing.mode.title")}>
+      <div className={styles.pair}>
         <Field label={t("pricing.mode.type")}>
           <SelectInput
             value={form.pricingType}
-            onChange={(event) =>
-              setForm({
-                ...form,
-                pricingType: event.target.value as PricingPlanForm["pricingType"]
-              })
-            }
+            onChange={(event) => {
+              const type = event.target.value as PricingPlanForm["pricingType"];
+              setForm((current) => changePricingType(current, type));
+            }}
           >
             {pricingTypes.map((type) => (
               <option key={type} value={type}>
@@ -82,21 +83,24 @@ export function PricingModeFields({
             />
           </Field>
         )}
+      </div>
+      <div className={styles.pair}>
         {isQuote
           ? quoteFields.map((key) => (
-              <LocalizedField
-                key={key}
-                maxLength={1000}
-                label={t(`pricing.mode.${key}`)}
-                kind={key === "quoteDescription" ? "formattedText" : "text"}
-                value={form[key]}
-                onChange={(language, value) =>
-                  setForm((current) => ({
-                    ...current,
-                    [key]: { ...current[key], [language]: value }
-                  }))
-                }
-              />
+              <div key={key} className={key === "quoteDescription" ? styles.wide : undefined}>
+                <LocalizedField
+                  maxLength={1000}
+                  label={t(`pricing.mode.${key}`)}
+                  kind={key === "quoteDescription" ? "formattedText" : "text"}
+                  value={form[key]}
+                  onChange={(language, value) =>
+                    setForm((current) => ({
+                      ...current,
+                      [key]: { ...current[key], [language]: value }
+                    }))
+                  }
+                />
+              </div>
             ))
           : priceFields.map(([key, label]) => (
               <Field key={key} label={t(label)}>
@@ -105,7 +109,7 @@ export function PricingModeFields({
                   inputMode="decimal"
                   min="0"
                   type="number"
-                  step="0.000001"
+                  step="1"
                   required={
                     form.status === "PUBLISHED" && (key === "monthlyPrice" || key === "yearlyPrice")
                   }
@@ -115,17 +119,7 @@ export function PricingModeFields({
               </Field>
             ))}
       </div>
-      {isQuote ? (
-        <label className="pricing-admin-checkbox">
-          <input
-            type="checkbox"
-            checked={form.showTrialButton}
-            onChange={(event) => setForm({ ...form, showTrialButton: event.target.checked })}
-          />
-          {t("pricing.mode.showTrial")}
-        </label>
-      ) : null}
       <p className="muted">{t(isQuote ? "pricing.mode.hintQuote" : "pricing.mode.hintPrice")}</p>
-    </fieldset>
+    </EditorPanel>
   );
 }

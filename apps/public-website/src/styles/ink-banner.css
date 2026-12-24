@@ -1,0 +1,94 @@
+/* This banner keeps its ink surface in both appearances. A managed fill or
+   decoration can still replace the native paint through SectionShell. */
+.section-shell:is(
+  .home-section.home-section--cta_banner--default,
+  .feature-detail-section.feature-detail-section--featureDetailCta
+) {
+  --banner-ink: color-mix(in srgb, var(--color-inverse-surface) 76%, var(--color-footer-surface));
+  --banner-mint: color-mix(in srgb, var(--color-secondary) 72%, var(--color-on-dark));
+  --section-native-art:
+    radial-gradient(
+      ellipse at 5% 110%,
+      color-mix(in srgb, var(--color-primary) 32%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 95% 0%,
+      color-mix(in srgb, var(--color-secondary) 15%, transparent),
+      transparent 48%
+    );
+  --home-cta-background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--color-primary) 24%, var(--banner-ink)),
+    var(--banner-ink) 72%
+  );
+  --home-cta-heading: var(--color-on-dark);
+  --home-cta-copy: color-mix(in srgb, var(--color-on-dark) 86%, var(--banner-ink));
+  --home-cta-support: color-mix(in srgb, var(--color-on-dark) 80%, var(--banner-ink));
+  --home-cta-action-surface: var(--action-lilac);
+  --home-cta-action-text: var(--color-inverse-surface);
+  --home-cta-action-border: var(--action-lilac);
+  --home-cta-action-shadow: 0 8px 24px color-mix(in srgb, var(--banner-ink) 24%, transparent);
+  --home-cta-action-hover-surface: var(--color-on-dark);
+  --home-cta-action-hover-text: var(--color-inverse-surface);
+  --home-cta-action-hover-border: var(--color-on-dark);
+  --home-cta-action-hover-shadow: 0 10px 28px
+    color-mix(in srgb, var(--action-lilac) 18%, transparent);
+  background: var(--section-native-art), var(--home-cta-background);
+}
+
+.section-shell:is(
+    .home-section.home-section--cta_banner--default,
+    .feature-detail-section.feature-detail-section--featureDetailCta
+  )::before {
+  background: radial-gradient(circle, var(--color-on-dark) 1px, transparent 1.5px) 0 0 / 18px 18px;
+  block-size: 260px;
+  inline-size: 420px;
+  inset-block-start: -80px;
+  inset-inline-start: -130px;
+  mask-image: radial-gradient(ellipse, currentColor 10%, transparent 70%);
+  opacity: 0.13;
+}
+
+.section-shell:is(
+    .home-section.home-section--cta_banner--default,
+    .feature-detail-section.feature-detail-section--featureDetailCta
+  )::after {
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 23px,
+    color-mix(in srgb, var(--color-secondary) 24%, transparent) 24px,
+    transparent 25px 34px
+  );
+  block-size: clamp(460px, 60vw, 900px);
+  inline-size: clamp(460px, 60vw, 900px);
+  inset-block-end: auto;
+  inset-block-start: 50%;
+  inset-inline-end: clamp(-480px, -32vw, -245px);
+  mask-image: radial-gradient(circle, currentColor 5%, transparent 69%);
+  transform: translateY(-50%);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .site-shell:not([data-motion-profile="off"])
+    :is(.home-section--cta_banner--default, .feature-detail-section--featureDetailCta)::after {
+    transition: scale 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-shell:not([data-motion-profile="off"])
+    :is(
+      .home-section--cta_banner--default,
+      .feature-detail-section--featureDetailCta
+    ):hover::after {
+    scale: 1.08;
+  }
+}
+
+.section-shell.feature-detail-section--featureDetailCta::before,
+.section-shell.feature-detail-section--featureDetailCta::after {
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}

@@ -6,11 +6,14 @@ import {
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import type { PublicBootstrap, PublicNavigationItem, PublicPage } from "../lib/types";
 import { PublicShell } from "./public-shell";
+import { preloadStellarBackground } from "./interaction/background-islands.client";
 import { PublicColorSchemeProvider } from "./shell/public-color-scheme-provider.client";
+
+beforeAll(preloadStellarBackground);
 
 function renderPublicShell(shell: ReactElement) {
   return renderToStaticMarkup(
@@ -473,6 +476,11 @@ describe("PublicShell server rendering", () => {
     expect(html).toContain('class="shell-footer"');
     expect(html).toContain('data-stellar-background="stars"');
     expect(html).toContain('data-stellar-state="static"');
+    const footer = html.split('<footer class="shell-footer">')[1]?.split("</footer>")[0];
+    const fallback = footer?.split("<noscript>")[1]?.split("</noscript>")[0];
+    expect(fallback).toContain('data-stellar-background="stars"');
+    expect(fallback).toContain('data-stellar-state="static"');
+    expect(fallback).not.toContain("<canvas");
     expect(html).toContain('aria-label="Social media"');
     expect(html).toContain("Download the app");
     expect(html).toContain(`©</span> ${new Date().getFullYear()} <strong>Taskedin.</strong>`);

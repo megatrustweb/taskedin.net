@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { blockIconKeys } from "./block-icons.ts";
+import { featureHighlightTones, publicSolutionTabTones } from "./home-tone-presets.ts";
+import { deviceHeroGroups } from "./public-widget-presentation-values.ts";
 import { parseManagedRotatingText } from "./managed-rotating-text.ts";
 import {
   publicCtaExternalLinkKeySchema,
@@ -8,6 +10,7 @@ import {
   publicCtaPageIdSchema
 } from "./public-cta.ts";
 import { publicCanonicalUrlSchema } from "./public-url.ts";
+import { isTrustpilotProfileUrl } from "./public-url-sanitizers.ts";
 
 const safeIdentifierPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 
@@ -106,7 +109,9 @@ export const publicPlatformCapabilityCardSchema = z
       .regex(safeIdentifierPattern, "A stable safe capability identifier is required."),
     mediaId: optionalMediaReferenceSchema,
     title: z.string().trim().max(180).optional(),
-    tone: z.enum(["teal", "purple", "orange", "green", "pink", "lavender"]).default("teal")
+    tone: z
+      .union([z.enum(featureHighlightTones), z.string().regex(/^#[\da-f]{6}$/i)])
+      .default("teal")
   })
   .passthrough()
   .superRefine((card, context) => {
@@ -139,11 +144,19 @@ export const publicPlatformCapabilityCardSchema = z
     }
   });
 
-function featureHighlightsSchema(maximum?: number) {
-  const rows = z.array(publicPlatformCapabilityCardSchema);
+function featureHighlightsSchema(preset: "capabilityColumns" | "useCasesSlider") {
+  const columns = preset === "capabilityColumns";
+  // Backdrop Carousel has a separate palette and keeps its named tones only.
+  const rows = z.array(
+    columns
+      ? publicPlatformCapabilityCardSchema
+      : publicPlatformCapabilityCardSchema.safeExtend({
+          tone: z.enum(featureHighlightTones).default("teal")
+        })
+  );
   return z
     .object({
-      featureHighlights: (maximum ? rows.max(maximum) : rows).default([])
+      featureHighlights: (columns ? rows.max(6) : rows).default([])
     })
     .passthrough()
     .superRefine((content, context) => {
@@ -161,8 +174,52 @@ function featureHighlightsSchema(maximum?: number) {
     });
 }
 
-export const publicPlatformCapabilitiesContentSchema = featureHighlightsSchema(6);
-export const publicBackdropCarouselContentSchema = featureHighlightsSchema();
+export const publicPlatformCapabilitiesContentSchema = featureHighlightsSchema("capabilityColumns");
+export const publicBackdropCarouselContentSchema = featureHighlightsSchema("useCasesSlider");
+
+// Existing List Banners store one string per benefit. The editor upgrades these
+// to localized rows with shared icon metadata on the first edit.
+const inlineBenefits = z.array(
+  z.union([
+    z.string(),
+    z.looseObject({
+      id: z.string().regex(safeIdentifierPattern).optional(),
+      label: z.string().max(240).optional(),
+      iconColor: z
+        .string()
+        .regex(/^#[\da-f]{6}$/i)
+        .optional(),
+      iconKey: z.enum(blockIconKeys).optional(),
+      iconMediaId: optionalMediaReferenceSchema
+    })
+  ])
+);
+
+export const publicDeviceHeroContentSchema = z.looseObject({
+  benefits: inlineBenefits.max(3).optional(),
+  heroNote: z.string().max(240).optional(),
+  evidenceText: z.string().max(180).optional(),
+  evidenceLogos: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(safeIdentifierPattern),
+        fillCircle: z.boolean().optional(),
+        mediaId: optionalMediaReferenceSchema
+      })
+    )
+    .max(5)
+    .optional(),
+  trustpilotLabel: publicCtaLabelSchema.optional()
+});
+
+export const publicActionBannerContentSchema = z.looseObject({
+  benefits: inlineBenefits.max(3).optional(),
+  supportNote: z.string().max(240).optional()
+});
+
+export const publicListBannerContentSchema = z.looseObject({
+  benefits: inlineBenefits.optional()
+});
 
 // Older snapshots can be read without the original SVG assets. Drop only
 // these reserved references when saving or copying a Device Hero.
@@ -176,11 +233,35 @@ export const publicHomeHeroConfigSchema = z
   .object({
     desktopMediaId: optionalMediaReferenceSchema,
     mediaId: optionalMediaReferenceSchema,
-    mobileMediaId: optionalMediaReferenceSchema
+    mobileMediaId: optionalMediaReferenceSchema,
+    showBenefits: z.boolean().optional(),
+    showEvidence: z.boolean().optional(),
+    evidenceStars: z.number().int().min(0).max(5).optional(),
+    trustpilotFirst: z.boolean().optional(),
+    heroGroupOrder: z
+      .array(z.enum(deviceHeroGroups))
+      .length(deviceHeroGroups.length)
+      .refine((order) => new Set(order).size === deviceHeroGroups.length)
+      .optional(),
+    showTrustpilot: z.boolean().optional(),
+    trustpilotStars: z.number().min(0).max(5).multipleOf(0.5).optional(),
+    trustpilotUrl: z
+      .string()
+      .trim()
+      .refine((value) => !value || isTrustpilotProfileUrl(value))
+      .optional(),
+    trustpilotExternalLinkKey: z.union([z.literal(""), publicCtaExternalLinkKeySchema]).optional()
   })
   .passthrough()
+  .refine((config) => !config.trustpilotUrl || !config.trustpilotExternalLinkKey, {
+    message: "Choose one Trustpilot profile destination.",
+    path: ["trustpilotUrl"]
+  })
   .transform((config) => {
     for (const field of retiredHeroMediaFields) delete config[field];
+    delete config.trustpilotDemo;
+    delete config.evidenceDemo;
+    if (config.heroGroupOrder) delete config.trustpilotFirst;
     return config;
   });
 
@@ -189,6 +270,70 @@ export const publicHomeBlogListingConfigSchema = z
     selectedBlogPostIds: z.array(z.string().uuid()).max(3).default([])
   })
   .passthrough();
+
+export const listBannerIcons = ["check", "star", "arrow"] as const;
+export const publicListBannerConfigSchema = z.looseObject({
+  listIcon: z.enum(listBannerIcons).optional(),
+  showListIcons: z.boolean().optional(),
+  showNote: z.boolean().optional(),
+  showPrimaryButton: z.boolean().optional(),
+  showSecondaryButton: z.boolean().optional()
+});
+
+const carouselPlayback = {
+  autoplay: z.boolean().optional(),
+  pauseOnHover: z.boolean().optional(),
+  pauseOnHold: z.boolean().optional(),
+  autoplayIntervalMs: z.number().int().min(3_000).max(60_000).optional(),
+  loop: z.boolean().optional()
+};
+
+export const publicBackdropCarouselConfigSchema = z.looseObject({
+  ...carouselPlayback,
+  showCardNumber: z.boolean().optional(),
+  showCardDescription: z.boolean().optional(),
+  showCardButton: z.boolean().optional(),
+  showCounter: z.boolean().optional()
+});
+
+export const publicQuoteCarouselConfigSchema = z.looseObject({
+  ...carouselPlayback,
+  showQuoteTitle: z.boolean().optional(),
+  showQuoteDescription: z.boolean().optional(),
+  showName: z.boolean().optional(),
+  showRating: z.boolean().optional(),
+  showAvatar: z.boolean().optional(),
+  showRole: z.boolean().optional()
+});
+
+// Keep each locale's original spelling, including Arabic decimal marks and digits.
+export function parseQuoteRating(rating: string) {
+  const normalized = rating
+    .trim()
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace(/[٫,]/, ".");
+  return /^\d(?:\.\d{1,6})?$/.test(normalized) && Number(normalized) <= 5
+    ? Number(normalized)
+    : null;
+}
+
+export const publicQuoteRatingSchema = z
+  .string()
+  .trim()
+  .max(8)
+  .refine((rating) => !rating || parseQuoteRating(rating) !== null);
+
+export const publicQuoteCarouselContentSchema = z.looseObject({
+  testimonials: z
+    .array(
+      z.looseObject({
+        id: z.string().regex(safeIdentifierPattern).optional(),
+        mediaId: optionalMediaReferenceSchema,
+        rating: publicQuoteRatingSchema.optional()
+      })
+    )
+    .optional()
+});
 
 const publicHomeFaqIdSchema = z
   .string()
@@ -222,6 +367,7 @@ export const publicHomeFaqAccordionConfigSchema = z
 
 export const publicShowcaseSliderConfigSchema = z
   .object({
+    ...carouselPlayback,
     autoplay: z.boolean().default(true),
     autoplayIntervalMs: z.number().int().min(3_000).max(60_000).default(3_500),
     loop: z.boolean().default(true),
@@ -237,12 +383,17 @@ export const publicFeaturesWheelV2ConfigSchema = z
   })
   .passthrough();
 
-export const publicSolutionTabTones = ["teal", "purple", "blue", "rose", "green"] as const;
+export { publicSolutionTabTones };
+export { publicLogoTones, capabilityColors } from "./home-tone-presets.ts";
 
-export const publicSolutionTabToneSchema = z.enum(publicSolutionTabTones);
+export const publicSolutionTabToneSchema = z.union([
+  z.enum(publicSolutionTabTones),
+  z.string().regex(/^#[0-9a-f]{6}$/i)
+]);
 
 export const publicSolutionTabsConfigSchema = z
   .object({
+    ...carouselPlayback,
     autoplay: z.boolean().default(true),
     autoplayIntervalMs: z.number().int().min(3_000).max(60_000).default(5_000)
   })

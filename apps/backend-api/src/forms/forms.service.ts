@@ -121,6 +121,7 @@ export class FormsService {
   async submissions(includeQuotes = false) {
     const rows = await this.prisma.formSubmission.findMany({
       where: { odooTest: false, ...(includeQuotes ? {} : { quoteStatus: null }) },
+      omit: { dedupeHash: true, idempotencyKey: true },
       include: { requestType: true, _count: simulationCount },
       orderBy: { createdAt: "desc" }
     });
@@ -165,6 +166,7 @@ export class FormsService {
   async submission(id: string) {
     const row = await this.prisma.formSubmission.findUnique({
       where: { id, quoteStatus: null, odooTest: false },
+      omit: { dedupeHash: true, idempotencyKey: true },
       include: { requestType: true, _count: simulationCount }
     });
     return row ? withOdooMode(row) : null;
@@ -173,6 +175,7 @@ export class FormsService {
   async updateSubmissionStatus(id: string, status: RequestStatus, actorId?: string) {
     const result = await this.prisma.formSubmission.update({
       where: { id, quoteStatus: null, odooTest: false },
+      omit: { dedupeHash: true, idempotencyKey: true },
       data: { status },
       include: { _count: simulationCount }
     });

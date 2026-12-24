@@ -6,7 +6,6 @@ export const aboutWidgetPresets = [
   "aboutOriginTimeline",
   "aboutStory",
   "aboutPrinciples",
-  "aboutProductSpotlight",
   "aboutCapabilities",
   "aboutResults",
   "aboutBrands",
@@ -24,7 +23,7 @@ export type AboutLocalizedFieldConfig = {
 
 export type AboutSharedFieldConfig = {
   key: string;
-  kind: "media" | "metric" | "logoIcon" | "logoTone";
+  kind: "icon" | "media" | "speakerPhoto" | "metric" | "logoIcon" | "logoTone";
   label: string;
 };
 
@@ -53,10 +52,18 @@ const headingFields = [
 const mediaAlt = { key: "mediaAlt", label: "Image description" };
 
 const localizedMediaFields = [
-  { key: "mediaId", kind: "media", label: "Shared product media fallback" },
-  { key: "mediaIdEn", kind: "media", label: "English product media override" },
-  { key: "mediaIdAr", kind: "media", label: "Arabic product media override" }
+  { key: "mediaId", kind: "media", label: "Product media" }
 ] as const satisfies readonly AboutSharedFieldConfig[];
+
+export const heroAccentsCollection = {
+  key: "accents",
+  title: "Floating icons",
+  addLabel: "Add icon",
+  itemLabel: "Icon",
+  localizedFields: [],
+  localizedFieldConfigs: [],
+  sharedFields: ["iconKey", "iconMediaId", "iconColor", "backgroundColor", "showBackground"]
+} as const satisfies AboutCollectionConfig;
 
 const descriptiveCards = {
   addLabel: "Add card",
@@ -93,14 +100,24 @@ const capabilityCards = {
   localizedFieldConfigs: [
     { key: "title", label: "Collapsed label" },
     { key: "heading", label: "Expanded heading" },
-    { key: "description", kind: "formattedText", label: "Capability description" }
+    { key: "description", kind: "formattedText", label: "Capability description" },
+    { key: "ctaLabel", label: "Button label" }
   ],
-  localizedFields: ["title", "heading", "description"],
+  localizedFields: ["title", "heading", "description", "ctaLabel"],
   sharedFieldConfigs: [
     { key: "iconMediaId", kind: "media", label: "Capability icon" },
     { key: "mediaId", kind: "media", label: "Expanded product media" }
   ],
-  sharedFields: ["iconMediaId", "mediaId"],
+  sharedFields: [
+    "iconMediaId",
+    "mediaId",
+    "tone",
+    "featurePageId",
+    "featureCategoryId",
+    "link",
+    "ctaPageId",
+    "externalLinkKey"
+  ],
   title: "Capability cards"
 } as const satisfies AboutCollectionConfig;
 
@@ -108,8 +125,10 @@ const storyBullets = {
   addLabel: "Add point",
   itemLabel: "Point",
   key: "bullets",
+  stringField: "label",
   localizedFieldConfigs: [{ key: "label", kind: "formattedText", label: "Point" }],
   localizedFields: ["label"],
+  sharedFields: ["iconKey", "iconMediaId", "iconColor"],
   title: "Story check points"
 } as const satisfies AboutCollectionConfig;
 
@@ -125,19 +144,10 @@ const storySteps = {
   title: "Story visual steps"
 } as const satisfies AboutCollectionConfig;
 
-const productCallouts = {
-  addLabel: "Add callout",
-  itemLabel: "Callout",
-  key: "bullets",
-  localizedFieldConfigs: [{ key: "label", kind: "formattedText", label: "Callout" }],
-  localizedFields: ["label"],
-  title: "Product callouts"
-} as const satisfies AboutCollectionConfig;
-
 const results = {
   ...descriptiveCards,
   localizedFieldConfigs: [
-    { key: "value", label: "Approved value or TBD" },
+    { key: "value", label: "Value to display" },
     { key: "title", label: "Outcome title" },
     { key: "description", kind: "formattedText", label: "Outcome description" }
   ],
@@ -153,15 +163,39 @@ const logos = {
   key: "logos",
   localizedFieldConfigs: [{ key: "label", label: "Accessible brand label" }],
   localizedFields: ["label"],
-  sharedFieldConfigs: [{ key: "mediaId", kind: "media", label: "Approved logo media" }],
-  sharedFields: ["mediaId"],
+  sharedFieldConfigs: [
+    { key: "mediaId", kind: "media", label: "Approved logo media" },
+    { key: "iconKey", kind: "logoIcon", label: "Fallback icon" },
+    { key: "tone", kind: "logoTone", label: "Icon color" }
+  ],
+  sharedFields: ["mediaId", "iconKey", "tone"],
   title: "Approved customer logos"
+} as const satisfies AboutCollectionConfig;
+
+const workspaceExamples = {
+  addLabel: "Add example",
+  itemLabel: "Example",
+  key: "workspaceExamples",
+  localizedFieldConfigs: [
+    { key: "label", label: "Example title" },
+    { key: "description", kind: "formattedText", label: "Description" }
+  ],
+  localizedFields: ["label", "description"],
+  sharedFields: ["iconKey"],
+  sharedFieldConfigs: [{ key: "iconKey", kind: "icon", label: "Icon" }],
+  title: "Workspace examples"
 } as const satisfies AboutCollectionConfig;
 
 const badges = {
   addLabel: "Add benefit badge",
   itemLabel: "Benefit badge",
   key: "badges",
+  stringField: "label",
+  sharedFields: ["iconKey", "iconMediaId"],
+  sharedFieldConfigs: [
+    { key: "iconKey", kind: "icon", label: "Icon" },
+    { key: "iconMediaId", kind: "media", label: "Badge image" }
+  ],
   localizedFieldConfigs: [{ key: "label", label: "Badge label" }],
   localizedFields: ["label"],
   title: "Optional benefit badges"
@@ -169,13 +203,24 @@ const badges = {
 
 export const aboutWidgetEditorConfigs: Record<AboutWidgetPreset, AboutWidgetEditorConfig> = {
   aboutHero: {
+    collections: [heroAccentsCollection],
     actions: ["primary", "secondary"],
     configFields: localizedMediaFields,
     sectionFields: [...headingFields, mediaAlt],
     title: "About hero"
   },
   aboutReasons: {
-    collections: [descriptiveCards],
+    actions: ["primary"],
+    collections: [
+      {
+        ...descriptiveCards,
+        sharedFields: ["iconKey", "iconMediaId"],
+        sharedFieldConfigs: [
+          { key: "iconKey", kind: "icon", label: "Icon" },
+          ...descriptiveCards.sharedFieldConfigs
+        ]
+      }
+    ],
     sectionFields: headingFields,
     title: "Why Taskedin"
   },
@@ -190,16 +235,16 @@ export const aboutWidgetEditorConfigs: Record<AboutWidgetPreset, AboutWidgetEdit
     title: "Our story"
   },
   aboutPrinciples: {
-    collections: [{ ...descriptiveCards, title: "Principle cards" }],
+    actions: ["primary"],
+    collections: [
+      {
+        ...descriptiveCards,
+        sharedFields: [...descriptiveCards.sharedFields, "showBorderGlow"],
+        title: "Principle cards"
+      }
+    ],
     sectionFields: headingFields,
     title: "Principles"
-  },
-  aboutProductSpotlight: {
-    collections: [productCallouts],
-    actions: ["primary", "secondary"],
-    configFields: localizedMediaFields,
-    sectionFields: [...headingFields, mediaAlt],
-    title: "Product spotlight"
   },
   aboutCapabilities: {
     collections: [capabilityCards],
@@ -213,7 +258,7 @@ export const aboutWidgetEditorConfigs: Record<AboutWidgetPreset, AboutWidgetEdit
     title: "Results"
   },
   aboutBrands: {
-    collections: [logos],
+    collections: [logos, workspaceExamples],
     sectionFields: headingFields,
     title: "Brands"
   },

@@ -1,5 +1,6 @@
 import type { PublicMedia } from "@taskedin/shared-types-validation";
 import { SiteFooter } from "../../components/shell/site-footer";
+import { FloatingContact } from "../../components/shell/floating-contact";
 import { SiteHeader } from "../../components/shell/site-header";
 import { buildPublicMediaMap, selectPublicMedia } from "../../lib/public-media";
 import { buildPublicShellModel } from "../../lib/public-shell-model";
@@ -45,7 +46,15 @@ export function SiteShellPreview({
       {draft.kind === "header" ? (
         <SiteHeader logo={logo} model={model} preview />
       ) : (
-        <SiteFooter logo={logo} model={model} />
+        <>
+          <SiteFooter logo={logo} model={model} />
+          <FloatingContact
+            site={data}
+            language={language}
+            socials={model.footer.socialLinks}
+            mediaById={mediaById}
+          />
+        </>
       )}
     </div>
   );

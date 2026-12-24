@@ -5,14 +5,15 @@ export type PopupLeadSubmissionCommand =
   | { mode: "live"; input: PopupLeadSubmissionInput };
 
 export function createPopupLeadIdempotencyKeyStore(generate: () => string) {
-  let value: string | null = null;
+  let last: { signature: string; key: string } | undefined;
   return {
-    current() {
-      value ??= generate();
-      return value;
+    current(fields: Omit<PopupLeadSubmissionInput, "idempotencyKey">) {
+      const signature = JSON.stringify(fields);
+      if (last?.signature !== signature) last = { signature, key: generate() };
+      return last.key;
     },
     markSucceeded() {
-      value = null;
+      last = undefined;
     }
   };
 }

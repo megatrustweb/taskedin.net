@@ -4,7 +4,7 @@ import type {
   ShellFooterExternalLink,
   ShellLink
 } from "../../lib/public-shell-model";
-import { StellarBackground } from "../interaction/stellar-background.client";
+import { StellarBackground } from "../interaction/background-islands.client";
 import { CmsLink } from "../ui/cms-link";
 import { CmsMedia } from "../ui/cms-media";
 import { OfficialStoreBadge } from "../ui/official-store-badge";
@@ -130,6 +130,16 @@ export function SiteFooter({
   return (
     <footer className="shell-footer">
       <StellarBackground intensity={38} variant="stars" />
+      {/* A streamed decoration can land outside the footer until React moves
+          it. The static stars only need the existing gradient, not a canvas. */}
+      <noscript>
+        <div
+          aria-hidden="true"
+          className="background-decoration taskedin-stellar-background"
+          data-stellar-background="stars"
+          data-stellar-state="static"
+        />
+      </noscript>
       <div className="shell-footer-upper">
         <div className="shell-container shell-footer-layout">
           <div className="shell-footer-brand">

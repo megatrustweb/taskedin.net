@@ -64,6 +64,7 @@
 }
 
 .shell-mobile-actions {
+  --action-height: 42px;
   border-block-start: 1px solid var(--color-line);
   display: grid;
   gap: var(--space-sm);

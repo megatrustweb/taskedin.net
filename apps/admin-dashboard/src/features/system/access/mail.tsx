@@ -1,15 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Mail, Send, NotebookText, ScrollText, Bell, RefreshCw } from "lucide-react";
-import {
-  Button,
-  Field,
-  FilterSelectInput,
-  LinkButton,
-  PageHeading,
-  TextInput
-} from "../../../components/ui";
-import { Confirm, Facts, Flag, List, Panel, useAccess, useRead, styles } from "./shared";
+import { Mail, NotebookText, ScrollText, Bell, RefreshCw } from "lucide-react";
+import { Button, Field, FilterSelectInput, LinkButton, PageHeading } from "../../../components/ui";
+import { Confirm, List, useAccess, useRead, styles } from "./shared";
+import { MailSettings, type Overview } from "./mail-settings";
 import { useOps } from "../shared";
 
 export const events = [
@@ -24,13 +18,6 @@ export const events = [
 ] as const;
 export type EventName = (typeof events)[number];
 const states = ["ACCEPTED", "CAPTURED", "PENDING", "FAILED"] as const;
-type Policy = {
-  version: number;
-  enabled: boolean;
-  senderName: string | null;
-  replyTo: string | null;
-};
-type Overview = { mode: "disabled" | "capture" | "smtp"; from: string | null; policy: Policy };
 type Log = {
   reason?: string;
   canRetry: boolean;
@@ -69,145 +56,6 @@ export function MailHeading({ active }: { active: keyof typeof pages }) {
         </div>
       }
     />
-  );
-}
-function MailSettings({ data, refresh }: { data: Overview; refresh: () => void }) {
-  const { label, write, allowed, api, locale } = useAccess();
-  const [modal, setModal] = useState<"save" | "test" | null>(null);
-  const [draft, setDraft] = useState(data.policy);
-  const [notice, setNotice] = useState("");
-  const changed = JSON.stringify(draft) !== JSON.stringify(data.policy);
-  return (
-    <div className={styles.layout}>
-      <Panel
-        title={
-          <>
-            <Mail size={18} />
-            {label("transport")}
-          </>
-        }
-      >
-        <Facts
-          items={[
-            [
-              label("transport"),
-              <Flag key="transport" enabled={data.mode !== "disabled"}>
-                {label(data.mode)}
-              </Flag>
-            ],
-            [
-              label("from"),
-              <bdi key="from" dir="ltr">
-                {data.from ?? "—"}
-              </bdi>
-            ],
-            [
-              label("enabled"),
-              <Flag key="status" enabled={data.mode !== "disabled" && data.policy.enabled} />
-            ]
-          ]}
-        />
-        <p>
-          {label(
-            data.mode === "disabled"
-              ? "disabledNotice"
-              : data.mode === "capture"
-                ? "captureNotice"
-                : "smtpNotice"
-          )}
-        </p>
-        {allowed("system.email.test") ? (
-          <div>
-            <Button
-              variant="secondary"
-              disabled={data.mode === "disabled" || !data.policy.enabled || changed}
-              onClick={() => setModal("test")}
-            >
-              <Send size={15} />
-              {label("test")}
-            </Button>
-          </div>
-        ) : null}
-        {notice ? <span role="status">{notice}</span> : null}
-      </Panel>
-      <Panel title={label("sender")}>
-        <form
-          className={styles.group}
-          onSubmit={(e) => {
-            e.preventDefault();
-            setModal("save");
-          }}
-        >
-          <Field label={label("name")}>
-            <TextInput
-              maxLength={80}
-              dir="auto"
-              disabled={!write}
-              value={draft.senderName ?? ""}
-              onChange={(e) => setDraft({ ...draft, senderName: e.target.value })}
-            />
-          </Field>
-          <Field label={label("reply")}>
-            <TextInput
-              maxLength={254}
-              type="email"
-              dir="ltr"
-              disabled={!write}
-              value={draft.replyTo ?? ""}
-              onChange={(e) => setDraft({ ...draft, replyTo: e.target.value })}
-            />
-          </Field>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={draft.enabled}
-              disabled={!write}
-              onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
-            />
-            {label("enabled")}
-          </label>
-          <p>{label("disabledWarning")}</p>
-          {write ? (
-            <div>
-              <Button type="submit" disabled={!changed}>
-                {label("save")}
-              </Button>
-            </div>
-          ) : null}
-        </form>
-      </Panel>
-      {modal ? (
-        <Confirm
-          title={label(modal)}
-          close={() => setModal(null)}
-          submit={async (proof) => {
-            if (modal === "test") {
-              const result = await api.post<{ status: "ACCEPTED" | "CAPTURED" }>(
-                "/system/email/test",
-                { ...proof, language: locale }
-              );
-              setNotice(label(result.status));
-            } else {
-              const result = await api.post<{ version: number }>("/system/email/policy", {
-                ...proof,
-                version: data.policy.version,
-                enabled: draft.enabled,
-                replyTo: draft.replyTo ?? "",
-                senderName: draft.senderName ?? ""
-              });
-              setDraft({
-                ...draft,
-                version: result.version,
-                senderName: draft.senderName?.trim() || null,
-                replyTo: draft.replyTo || null
-              });
-              setNotice(label("saved"));
-              refresh();
-            }
-          }}
-        />
-      ) : null}
-    </div>
   );
 }
 export function EmailPage() {

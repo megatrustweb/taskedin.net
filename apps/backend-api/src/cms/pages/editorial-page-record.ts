@@ -9,7 +9,7 @@ import type {
 } from "./dto/pages.dto.js";
 
 export type EditorialPageInput =
-  | { scope: "features"; input: CreateFeaturePageDto }
+  | { scope: "features"; input: CreateFeaturePageDto; canApplyTemplates?: boolean }
   | { scope: "blogs"; input: CreateBlogPageDto };
 
 export const editorialPageDefaults = {
@@ -81,6 +81,15 @@ export async function updateEditorialBlog(
     featuredOrder: featuredOrder ?? undefined
   };
   if (
+    coverMediaId &&
+    !(await tx.mediaFile.findFirst({
+      where: { id: coverMediaId, deletedAt: null, mimeType: { startsWith: "image/" } },
+      select: { id: true }
+    }))
+  ) {
+    throw new BadRequestException("Select an available cover image from the media library.");
+  }
+  if (
     categoryId &&
     !(await tx.blogCategory.findUnique({ where: { id: categoryId }, select: { id: true } }))
   ) {
@@ -111,6 +120,7 @@ export async function updateEditorialBlog(
     },
     update: {
       ...presentation,
+      publishedAt: page.publishedAt,
       categoryId,
       updatedById: actorId,
       tags: tagIds ? { deleteMany: {}, create: tagIds.map((tagId) => ({ tagId })) } : undefined

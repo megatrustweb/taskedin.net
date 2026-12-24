@@ -1,17 +1,17 @@
 import type { QuoteStage } from "@taskedin/shared-types-validation";
 import type { AdminApiClient } from "../../lib/api-client";
-import type { PaginatedResponse } from "../../lib/types";
+import type { PaginatedResponse, RepeatMetadata } from "../../lib/types";
 
 interface Name {
   nameAr: string;
   nameEn: string;
 }
-export interface QuoteSummary {
+export interface QuoteSummary extends RepeatMetadata {
   id: string;
   fullName: string;
   email: string;
   companyName: string;
-  pricingPlanId: string;
+  pricingPlanId: string | null;
   quoteSnapshot: Name & { teamSize: number };
   quoteStatus: QuoteStage;
   quoteVersion: number;

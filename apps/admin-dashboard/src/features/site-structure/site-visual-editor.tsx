@@ -1,6 +1,6 @@
 "use client";
 import { RefreshCcw, Save } from "lucide-react";
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { Button, LinkButton, PageHeading } from "../../components/ui";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useEditorNavigationGuard } from "../editor-safety/use-editor-navigation-guard";
@@ -13,6 +13,7 @@ export function SiteVisualEditor({
   dirty,
   busy,
   canWrite,
+  history,
   onSave,
   onReload,
   ...preview
@@ -22,6 +23,7 @@ export function SiteVisualEditor({
     dirty: boolean;
     busy: boolean;
     canWrite: boolean;
+    history: { boundaryProps: HTMLAttributes<HTMLElement>; controls: ReactNode };
     onSave: () => void;
     onReload: () => void;
   }
@@ -61,11 +63,12 @@ export function SiteVisualEditor({
       />
       {!canWrite && <div className="notice">{t("structure.readOnly")}</div>}
       <section
+        {...history.boundaryProps}
         className={styles.workspace}
         data-direction={direction}
         aria-label={t("structure.shell.preview")}
       >
-        <SitePreview {...preview} />
+        <SitePreview {...preview} historyControls={canWrite ? history.controls : undefined} />
         <aside className={styles.inspector} aria-label={t("structure.settings")}>
           <div className={styles.heading}>
             <strong>{t("structure.settings")}</strong>

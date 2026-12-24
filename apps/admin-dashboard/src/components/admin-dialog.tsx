@@ -109,53 +109,13 @@ export function AdminDialog({
   title: string;
 }>) {
   const { t } = useOptionalAdminI18n();
-  const dialogRef = useRef<HTMLElement | null>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-  const stateRef = useRef({ isBusy, isDirty, onClose, onDiscardRequest });
-  stateRef.current = { isBusy, isDirty, onClose, onDiscardRequest };
-
-  function requestClose(reason: AdminDialogCloseReason) {
-    const current = stateRef.current;
-    if (!canDismissAdminDialog({ isBusy: current.isBusy, reason })) return;
-    if (current.isDirty && current.onDiscardRequest) current.onDiscardRequest();
-    else current.onClose();
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    previousFocus.current = document.activeElement as HTMLElement | null;
-    lockBodyScroll();
-    const initialFocus = dialogRef.current?.querySelector<HTMLElement>("[data-dialog-autofocus]");
-    (initialFocus ?? dialogRef.current)?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      const activeDialog = document.activeElement?.closest('[aria-modal="true"]');
-      if (event.defaultPrevented || (activeDialog && activeDialog !== dialogRef.current)) return;
-      if (event.key === "Escape") requestClose("escape");
-      if (event.key !== "Tab" || !dialogRef.current) return;
-      const focusable = [
-        ...dialogRef.current.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
-        )
-      ];
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      unlockBodyScroll();
-      previousFocus.current?.focus({ preventScroll: true });
-    };
-  }, [open]);
-
+  const { dialogRef, requestClose } = useAdminDialog({
+    isBusy,
+    isDirty,
+    onClose,
+    onDiscardRequest,
+    open
+  });
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
@@ -179,4 +139,72 @@ export function AdminDialog({
     </div>,
     document.body
   );
+}
+
+export function useAdminDialog({
+  isBusy = false,
+  isDirty = false,
+  onClose,
+  onDiscardRequest,
+  open
+}: {
+  isBusy?: boolean;
+  isDirty?: boolean;
+  onClose: () => void;
+  onDiscardRequest?: () => void;
+  open: boolean;
+}) {
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const stateRef = useRef({ isBusy, isDirty, onClose, onDiscardRequest });
+  stateRef.current = { isBusy, isDirty, onClose, onDiscardRequest };
+
+  function requestClose(reason: AdminDialogCloseReason) {
+    const current = stateRef.current;
+    if (!canDismissAdminDialog({ isBusy: current.isBusy, reason })) return;
+    if (current.isDirty && current.onDiscardRequest) current.onDiscardRequest();
+    else current.onClose();
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    previousFocus.current = document.activeElement as HTMLElement | null;
+    lockBodyScroll();
+    const initialFocus = dialogRef.current?.querySelector<HTMLElement>("[data-dialog-autofocus]");
+    (initialFocus ?? dialogRef.current)?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      const activeDialog = document.activeElement?.closest('[aria-modal="true"]');
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        (activeDialog && activeDialog !== dialogRef.current)
+      )
+        return;
+      if (event.key === "Escape") requestClose("escape");
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = [
+        ...dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+        )
+      ].filter((node) => !node.closest("[hidden],[inert]") && node.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      unlockBodyScroll();
+      previousFocus.current?.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  return { dialogRef, requestClose };
 }

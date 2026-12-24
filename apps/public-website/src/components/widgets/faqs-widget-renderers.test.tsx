@@ -1,7 +1,7 @@
 import { defaultPublicHeaderConfig, defaultPublicTheme } from "@taskedin/shared-types-validation";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import type {
   JsonObject,
@@ -17,8 +17,11 @@ import {
   filterFaqDirectoryItems,
   type FaqDirectoryItemViewModel
 } from "../interaction/faq-directory.client";
+import { preloadFaqDirectoryIsland } from "../interaction/faq-directory-island.client";
 
-const faqStyles = ["faqs.css", "faqs-directory.css", "faqs-resources.css"]
+beforeAll(preloadFaqDirectoryIsland);
+
+const faqStyles = ["contact.css", "faqs.css", "faqs-directory.css", "faqs-resources.css"]
   .map((name) => readFileSync(new URL(`../../styles/${name}`, import.meta.url), "utf8"))
   .join("\n");
 
@@ -185,29 +188,19 @@ const cardsAr = cardsEn.map((card, index) => ({
 const widgets = [
   widget(
     "inner_hero",
-    "faqsHero",
+    "contactHero",
     0,
     {
       description: "Find practical product answers.",
       eyebrow: "Help Center",
       secondaryCtaLabel: "Contact Support",
-      title: "Answers to Your Taskedin Questions",
-      visualRowOne: "Tasks & Workspaces",
-      visualRowThree: "Reports & Dashboards",
-      visualRowTwo: "Meetings & Decisions",
-      visualStatus: "Live overview",
-      visualTitle: "Taskedin Dashboard"
+      title: "Answers to Your Taskedin Questions"
     },
     {
       description: "اعثر على إجابات عملية.",
       eyebrow: "مركز المساعدة",
       secondaryCtaLabel: "تواصل مع الدعم",
-      title: "إجابات عن أسئلتك حول Taskedin",
-      visualRowOne: "المهام ومساحات العمل",
-      visualRowThree: "التقارير ولوحات المعلومات",
-      visualRowTwo: "الاجتماعات والقرارات",
-      visualStatus: "نظرة مباشرة",
-      visualTitle: "لوحة معلومات Taskedin"
+      title: "إجابات عن أسئلتك حول Taskedin"
     },
     { secondaryCtaLink: "/contact-us" }
   ),
@@ -347,11 +340,12 @@ describe("FAQs widget renderers", () => {
     expect(markup).toContain('href="https://example.test/free-trial"');
     expect(markup).not.toContain('href="#"');
   });
-  it("renders the four-section Figma composition with one H1", () => {
+  it("renders the shared Form Link Hero and three FAQ sections with one H1", () => {
     const markup = renderFaqs("en");
-    expect(markup.match(/class="section-shell faqs-section/g)).toHaveLength(4);
+    expect(markup.match(/class="section-shell faqs-section/g)).toHaveLength(3);
+    expect(markup).toContain('class="section-shell contact-section');
     expect(markup.match(/<h1/g)).toHaveLength(1);
-    for (const preset of ["faqsHero", "faqsDirectory", "faqsNextSteps", "faqsCta"]) {
+    for (const preset of ["contactHero", "faqsDirectory", "faqsNextSteps", "faqsCta"]) {
       expect(markup).toContain(`data-widget-preset="${preset}"`);
     }
     expect(markup.match(/class="faqs-next-step-card"/g)).toHaveLength(4);
@@ -427,7 +421,7 @@ describe("FAQs widget renderers", () => {
     expect(filterFaqDirectoryItems(items, "reports", "حدد تاريخ", "ar")).toEqual([]);
   });
 
-  it("uses shared FAQ artwork unless explicitly disabled in the section", () => {
+  it("uses shared hero artwork unless explicitly disabled in the section", () => {
     const hero = widgets[0]!;
     expect(renderFaqs("en", bootstrap, [hero])).toContain('data-layer="gridDots"');
     const override = renderFaqs("ar", bootstrap, [

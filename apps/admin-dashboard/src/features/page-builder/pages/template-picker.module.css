@@ -180,3 +180,18 @@
     transform: rotate(180deg);
   }
 }
+
+.action {
+  display: inline-flex;
+  border-radius: 8px;
+}
+.action[tabindex] {
+  cursor: not-allowed;
+}
+.action:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: 2px;
+}
+.action button:disabled {
+  pointer-events: none;
+}

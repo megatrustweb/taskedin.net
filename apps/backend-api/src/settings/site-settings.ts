@@ -1,5 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import {
+  maintenanceBlockSchema,
   readRobotsPaths,
   analyticsEventsSchema,
   publicCtaPageIdSchema,
@@ -20,11 +21,16 @@ function storedOptions(value: Prisma.JsonValue) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 
-export function siteOptions(value: Prisma.JsonValue) {
+export function siteOptions(value: Prisma.JsonValue, includeNotice = false) {
   const options = storedOptions(value);
+  const maintenanceBlock =
+    includeNotice && options.maintenanceBlock
+      ? maintenanceBlockSchema.safeParse(options.maintenanceBlock).data
+      : undefined;
   const landingPageId = publicCtaPageIdSchema.safeParse(options.landingPageId).data;
   const analyticsEvents = analyticsEventsSchema.safeParse(options.analyticsEvents).data;
   return {
+    ...(maintenanceBlock && { maintenanceBlock }),
     ...(landingPageId && { landingPageId }),
     ...(analyticsEvents && { analyticsEvents }),
     seo: resolveSiteSeo(options.seo),
@@ -67,7 +73,7 @@ export function adminSiteSettings(row: SiteSettings) {
     robotsTxt,
     ga4MeasurementId,
     gtmContainerId,
-    ...siteOptions(row.settingsJson)
+    ...siteOptions(row.settingsJson, true)
   };
 }
 
@@ -117,6 +123,7 @@ export function sitePatch(dto: UpdateSiteSettingsDto, row: SiteSettings | null) 
     patch.robotsTxt = canonical;
   }
   if (
+    dto.maintenanceBlock !== undefined ||
     dto.seo !== undefined ||
     dto.analyticsMode !== undefined ||
     dto.landingPageId !== undefined ||
@@ -125,6 +132,11 @@ export function sitePatch(dto: UpdateSiteSettingsDto, row: SiteSettings | null) 
     const value = row?.settingsJson;
     if (value != null && (typeof value !== "object" || Array.isArray(value))) invalid();
     const previous = storedOptions(value ?? null);
+    const maintenance =
+      dto.maintenanceBlock === undefined
+        ? undefined
+        : maintenanceBlockSchema.safeParse(dto.maintenanceBlock);
+    if (maintenance && !maintenance.success) invalid();
     const seo = dto.seo === undefined ? undefined : siteSeoSchema.safeParse(dto.seo);
     if (seo && !seo.success) invalid();
     if (dto.landingPageId != null && !publicCtaPageIdSchema.safeParse(dto.landingPageId).success)
@@ -138,6 +150,7 @@ export function sitePatch(dto: UpdateSiteSettingsDto, row: SiteSettings | null) 
       ...previous,
       ...(dto.landingPageId !== undefined && { landingPageId: dto.landingPageId }),
       ...(dto.analyticsEvents !== undefined && { analyticsEvents: dto.analyticsEvents }),
+      ...(maintenance && { maintenanceBlock: maintenance.data }),
       ...(seo && { seo: seo.data }),
       ...(dto.analyticsMode && { analyticsMode: dto.analyticsMode })
     };

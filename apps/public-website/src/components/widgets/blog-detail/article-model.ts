@@ -1,6 +1,7 @@
+import { resolveLocalizedImages } from "@taskedin/shared-types-validation";
 import { blogQueryHref } from "../../../lib/blog-query-href";
 import { asObject, localizedInternalPath, pagePath, stringFrom } from "../../../lib/i18n";
-import type { PublicBlogFacet, SupportedLanguage } from "../../../lib/types";
+import type { JsonObject, PublicBlogFacet, SupportedLanguage } from "../../../lib/types";
 import type { WidgetBlockProps } from "../widget-types";
 
 export function articleContext({
@@ -22,7 +23,8 @@ export function articleContext({
       item.widgetDefinition?.key === "blog_post_content" &&
       (!item.status || item.status === "ACTIVE")
   );
-  return { post, index, legacy: asObject(body?.config) };
+  const legacy = resolveLocalizedImages<JsonObject>(asObject(body?.config), {}, language).config;
+  return { post, index, legacy };
 }
 
 export function articleFacet(

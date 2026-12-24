@@ -262,6 +262,47 @@ describe("Features index widget renderers", () => {
     .map((file) => readFileSync(new URL(`../../styles/${file}.css`, import.meta.url), "utf8"))
     .join("\n");
 
+  it.each(["en", "ar"] as const)(
+    "orders cards by configured chips while preserving editorial order within each in %s",
+    (language) => {
+      const reversed = [...filterCategoryIds].reverse();
+      const directory = featuresWidget(
+        "feature_listing",
+        "featuresIndexGrid",
+        1,
+        {},
+        {},
+        { filterCategoryIds: reversed }
+      );
+      const markup = renderFeatures(language, baseBootstrap, features, [directory]);
+      const ids = [...markup.matchAll(/href="(?:\/en)?\/features\/(feature-\d+)"/g)].map(
+        (match) => match[1]
+      );
+      expect(ids).toEqual(
+        reversed.flatMap((id) => features.filter((f) => f.category?.id === id).map((f) => f.id))
+      );
+      expect(features[0]?.id).toBe("feature-1");
+    }
+  );
+
+  it.each(["en", "ar"] as const)(
+    "uses a branded directory eyebrow and optional localized breadcrumb in %s",
+    (language) => {
+      const hero = widgets[0]!;
+      const markup = renderFeatures(language, baseBootstrap, features, [hero]);
+      expect(markup).toContain("features-index-hero__breadcrumb");
+      expect(markup).toContain(language === "ar" ? 'href="/"' : 'href="/en"');
+      expect(markup).toContain("cms-section-heading__eyebrow");
+      const hidden = {
+        ...hero,
+        config: { ...(hero.config as JsonObject), showBreadcrumbs: false }
+      };
+      expect(renderFeatures(language, baseBootstrap, features, [hidden])).not.toContain(
+        "features-index-hero__breadcrumb"
+      );
+    }
+  );
+
   it("keeps the empty directory heading hidden and categories under their card titles", () => {
     for (const language of ["en", "ar"] as const) {
       const markup = renderFeatures(language);
@@ -376,6 +417,9 @@ describe("Features index widget renderers", () => {
       expect(markup).toContain(language === "ar" ? feature.nameAr : feature.nameEn);
       expect(markup).toContain("https://cdn.example.test/feature-image.png");
       expect(markup).toContain("https://cdn.example.test/feature-icon.png");
+      expect(markup).toMatch(
+        /<img[^>]*sizes="42px"[^>]*src="https:\/\/cdn\.example\.test\/feature-icon\.png"/
+      );
     }
   });
 
@@ -459,7 +503,7 @@ describe("Features index widget renderers", () => {
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).toContain("repeat(var(--directory-columns, 1), minmax(0, 1fr))");
     for (const count of [2, 3, 4]) expect(css).toContain(`--directory-columns: ${count}`);
-    expect(css).toContain("font-size: clamp(2rem, 3.8vw, 3.75rem)");
+    expect(css).toContain("font-size: clamp(2rem, 3.55vi, 3.65rem)");
     expect(css).toContain("scroll-margin-block-start");
     expect(css).not.toMatch(/\b(left|right):/);
   });
@@ -467,7 +511,9 @@ describe("Features index widget renderers", () => {
   it("uses adaptive semantic card, chip, focus, empty, and CTA colors", () => {
     expect(css).toContain("--features-card-border: var(--color-line)");
     expect(css).toContain("background: var(--color-surface-elevated)");
-    expect(css).toContain("box-shadow: var(--shadow-card)");
+    expect(css).toContain("--card-light-glow");
+    expect(css).toContain("mask-composite: exclude");
+    expect(css).toContain("--band-ink: var(--color-on-dark)");
     expect(css).toContain("color: var(--color-on-brand)");
     expect(css).toContain("outline: 3px solid var(--color-focus-ring)");
     expect(css).toContain("--features-tint: color-mix(in srgb, var(--color-primary)");

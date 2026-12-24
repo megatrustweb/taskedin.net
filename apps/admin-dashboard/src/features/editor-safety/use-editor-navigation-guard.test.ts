@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { AdminNavigationIntent } from "../../components/shell/admin-route-progress-core";
 import {
   canInterceptEditorNavigation,
-  confirmEditorHistoryNavigation,
   createEditorNavigationPermit,
   createEditorNavigationQueue,
   dispatchEditorAuthNavigationBypass,
@@ -11,6 +10,7 @@ import {
   resolveGuardedAdminHref,
   shouldBlockEditorUnload
 } from "./use-editor-navigation-guard";
+import { isEditorReloadShortcut } from "./editor-navigation-guard-core";
 
 const intent: AdminNavigationIntent = {
   altKey: false,
@@ -99,11 +99,24 @@ describe("editor navigation state", () => {
     );
   });
 
-  it("uses native confirmation for non-interceptable history and publishes auth bypass", () => {
-    const confirm = vi.fn().mockReturnValue(false);
-    expect(confirmEditorHistoryNavigation(confirm, "Discard changes?")).toBe(false);
-    expect(confirm).toHaveBeenCalledWith("Discard changes?");
+  it("recognizes reload in either keyboard layout without hijacking text input", () => {
+    const key = {
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      key: "r",
+      code: "KeyR",
+      isComposing: false
+    };
+    expect(isEditorReloadShortcut(key)).toBe(false);
+    expect(isEditorReloadShortcut({ ...key, ctrlKey: true, key: "ق" })).toBe(true);
+    expect(isEditorReloadShortcut({ ...key, metaKey: true })).toBe(true);
+    expect(isEditorReloadShortcut({ ...key, key: "F5" })).toBe(true);
+    expect(isEditorReloadShortcut({ ...key, altKey: true, ctrlKey: true })).toBe(false);
+    expect(isEditorReloadShortcut({ ...key, isComposing: true, metaKey: true })).toBe(false);
+  });
 
+  it("publishes the authentication bypass", () => {
     const target = new EventTarget();
     const listener = vi.fn();
     target.addEventListener(editorAuthNavigationBypassEvent, listener);

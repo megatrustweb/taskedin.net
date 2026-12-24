@@ -10,6 +10,7 @@ import type { CmsPage } from "../../../lib/types";
 import type { TemplateSummary } from "../types";
 
 type StructureFilters = Pick<PagesQueryState, "templateId" | "parentId">;
+export type SourceTemplateOption = Pick<TemplateSummary, "id" | "nameAr" | "nameEn">;
 
 export function PageStructureFilters({
   templateId,
@@ -19,13 +20,13 @@ export function PageStructureFilters({
   onChange
 }: Readonly<
   StructureFilters & {
-    templates: readonly TemplateSummary[];
-    pageOptions: readonly CmsPage[];
+    templates: readonly SourceTemplateOption[];
+    pageOptions?: readonly CmsPage[];
     onChange: (filters: Partial<StructureFilters>) => void;
   }
 >) {
   const { locale, t } = useAdminI18n();
-  const parentOptions = useMemo(() => pageOptions.filter((page) => !page.parentId), [pageOptions]);
+  const parentOptions = useMemo(() => pageOptions?.filter((page) => !page.parentId), [pageOptions]);
   return (
     <>
       <Field className="filter-select-field" label={t("pages.filters.template")}>
@@ -34,6 +35,9 @@ export function PageStructureFilters({
           value={templateId}
         >
           <option value="">{t("pages.filters.allTemplates")}</option>
+          {templateId && !templates.some(({ id }) => id === templateId) ? (
+            <option value={templateId}>{t("pages.form.template.unavailable")}</option>
+          ) : null}
           {templates.map((template) => (
             <option key={template.id} value={template.id}>
               {localizedTemplateName(locale, template, t("pages.form.template.unavailable"))}
@@ -41,23 +45,25 @@ export function PageStructureFilters({
           ))}
         </FilterSelectInput>
       </Field>
-      <Field className="filter-select-field" label={t("pages.filters.parent")}>
-        <FilterSelectInput
-          onChange={(event) => onChange({ parentId: event.target.value })}
-          value={parentId}
-        >
-          <option value="">{t("pages.filters.allParents")}</option>
-          {parentOptions.map((page) => (
-            <option key={page.id} value={page.id}>
-              {localizedPageValue(
-                locale,
-                { ar: page.titleAr, en: page.titleEn },
-                t("common.values.unavailable")
-              )}
-            </option>
-          ))}
-        </FilterSelectInput>
-      </Field>
+      {parentOptions && (
+        <Field className="filter-select-field" label={t("pages.filters.parent")}>
+          <FilterSelectInput
+            onChange={(event) => onChange({ parentId: event.target.value })}
+            value={parentId}
+          >
+            <option value="">{t("pages.filters.allParents")}</option>
+            {parentOptions.map((page) => (
+              <option key={page.id} value={page.id}>
+                {localizedPageValue(
+                  locale,
+                  { ar: page.titleAr, en: page.titleEn },
+                  t("common.values.unavailable")
+                )}
+              </option>
+            ))}
+          </FilterSelectInput>
+        </Field>
+      )}
     </>
   );
 }

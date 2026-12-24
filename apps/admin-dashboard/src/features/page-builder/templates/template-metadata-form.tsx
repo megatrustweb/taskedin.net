@@ -35,7 +35,7 @@ interface TemplateMetadataFormProps {
   initial?: Partial<TemplateMetadataValue>;
   isBusy: boolean;
   mode: "create" | "duplicate" | "edit";
-  onSubmit: (value: TemplateMetadataValue) => Promise<void>;
+  onSubmit: (value: TemplateMetadataValue, intent?: "draft" | "publish") => Promise<void | false>;
   onDirtyChange?: (dirty: boolean) => void;
   onFailure?: (failure: AdminEditorFailure) => void;
   issues?: readonly AdminEditorIssue[];
@@ -145,7 +145,13 @@ function TemplateMetadataFormContent({
         });
         return;
       }
-      await onSubmit(value);
+      const saved = await onSubmit(
+        value,
+        (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish"
+          ? "publish"
+          : "draft"
+      );
+      if (saved === false) return;
       baselineRef.current = value;
       onDirtyChange?.(false);
       setLocalIssues([]);
@@ -161,6 +167,7 @@ function TemplateMetadataFormContent({
 
   return (
     <form
+      id="template-details"
       className="panel template-metadata-form"
       noValidate
       onSubmit={(event) => void submit(event)}
@@ -271,15 +278,20 @@ function TemplateMetadataFormContent({
       </Field>
       <div className="row template-metadata-actions">
         <Button
+          variant="secondary"
           disabled={isBusy || keyAvailability === "checking" || keyAvailability === "taken"}
           type="submit"
+          value="draft"
         >
           <Save aria-hidden size={17} />
-          {mode === "edit"
-            ? t("pageBuilder.actions.saveMetadata")
-            : mode === "duplicate"
-              ? t("pageBuilder.actions.duplicateTemplate")
-              : t("pageBuilder.actions.createTemplate")}
+          {t("pageBuilder.actions.draft")}
+        </Button>
+        <Button
+          disabled={isBusy || keyAvailability === "checking" || keyAvailability === "taken"}
+          type="submit"
+          value="publish"
+        >
+          {t("pageBuilder.actions.publishChanges")}
         </Button>
       </div>
     </form>

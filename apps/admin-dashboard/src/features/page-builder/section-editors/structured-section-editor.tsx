@@ -1,9 +1,18 @@
 "use client";
 
-import type { PublicFeatureDetailPreset } from "@taskedin/shared-types-validation";
+import {
+  featureDirectoryFields,
+  type PublicFeatureDetailPreset
+} from "@taskedin/shared-types-validation";
+import { Fragment } from "react";
 
 import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
+import { InlineBenefitsEditor } from "../../../components/widgets/inline-benefits-editor";
+import { ComparisonBlockEditor } from "../../../components/widgets/comparison-block-editor";
+import { CardDisplayEditor } from "../../../components/widgets/card-display-editor";
 import { localizedBlockName } from "../page-builder-localization";
+import { SliderControls } from "./slider-controls";
+import { isSliderPreset, sliderFlags } from "./slider-fields";
 import { AppDownloadRoutingPanel } from "./app-download-metrics-panel";
 import { isAboutWidgetPreset, AboutWidgetEditor } from "./families/about-fields";
 import { ConfiguredField, JsonArrayField } from "./families/base-fields";
@@ -26,6 +35,7 @@ import {
   SolutionTabsEditor
 } from "./families/home-fields";
 import { HomeCollectionFields } from "./families/home-collections";
+import { HeroDetailsEditor, HeroNoteEditor } from "../../../components/widgets/hero-details-editor";
 import { HomeNestedText } from "./families/home-nested-text";
 import { PolicyWidgetEditor, type PolicyWidgetPreset } from "./families/policy-contact-fields";
 import { FeatureCategoryFilters } from "./feature-category-filters";
@@ -82,6 +92,17 @@ export function StructuredSectionEditor({
     widget.rendererKey === "benefits" && (preset === "mediaSplit" || preset === "editorialFeature");
   const pricingTeaser = widget.rendererKey === "pricing_teaser" && preset === "default";
   const homeBlogListing = widget.rendererKey === "blog_listing" && preset === "default";
+  const displayGroup = featureGrid
+    ? "featuresIndexGrid"
+    : homeHero
+      ? "deviceHero"
+      : homeCta
+        ? "listBanner"
+        : testimonialCarouselPreset
+          ? "testimonialCarousel"
+          : featureHighlightsPreset === "useCasesSlider"
+            ? "useCasesSlider"
+            : null;
   const integrationsOrbit = widget.rendererKey === "logo_grid" && preset === "integrationsOrbit";
   const onboardingLearningPath =
     widget.rendererKey === "cards_grid" &&
@@ -160,9 +181,19 @@ export function StructuredSectionEditor({
         />
       ) : (
         <>
+          {activeTab === "advanced" && isSliderPreset(preset) ? (
+            <SliderControls preset={preset} value={value} onChange={onChange} issues={issues} />
+          ) : null}
           <div className="grid cols-2">
             {getWidgetEditorFields(widget.rendererKey, preset)
               .filter((field) => {
+                if (
+                  isSliderPreset(preset) &&
+                  (field.key === "autoplayIntervalMs" || Object.hasOwn(sliderFlags, field.key))
+                )
+                  return false;
+                if (featureGrid && featureDirectoryFields.some((key) => key === field.key))
+                  return false;
                 if (homeHero && ["subtitle", "supportingPoints", "mediaId"].includes(field.key))
                   return false;
                 if (homeCta && field.key === "backgroundMediaId") return false;
@@ -174,8 +205,6 @@ export function StructuredSectionEditor({
                   (field.target !== "config" || field.tab === "content")
                 )
                   return false;
-                if (widget.rendererKey === "inner_hero" && preset !== "faqsHero")
-                  return !field.key.startsWith("visual");
                 return true;
               })
               .map((field) =>
@@ -187,14 +216,18 @@ export function StructuredSectionEditor({
                     onChange={onChange}
                   />
                 ) : (
-                  <ConfiguredField
-                    field={field}
-                    initialLanguage={translator.locale}
-                    issues={issues}
-                    key={field.key}
-                    onChange={onChange}
-                    value={value}
-                  />
+                  <Fragment key={field.key}>
+                    <ConfiguredField
+                      field={field}
+                      initialLanguage={translator.locale}
+                      issues={issues}
+                      onChange={onChange}
+                      value={value}
+                    />
+                    {homeHero && field.key === "description" ? (
+                      <HeroNoteEditor value={value} onChange={onChange} />
+                    ) : null}
+                  </Fragment>
                 )
               )}
             {homeHero && activeTab === "content" ? (
@@ -203,6 +236,12 @@ export function StructuredSectionEditor({
           </div>
           {activeTab === "advanced" && mobileAppDownload ? (
             <AppDownloadRoutingPanel subjectId={widget.id} />
+          ) : null}
+          {activeTab === "content" && displayGroup ? (
+            <CardDisplayEditor group={displayGroup} value={value} onChange={onChange} />
+          ) : null}
+          {activeTab === "content" && homeHero ? (
+            <HeroDetailsEditor value={value} onChange={onChange} />
           ) : null}
           {activeTab === "content" && pricingSteps ? (
             <OnboardingLearningPathEditor
@@ -256,6 +295,16 @@ export function StructuredSectionEditor({
           {activeTab === "content" && solutionTabsPreset ? (
             <SolutionTabsEditor onChange={onChange} value={value} />
           ) : null}
+          {activeTab === "content" &&
+          widget.rendererKey === "cta_banner" &&
+          (preset === "blogsIndexCta" || preset === "featuresIndex" || preset === "pricingCta") ? (
+            <InlineBenefitsEditor placement="hero" value={value} onChange={onChange} />
+          ) : null}
+          {activeTab === "content" &&
+          widget.rendererKey === "inner_hero" &&
+          preset === "contactHero" ? (
+            <HomeCollectionFields group="contactHero" onChange={onChange} value={value} />
+          ) : null}
           {activeTab === "content" && (testimonialCarouselPreset || homeCta || homeLogos) ? (
             <HomeCollectionFields
               group={homeCta ? "cta_banner" : homeLogos ? "logo_grid" : "testimonialCarousel"}
@@ -273,8 +322,15 @@ export function StructuredSectionEditor({
           {activeTab === "content" && benefitsPreset && preset === "mediaSplit" ? (
             <BenefitItemsEditor onChange={onChange} value={value} />
           ) : null}
-          {activeTab === "content" && pricingTeaser ? (
-            <PricingTeaserSettingsEditor onChange={onChange} value={value} />
+          {activeTab === "content" && (pricingTeaser || widget.rendererKey === "pricing_plans") ? (
+            <PricingTeaserSettingsEditor
+              modular={!pricingTeaser}
+              onChange={onChange}
+              value={value}
+            />
+          ) : null}
+          {activeTab === "content" && widget.rendererKey === "comparison_table" ? (
+            <ComparisonBlockEditor onChange={onChange} value={value} />
           ) : null}
           {activeTab === "content" && homeBlogListing ? (
             <HomeBlogSelectionEditor onChange={onChange} value={value} />

@@ -18,7 +18,6 @@ export type FeatureTemplateReferences = {
 // The block catalogue is registered before pages or media exist. Only this
 // bootstrap pass uses selection handles for the required card references.
 const unboundMedia = {
-  "home-hero-browser": "draft-select-media-hero",
   "home-showcase-card-1": "draft-select-media-1",
   "home-showcase-card-2": "draft-select-media-2",
   "home-showcase-card-3": "draft-select-media-3"

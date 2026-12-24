@@ -21,7 +21,13 @@ export function FeatureDetailCta({
       <ul className="feature-detail-trust-list" role="list">
         {content.trustItems.map((item) => (
           <li key={item.id}>
-            <FeatureIcon aria-hidden iconKey={item.iconKey} size={20} strokeWidth={1.8} />
+            <FeatureIcon
+              aria-hidden
+              iconKey={item.iconKey}
+              style={{ color: item.iconColor }}
+              size={20}
+              strokeWidth={1.8}
+            />
             <span>{item.label}</span>
           </li>
         ))}

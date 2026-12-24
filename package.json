@@ -1,11 +1,11 @@
 {
   "name": "taskedin-cms",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Taskedin bilingual website, staff CMS, API and background worker.",
   "packageManager": "pnpm@10.13.1",
   "engines": {
-    "node": ">=22.12 <23",
+    "node": ">=22.19 <23",
     "pnpm": ">=10"
   },
   "scripts": {
@@ -18,9 +18,9 @@
     "format:check": "prettier --check .",
     "typecheck": "corepack pnpm --recursive --if-present typecheck",
     "test": "corepack pnpm test:infrastructure && corepack pnpm --recursive --workspace-concurrency=1 --if-present test",
-    "test:e2e:public": "playwright test tests/e2e/public-color-scheme.spec.ts --workers=1 && playwright test tests/e2e/public-home.spec.ts tests/e2e/public-home-layout.spec.ts tests/e2e/public-home-stability.spec.ts tests/e2e/public-home-pricing.spec.ts tests/e2e/public-home-solutions.spec.ts tests/e2e/public-home-mobile-showcase.spec.ts tests/e2e/public-about.spec.ts tests/e2e/public-features.spec.ts tests/e2e/public-feature-detail.spec.ts tests/e2e/public-feature-navigation.spec.ts tests/e2e/public-pricing.spec.ts tests/e2e/public-blogs.spec.ts tests/e2e/public-onboarding.spec.ts tests/e2e/public-faqs.spec.ts tests/e2e/public-contact.spec.ts tests/e2e/public-policy.spec.ts && playwright test --config=playwright.popup.config.ts tests/e2e/public-popup.spec.ts",
+    "test:e2e:public": "playwright test tests/e2e/public-color-scheme.spec.ts --workers=1 && playwright test tests/e2e/public-home.spec.ts tests/e2e/public-home-layout.spec.ts tests/e2e/public-home-stability.spec.ts tests/e2e/public-home-pricing.spec.ts tests/e2e/public-home-solutions.spec.ts tests/e2e/public-home-mobile-showcase.spec.ts tests/e2e/public-about.spec.ts tests/e2e/public-features.spec.ts tests/e2e/public-feature-detail.spec.ts tests/e2e/public-feature-navigation.spec.ts tests/e2e/public-pricing.spec.ts tests/e2e/public-pricing-loading.spec.ts tests/e2e/public-navigation-styles.spec.ts tests/e2e/public-blogs.spec.ts tests/e2e/public-onboarding.spec.ts tests/e2e/public-faqs.spec.ts tests/e2e/public-contact.spec.ts tests/e2e/public-policy.spec.ts && playwright test --config=playwright.popup.config.ts tests/e2e/public-popup.spec.ts",
     "test:e2e:public:navigation": "playwright test tests/e2e/public-navigation-performance.spec.ts --workers=1",
-    "test:e2e:admin": "playwright test tests/e2e/admin-visual-preview.spec.ts tests/e2e/admin-page-builder-routes.spec.ts tests/e2e/admin-block-library.spec.ts tests/e2e/admin-page-composition.spec.ts tests/e2e/admin-pages-refinements.spec.ts tests/e2e/admin-auth-sync.spec.ts tests/e2e/admin-login-protection.spec.ts tests/e2e/admin-color-scheme.spec.ts && playwright test tests/e2e/admin-editor-safety.spec.ts && playwright test --config=playwright.popup.config.ts tests/e2e/admin-popups.spec.ts tests/e2e/admin-popup-leads.spec.ts && playwright test tests/e2e/admin-localization.spec.ts",
+    "test:e2e:admin": "playwright test tests/e2e/admin-visual-preview.spec.ts tests/e2e/admin-page-builder-routes.spec.ts tests/e2e/admin-block-library.spec.ts tests/e2e/admin-page-composition.spec.ts tests/e2e/admin-visual-history.spec.ts tests/e2e/admin-article-fullscreen.spec.ts tests/e2e/admin-blog-metadata.spec.ts tests/e2e/admin-structure-history.spec.ts tests/e2e/admin-pages-refinements.spec.ts tests/e2e/admin-auth-sync.spec.ts tests/e2e/admin-login-protection.spec.ts tests/e2e/admin-color-scheme.spec.ts && playwright test tests/e2e/admin-editor-safety.spec.ts && playwright test --config=playwright.popup.config.ts tests/e2e/admin-popups.spec.ts tests/e2e/admin-popup-leads.spec.ts && playwright test tests/e2e/admin-forms-odoo.spec.ts && playwright test tests/e2e/admin-localization.spec.ts",
     "test:e2e:app-download": "playwright test tests/e2e/app-download-qr.spec.ts",
     "test:e2e:custom-code": "playwright test --config=playwright.custom-code.config.ts",
     "test:a11y:public": "playwright test tests/e2e/public-color-scheme-accessibility.spec.ts --workers=1 && playwright test tests/e2e/public-home-accessibility.spec.ts tests/e2e/public-about-accessibility.spec.ts tests/e2e/public-features-accessibility.spec.ts tests/e2e/public-feature-detail-accessibility.spec.ts tests/e2e/public-pricing-accessibility.spec.ts tests/e2e/public-blogs-accessibility.spec.ts tests/e2e/public-onboarding-accessibility.spec.ts tests/e2e/public-faqs-accessibility.spec.ts tests/e2e/public-contact-accessibility.spec.ts tests/e2e/public-policy-accessibility.spec.ts && playwright test --config=playwright.popup.config.ts tests/e2e/public-popup-accessibility.spec.ts",
@@ -31,6 +31,7 @@
     "repo:policy": "node infrastructure/scripts/repository-publication-policy.mjs",
     "security:dependency-policy": "node infrastructure/scripts/security-supply-chain.mjs policy",
     "security:audit": "corepack pnpm audit --prod --audit-level=high",
+    "security:audit:all": "corepack pnpm audit",
     "security:sbom": "node infrastructure/scripts/security-supply-chain.mjs sbom",
     "seed:assets:verify": "node infrastructure/scripts/verify-runtime-seed-assets.mjs",
     "deployment:readiness": "corepack pnpm local:docker:config && corepack pnpm repo:policy && corepack pnpm seed:assets:verify && corepack pnpm security:dependency-policy && corepack pnpm test:infrastructure && corepack pnpm self-hosted:cd:test",
@@ -61,7 +62,7 @@
     "cms-content:sync": "corepack pnpm --filter @taskedin/backend-api cms-content:sync",
     "repo:commits": "node infrastructure/scripts/commit-message-policy.mjs",
     "repo:hooks:install": "node infrastructure/scripts/install-commit-message-hook.mjs",
-    "test:infrastructure": "node --test \"infrastructure/scripts/*.test.mjs\" \"infrastructure/self-hosted/*.test.mjs\"",
+    "test:infrastructure": "node --test \"infrastructure/scripts/*.test.mjs\" \"infrastructure/self-hosted/*.test.mjs\" \"packages/database/scripts/content-release/*.node.mjs\"",
     "self-hosted:cd:test": "node infrastructure/scripts/test-staging-controller.mjs",
     "release:check": "node infrastructure/scripts/release-versions.mjs"
   },
@@ -78,32 +79,37 @@
     "@playwright/test": "^1.62.1",
     "@types/node": "^25.9.3",
     "@types/supertest": "^7.2.0",
-    "eslint": "^10.5.0",
-    "lighthouse": "^12.8.2",
+    "eslint": "10.17.0",
+    "lighthouse": "13.9.0",
     "prettier": "^3.8.4",
     "prisma": "^6.11.1",
     "supertest": "^7.2.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.61.1",
-    "vitest": "^4.1.9",
-    "yaml": "2.8.1"
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
+    "vitest": "4.1.12",
+    "yaml": "2.9.1"
   },
   "dependencies": {
     "@prisma/client": "6.11.1"
   },
   "pnpm": {
     "overrides": {
+      "@smithy/core@3": "3.38.1",
       "baseline-browser-mapping": "2.11.0",
+      "body-parser@2": "2.4.0",
+      "browserslist@4": "4.28.7",
+      "cross-spawn@7": "7.1.1",
+      "domutils@4": "4.1.0",
       "js-yaml": "4.3.2",
       "multer": "2.5.0",
       "nanoid@3": "3.3.20",
       "postcss@8": "8.5.29",
       "proxy-addr": "2.0.8",
-      "qs": "6.16.1",
+      "qs": "6.17.2",
+      "semver@7": "7.8.6",
       "source-map-js": "1.2.2",
-      "body-parser@2": "2.4.0",
-      "cross-spawn@7": "7.1.1",
-      "semver@7": "7.8.6"
+      "zod@4": "4.6.7"
     }
   }
 }

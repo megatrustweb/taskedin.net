@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type RefObject
 } from "react";
 
@@ -20,7 +21,8 @@ import {
   usePreviewViewport
 } from "./preview-viewport-switcher";
 import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
-import type { viewportModes } from "./preview-viewports";
+import type { PreviewDevice } from "./preview-viewports";
+import { PreviewDimensions } from "./preview-dimensions";
 import { usePreviewUrl } from "./preview-origin";
 import { PreviewFrameFailure, usePreviewFrameRecovery } from "./preview-frame-recovery";
 import {
@@ -41,6 +43,7 @@ import {
 import type { CompositionOwner, EditorLanguage, SectionEditorSubject } from "./types";
 import type { PublicMedia } from "@taskedin/shared-types-validation";
 import { useFixedEditorToolbar } from "./use-fixed-editor-toolbar";
+import { hasPendingCustomCodePreview } from "./custom-code-preview-state";
 import type { CustomCodePreviewStates } from "./custom-code-preview-state";
 import {
   PreviewToolbarControls,
@@ -55,6 +58,8 @@ export function PreviewCanvas({
   collectionRevision = 0,
   customCodePreview,
   focusRequest = null,
+  historyControls,
+  languageRequest,
   initialLanguage,
   onLanguageChange,
   onOpenSidebar,
@@ -83,6 +88,8 @@ export function PreviewCanvas({
   collectionRevision?: number;
   customCodePreview?: CustomCodePreviewStates;
   focusRequest?: PreviewFocusRequest | null;
+  historyControls?: ReactNode;
+  languageRequest?: { language: EditorLanguage };
   initialLanguage?: EditorLanguage;
   onLanguageChange?: (language: EditorLanguage) => void;
   onOpenSidebar?: () => void;
@@ -108,6 +115,9 @@ export function PreviewCanvas({
     initialLanguage ?? (blockKey ? locale : "en")
   );
   const iframeUrl = usePreviewUrl(previewBaseUrl, locale, collectionRevision, blockKey);
+  useEffect(() => {
+    if (languageRequest) setLanguage(languageRequest.language);
+  }, [languageRequest]);
   const [frame, dispatchFrame] = usePreviewFrameRecovery(iframeUrl);
   const { ready } = frame;
   const { selectedViewport, scrollerRef, zoom, selectViewport, adjustZoom } = usePreviewViewport();
@@ -152,6 +162,7 @@ export function PreviewCanvas({
   });
 
   const postPreview = useCallback(() => {
+    if (hasPendingCustomCodePreview(sections, customCodePreview)) return;
     post({
       payload: {
         ...buildPreviewPayload({
@@ -248,7 +259,7 @@ export function PreviewCanvas({
     };
   }, [postViewport, previewHeight, ready]);
 
-  function changeViewport(next: (typeof viewportModes)[number]) {
+  function changeViewport(next: PreviewDevice) {
     rememberViewport();
     selectViewport(next);
   }
@@ -271,7 +282,11 @@ export function PreviewCanvas({
           <h2 id="visual-editor-title">{title}</h2>
           <p>{subtitle}</p>
         </div>
-        <PreviewViewportSwitcher viewport={selectedViewport.key} changeViewport={changeViewport} />
+        <PreviewViewportSwitcher
+          viewport={selectedViewport.key}
+          changeViewport={changeViewport}
+          responsive
+        />
         <PreviewToolbarControls
           appearanceMessages={appearanceMessages}
           appearanceSelection={appearanceSelection}
@@ -287,6 +302,7 @@ export function PreviewCanvas({
             onLanguageChange?.(next);
           }}
         >
+          {historyControls}
           <div
             aria-label={t("pageBuilder.preview.zoom")}
             className="visual-zoom-controls"
@@ -315,6 +331,9 @@ export function PreviewCanvas({
             />
           )}
         </PreviewToolbarControls>
+        {selectedViewport.key === "responsive" && (
+          <PreviewDimensions viewport={selectedViewport} onChange={changeViewport} />
+        )}
       </div>
       <main className="visual-canvas-workspace">
         <div

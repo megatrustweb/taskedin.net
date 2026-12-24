@@ -37,6 +37,26 @@ describe("TrackedLink", () => {
     expect((element.props as { onClick?: unknown }).onClick).toBe(onClick);
   });
 
+  it("preserves analytics and the native fragment action on the current page", () => {
+    const onClick = vi.fn();
+    const element = TrackedLink({
+      children: "Send a request",
+      href: "#contact-request",
+      navigation: "internal",
+      eventName: "public_cta_click",
+      eventParams: { placement: "hero" },
+      onClick
+    });
+
+    expect(element.type).toBe("a");
+    expect(element.props).toMatchObject({
+      href: "#contact-request",
+      "data-analytics-event": "public_cta_click",
+      "data-analytics-params": JSON.stringify({ placement: "hero" }),
+      onClick
+    });
+  });
+
   it("uses native anchors for explicitly external navigation", () => {
     const element = TrackedLink({
       children: "Open app",

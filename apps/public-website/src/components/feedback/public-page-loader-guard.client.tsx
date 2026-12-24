@@ -232,7 +232,7 @@ export function PublicPageLoaderGuard({
     return registerInitialPublicPageLoaderCommit({
       dispatch,
       heroReady: !!document.querySelector(
-        ".site-shell > .site-main > .home-section--hero--homeHeroV2:first-of-type"
+        ".site-shell > .site-main > :is(.home-section--hero--homeHeroV2, .pricing-page-section--inner_hero--pricingHero):first-of-type"
       ),
       readyState: document.readyState,
       target: window

@@ -50,3 +50,20 @@ export const publicPresentationMediaPositions = [
 ] as const;
 export const publicPresentationDensities = ["compact", "comfortable", "spacious"] as const;
 export const publicPresentationHeadingScales = ["default", "compact", "large"] as const;
+
+export const deviceHeroGroups = ["benefits", "trustpilot", "evidence"] as const;
+export type DeviceHeroGroup = (typeof deviceHeroGroups)[number];
+
+/** Keep hidden positions and the old two-group preference on unedited snapshots. */
+export function deviceHeroOrder(config: Readonly<Record<string, unknown>>): DeviceHeroGroup[] {
+  const order = config.heroGroupOrder;
+  if (
+    Array.isArray(order) &&
+    order.length === deviceHeroGroups.length &&
+    deviceHeroGroups.every((group) => order.includes(group))
+  )
+    return [...order];
+  return config.trustpilotFirst === true
+    ? ["trustpilot", "benefits", "evidence"]
+    : [...deviceHeroGroups];
+}

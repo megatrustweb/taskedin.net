@@ -185,6 +185,12 @@ describe("SEO helpers", () => {
       branding: { brandNameAr: "تاسكدين", brandNameEn: "Taskedin" },
       defaultLanguage: "ar",
       faviconMimeType: "image/png",
+      siteSeo: {
+        titlePatternAr: "{title} | {brand}",
+        titlePatternEn: "{title} | {brand}",
+        descriptionAr: "",
+        descriptionEn: ""
+      },
       faviconSizes: "100x96",
       faviconUrl: "https://cdn.taskedin.example/favicon.png",
       language: "ar",
@@ -200,7 +206,7 @@ describe("SEO helpers", () => {
       siteUrl: "https://taskedin.example"
     });
 
-    expect(metadata.title).toEqual({ absolute: "تاسكدين - Taskedin." });
+    expect(metadata.title).toEqual({ absolute: "تاسكدين - Taskedin" });
     expect(metadata.description).toBe("وصف الصفحة");
     expect(metadata.icons).toEqual(
       expect.objectContaining({
@@ -217,8 +223,8 @@ describe("SEO helpers", () => {
     expect(metadata.openGraph).toEqual(
       expect.objectContaining({
         locale: "ar",
-        siteName: "تاسكدين - Taskedin.",
-        title: "تاسكدين - Taskedin."
+        siteName: "تاسكدين - Taskedin",
+        title: "تاسكدين - Taskedin"
       })
     );
   });
@@ -247,7 +253,7 @@ describe("SEO helpers", () => {
         description: "CMS description",
         images: [{ url: "https://cdn.taskedin.example/default-og.png" }],
         locale: "en",
-        title: "CMS page title | تاسكدين - Taskedin."
+        title: "CMS page title | تاسكدين - Taskedin"
       })
     );
     expect(metadata.twitter).toEqual(
@@ -324,7 +330,7 @@ describe("SEO helpers", () => {
         "@type": "WebSite",
         alternateName: ["تاسكدين", "Taskedin"],
         inLanguage: ["ar", "en"],
-        name: "تاسكدين - Taskedin."
+        name: "تاسكدين - Taskedin"
       })
     );
   });

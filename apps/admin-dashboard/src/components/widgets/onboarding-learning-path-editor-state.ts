@@ -8,6 +8,7 @@ export type OnboardingLearningPathEditorValue = {
 export type OnboardingLearningPathStep = {
   description: { ar: string; en: string };
   id: string;
+  iconKey?: string;
   title: { ar: string; en: string };
 };
 
@@ -52,12 +53,14 @@ export function readOnboardingLearningPathSteps(
   return ids.map((id) => {
     const en = englishById.get(id) ?? {};
     const ar = arabicById.get(id) ?? {};
+    const iconKey = collection === "steps" ? stringValue(en.iconKey ?? ar.iconKey) : "";
     return {
       description: {
         ar: stringValue(ar.description ?? ar.body),
         en: stringValue(en.description ?? en.body)
       },
       id,
+      ...(iconKey ? { iconKey } : {}),
       title: { ar: stringValue(ar.title), en: stringValue(en.title) }
     };
   });
@@ -67,6 +70,7 @@ function serializedStep(step: OnboardingLearningPathStep, language: "ar" | "en")
   return {
     description: step.description[language],
     id: step.id,
+    ...(step.iconKey ? { iconKey: step.iconKey } : {}),
     title: step.title[language]
   };
 }

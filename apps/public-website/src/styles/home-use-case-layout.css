@@ -1,15 +1,7 @@
 @media (hover: hover) and (pointer: fine) {
   .home-use-cases-rail .home-feature-card__action .cms-link:hover {
-    background: color-mix(
-      in srgb,
-      var(--feature-card-accent, var(--figma-teal)) 86%,
-      var(--home-ui-fill-15um1yc)
-    );
-    border-color: color-mix(
-      in srgb,
-      var(--feature-card-accent, var(--figma-teal)) 86%,
-      var(--home-ui-line-1a9qz6n)
-    );
+    background: color-mix(in srgb, var(--action-violet) 86%, var(--home-ui-fill-15um1yc));
+    border-color: color-mix(in srgb, var(--action-violet) 86%, var(--home-ui-line-1a9qz6n));
     box-shadow: 0 8px 18px var(--home-ui-shadow-y4u8xz);
     transform: translateY(-2px);
   }
@@ -69,7 +61,7 @@
 
 .home-use-cases-rail .home-carousel__footer-action .cms-link {
   border-radius: var(--radius-pill);
-  min-block-size: 46px;
+  min-block-size: var(--action-height);
   min-inline-size: 174px;
 }
 

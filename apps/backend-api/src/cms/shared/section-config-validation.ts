@@ -5,17 +5,23 @@ import {
   featureDirectoryFields,
   featureDetailLayoutSchema,
   isBlockButtonStyles,
+  isLocalizedImages,
+  isSectionMediaText,
   isPublicPresentationWidgetKey,
   publicAppDownloadRoutingConfigSchema,
+  publicBackdropCarouselConfigSchema,
   publicFeaturesWheelV2ConfigSchema,
   publicFeatureDetailSettingsSchemaByPreset,
   publicHomeBlogListingConfigSchema,
   publicHomeFaqAccordionConfigSchema,
   publicHomeHeroConfigSchema,
   publicIntegrationsConfigSchema,
+  publicListBannerConfigSchema,
   publicPolicyDocumentSettingsSchema,
   publicPolicyHeroSettingsSchema,
   publicPricingTeaserConfigSchema,
+  publicQuoteCarouselConfigSchema,
+  pricingComparisonBlockSchema,
   publicSolutionTabsConfigSchema,
   publicShowcaseSliderConfigSchema,
   publicWidgetPresentationSchema,
@@ -27,10 +33,13 @@ import {
   articleGridSettings,
   blogConfigSchema,
   defaultHeroConfigSchema,
-  featuredArticleSettings
+  featuredArticleSettings,
+  relatedArticleSettings
 } from "./blog-section-validation.js";
 import { safeSectionValidationException, zodSectionIssues } from "./section-validation-error.js";
 import { validateManagedSectionCtas } from "./section-write-validation.helpers.js";
+import { aboutCapabilitySettings } from "./about-section-validation.js";
+import { logoMarqueeConfig } from "./logo-marquee-validation.js";
 
 export type NormalizedSectionConfig =
   | Prisma.NullableJsonNullValueInput
@@ -48,7 +57,13 @@ export function normalizeSectionConfig(
   if (config === undefined) return undefined;
 
   // Validate shared presentation settings separately so renderer schemas stay strict.
-  const { sectionBackground, buttonStyles, ...settings } = config;
+  const { sectionBackground, buttonStyles, localizedImages, mediaText, ...settings } = config;
+  if (mediaText !== undefined && !isSectionMediaText(mediaText)) {
+    throw invalidConfig([{ code: "INVALID_CHOICE", path: "config.mediaText" }]);
+  }
+  if (localizedImages !== undefined && !isLocalizedImages(localizedImages)) {
+    throw invalidConfig([{ code: "INVALID_CHOICE", path: "config.localizedImages" }]);
+  }
   if (buttonStyles !== undefined && !isBlockButtonStyles(buttonStyles)) {
     throw invalidConfig([{ code: "INVALID_CHOICE", path: "config.buttonStyles" }]);
   }
@@ -58,6 +73,8 @@ export function normalizeSectionConfig(
   }
   return {
     ...normalizeRendererConfig(rendererKey, settings),
+    ...(mediaText?.length ? { mediaText } : {}),
+    ...(localizedImages?.length ? { localizedImages } : {}),
     ...(background.data ? { sectionBackground: background.data } : {}),
     ...(buttonStyles ? { buttonStyles } : {})
   };
@@ -67,6 +84,22 @@ function normalizeRendererConfig(
   rendererKey: string,
   config: Record<string, unknown>
 ): Prisma.InputJsonObject {
+  if (rendererKey === "comparison_table") {
+    const block = pricingComparisonBlockSchema.safeParse(config);
+    if (!block.success) throw invalidConfig(zodSectionIssues("config", block.error.issues));
+    config = { ...config, ...block.data };
+  }
+  if (rendererKey === "pricing_teaser" || rendererKey === "pricing_plans") {
+    const plans = publicPricingTeaserConfigSchema.safeParse(config);
+    if (!plans.success) throw invalidConfig(zodSectionIssues("config", plans.error.issues));
+    config =
+      rendererKey === "pricing_teaser"
+        ? plans.data
+        : {
+            ...config,
+            ...(plans.data.selectedPlanIds ? { selectedPlanIds: plans.data.selectedPlanIds } : {})
+          };
+  }
   if (rendererKey === "blog_post_content" || rendererKey === "feature_guide") {
     const fields =
       rendererKey === "feature_guide"
@@ -81,6 +114,21 @@ function normalizeRendererConfig(
     if (!hero.success) throw invalidConfig(zodSectionIssues("config", hero.error.issues));
   }
 
+  if (rendererKey === "cta_banner" && (presentationPreset(config) ?? "default") === "default") {
+    const banner = publicListBannerConfigSchema.safeParse(config);
+    if (!banner.success) throw invalidConfig(zodSectionIssues("config", banner.error.issues));
+  }
+  if (
+    rendererKey === "logo_grid" &&
+    ["default", "aboutBrands"].includes(presentationPreset(config) ?? "default")
+  ) {
+    const logos = logoMarqueeConfig.safeParse(config);
+    if (!logos.success) throw invalidConfig(zodSectionIssues("config", logos.error.issues));
+  }
+  if (rendererKey === "cards_grid" && presentationPreset(config) === "aboutCapabilities") {
+    const parsed = aboutCapabilitySettings.safeParse(config);
+    if (!parsed.success) throw invalidConfig(zodSectionIssues("config", parsed.error.issues));
+  }
   if (config.presentation === undefined) {
     if (config.featureDetailLayout !== undefined) {
       throw invalidConfig([{ code: "INVALID_CHOICE", path: "config.featureDetailLayout" }]);
@@ -132,6 +180,13 @@ function normalizeRendererConfig(
     } as Prisma.InputJsonObject;
   }
 
+  if (
+    presentation.data.preset === "featuresIndexHero" &&
+    config.showBreadcrumbs !== undefined &&
+    typeof config.showBreadcrumbs !== "boolean"
+  ) {
+    throw invalidConfig([{ code: "INVALID_CHOICE", path: "config.showBreadcrumbs" }]);
+  }
   if (presentation.data.preset === "featuresIndexGrid") {
     for (const field of featureDirectoryFields) {
       if (config[field] !== undefined && typeof config[field] !== "boolean") {
@@ -171,6 +226,19 @@ function normalizeRendererConfig(
     return showcase.data as Prisma.InputJsonObject;
   }
 
+  if (
+    (rendererKey === "feature_listing" && presentation.data.preset === "useCasesSlider") ||
+    (rendererKey === "cards_grid" && presentation.data.preset === "testimonialCarousel")
+  ) {
+    const schema =
+      presentation.data.preset === "useCasesSlider"
+        ? publicBackdropCarouselConfigSchema
+        : publicQuoteCarouselConfigSchema;
+    const carousel = schema.safeParse(normalizedConfig);
+    if (!carousel.success) throw invalidConfig(zodSectionIssues("config", carousel.error.issues));
+    return carousel.data as Prisma.InputJsonObject;
+  }
+
   if (rendererKey === "cards_grid" && presentation.data.preset === "featuresWheelV2") {
     const wheel = publicFeaturesWheelV2ConfigSchema.safeParse(normalizedConfig);
     if (!wheel.success) {
@@ -200,14 +268,6 @@ function normalizeRendererConfig(
     return { ...normalizedMobileShowcase, ...routing.data } as Prisma.InputJsonObject;
   }
 
-  if (rendererKey === "pricing_teaser" && presentation.data.preset === "default") {
-    const pricing = publicPricingTeaserConfigSchema.safeParse(normalizedConfig);
-    if (!pricing.success) {
-      throw invalidConfig(zodSectionIssues("config", pricing.error.issues));
-    }
-    return pricing.data as Prisma.InputJsonObject;
-  }
-
   if (rendererKey === "blog_listing" && presentation.data.preset === "default") {
     const blogListing = publicHomeBlogListingConfigSchema.safeParse(normalizedConfig);
     if (!blogListing.success) {
@@ -219,7 +279,11 @@ function normalizeRendererConfig(
   if (rendererKey === "blog_listing") {
     const { presentation, ...settings } = normalizedConfig;
     const schema =
-      presentation.preset === "blogsFeatured" ? featuredArticleSettings : articleGridSettings;
+      presentation.preset === "blogsFeatured"
+        ? featuredArticleSettings
+        : presentation.preset === "blogsRelated"
+          ? relatedArticleSettings
+          : articleGridSettings;
     const parsed = schema.safeParse(settings);
     if (!parsed.success) throw invalidConfig(zodSectionIssues("config", parsed.error.issues));
     return { ...parsed.data, presentation } as Prisma.InputJsonObject;

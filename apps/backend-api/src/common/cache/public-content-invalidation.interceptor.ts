@@ -22,6 +22,13 @@ export class PublicContentInvalidationInterceptor implements NestInterceptor {
       params: Record<string, unknown>;
       body: Record<string, unknown>;
     }>();
+    // Private working copies do not change any public route or collection.
+    if (
+      request.method === "POST" &&
+      /\/cms\/pages\/[^/]+\/editorial(?:\/discard)?\/?$/.test(request.path) &&
+      (request.body?.intent === "draft" || /\/discard\/?$/.test(request.path))
+    )
+      return next.handle();
     const scope = classifyPublicMutation(request.method, request.path);
     if (!this.invalidation.enabled || !scope) return next.handle();
     // Guards already succeeded. Pipes/domain transaction/audit must finish before delivery.

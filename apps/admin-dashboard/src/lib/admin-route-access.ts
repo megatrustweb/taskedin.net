@@ -10,12 +10,14 @@ const entries = flatten(sidebarGroups.flatMap((group) => group.items)).sort(
   (a, b) => b.href.length - a.href.length
 );
 const editorPaths: [RegExp, string[]][] = [
+  [/^\/forms\/export$/u, ["forms.read", "forms.export"]],
+  [/^\/odoo(?:\/|$)/u, ["odoo.read"]],
   [/^\/pages\/templates\/[^/]+$/u, ["templates.write"]],
   [/^\/pages\/blocks\/[^/]+$/u, ["blocks.write"]],
   [/^\/pages\/(?!blocks$|templates$)[^/]+$/u, ["pages.write"]],
   [/^\/features\/(?!categories$)[^/]+$/u, ["pages.write", "features.write"]],
   [/^\/blogs\/(?!categories$|tags$)[^/]+$/u, ["pages.write", "blog.write"]],
-  [/^\/pricing\/(plans|modules|comparison-table)\/[^/]+$/u, ["pricing.write"]],
+  [/^\/pricing\/plans\/[^/]+$/u, ["pricing.write"]],
   [/^\/popups\/(?:types\/)?(?!types$|leads$)[^/]+$/u, ["popups.write"]],
   [/^\/administration\/staff\/[^/]+$/u, ["staff.write"]],
   [/^\/site\/(navigation|footer)\/(new|[0-9a-f-]{36})$/iu, ["navigation.write"]],

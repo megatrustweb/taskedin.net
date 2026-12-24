@@ -7,6 +7,7 @@ import {
   publishedPath,
   type PublicPageTreeEntry
 } from "@taskedin/shared-types-validation";
+import { BidiUrl } from "../../components/bidi-isolate";
 import { SearchableSelect } from "../../components/searchable-select";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useAuth } from "../../lib/auth-context";
@@ -54,6 +55,7 @@ export function RoutesPreview({
           value: page.id,
           label: locale === "ar" ? page.titleAr : page.titleEn,
           detail: locale === "ar" ? ar : en,
+          detailIsUrl: true,
           keywords: [page.titleAr, page.titleEn, ar, en].join(" "),
           ar,
           en
@@ -93,7 +95,10 @@ export function RoutesPreview({
               {t(lang === "ar" ? "settings.header.arabic" : "settings.header.english")}
             </strong>
             <span>
-              <code dir="ltr">{root === path ? root : root + " → " + path}</code>
+              <code dir="ltr">
+                {root !== path && root + " → "}
+                <BidiUrl>{path}</BidiUrl>
+              </code>
               {site && (
                 <a href={site + path} target="_blank" rel="noreferrer" className={styles.open}>
                   {t("general.openRoute")}
@@ -151,11 +156,13 @@ export function DiscoverySummary({ value, site }: Readonly<Props>) {
             className={styles.open}
             href={site + entry.path}
           >
-            <code dir="ltr">{entry.path}</code>
+            <code dir="ltr">
+              <BidiUrl>{entry.path}</BidiUrl>
+            </code>
           </a>
         ) : (
           <code key={entry.path} dir="ltr">
-            {entry.path}
+            <BidiUrl>{entry.path}</BidiUrl>
           </code>
         )
       )}

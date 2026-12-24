@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RepeatInfo } from "../../features/odoo/repeat-info";
 import { localizeAdminError } from "../../i18n/admin-errors";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { formatAdminDomainLabel } from "../../i18n/domain-labels";
@@ -56,6 +57,7 @@ export function SyncBadges({ item }: Readonly<{ item: FormSubmission }>) {
       >
         <BidiIsolate kind="authored">{syncLabel(status, i18n)}</BidiIsolate>
       </Badge>
+      <RepeatInfo item={item} />
     </div>
   );
 }

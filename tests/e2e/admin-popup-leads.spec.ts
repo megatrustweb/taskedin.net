@@ -158,7 +158,19 @@ test("Popup Leads navigation and list keep PII search out of the URL", async ({ 
   );
   await expect(page.getByRole("row").filter({ hasText: lead.email })).toBeVisible();
   await expect(page.getByLabel(/Select row/)).toHaveCount(0);
-  await expect(page.locator("main").getByText(/bulk|export|odoo/i)).toHaveCount(0);
+  // Delivery status is read-only. The list must never offer a bulk export or sync action.
+  const main = page.locator("main");
+  await expect(main.getByText(/bulk|export/i)).toHaveCount(0);
+  await expect(
+    main
+      .getByRole("row")
+      .filter({ hasText: lead.email })
+      .locator("small")
+      .filter({ hasText: /Odoo/i })
+  ).toBeVisible();
+  for (const role of ["button", "link", "menuitem", "switch", "combobox"] as const) {
+    await expect(main.getByRole(role, { name: /bulk|export|odoo/i })).toHaveCount(0);
+  }
 });
 
 test("lead detail displays context and recovers from an optimistic status conflict", async ({

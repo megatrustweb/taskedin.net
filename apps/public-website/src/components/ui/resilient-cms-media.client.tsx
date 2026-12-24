@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import type { SelectedPublicMedia } from "../../lib/public-media";
+import type { ReadyPublicMedia, SelectedPublicMedia } from "../../lib/public-media";
 import { CmsMedia } from "./cms-media";
 import { EmptyMedia } from "./empty-media";
 
+function failureKey(media: ReadyPublicMedia) {
+  return media.imageRevision ? JSON.stringify([media.src, media.imageRevision]) : media.src;
+}
+
 export function mediaAfterRuntimeFailure(
   media: SelectedPublicMedia | null,
-  failedSrc: string | null
+  failedKey: string | null
 ): SelectedPublicMedia | null {
-  if (!media || media.status === "missing" || media.src !== failedSrc) return media;
+  if (!media || media.status === "missing" || failureKey(media) !== failedKey) return media;
   return {
     aspectRatio: media.aspectRatio,
     label: media.alt,
@@ -23,7 +27,7 @@ export function mediaFailureDetectedAfterHydration(
   image: Pick<HTMLImageElement, "complete" | "naturalWidth"> | null
 ) {
   return media?.status === "ready" && image?.complete && image.naturalWidth === 0
-    ? media.src
+    ? failureKey(media)
     : null;
 }
 
@@ -39,13 +43,13 @@ export function ResilientCmsMedia({
   sizes: string;
 }>) {
   const imageRef = useRef<HTMLImageElement>(null);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const current = mediaAfterRuntimeFailure(media, failedSrc);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const current = mediaAfterRuntimeFailure(media, failedKey);
   const failedReadyMedia = media?.status === "ready" && current?.status === "missing";
 
   useEffect(() => {
     const failedAfterHydration = mediaFailureDetectedAfterHydration(media, imageRef.current);
-    if (failedAfterHydration) setFailedSrc(failedAfterHydration);
+    if (failedAfterHydration) setFailedKey(failedAfterHydration);
   }, [media]);
 
   if (failedReadyMedia) {
@@ -64,7 +68,7 @@ export function ResilientCmsMedia({
       imageRef={imageRef}
       media={current}
       onError={() => {
-        if (media?.status === "ready") setFailedSrc(media.src);
+        if (media?.status === "ready") setFailedKey(failureKey(media));
       }}
       priority={priority}
       sizes={sizes}

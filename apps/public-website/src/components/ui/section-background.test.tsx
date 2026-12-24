@@ -9,10 +9,22 @@ import {
 } from "@taskedin/shared-types-validation/section-background";
 import type { JsonObject, PublicPage } from "../../lib/types";
 import { preloadHeroDecorations } from "../interaction/home-interaction-islands.client";
+import {
+  preloadStellarBackground,
+  preloadStoreFallingRays
+} from "../interaction/background-islands.client";
+import { preloadCustomCodeFrame } from "../custom-code/custom-code-frame-island.client";
 import { PublicPageRenderer } from "../public-page-renderer";
 import { bootstrap, collections, page } from "../widgets/pricing-page-test-fixtures";
 
-beforeAll(preloadHeroDecorations);
+beforeAll(async () => {
+  await Promise.all([
+    preloadHeroDecorations(),
+    preloadCustomCodeFrame(),
+    preloadStellarBackground(),
+    preloadStoreFallingRays()
+  ]);
+});
 
 function decoration(kind: SectionDecorationKind, animated = false) {
   return { kind, color: "#71509c", scale: 125, opacity: 37, animated };
@@ -43,7 +55,14 @@ function render(
           instanceToken: "22222222-2222-4222-8222-222222222222"
         }
       : preset
-        ? { presentation: { widgetKey: key, preset, background: "gradientGlow" } }
+        ? {
+            presentation: {
+              widgetKey: key,
+              preset,
+              background: "gradientGlow",
+              ...(preset === "storeDownload" ? { motion: "reveal", intensity: 40 } : {})
+            }
+          }
         : {}),
     ...(sectionBackground ? { sectionBackground } : {})
   };
@@ -105,18 +124,39 @@ describe("section fills and decoration layers", () => {
     }
   );
 
-  it("paints Checklist glows behind the transparent particle field and honors independent removal", () => {
-    const [glow, particles] = blockBackgroundDefault("home.benefits.mediaSplit").decorations!;
+  it("shows a single reversible mask on Wide Device View and honors explicitly cleared layers", () => {
+    const native = render(undefined, "app_store_links", "storeDownload");
+    expect(native.match(/class="section-scroll-mask"/g)).toHaveLength(1);
+    expect(native).toContain('data-animated="true"');
+    expect(render({ decorations: [] }, "app_store_links", "storeDownload")).not.toContain(
+      "section-scroll-mask"
+    );
+    const custom = render({ decorations: [decoration("scrollMask")] });
+    expect(custom).toContain('data-layer="scrollMask" data-animated="false"');
+    expect(custom).toContain("--mask-alpha:0.37");
+    expect(custom).toContain("--mask-scale:1.25");
+    expect(
+      render({ decorations: [{ ...decoration("scrollMask", true), opacity: 0 }] })
+    ).not.toContain("section-scroll-mask");
+  });
+
+  it("restores Checklist particles by default and supports the saved About grid independently", () => {
+    const [wash] = blockBackgroundDefault("home.benefits.mediaSplit").decorations!;
+    const grid = decoration("grid");
     const paint = (decorations?: JsonObject[]) =>
       render({ fill: solid, ...(decorations && { decorations }) }, "benefits", "mediaSplit");
     expect(paint()).toMatch(
       /data-layer="splitGlow"[^>]+opacity:0.11[\s\S]*data-stellar-background="gravity"/
     );
-    expect(paint([glow!])).not.toContain("data-stellar-background");
-    expect(paint([particles!])).not.toContain('data-layer="splitGlow"');
-    expect(paint([particles!, { ...glow!, opacity: 21 }])).toMatch(
-      /data-stellar-background="gravity"[\s\S]*data-layer="splitGlow"[^>]+opacity:0.21/
+    expect(paint([wash!, grid])).not.toContain("data-stellar-background");
+    expect(paint([wash!])).not.toContain('data-layer="grid"');
+    expect(paint([grid!])).not.toContain('data-layer="splitGlow"');
+    expect(paint([grid!, { ...wash!, opacity: 21 }])).toMatch(
+      /data-layer="grid"[\s\S]*data-layer="splitGlow"[^>]+opacity:0.21/
     );
+    expect(
+      paint([{ kind: "gravity", animated: true, opacity: 35, color: "#71509c", scale: 100 }])
+    ).toContain('data-stellar-background="gravity"');
     expect(paint([])).not.toContain('class="section-art"');
   });
 
@@ -162,7 +202,7 @@ describe("section fills and decoration layers", () => {
     expect(cleared).toContain('data-background="gradientGlow"');
   });
 
-  it.each(sectionDecorationKinds)(
+  it.each(sectionDecorationKinds.filter((kind) => kind !== "scrollMask"))(
     "renders %s as inert static art before client enhancement",
     (kind) => {
       const markup = render({ decorations: [decoration(kind)] });

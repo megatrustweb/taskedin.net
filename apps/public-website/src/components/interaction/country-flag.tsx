@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react";
 import type { CountryOption } from "../../lib/countries";
 
 // Shared by the contact and quote forms. Detect shaping once, without a user-agent
-// check or reading any pixels. A system that renders separate regional letters gets ISO badges.
+// check or reading any pixels. Do not fetch the local font when the system renders flags.
 function supportsFlagPairs() {
   if (typeof document === "undefined") return false;
   const context = document.createElement("canvas").getContext("2d");
@@ -12,7 +13,8 @@ function supportsFlagPairs() {
   return joined > 0 && joined < separate - 1;
 }
 
-let hasFlags: boolean | undefined;
+type FlagMode = "native" | "local" | "iso";
+let flagMode: Promise<FlagMode> | undefined;
 const regionalA = 0x1f1e6;
 
 export function flagPair(code: CountryOption["code"]) {
@@ -20,11 +22,40 @@ export function flagPair(code: CountryOption["code"]) {
   return String.fromCodePoint(offset + code.charCodeAt(0), offset + code.charCodeAt(1));
 }
 
-export function CountryFlag({ code }: Readonly<Pick<CountryOption, "code">>) {
-  // Delay the canvas measurement until a menu or a selected flag is first shown.
-  hasFlags ??= supportsFlagPairs();
-  return hasFlags ? (
-    <span data-flag-emoji dir="ltr">
+async function resolveFlagMode(): Promise<FlagMode> {
+  if (supportsFlagPairs()) return "native";
+  if (!document.fonts?.load) return "iso";
+  try {
+    const loaded = await document.fonts.load('400 20px "Taskedin Country Flags"', flagPair("EG"));
+    return loaded.length ? "local" : "iso";
+  } catch {
+    return "iso";
+  }
+}
+
+// Share the one-time font check across all options and both form types.
+export function useCountryFlags(visible: boolean) {
+  const [mode, setMode] = useState<FlagMode>("iso");
+  useEffect(() => {
+    if (!visible || mode !== "iso") return;
+    let cancelled = false;
+    flagMode ??= resolveFlagMode();
+    void flagMode.then((next) => {
+      if (!cancelled) setMode(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, mode]);
+  return mode;
+}
+
+export function CountryFlag({
+  code,
+  mode = "iso"
+}: Readonly<Pick<CountryOption, "code"> & { mode?: FlagMode }>) {
+  return mode !== "iso" ? (
+    <span data-flag-emoji={mode} dir="ltr">
       {flagPair(code)}
     </span>
   ) : (

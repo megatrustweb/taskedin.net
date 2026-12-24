@@ -19,6 +19,10 @@ describe("footer authoring preserves the selected document and stable identities
     const next = writeFooterPath(source, "ar", ["links", 0, "label"], "جديد");
     expect(footerEditorRowKey(readFooterPath(next.ar, ["links", 0]) as JsonObject)).toBe(key);
     expect(JSON.stringify(next)).not.toContain(key);
+    const replacement = { label: "جديد", navigationItemId: "home" };
+    const switched = writeFooterPath(next, "ar", ["links", 0], replacement);
+    expect(footerEditorRowKey(readFooterPath(switched.ar, ["links", 0]) as JsonObject)).toBe(key);
+    expect(JSON.stringify(switched)).not.toContain(key);
   });
   it("reads structured and retained legacy policy formats without converting either", () => {
     expect(footerFormat({ version: 1, navigationGroups: [] })).toBe("structured");

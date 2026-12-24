@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
 
 import { pagePath } from "../../lib/i18n";
+import { otherArticles } from "../../lib/related-articles";
 import {
   articlePageSize,
   blogListingConfig,
   featuredPostLimit
 } from "../../lib/blog-listing-config";
 import type { PublicBlogEnvelope, PublicBlogPost } from "../../lib/types";
+import { BlogDiscovery } from "../interaction/blog-discovery.client";
 import { MotionBoundary } from "../interaction/motion-boundary";
+import { ActionBanner } from "./action-banner";
 import { SectionHeading } from "../ui/section-heading";
+import { DiscoveryEmpty } from "../ui/discovery-empty";
 import { SectionShell } from "../ui/section-shell";
 import { BlogCard, FeaturedArticles } from "./blogs-index-cards";
 import { BlogFilters, Pagination } from "./blogs-index-discovery";
@@ -166,6 +170,41 @@ function BlogsFeatured(props: Readonly<WidgetBlockProps>) {
   );
 }
 
+function RelatedArticles(props: Readonly<WidgetBlockProps>) {
+  const { collections, editorPreview, language, page, privatePreview, widget } = props;
+  // The editor and unpublished previews only have the public listing sample.
+  const sample = editorPreview || privatePreview || page.purpose !== "BLOG_POST";
+  const candidates = collections.blogListing?.relatedItems ?? (sample ? collections.blogPosts : []);
+  const posts = otherArticles(candidates, page.id);
+  if (!posts.length && !editorPreview) return null;
+  const title = contentText(widget, "title");
+  const headingId = title ? `${widget.id}-heading` : undefined;
+  const presentation = blogsPresentation(widget);
+  return (
+    <BlogsWidgetFrame className="blogs-index-related" headingId={headingId} widget={widget}>
+      <SectionHeading
+        id={headingId}
+        intensity={presentation.intensity}
+        sectionMotion={presentation.motion}
+        title={title}
+      />
+      {posts.length ? (
+        <div className="blogs-index-grid">
+          {posts.map((post) => (
+            <BlogCard {...props} key={post.id} post={post} />
+          ))}
+        </div>
+      ) : (
+        <div className="blogs-index-empty" role="status">
+          {language === "ar"
+            ? "انشر مقالًا آخر ليظهر هنا."
+            : "Publish another article to show it here."}
+        </div>
+      )}
+    </BlogsWidgetFrame>
+  );
+}
+
 function BlogsListing(props: Readonly<WidgetBlockProps>) {
   const { bootstrap, collections, language, page, widget } = props;
   const source = collections.blogListing ?? fallbackBlogEnvelope(collections.blogPosts);
@@ -193,19 +232,37 @@ function BlogsListing(props: Readonly<WidgetBlockProps>) {
       {blogListingConfig(page).combinedWidgetId === widget.id ? (
         <FeaturedArticles {...props} posts={featuredPosts(props)} />
       ) : null}
-      <BlogFilters basePath={basePath} envelope={envelope} language={language} widget={widget} />
-      {envelope.items.length ? (
-        <div className="blogs-index-grid">
-          {envelope.items.map((post) => (
-            <BlogCard {...props} key={post.id} post={post} />
-          ))}
-        </div>
-      ) : (
-        <div className="blogs-index-empty" role="status">
-          {emptyLabel}
-        </div>
-      )}
-      <Pagination basePath={basePath} envelope={envelope} language={language} widget={widget} />
+      <BlogDiscovery
+        basePath={basePath}
+        language={language}
+        preview={props.editorPreview}
+        query={envelope.query}
+        filters={
+          <BlogFilters
+            basePath={basePath}
+            envelope={envelope}
+            language={language}
+            widget={widget}
+          />
+        }
+      >
+        {envelope.items.length ? (
+          <div className="blogs-index-grid">
+            {envelope.items.map((post) => (
+              <BlogCard {...props} key={post.id} post={post} />
+            ))}
+          </div>
+        ) : (
+          <DiscoveryEmpty kind="articles" language={language} message={emptyLabel}>
+            {hasQuery ? (
+              <a href={basePath} data-clear-articles="">
+                {language === "ar" ? "عرض كل المقالات" : "Show all articles"}
+              </a>
+            ) : null}
+          </DiscoveryEmpty>
+        )}
+        <Pagination basePath={basePath} envelope={envelope} language={language} widget={widget} />
+      </BlogDiscovery>
     </BlogsWidgetFrame>
   );
 }
@@ -228,7 +285,7 @@ function BlogsCta(props: Readonly<WidgetBlockProps>) {
         sectionMotion={presentation.motion}
         title={title}
       />
-      <WidgetActions {...props} showUnavailable />
+      <ActionBanner {...props} />
     </BlogsWidgetFrame>
   );
 }
@@ -244,6 +301,8 @@ export function BlogsIndexWidget({
       return <BlogsFeatured {...props} />;
     case "blogsIndex":
       return <BlogsListing {...props} />;
+    case "blogsRelated":
+      return <RelatedArticles {...props} />;
     case "blogsIndexCta":
       return <BlogsCta {...props} />;
     default:

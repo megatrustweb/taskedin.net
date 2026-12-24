@@ -66,7 +66,6 @@ for (const locale of adminLocales) {
     const advanced = page.getByRole("tab", {
       name: adminLabel("pageBuilder.inspector.tab.advanced", locale)
     });
-    await advanced.click();
     const limit = page.getByRole("spinbutton", {
       name: adminLabel("widgets.field.featuredLimit", locale)
     });
@@ -74,6 +73,40 @@ for (const locale of adminLocales) {
     await expect(preview(page).locator(".blogs-index-featured-card")).toHaveCount(1);
     await limit.fill("0");
     await expect(preview(page).locator(".blogs-index-empty")).toBeVisible();
+    await limit.fill("3");
+    await advanced.click();
+    await expect(limit).toHaveCount(0);
+    for (const key of [
+      "widgets.field.autoplay",
+      "widgets.field.loop",
+      "widgets.field.pauseOnHold"
+    ] as const) {
+      await expect(
+        page.getByRole("checkbox", { name: adminLabel(key, locale), exact: true })
+      ).toBeChecked();
+    }
+    const hover = page.getByRole("checkbox", {
+      name: adminLabel("widgets.field.pauseOnHover", locale),
+      exact: true
+    });
+    const hold = page.getByRole("checkbox", {
+      name: adminLabel("widgets.field.pauseOnHold", locale),
+      exact: true
+    });
+    const rail = preview(page).locator(".blogs-index-featured .home-carousel");
+    await expect(hover).not.toBeChecked();
+    await hover.check();
+    await hold.uncheck();
+    await expect(rail).toHaveAttribute("data-pause-on-hover", "true");
+    await expect(rail).toHaveAttribute("data-pause-on-hold", "false");
+    const interval = page.getByRole("spinbutton", {
+      name: adminLabel("widgets.field.autoplayIntervalMs", locale)
+    });
+    await expect(interval).toHaveValue("3500");
+    await expect(interval).toHaveAttribute("step", "1");
+    await interval.press("ArrowUp");
+    await expect(interval).toHaveValue("3501");
+    await expect(rail).toHaveAttribute("data-autoplay-interval", "3501");
 
     await openEditor(
       page,
@@ -91,6 +124,12 @@ for (const locale of adminLocales) {
 
     await advanced.click();
     await expect(limit).toHaveCount(0);
+    const filter = page.getByRole("checkbox", {
+      name: adminLabel("widgets.field.categoriesEnabled", locale)
+    });
+    await expect(filter).toBeChecked();
+    await filter.uncheck();
+    await expect(preview(page).locator(".blogs-index-categories")).toHaveCount(0);
     await page
       .getByRole("spinbutton", { name: adminLabel("widgets.field.pageSize", locale) })
       .fill("2");
@@ -125,16 +164,16 @@ for (const locale of adminLocales) {
 const previewGroups = {
   "Feature and Blog": [
     ["blog_index", 4],
-    ["blog_post", 2],
+    ["blog_post", 3],
     ["features_index", 3],
     ["feature_detail", 8]
   ],
   "Home and About": [
     ["home", 18],
-    ["about", 10]
+    ["about", 9]
   ],
   "support and pricing": [
-    ["faq", 4],
+    ["faq", 3],
     ["onboarding", 4],
     ["contact", 4],
     ["policy", 4],
@@ -148,6 +187,7 @@ function gridSelector(type: string, key: string) {
   if (type === "custom") return "[data-custom-code-thumbnail]";
   if (type === "not_found") return ".status-message";
   if (key.includes(".feature_guide.")) return ".feature-guide";
+  if (key === "blog_post.blog_listing.blogsRelated") return '[data-widget-preset="blogsRelated"]';
   if (type === "blog_post")
     return key.includes(".inner_hero.") ? ".article-hero" : ".article-reading";
   if (type === "blog_index" || type === "feature_detail" || type === "features_index")
@@ -188,7 +228,27 @@ for (const locale of adminLocales) {
             locale,
             { timeout: previewReadyTimeout }
           );
-          await expect(frame.locator(gridSelector(type, key)).first(), key).toBeVisible();
+          const section = frame.locator(gridSelector(type, key)).first();
+          await expect(section, key).toBeVisible();
+          // Inspect the actual registered renderer, including alternate owner contexts.
+          // Authored line breaks belong to section copy, not the isolated code document.
+          if (type !== "custom") {
+            const collapsed = await section
+              .locator("h1,h2,.cms-section-heading__description")
+              .evaluateAll((nodes) =>
+                nodes
+                  .filter(
+                    (node) =>
+                      !node.closest(".article-prose,.sr-only,[class*='rich-text']") &&
+                      !node.classList.contains("sr-only") &&
+                      !["pre-line", "pre-wrap", "break-spaces"].includes(
+                        getComputedStyle(node).whiteSpace
+                      )
+                  )
+                  .map((node) => [node.tagName, node.className, getComputedStyle(node).whiteSpace])
+              );
+            expect(collapsed, key).toEqual([]);
+          }
         }
         for (const width of [390, 720, 1024, 1440, 1728]) {
           await page.setViewportSize({ width, height: 900 });

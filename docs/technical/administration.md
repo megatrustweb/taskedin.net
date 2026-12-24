@@ -15,11 +15,13 @@ See [authenticator enrollment](system-security-mail.md#authenticator-enrollment)
 
 ## Authorization model
 
-The [shared catalogue](../../packages/shared-types-validation/src/admin-permissions.ts) defines the 61 permission keys and dependencies. The role editor expands dependencies, groups permissions by module and supports search in either admin locale. Shared validation rejects unknown keys and incomplete selections. Only a Super Admin may change a system role or grant the Super Admin role. A delegated administrator may only assign and manage permissions within their own effective access.
+The [shared catalogue](../../packages/shared-types-validation/src/admin-permissions.ts) defines the permission keys and dependencies. The role editor expands dependencies, groups permissions by module and supports search in either admin locale. Shared validation rejects unknown keys and incomplete selections. Only a Super Admin may change a system role or grant the Super Admin role. A delegated administrator may only assign and manage permissions within their own effective access.
 
 The admin shell filters inaccessible links, nested menus and empty groups. A direct visit to a restricted editor or list renders the localized 403 panel before mounting the page. The API independently checks the authenticated staff record, operation and target. Register new routes in both the sidebar configuration and the route policy when editing requires more access than listing. Add controller permissions, localized permission descriptions and positive and negative tests for each new operation.
 
 Migration `20261217134000_admin_permissions` splits previously bundled rights. It preserves staff role assignments and copies equivalent grants from existing permissions. Newly introduced operational privileges and permanent staff removal start with Super Admin only.
+
+The [provider migration](../../packages/database/prisma/migrations/20261217170500_provider_profiles/migration.sql) initially grants the new provider permissions to Super Admin. Grant only the operations each staff member needs. Changing a provider or enabling Odoo delivery requires fresh verification.
 
 | Operation               | Required permissions and behavior                                                                                                                                                                                                                                                                        |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,6 +31,12 @@ Migration `20261217134000_admin_permissions` splits previously bundled rights. I
 | Service requests        | `forms.types.write` controls request types. CSV export requires `forms.read` and `forms.export`. Quote records are omitted unless the caller also has `quotes.read`.                                                                                                                                     |
 | Pricing and analytics   | Quote requests use `quotes.read` and `quotes.write`. App download metrics use `app_download.read`.                                                                                                                                                                                                       |
 | Operations              | The system area requires `system.read`. Sensitive actions use `system.logs.read`, `system.backups.read`, `system.jobs.retry`, `system.email.test`, `system.sessions.revoke` or `system.uploads.write`.                                                                                                   |
+| Odoo integration        | `odoo.read` is the base permission. Grant `odoo.configure` for routing, mapping and simulation, `odoo.retry` for eligible retries, `odoo.credentials.manage` for credentials, `odoo.connection.test` for checks and `odoo.activate` for activation or pause.                                             |
+| SMTP provider           | `system.email.configure` requires `system.read` and `system.write`. Sending to the operator’s own address requires `system.email.test`. See [staff security and email](system-security-mail.md).                                                                                                         |
+
+## Release roles and grants
+
+The [1.1.0 content release](content-release.md) carries a reviewed role and grant set separately from the software. Compare effective permissions for existing assignees before importing. Check that a retained administrator can still sign in and manage roles. Test at least one denied request as a restricted editor. Do not copy a development account to grant access.
 
 ## Local role provisioning
 

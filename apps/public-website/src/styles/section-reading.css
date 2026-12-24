@@ -1,0 +1,172 @@
+/* SectionShell resolves each window override against the base alignment. */
+@media (width < 600px) {
+  .section-shell[data-alignment-compact="start"] {
+    --block-align: start;
+    --measure-margin: 0 auto;
+  }
+  .section-shell[data-alignment-compact="center"] {
+    --block-align: center;
+    --measure-title: clamp(32rem, 82vi, 30em);
+    --measure-copy: clamp(36rem, 80vi, 58em);
+    --measure-margin: auto;
+  }
+  .section-shell[data-alignment-compact="end"] {
+    --block-align: end;
+    --measure-margin: auto 0;
+  }
+}
+@media (600px <= width < 840px) {
+  .section-shell[data-alignment-medium="start"] {
+    --block-align: start;
+    --measure-margin: 0 auto;
+  }
+  .section-shell[data-alignment-medium="center"] {
+    --block-align: center;
+    --measure-title: clamp(32rem, 82vi, 30em);
+    --measure-copy: clamp(36rem, 80vi, 58em);
+    --measure-margin: auto;
+  }
+  .section-shell[data-alignment-medium="end"] {
+    --block-align: end;
+    --measure-margin: auto 0;
+  }
+}
+@media (840px <= width < 1200px) {
+  .section-shell[data-alignment-expanded="start"] {
+    --block-align: start;
+    --measure-margin: 0 auto;
+  }
+  .section-shell[data-alignment-expanded="center"] {
+    --block-align: center;
+    --measure-title: clamp(32rem, 82vi, 30em);
+    --measure-copy: clamp(36rem, 80vi, 58em);
+    --measure-margin: auto;
+  }
+  .section-shell[data-alignment-expanded="end"] {
+    --block-align: end;
+    --measure-margin: auto 0;
+  }
+}
+@media (1200px <= width < 1600px) {
+  .section-shell[data-alignment-large="start"] {
+    --block-align: start;
+    --measure-margin: 0 auto;
+  }
+  .section-shell[data-alignment-large="center"] {
+    --block-align: center;
+    --measure-title: clamp(32rem, 82vi, 30em);
+    --measure-copy: clamp(36rem, 80vi, 58em);
+    --measure-margin: auto;
+  }
+  .section-shell[data-alignment-large="end"] {
+    --block-align: end;
+    --measure-margin: auto 0;
+  }
+}
+@media (1600px <= width) {
+  .section-shell[data-alignment-extra-large="start"] {
+    --block-align: start;
+    --measure-margin: 0 auto;
+  }
+  .section-shell[data-alignment-extra-large="center"] {
+    --block-align: center;
+    --measure-title: clamp(32rem, 82vi, 30em);
+    --measure-copy: clamp(36rem, 80vi, 58em);
+    --measure-margin: auto;
+  }
+  .section-shell[data-alignment-extra-large="end"] {
+    --block-align: end;
+    --measure-margin: auto 0;
+  }
+}
+.section-shell[data-alignment] {
+  /* Keep the header's content limit on full-bleed sections. Inside split
+   layouts the available column wins, including in a resized preview. */
+  & :is(.cms-section-heading, .home-hero__heading, .policy-section-heading) {
+    inline-size: 100%;
+    max-inline-size: var(--content-max-width) !important;
+    min-inline-size: 0;
+    margin-inline: var(--measure-margin, auto);
+  }
+  &
+    :is(
+      .cms-section-heading > :is(h1, h2, h3),
+      .home-hero__headline,
+      .policy-section-heading > h2,
+      .policy-hero > h1
+    ) {
+    inline-size: 100%;
+    max-inline-size: min(100%, var(--content-max-width), var(--measure-title, 30em)) !important;
+    margin-inline: var(--measure-margin, auto);
+  }
+  & :is(.cms-section-heading__description, .home-hero__description, .policy-hero__description) {
+    inline-size: 100%;
+    max-inline-size: min(100%, var(--content-max-width), var(--measure-copy, 52em)) !important;
+    margin-inline: var(--measure-margin, auto);
+    text-wrap: balance;
+  }
+  & :is(.cms-section-heading__description, .home-hero__description, .policy-hero__description) > p {
+    max-inline-size: 100% !important;
+    text-wrap: balance !important;
+  }
+}
+
+/* Keep authored breaks without disabling responsive wrapping. The article
+   editor and the rotation measurement layer own their own whitespace. */
+.policy-document__article > h2,
+:is(.section-shell, .section-surface)
+  :is(h1, h2, h3, h4, h5, h6):not(
+    :where(.article-prose *, .policy-document__article *, [class*="rich-text"] *)
+  ):not(.sr-only),
+:is(.section-shell, .section-surface)
+  :is(h1, h2, h3, h4, h5, h6):not(
+    :where(.article-prose *, .policy-document__article *, [class*="rich-text"] *)
+  )
+  .cms-managed-text__static {
+  white-space: pre-line !important;
+  overflow-wrap: anywhere;
+  text-wrap: balance !important;
+}
+.section-shell[data-alignment="center"] .features-wheel-layout__heading {
+  padding-inline: 0;
+}
+
+.section-shell[data-alignment]
+  :is(
+    .home-hero__heading,
+    .cms-section-heading,
+    .policy-hero,
+    .policy-section-heading,
+    .policy-cta__copy,
+    .policy-document__article > h2,
+    .onboarding-library__heading > h2,
+    .onboarding-featured__copy > h2,
+    .blogs-index-card__copy h3,
+    .blogs-index-featured-card__copy h3
+  ) {
+  text-align: var(--block-align) !important;
+  justify-items: var(--block-align) !important;
+}
+.section-shell[data-alignment] :is(.home-hero__heading, .home-hero__copy) {
+  align-items: var(--block-align);
+}
+.section-shell[data-alignment] .cms-section-heading__eyebrow {
+  justify-content: var(--block-align) !important;
+}
+
+:where(.section-shell, .section-surface, .status-message)
+  :is(
+    .cms-managed-text[data-managed-text-mode="static"],
+    .cms-managed-text__static,
+    .cms-managed-text__highlight:not(.cms-managed-text__rotation),
+    .cms-section-heading__description,
+    .cms-formatted-text > p,
+    [class$="__description"],
+    [class$="__title"],
+    [class$="__subtitle"],
+    [class$="__intro"] > p,
+    [class$="__copy"] > p
+  ):not(.sr-only) {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

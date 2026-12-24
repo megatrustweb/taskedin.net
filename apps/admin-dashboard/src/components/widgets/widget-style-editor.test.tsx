@@ -116,7 +116,7 @@ describe("WidgetStyleEditor", () => {
     expect(intensityInput).toContain('type="number"');
     expect(intensityInput).toContain('min="0"');
     expect(intensityInput).toContain('max="100"');
-    expect(intensityInput).toContain('step="5"');
+    expect(intensityInput).toContain('step="1"');
   });
 
   it("localizes style controls and stable option values for Arabic administrators", () => {

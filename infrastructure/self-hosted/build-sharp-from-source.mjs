@@ -3,10 +3,10 @@ import { existsSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { resolveSharpSourceContract } from "./sharp-source-contract.mjs";
+import { resolveSharedSharpContract } from "./sharp-source-contract.mjs";
 
 const apiRequire = createRequire(new URL("../../apps/backend-api/package.json", import.meta.url));
-const contract = resolveSharpSourceContract(apiRequire);
+const contract = resolveSharedSharpContract(apiRequire);
 const args = process.argv.slice(2);
 assert.ok(
   args.length === 0 || (args.length === 1 && args[0] === "--check"),

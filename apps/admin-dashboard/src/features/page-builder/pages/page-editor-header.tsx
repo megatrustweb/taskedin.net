@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Eye, Save, Send, Undo2 } from "lucide-react";
 import Link from "next/link";
 
+import { BidiUrl } from "../../../components/bidi-isolate";
 import { GlobalTooltip } from "../../../components/global-tooltip";
 import { Badge, Button } from "../../../components/ui";
 import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
@@ -18,21 +19,38 @@ import { pageListScope, scopePaths } from "./editorial-paths";
 
 export function PageSaveButton({
   isWorking,
+  canPublish = false,
   canSave = false
-}: Readonly<{ isWorking: boolean; canSave?: boolean }>) {
+}: Readonly<{ isWorking: boolean; canPublish?: boolean; canSave?: boolean }>) {
   const { t } = useOptionalAdminI18n();
   return (
-    <GlobalTooltip content={t("pageBuilder.actions.savePage")}>
+    <>
       <Button
-        aria-label={t("pageBuilder.actions.savePage")}
+        variant="secondary"
         disabled={isWorking || !canSave}
         form="page-details-form"
         type="submit"
+        aria-label={t("pageBuilder.actions.draft")}
+        title={t("pageBuilder.actions.draft")}
+        value="draft"
       >
         <Save aria-hidden size={17} />
-        <span>{t("pageBuilder.actions.savePage")}</span>
+        <span>{t("pageBuilder.actions.draft")}</span>
       </Button>
-    </GlobalTooltip>
+      {canPublish && (
+        <Button
+          disabled={isWorking || !canSave}
+          form="page-details-form"
+          type="submit"
+          aria-label={t("pageBuilder.actions.publishChanges")}
+          title={t("pageBuilder.actions.publishChanges")}
+          value="publish"
+        >
+          <Send aria-hidden size={17} />
+          <span>{t("pageBuilder.actions.publishChanges")}</span>
+        </Button>
+      )}
+    </>
   );
 }
 
@@ -41,7 +59,7 @@ export function PageEditorHeader({
   isDirty,
   canSave = isDirty,
   isWorking,
-  onPublish,
+  hasDraft,
   onUnpublish,
   page,
   onPreview,
@@ -51,7 +69,8 @@ export function PageEditorHeader({
   canSave?: boolean;
   isDirty: boolean;
   isWorking: boolean;
-  onPublish: () => void;
+  hasDraft?: boolean;
+  onPublish?: () => void;
   onUnpublish: () => void;
   page: CmsPage;
   onPreview: () => void;
@@ -102,7 +121,7 @@ export function PageEditorHeader({
             ) : null}
           </div>
           <p className="page-editor-header__subtitle">
-            /{locale === "ar" ? page.slugAr : page.slugEn} ·{" "}
+            <BidiUrl>{`/${locale === "ar" ? page.slugAr : page.slugEn}`}</BidiUrl> ·{" "}
             {page.purpose
               ? pagePurposeLabel(page.purpose, translator)
               : t("pages.form.purpose.unavailable")}
@@ -123,34 +142,21 @@ export function PageEditorHeader({
             <span>{t("pages.actions.preview")}</span>
           </button>
         </GlobalTooltip>
-        <PageSaveButton isWorking={isWorking} canSave={canSave} />
-        {canPublish &&
-          (isPublished ? (
-            <GlobalTooltip content={t("pageBuilder.actions.unpublishPage")}>
-              <Button
-                aria-label={t("pageBuilder.actions.unpublishPage")}
-                disabled={isWorking || isDirty}
-                onClick={onUnpublish}
-                type="button"
-                variant="secondary"
-              >
-                <Undo2 aria-hidden size={17} />
-                <span>{t("pages.actions.unpublish")}</span>
-              </Button>
-            </GlobalTooltip>
-          ) : (
-            <GlobalTooltip content={t("pageBuilder.actions.publishPage")}>
-              <Button
-                aria-label={t("pageBuilder.actions.publishPage")}
-                disabled={isWorking || isDirty}
-                onClick={onPublish}
-                type="button"
-              >
-                <Send aria-hidden size={17} />
-                <span>{t("common.actions.publish")}</span>
-              </Button>
-            </GlobalTooltip>
-          ))}
+        <PageSaveButton isWorking={isWorking} canSave={canSave} canPublish={canPublish} />
+        {canPublish && isPublished && !hasDraft && (
+          <GlobalTooltip content={t("pageBuilder.actions.unpublishPage")}>
+            <Button
+              aria-label={t("pageBuilder.actions.unpublishPage")}
+              disabled={isWorking || isDirty}
+              onClick={onUnpublish}
+              type="button"
+              variant="secondary"
+            >
+              <Undo2 aria-hidden size={17} />
+              <span>{t("pages.actions.unpublish")}</span>
+            </Button>
+          </GlobalTooltip>
+        )}
       </div>
     </header>
   );

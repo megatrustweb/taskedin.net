@@ -76,6 +76,7 @@
 }
 
 .orbit::after {
+  box-sizing: border-box;
   background: var(--accent);
   border: 3px solid var(--surface);
   border-radius: 50%;
@@ -83,16 +84,19 @@
   block-size: 13px;
   content: "";
   inline-size: 13px;
-  inset-block-start: 8px;
-  inset-inline-start: 23px;
+  top: -0.5px;
+  left: 50%;
+  transform: translate(-50%, -50%);
   position: absolute;
 }
 
 .orbitOuter {
+  rotate: -35deg;
   animation: session-loader-orbit 2.4s linear infinite;
 }
 
 .orbitInner {
+  rotate: 125deg;
   animation: session-loader-orbit 1.8s linear infinite reverse;
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);
   inset: 13px;
@@ -100,10 +104,9 @@
 
 .orbitInner::after {
   background: var(--primary);
+  border-width: 2px;
   block-size: 9px;
   inline-size: 9px;
-  inset-block-start: 5px;
-  inset-inline-start: 16px;
 }
 
 .logoFrame {
@@ -113,14 +116,14 @@
   border-radius: 24px;
   box-shadow: var(--admin-shadow-md);
   display: flex;
-  block-size: 86px;
-  inline-size: 86px;
+  block-size: 62%;
+  inline-size: 62%;
   justify-content: center;
 }
 
 .logo {
-  block-size: 64px;
-  inline-size: 64px;
+  block-size: 78%;
+  inline-size: 78%;
   object-fit: contain;
 }
 

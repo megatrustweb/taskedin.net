@@ -1,21 +1,39 @@
 import { describe, expect, it } from "vitest";
 import { createAdminTranslator } from "../i18n/translator";
 import {
+  canPublishPricingPlan,
   mostPopularWarning,
   pricingPlanCountWarning,
   pricingReadinessIssues
 } from "./pricing-helpers";
 
 describe("pricing helpers", () => {
-  it("warns when active plans are not exactly three", () => {
-    expect(pricingPlanCountWarning([{ id: "1", status: "PUBLISHED" }])).toContain("exactly 3");
-    expect(
-      pricingPlanCountWarning([
-        { id: "1", status: "PUBLISHED" },
-        { id: "2", status: "PUBLISHED" },
-        { id: "3", status: "PUBLISHED" }
-      ])
-    ).toBeNull();
+  const published = ["1", "2", "3", "4", "5"].map((id) => ({ id, status: "PUBLISHED" }));
+  const catalog = [...published, { id: "6", status: "DRAFT" }];
+
+  it("supports one to five published plans and excludes drafts", () => {
+    for (const count of [1, 2, 3, 4, 5]) {
+      expect(pricingPlanCountWarning(published.slice(0, count))).toBeNull();
+    }
+    expect(pricingPlanCountWarning(catalog)).toBeNull();
+    expect(pricingPlanCountWarning([])).toBeTruthy();
+    expect(pricingPlanCountWarning([...published, { id: "6", status: "PUBLISHED" }])).toContain(
+      "one to five plans"
+    );
+  });
+
+  it("allows a fifth plan or an edit but prevents publishing a sixth", () => {
+    const withTwoDrafts = catalog.map((plan) =>
+      plan.id === "5" ? { ...plan, status: "DRAFT" } : plan
+    );
+    expect(canPublishPricingPlan(withTwoDrafts)).toBe(true);
+    expect(canPublishPricingPlan(withTwoDrafts, "5")).toBe(true);
+    expect(canPublishPricingPlan(catalog, "5")).toBe(true);
+    expect(canPublishPricingPlan(catalog)).toBe(false);
+    expect(canPublishPricingPlan(catalog, "6")).toBe(false);
+    expect(canPublishPricingPlan([...catalog.slice(1), { id: "1", status: "ARCHIVED" }], "6")).toBe(
+      true
+    );
   });
 
   it("warns when multiple active plans are most popular", () => {
@@ -57,11 +75,11 @@ describe("pricing helpers", () => {
     );
   });
 
-  it("renders exactly-three and one-popular readiness diagnostics in professional Arabic", () => {
+  it("renders one-to-five and one-popular readiness diagnostics in professional Arabic", () => {
     const arabic = createAdminTranslator("ar");
     const plans = [{ id: "starter", status: "PUBLISHED" }];
 
-    expect(pricingPlanCountWarning(plans, arabic)).toContain("ثلاث باقات منشورة");
+    expect(pricingPlanCountWarning([], arabic)).toContain("خمس باقات");
     expect(mostPopularWarning(plans, arabic)).toContain("باقة منشورة واحدة فقط");
   });
 

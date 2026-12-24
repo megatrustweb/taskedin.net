@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "./proxy";
+import { DOWNLOAD_LANGUAGE_COOKIE } from "./lib/download-language";
 afterEach(() => vi.unstubAllGlobals());
 function fixture(payload: unknown, method = "GET", headers: HeadersInit = {}) {
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
@@ -9,6 +10,24 @@ function fixture(payload: unknown, method = "GET", headers: HeadersInit = {}) {
   return { fetch, request };
 }
 describe("document proxy single route decision", () => {
+  it.each([
+    ["/app-download?lang=en", "ar", "ar-EG", "en"],
+    ["/app-download", "ar", "en-US", "ar"],
+    ["/app-download/section/options", "en", "ar-EG", "en"],
+    ["/app-download", "", "ar-EG;q=0.35,fr;q=0.9,en-GB;q=0.8", "en"],
+    ["/app-download", "unknown", "en;q=0,ar-SA", "ar"],
+    ["/app-download?lang=bad", "", "fr, de", "ar"],
+    ["/app-download", "", "", "ar"]
+  ])(
+    "resolves %s using the request, session %s and device %s",
+    async (path, saved, device, language) => {
+      const request = new NextRequest("http://localhost:3000" + path, {
+        headers: { "accept-language": device, cookie: DOWNLOAD_LANGUAGE_COOKIE + "=" + saved }
+      });
+      const response = await proxy(request);
+      expect(response.headers.get("x-middleware-request-x-taskedin-language")).toBe(language);
+    }
+  );
   it.each(["GET", "HEAD"])(
     "makes exactly one probe for %s, including prefetch, and overwrites forged request context",
     async (method) => {

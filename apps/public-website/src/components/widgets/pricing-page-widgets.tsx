@@ -1,8 +1,13 @@
+import { pricingPlanLabels } from "@taskedin/shared-types-validation";
+import { isBlockIconKey } from "@taskedin/shared-types-validation/block-icons";
+import { BlockIcon } from "../ui/block-icon";
+import { ActionBanner } from "./action-banner";
 import { CircleCheckBig, ExternalLink, Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { localizedString } from "../../lib/i18n";
-import { pricingPlanView } from "./pricing-plan-view";
+import { pricingPlanView, selectedPricingPlans } from "./pricing-plan-view";
+import { presentPlanOffer } from "./plan-offer-content";
 import { FaqAccordion } from "../interaction/faq-accordion.client";
 import type { PricingBillingPeriod } from "../interaction/pricing-billing-cards.client";
 import { PricingBillingCardsIsland } from "../interaction/pricing-billing-cards-island.client";
@@ -10,6 +15,7 @@ import { MotionBoundary } from "../interaction/motion-boundary";
 import { BackgroundDecoration } from "../ui/background-decoration";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { LocalizedNumber } from "../ui/localized-number";
+import { ManagedText } from "../ui/managed-text";
 import { SectionHeading } from "../ui/section-heading";
 import { SectionShell } from "../ui/section-shell";
 import {
@@ -17,8 +23,7 @@ import {
   configText,
   contentItems,
   contentText,
-  itemText,
-  WidgetActions
+  itemText
 } from "./home-widget-helpers";
 import { PricingComparisonTable } from "./pricing-comparison-table";
 import type {
@@ -98,12 +103,26 @@ function PricingHeading({
   widget
 }: Readonly<{ level?: 1 | 2; widget: PublicWidgetViewModel }>) {
   const title = contentText(widget, "title", "heading");
-  if (!title) return null;
+  const eyebrow = contentText(widget, "eyebrow", "kicker");
   const presentation = pricingPresentation(widget);
+  if (!title) {
+    if (!eyebrow || presentation.preset !== "pricingPlans") return null;
+    return (
+      <header className="cms-section-heading">
+        <p className="cms-section-heading__eyebrow">
+          <ManagedText
+            intensity={presentation.intensity}
+            sectionMotion={presentation.motion}
+            text={eyebrow}
+          />
+        </p>
+      </header>
+    );
+  }
   return (
     <SectionHeading
       description={contentText(widget, "description", "subtitle")}
-      eyebrow={contentText(widget, "eyebrow", "kicker")}
+      eyebrow={eyebrow}
       id={`${widget.id}-heading`}
       intensity={presentation.intensity}
       level={level}
@@ -128,10 +147,26 @@ function PricingHero({ widget }: Readonly<WidgetBlockProps>) {
 
 function PricingPlans(props: Readonly<WidgetBlockProps>) {
   const { collections, language, widget } = props;
-  const plans = collections.pricing.plans
-    .map((plan) => pricingPlanView(plan, props))
-    .filter((plan) => plan.name);
-  if (!plans.length && !contentText(widget, "title")) return null;
+  const ar = language === "ar";
+  const options = {
+    surface: "pricing" as const,
+    language,
+    config: widget.config,
+    popular: contentText(widget, "popularLabel") || (ar ? "الأكثر شيوعًا" : "Most popular"),
+    ...pricingPlanLabels("pricing", language, widget.content)
+  };
+  const catalogue = selectedPricingPlans(collections.pricing.plans, undefined);
+  const plans = selectedPricingPlans(catalogue, widget.config.selectedPlanIds)
+    .map((source) => ({ source, plan: pricingPlanView(source, props) }))
+    .filter(({ plan }) => plan.name)
+    .map(({ source, plan }) =>
+      presentPlanOffer(plan, source, {
+        ...options,
+        catalogueIndex: catalogue.indexOf(source)
+      })
+    );
+  const hasTitle = Boolean(contentText(widget, "title", "heading"));
+  if (!plans.length && !hasTitle) return null;
   const configuredPeriod = configText(widget.config, "defaultBillingPeriod");
   const defaultPeriod: PricingBillingPeriod = configuredPeriod === "yearly" ? "yearly" : "monthly";
   return (
@@ -141,33 +176,26 @@ function PricingPlans(props: Readonly<WidgetBlockProps>) {
       widget={widget}
     >
       <PricingHeading widget={widget} />
+      {!hasTitle && <h2 className="sr-only">{ar ? "الباقات" : "Plans"}</h2>}
       {plans.length ? (
         <PricingBillingCardsIsland
           key={props.editorPreview ? defaultPeriod : undefined}
           defaultPeriod={defaultPeriod}
           showBillingToggle={widget.config.showBillingToggle !== false}
-          direction={language === "ar" ? "rtl" : "ltr"}
+          direction={ar ? "rtl" : "ltr"}
           language={language}
           labels={{
-            billingSelector: language === "ar" ? "اختيار دورة الفوترة" : "Choose billing period",
-            monthly:
-              contentText(widget, "monthlyLabel") || (language === "ar" ? "شهريًا" : "Monthly"),
-            yearly: contentText(widget, "yearlyLabel") || (language === "ar" ? "سنويًا" : "Yearly"),
-            popular:
-              contentText(widget, "popularLabel") ||
-              (language === "ar" ? "الأكثر شيوعًا" : "Most popular"),
+            billingSelector: ar ? "اختيار دورة الفوترة" : "Choose billing period",
+            monthly: contentText(widget, "monthlyLabel") || (ar ? "شهريًا" : "Monthly"),
+            yearly: contentText(widget, "yearlyLabel") || (ar ? "سنويًا" : "Yearly"),
             currentPrice: contentText(widget, "currentPriceLabel"),
             annualEquivalent: contentText(widget, "annualEquivalentLabel"),
             yearlyPeriod: contentText(widget, "yearlyPeriodLabel"),
             beforePrice: contentText(widget, "beforePriceLabel"),
-            features:
-              contentText(widget, "featuresLabel") || (language === "ar" ? "المميزات" : "Features"),
-            modules:
-              contentText(widget, "modulesLabel") || (language === "ar" ? "الوحدات" : "Modules"),
-            save: contentText(widget, "saveLabel") || (language === "ar" ? "وفر" : "Save"),
+            save: contentText(widget, "saveLabel") || (ar ? "وفر" : "Save"),
             billedAnnually:
               contentText(widget, "annualBillingLabel") ||
-              (language === "ar" ? "تُدفع سنويًا بقيمة" : "Billed annually at")
+              (ar ? "تُدفع سنويًا بقيمة" : "Billed annually at")
           }}
           plans={plans}
         />
@@ -192,6 +220,7 @@ function PricingExplainer({ language, widget }: Readonly<WidgetBlockProps>) {
       {steps.length ? (
         <ol className="pricing-explainer__steps">
           {steps.map((step, index) => {
+            const iconKey = itemText(step, "iconKey");
             const Icon = explainerIcons[index % explainerIcons.length]!;
             return (
               <li key={itemText(step, "id") || `${widget.id}-step-${index}`}>
@@ -199,7 +228,11 @@ function PricingExplainer({ language, widget }: Readonly<WidgetBlockProps>) {
                   <LocalizedNumber language={language} value={index + 1} />
                 </span>
                 <span className="pricing-explainer__icon">
-                  <Icon aria-hidden size={30} strokeWidth={1.8} />
+                  {isBlockIconKey(iconKey) ? (
+                    <BlockIcon iconKey={iconKey} size={30} />
+                  ) : (
+                    <Icon aria-hidden size={30} strokeWidth={1.8} />
+                  )}
                 </span>
                 <h3>{itemText(step, "title")}</h3>
                 <FormattedManagedText
@@ -258,7 +291,7 @@ function PricingCta(props: Readonly<WidgetBlockProps>) {
       widget={widget}
     >
       <PricingHeading widget={widget} />
-      <WidgetActions {...props} showUnavailable />
+      <ActionBanner {...props} />
     </PricingWidgetFrame>
   );
 }

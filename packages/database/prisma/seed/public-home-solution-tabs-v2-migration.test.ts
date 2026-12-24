@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PublicHomeBatch1WidgetState } from "./public-home-batch-1-migration.ts";
 import {
+  buildPublicHomeSolutionTabs,
   migratePublicHomeSolutionTabsV2,
   publicHomeSolutionTabsV2MigrationKey
 } from "./public-home-solution-tabs-v2-migration.ts";
@@ -39,6 +40,19 @@ function legacyState(): PublicHomeBatch1WidgetState {
 }
 
 describe("solution tabs V2 seed migration", () => {
+  it("balances titles, descriptions and tags independently for each language", () => {
+    for (const locale of ["ar", "en"] as const) {
+      const count = (value: unknown) => String(value).trim().split(/\s+/).length;
+      const tabs = buildPublicHomeSolutionTabs(locale, mediaIds);
+      for (const tab of tabs) {
+        expect(count(tab.title)).toBe(count(tabs[0]?.title));
+        expect(count(tab.description)).toBe(count(tabs[0]?.description));
+        expect(tab.tags).toHaveLength(6);
+        expect((tab.tags as string[]).map(count)).toEqual([2, 2, 2, 2, 2, 2]);
+      }
+    }
+  });
+
   it("upgrades the legacy Home tabs with stable tones and Media Library slides", () => {
     const result = migratePublicHomeSolutionTabsV2(legacyState(), mediaIds);
     const solutions = result.contentEn.solutions as Array<Record<string, unknown>>;

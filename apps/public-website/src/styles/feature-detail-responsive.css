@@ -1,36 +1,20 @@
-@media (max-width: 1199px) {
-  .feature-detail-process-list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .feature-detail-process-step {
-    padding-inline-start: 68px;
-    padding-block-end: 26px;
-  }
-  .feature-detail-process-step:last-child {
-    padding-block-end: 0;
-  }
-  .feature-detail-process-step__number {
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 0;
-  }
-  .feature-detail-process-step:not(:last-child)::after {
-    border: 0;
-    border-inline-start: 2px dashed var(--feature-detail-border);
-    inline-size: 0;
-    block-size: calc(100% - 60px);
-    inset-inline-start: 23px;
-    inset-block-start: 54px;
-  }
-  .feature-detail-related-grid,
-  .feature-detail-benefits-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 839px) {
-  .feature-detail-section .feature-detail-hero__layout,
-  .feature-detail-team-grid {
+  /* Skip distant sections during font swaps. Resolve their true heights for
+     fragment navigation and keyboard focus, including focus in the footer. */
+  @supports (contain-intrinsic-block-size: auto 800px) {
+    :where(.site-main:not(:has(:target, :focus-within, ~ :focus-within)))
+      > .feature-detail-section:not(:first-of-type, .feature-detail-section--featureDetailHero) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--detail-estimate, 720px);
+    }
+    .feature-detail-section--featureDetailBenefits {
+      --detail-estimate: 1550px;
+    }
+    .feature-detail-section--featureDetailCta {
+      --detail-estimate: 320px;
+    }
+  }
+  .feature-detail-section .feature-detail-hero__layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .feature-detail-hero__layout .feature-detail-hero__media {
@@ -41,6 +25,22 @@
   }
 }
 @media (max-width: 599px) {
+  .feature-detail-section--featureDetailProblem {
+    --detail-estimate: 1050px;
+  }
+  .feature-detail-section--featureDetailProcess {
+    --detail-estimate: 840px;
+  }
+  .feature-detail-section--featureDetailBenefits {
+    --detail-estimate: 2350px;
+  }
+  .feature-detail-section--featureDetailMedia,
+  .feature-detail-section--featureDetailRelated {
+    --detail-estimate: 1350px;
+  }
+  .feature-detail-section--featureDetailCta {
+    --detail-estimate: 400px;
+  }
   .feature-detail-widget .cms-section-heading h2 {
     font-size: 32px;
   }
@@ -50,14 +50,8 @@
   [lang="ar"] .feature-detail-widget.feature-detail-hero h1 {
     min-block-size: 3.24em;
   }
-  .feature-detail-problem-grid,
-  .feature-detail-benefits-grid,
-  .feature-detail-media-grid,
-  .feature-detail-related-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .feature-detail-problem-card:nth-child(n) {
-    grid-column: auto;
+  .feature-detail-media-grid {
+    --gallery-columns: 1;
   }
   .feature-detail-section .feature-detail-hero__layout {
     gap: 20px;
@@ -100,14 +94,8 @@
   }
 }
 @media (min-width: 600px) and (max-width: 839px) {
-  .feature-detail-problem-card:nth-child(n) {
-    grid-column: span 3;
-  }
-  .feature-detail-problem-card:last-child {
-    grid-column: 1/-1;
-  }
   .feature-detail-media-grid {
-    grid-template-columns: minmax(0, 1fr);
+    --gallery-columns: 1;
   }
   .feature-detail-media-card {
     display: grid;
@@ -157,5 +145,85 @@
     animation-duration: 1ms !important;
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
+  }
+}
+
+@media (min-width: 840px) and (max-width: 1023px) {
+  .feature-detail-media-grid {
+    --gallery-columns: 2;
+  }
+}
+
+.feature-detail-related__intro {
+  display: grid;
+  gap: clamp(18px, 3vw, 48px);
+  margin-block-end: clamp(28px, 3vw, 48px);
+  align-items: start;
+}
+.feature-detail-related__intro .cms-section-heading,
+.feature-detail-related__copy .cms-formatted-text p {
+  margin: 0;
+}
+.feature-detail-related__copy .cms-link {
+  background: var(--color-inverse-surface);
+  color: var(--color-on-dark);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  margin-block-start: 20px;
+  padding: 12px 24px;
+  max-inline-size: 100%;
+}
+@media (min-width: 840px) {
+  .feature-detail-related__intro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-benefit-card,
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-benefit-card__icon,
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-team-card__icon,
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-team-card h3 {
+    transition:
+      translate 240ms ease,
+      rotate 260ms ease,
+      box-shadow 220ms ease,
+      color 220ms ease;
+  }
+  .site-shell:not([data-motion-profile="off"])
+    .feature-detail-benefit-card:is(:hover, :focus-within) {
+    background: radial-gradient(
+      ellipse at var(--card-light-x, 50%) var(--card-light-y, 50%),
+      var(--item-wash),
+      var(--color-surface-elevated) 74%
+    );
+    translate: 0 -4px;
+    box-shadow: var(--detail-shadow);
+  }
+  .site-shell:not([data-motion-profile="off"])
+    .feature-detail-benefit-card:is(:hover, :focus-within)
+    .feature-detail-benefit-card__icon {
+    translate: calc((var(--card-light-x, 50%) - 50%) * 0.16)
+      calc((var(--card-light-y, 50%) - 50%) * 0.16);
+    rotate: -6deg;
+  }
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-team-card:is(:hover, :focus-within) {
+    border-color: var(--item-accent);
+  }
+  .site-shell:not([data-motion-profile="off"])
+    .feature-detail-team-card:is(:hover, :focus-within)
+    h3 {
+    color: var(--item-accent);
+    translate: calc((var(--card-light-x, 50%) - 50%) * 0.024) 0;
+  }
+  .site-shell:not([data-motion-profile="off"])
+    .feature-detail-team-card:is(:hover, :focus-within)
+    .feature-detail-team-card__icon {
+    rotate: 6deg;
+    translate: 0 calc((var(--card-light-y, 50%) - 50%) * 0.18);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--item-accent) 11%, transparent);
   }
 }

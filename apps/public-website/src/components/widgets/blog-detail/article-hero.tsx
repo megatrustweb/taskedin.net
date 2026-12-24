@@ -10,9 +10,10 @@ import { FormattedManagedText } from "../../ui/formatted-managed-text";
 import { ManagedText } from "../../ui/managed-text";
 import { SectionShell } from "../../ui/section-shell";
 import type { WidgetBlockProps } from "../widget-types";
+import { isLeadingPublicWidget } from "../../ui/public-image-preload";
 import { articleAuthor, articleContext, articleFacet, articleTitle } from "./article-model";
 import { ArticleMedia } from "./article-media";
-import { ArticleMotion } from "./article-motion.client";
+import { ArticleMotion } from "./article-islands.client";
 
 function readingTime(minutes: number, language: SupportedLanguage) {
   const value = formatLocalizedNumber(minutes, language, { useGrouping: false });
@@ -117,7 +118,7 @@ export function ArticleHero(props: Readonly<WidgetBlockProps>) {
           </div>
           {cover && (
             <div className="article-hero__cover" data-article-media="" data-article-reveal="">
-              <ArticleMedia media={cover} cover />
+              <ArticleMedia media={cover} cover priority={isLeadingPublicWidget(props)} />
             </div>
           )}
         </ArticleMotion>

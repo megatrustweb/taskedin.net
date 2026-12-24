@@ -29,10 +29,10 @@ export function AboutWidgetFrame({
 }>) {
   const presentation = aboutPresentation(widget);
   const aboutHero = presentation.preset === "aboutHero";
-  // The timeline owns pinned artwork inside its sticky viewport. Any saved
-  // decoration list, including an empty one, replaces that native artwork.
+  // The timeline and full-width banner own their artwork. Explicit editor
+  // decorations, including an empty list, still replace the native artwork.
   const surface =
-    presentation.preset === "aboutOriginTimeline"
+    presentation.preset === "aboutOriginTimeline" || presentation.preset === "aboutCta"
       ? widget.sectionBackground
       : {
           decorations: blockBackgroundDefault(

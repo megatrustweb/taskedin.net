@@ -40,11 +40,32 @@ export function reconcileCompositionState(
   current: CompositionState,
   incoming: readonly SectionEditorSubject[]
 ): CompositionState {
+  // A metadata or partial content save can refresh the version while a
+  // deletion is still pending. Never resurrect a hidden row on that refresh.
+  if (current.structureBase) {
+    const live = new Map(incoming.map((row) => [row.id, row]));
+    return {
+      ...current,
+      sections: current.sections.map((row) => ({
+        ...(live.get(row.id) ?? row),
+        ordering: row.ordering
+      }))
+    };
+  }
   const sections = normalizeSections(incoming);
   const ids = new Set(sections.map((section) => section.id));
-  const drafts = Object.fromEntries(
-    Object.entries(current.drafts).filter(([sectionId]) => ids.has(sectionId))
-  );
+  const previous = new Map(current.sections.map((section) => [section.id, section]));
+  const drafts: CompositionState["drafts"] = {};
+  for (const section of sections) {
+    const draft = current.drafts[section.id];
+    if (!draft) continue;
+    // Template visibility is persisted independently of an open content draft.
+    const followsSaved = previous.get(section.id)?.status === draft.status;
+    drafts[section.id] =
+      followsSaved && draft.status !== section.status
+        ? { ...draft, status: section.status }
+        : draft;
+  }
   const selectedId = ids.has(current.selectedId) ? current.selectedId : (sections[0]?.id ?? "");
   return { drafts, sections, selectedId };
 }

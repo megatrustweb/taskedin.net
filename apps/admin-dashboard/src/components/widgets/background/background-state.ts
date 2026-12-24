@@ -1,6 +1,7 @@
 import {
   deviceHeroDecorations,
   sectionColorPresets,
+  scrollMaskDecoration,
   splitGlowDecoration,
   type SectionBackground,
   type SectionDecoration,
@@ -114,7 +115,9 @@ export function toggleDecoration(
       ? deviceHeroDecorations()
       : kind === "splitGlow"
         ? [splitGlowDecoration()]
-        : [];
+        : kind === "scrollMask"
+          ? [scrollMaskDecoration()]
+          : [];
   const position = defaults.findIndex((item) => item.kind === kind);
   const preset = defaults[position];
   if (preset) {

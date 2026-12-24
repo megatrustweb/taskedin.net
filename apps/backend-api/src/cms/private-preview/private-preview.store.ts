@@ -8,9 +8,9 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { SecurityRedisClient } from "../../common/redis/security-redis.client.js";
+import { editorialSnapshotBytes as maxSnapshotBytes } from "../../config/editorial-body-parser.js";
 
 export const previewSeconds = 600;
-const maxSnapshotBytes = 1024 * 1024;
 
 @Injectable()
 export class PrivatePreviewStore {

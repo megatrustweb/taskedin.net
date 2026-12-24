@@ -1,5 +1,10 @@
 "use client";
 
+import { heroAccentDefaults } from "@taskedin/shared-types-validation/block-icons";
+import { publicQuoteRatingSchema } from "@taskedin/shared-types-validation";
+import { AboutSymbolFields } from "./about-symbol-fields";
+import { AboutCapabilityEditor } from "./about-capability-editor";
+import { homeSectionConfigs } from "../../features/page-builder/section-editors/families/home-fields";
 import { SortableItemCards } from "./sortable-item-cards";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
@@ -47,9 +52,20 @@ function LocalizedEditorField({
 }>) {
   const translator = useOptionalAdminI18n();
   const kind = field.kind ?? "text";
+  const rating = field.key === "rating";
+  const ratingError = (score: string) =>
+    publicQuoteRatingSchema.safeParse(score).success
+      ? undefined
+      : translator.t("widgets.display.invalidRating");
   return (
     <LocalizedField
-      hint={managedTextInputHintForField(field.key, kind, translator)}
+      hint={
+        rating
+          ? translator.t("widgets.display.ratingHint")
+          : managedTextInputHintForField(field.key, kind, translator)
+      }
+      errors={rating ? { ar: ratingError(value.ar), en: ratingError(value.en) } : undefined}
+      maxLength={rating ? 8 : undefined}
       kind={kind}
       initialLanguage={translator.locale}
       label={localizedWidgetFieldLabel(field.key, field.label, translator)}
@@ -74,6 +90,17 @@ export function WidgetCollectionEditor({
   const translator = useOptionalAdminI18n();
   const { locale, t } = translator;
   const items = readAboutCollection(value, collection);
+  const heroAccents =
+    (preset === "aboutHero" || preset === "contactHero") && collection.key === "accents";
+  if (
+    heroAccents &&
+    !Array.isArray(value.contentAr.accents) &&
+    !Array.isArray(value.contentEn.accents)
+  ) {
+    for (const { id, iconKey } of heroAccentDefaults[preset]) {
+      items.push({ id, localized: {}, shared: { iconKey } });
+    }
+  }
   const collectionTitle = localizedWidgetCollectionLabel(
     collection.key,
     "title",
@@ -108,6 +135,7 @@ export function WidgetCollectionEditor({
   return (
     <SortableItemCards
       items={items}
+      maximum={heroAccents ? 5 : undefined}
       labels={{
         title: collectionTitle,
         description: t("widgets.common.reorderBilingual"),
@@ -117,7 +145,11 @@ export function WidgetCollectionEditor({
       }}
       commit={commit}
       move={moveAboutCollectionItem}
-      create={() => createEmptyAboutCollectionItem(newItemId(preset, collection.key), collection)}
+      create={() => {
+        const item = createEmptyAboutCollectionItem(newItemId(preset, collection.key), collection);
+        if (heroAccents) item.shared.iconKey = "badge-check";
+        return item;
+      }}
       titleFor={(item) => Object.values(item.localized).find((text) => text?.[locale])?.[locale]}
     >
       {(item, index) => (
@@ -141,10 +173,48 @@ export function WidgetCollectionEditor({
               value={item.localized[field.key] ?? { ar: "", en: "" }}
             />
           ))}
+          {heroAccents || (preset === "aboutStory" && collection.key === "bullets") ? (
+            <AboutSymbolFields
+              accent={heroAccents}
+              itemId={item.id}
+              shared={item.shared}
+              onChange={(patch) =>
+                update(index, (current) => ({
+                  ...current,
+                  shared: { ...current.shared, ...patch }
+                }))
+              }
+            />
+          ) : null}
+          {preset === "aboutPrinciples" ? (
+            <label className="editor-checkbox">
+              <input
+                type="checkbox"
+                checked={item.shared.showBorderGlow !== false}
+                onChange={(event) => {
+                  const showBorderGlow = event.currentTarget.checked;
+                  update(index, (current) => ({
+                    ...current,
+                    shared: { ...current.shared, showBorderGlow }
+                  }));
+                }}
+              />
+              <span>{t("widgets.common.borderGlow")}</span>
+            </label>
+          ) : null}
           {collection.sharedFieldConfigs?.map((field) => (
             <SharedEditorField
               field={field}
+              mediaPath={[collection.key, item.id, field.key]}
               key={field.key}
+              recommendedSize={
+                (preset === "logo_grid" || preset === "aboutBrands") && collection.key === "logos"
+                  ? value.config.showLogoLabels === false ||
+                    (!item.localized.label?.ar.trim() && !item.localized.label?.en.trim())
+                    ? "480 × 160"
+                    : "128 × 128"
+                  : undefined
+              }
               onChange={(next) =>
                 update(index, (current) => ({
                   ...current,
@@ -217,6 +287,7 @@ export function AboutWidgetEditor({
             {editor.configFields.map((field) => (
               <SharedEditorField
                 field={field}
+                mediaPath={[field.key]}
                 key={field.key}
                 onChange={(next) =>
                   onChange({ ...value, config: { ...value.config, [field.key]: next } })
@@ -227,15 +298,33 @@ export function AboutWidgetEditor({
           </div>
         </section>
       ) : null}
-      {editor.collections?.map((collection) => (
-        <WidgetCollectionEditor
-          collection={collection}
-          key={collection.key}
-          onChange={onChange}
-          preset={preset}
-          value={value}
-        />
-      ))}
+      {preset === "aboutBrands" ? (
+        <div className="grid cols-2">
+          {homeSectionConfigs.logo_grid?.fields
+            .filter((field) => field.key === "showLogoLabels" || field.key === "logoGap")
+            .map((field) => (
+              <ConfiguredField field={field} key={field.key} value={value} onChange={onChange} />
+            ))}
+        </div>
+      ) : null}
+      {editor.collections?.map((collection) =>
+        preset === "aboutCapabilities" ? (
+          <AboutCapabilityEditor
+            key={collection.key}
+            collection={collection}
+            value={value}
+            onChange={onChange}
+          />
+        ) : (
+          <WidgetCollectionEditor
+            collection={collection}
+            key={collection.key}
+            onChange={onChange}
+            preset={preset}
+            value={value}
+          />
+        )
+      )}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { publicHttpUrlSchema, publicInternalUrlSchema } from "./public-url.ts";
 
+export * from "./maintenance-block.ts";
+
 const plainText = z
   .string()
   .trim()

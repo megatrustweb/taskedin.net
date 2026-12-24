@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { PopupDelivery } from "./popup-delivery";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
+import { BidiUrl } from "../../components/bidi-isolate";
 import { AdminContentSkeleton } from "../../components/shell/admin-content-skeleton";
 import { useSnackbar } from "../../components/snackbar-provider";
 import { Badge, Button, ErrorState, Field, PageHeading, SelectInput } from "../../components/ui";
@@ -145,6 +147,7 @@ export function PopupLeadDetailPage({ leadId }: Readonly<{ leadId: string }>) {
         </section>
         <aside className={`panel ${styles.section}`}>
           <h2>{t("popupLeads.detail.workflow")}</h2>
+          <PopupDelivery lead={lead} />
           {canWrite ? (
             <form className={styles.statusForm} onSubmit={updateStatus}>
               <Field htmlFor="popup-lead-status" label={t("popupLeads.filters.status")}>
@@ -188,9 +191,11 @@ export function PopupLeadDetailPage({ leadId }: Readonly<{ leadId: string }>) {
             </DetailItem>
             <DetailItem label={t("popupLeads.detail.page")}>
               {lead.pageId ? (
-                <Link href={`/pages/${lead.pageId}`}>{lead.pagePath}</Link>
+                <Link href={`/pages/${lead.pageId}`}>
+                  <BidiUrl>{lead.pagePath}</BidiUrl>
+                </Link>
               ) : (
-                lead.pagePath
+                <BidiUrl>{lead.pagePath}</BidiUrl>
               )}
             </DetailItem>
             <DetailItem label={t("popupLeads.detail.language")}>

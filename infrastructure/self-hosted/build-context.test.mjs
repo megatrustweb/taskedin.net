@@ -40,6 +40,8 @@ test("private preview route sources ship without exposing other private files", 
   for (const name of [".env", "notes.txt", "other.tsx", "nested/page.tsx"]) {
     assert.equal(isAllowedReleasePath(route + name), false);
   }
+  assert.equal(isAllowedReleasePath(route + "../private/page.tsx"), false);
+  assert.equal(isAllowedReleasePath("apps/other/private/page.tsx"), false);
   assert.deepEqual(
     rules.filter((rule) => rule.startsWith("!" + route)),
     entries.map((name) => "!" + route + name)

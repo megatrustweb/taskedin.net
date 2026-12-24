@@ -1,6 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-import { openPublicHome, publicHomeLanguages } from "./helpers/public-home";
+import {
+  homePath,
+  openPublicHome,
+  publicHomeLanguages,
+  suppressUnrelatedPublicPopup
+} from "./helpers/public-home";
 
 async function position(element: Locator, top: number) {
   await element.evaluate((node, y) => {
@@ -13,6 +18,20 @@ async function expectSelection(root: Locator, selected: Locator) {
   await expect(selected).toHaveAttribute("aria-selected", "true");
   await expect(root).toHaveAttribute("data-tab-transition", "idle");
   await expect(root.getByRole("tabpanel")).toHaveCount(1);
+  const colors = await root.evaluate((node) => {
+    const value = (target: Element, key: string) =>
+      getComputedStyle(target).getPropertyValue(key).trim().toLowerCase();
+    return [
+      value(node, "--solution-section-orb"),
+      value(node.querySelector('[aria-selected="true"]')!, "--solution-tab-accent"),
+      value(
+        node.querySelector('[data-tab-panel-state="active"] .home-solution-panel')!,
+        "--solution-accent"
+      )
+    ];
+  });
+  expect(colors[0]).toBeTruthy();
+  expect(new Set(colors).size).toBe(1);
   await expect(root.getByRole("tabpanel")).toHaveAttribute(
     "id",
     (await selected.getAttribute("aria-controls"))!
@@ -36,6 +55,38 @@ async function expectSelection(root: Locator, selected: Locator) {
 }
 
 for (const language of publicHomeLanguages) {
+  test(`${language} solution slider retains keyboard focus across hydration`, async ({ page }) => {
+    await page.setViewportSize({ width: language === "ar" ? 390 : 1440, height: 850 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await suppressUnrelatedPublicPopup(page);
+    let release!: () => void;
+    const scripts = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/_next/**", async (route) => {
+      if (route.request().resourceType() === "script") await scripts;
+      await route.continue();
+    });
+    const stage = page.locator(".home-solution-slider").first();
+    const viewport = stage.locator(".home-solution-slider__viewport");
+    try {
+      await page.goto(homePath(language), { waitUntil: "commit" });
+      await expect(viewport).toHaveAttribute("tabindex", "0", { timeout: 15_000 });
+      await viewport.focus();
+      await expect(viewport).toBeFocused();
+    } finally {
+      release();
+    }
+    await expect(stage).toHaveAttribute("data-slider-enhanced", "true", { timeout: 15_000 });
+    await expect(stage).toHaveAttribute("tabindex", "0");
+    await expect(viewport).toHaveAttribute("tabindex", "-1");
+    await expect(viewport).toBeFocused();
+    const last = viewport.getByRole("listitem", { includeHidden: true }).last();
+    await expect(last).toHaveAttribute("data-slide-state", "inactive");
+    await page.keyboard.press("End");
+    await expect(last).toHaveAttribute("data-slide-state", "active");
+  });
+
   for (const width of [390, 840, 1440]) {
     test(`${language} solution tabs keep the selection and media stable at ${width}px`, async ({
       page
@@ -98,9 +149,10 @@ for (const language of publicHomeLanguages) {
     await expect(stage).toBeInViewport({ ratio: 0.2 });
     await expect(root).toHaveAttribute("data-autoplay-state", "playing");
     await stage.hover();
-    await expect(root).toHaveAttribute("data-autoplay-state", "paused");
+    await expect(root).toHaveAttribute("data-autoplay-state", "playing");
     await expect(viewport).toHaveCSS("touch-action", "pan-y pinch-zoom");
     const touch = {
+      button: 0,
       pointerType: "touch",
       pointerId: 7,
       isPrimary: true,
@@ -108,7 +160,9 @@ for (const language of publicHomeLanguages) {
       clientY: 320
     };
     await viewport.dispatchEvent("pointerdown", touch);
+    await expect(root).toHaveAttribute("data-autoplay-state", "paused");
     await viewport.dispatchEvent("pointercancel", touch);
+    await expect(root).toHaveAttribute("data-autoplay-state", "playing");
     await viewport.dispatchEvent("pointerup", { ...touch, clientX: 90 });
     await expect(dots.first()).toHaveAttribute("aria-current", "true");
     await viewport.dispatchEvent("pointerdown", touch);

@@ -5,6 +5,7 @@ import { AuditService } from "../audit/audit.service.js";
 import { PagePublicationService } from "../cms/pages/page-publication.service.js";
 import { compositionConflict } from "../cms/shared/optimistic-update.js";
 import { PrismaService } from "../database/prisma.service.js";
+import { blogPublicationDate } from "./blog-publication-date.js";
 import type { BlogPublicationScheduleDto } from "./dto/blog-publication-schedule.dto.js";
 
 const scheduleAction = "blog_post.schedule";
@@ -12,7 +13,17 @@ const postSelection = {
   id: true,
   status: true,
   scheduledAt: true,
-  page: { select: { id: true, purpose: true, status: true, scheduledAt: true, version: true } }
+  publishedAt: true,
+  page: {
+    select: {
+      id: true,
+      purpose: true,
+      status: true,
+      publishedAt: true,
+      scheduledAt: true,
+      version: true
+    }
+  }
 } satisfies Prisma.BlogPostSelect;
 
 type BlogSchedule = Prisma.BlogPostGetPayload<{ select: typeof postSelection }>;
@@ -162,9 +173,10 @@ export class BlogPublicationScheduleService {
           )
             return null;
 
-          const publishedAt = await databaseNow(tx);
-          if (time > publishedAt.getTime()) return null;
+          const now = await databaseNow(tx);
+          if (time > now.getTime()) return null;
           await this.publication.validateMany([page.id], tx);
+          const publishedAt = blogPublicationDate({ ...page, blogPost: post }) ?? now;
           await updatePair(tx, post, page, { scheduledAt: null, status: "PUBLISHED", publishedAt });
           await this.audit.write(
             {

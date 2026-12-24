@@ -31,7 +31,7 @@ describe("buildPublicAboutSeed", () => {
       "aboutOriginTimeline",
       "aboutStory",
       "aboutPrinciples",
-      "aboutProductSpotlight",
+      "mediaSplit",
       "aboutCapabilities",
       "aboutResults",
       "aboutBrands",
@@ -66,7 +66,38 @@ describe("buildPublicAboutSeed", () => {
       expect(serialized).not.toContain(claim);
     }
     expect(serialized).not.toContain("TBD");
-    expect(serialized).toContain("Ownership stays visible");
+    expect(serialized).toContain("Overdue tasks");
+  });
+
+  it("seeds centered card actions, five project steps, complete slides and badge icons", () => {
+    const sections = buildPublicAboutSeed({
+      ...media,
+      ...Object.fromEntries(
+        Array.from({ length: 8 }, (_, i) => ["home-showcase-card-" + (i + 1), "slide-" + (i + 1)])
+      )
+    });
+    const section = (preset: string) =>
+      sections.find((it) => it.config.presentation.preset === preset)!;
+    for (const locale of ["contentAr", "contentEn"] as const) {
+      expect(section("aboutReasons")[locale].cards_grid).toHaveLength(6);
+    }
+    expect(section("aboutReasons").config.primaryCtaLink).toBe("/features");
+    expect(section("aboutPrinciples").config.primaryCtaLink).toBe("/pricing");
+    for (const locale of ["contentAr", "contentEn"] as const) {
+      expect(section("aboutReasons")[locale].primaryCtaLabel).toBeTruthy();
+      expect(section("aboutPrinciples")[locale].primaryCtaLabel).toBeTruthy();
+      expect(section("aboutStory")[locale].steps).toHaveLength(5);
+      expect(section("aboutCta")[locale].badges).toEqual(
+        expect.arrayContaining([expect.objectContaining({ iconKey: "calendar-check" })])
+      );
+      expect(JSON.stringify(section("aboutPrinciples")[locale])).not.toContain("iconMediaId");
+      const slides = section("aboutCapabilities")[locale].cards_grid as Record<string, unknown>[];
+      expect(slides).toHaveLength(8);
+      for (const item of slides) {
+        for (const key of ["mediaId", "title", "description", "heading", "ctaLabel"])
+          expect(item[key]).toBeTruthy();
+      }
+    }
   });
 
   it("keeps shared item identifiers aligned between Arabic and English", () => {

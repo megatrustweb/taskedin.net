@@ -3,25 +3,17 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../lib/auth-context";
 import { hasPermission } from "../../lib/rbac";
-import type {
-  MediaFile,
-  PricingComparisonRow,
-  PricingModule,
-  PricingPlan,
-  PublicRequestType
-} from "../../lib/types";
+import type { MediaFile, PricingModule, PricingPlan, PublicRequestType } from "../../lib/types";
 
 export const catalog = {
   plans: { href: "/pricing/plans", endpoint: "pricing-plans" },
-  modules: { href: "/pricing/modules", endpoint: "pricing-modules" },
-  comparison: { href: "/pricing/comparison-table", endpoint: "pricing-comparison-rows" }
+  modules: { href: "/pricing/modules", endpoint: "pricing-modules" }
 } as const;
 
 export type PricingKind = keyof typeof catalog;
 export interface PricingData {
   plans: PricingPlan[];
   modules: PricingModule[];
-  comparisons: PricingComparisonRow[];
   requestTypes: PublicRequestType[];
   media: MediaFile[];
 }
@@ -41,12 +33,11 @@ export function usePricingData(kind: PricingKind, editing: boolean) {
     void Promise.all([
       api.pricingPlans(),
       kind === "modules" || (kind === "plans" && editing) ? api.pricingModules() : [],
-      kind === "comparison" ? api.pricingComparisonRows() : [],
       kind === "plans" && editing ? api.get<PublicRequestType[]>("/public/request-types") : [],
       kind === "modules" && !editing && canReadMedia ? api.mediaOptions() : []
     ])
-      .then(([plans, modules, comparisons, requestTypes, media]) => {
-        if (current) setData({ plans, modules, comparisons, requestTypes, media });
+      .then(([plans, modules, requestTypes, media]) => {
+        if (current) setData({ plans, modules, requestTypes, media });
       })
       .catch(() => {
         if (current) setFailed(true);
@@ -57,6 +48,7 @@ export function usePricingData(kind: PricingKind, editing: boolean) {
   }, [api, canRead, canReadMedia, editing, kind, attempt]);
 
   function retry() {
+    setData(undefined);
     setFailed(false);
     setAttempt((value) => value + 1);
   }
@@ -68,7 +60,7 @@ export function usePricingData(kind: PricingKind, editing: boolean) {
           ...current,
           ...(kind === "modules"
             ? { modules: current.modules.filter((item) => item.id !== id) }
-            : { comparisons: current.comparisons.filter((item) => item.id !== id) })
+            : { plans: current.plans.filter((item) => item.id !== id) })
         }
     );
   }

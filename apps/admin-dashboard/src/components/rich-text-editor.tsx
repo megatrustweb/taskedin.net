@@ -41,7 +41,11 @@ export function RichTextEditor({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  insertImage?: { label: string; disabled: boolean; at: (offset: number) => void };
+  insertImage?: {
+    label: string;
+    disabled: boolean;
+    at: (position: number | readonly [string, string]) => void;
+  };
   toolbarEnd?: ReactNode;
 }>) {
   const { t } = useOptionalAdminI18n();

@@ -100,6 +100,7 @@ describe("Odoo outcome policy", () => {
   ])("quarantines contradictory results and conflicts", (result) => {
     const outcome = deliveryOutcome(result, 1, {}, now);
     expect(outcome).toMatchObject({ status: "FAILED", needsReview: true, retryAt: null });
+    expect(outcome.externalRecordId).toBe(result.externalRecordId ?? null);
     expect(JSON.stringify(outcome)).not.toContain("private");
   });
 });

@@ -141,16 +141,16 @@ export function metadataForPage(input: {
   return {
     metadataBase: new URL(siteBaseUrl(input.siteUrl)),
     applicationName: siteName,
-    title: pattern
-      ? {
-          absolute: formatSiteTitle(
-            pattern,
-            localizedTitle,
-            taskedinBrandNames(input.branding)[input.language]
-          )
-        }
-      : isHome
-        ? { absolute: siteName }
+    title: isHome
+      ? { absolute: siteName }
+      : pattern
+        ? {
+            absolute: formatSiteTitle(
+              pattern,
+              localizedTitle,
+              taskedinBrandNames(input.branding)[input.language]
+            )
+          }
         : localizedTitle,
     description,
     icons: {

@@ -1,0 +1,110 @@
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  min-block-size: 100svh;
+  align-items: center;
+  background:
+    radial-gradient(
+      ellipse at 0% 15%,
+      color-mix(in srgb, var(--color-primary) 9%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse at 98% 100%,
+      color-mix(in srgb, var(--color-secondary) 14%, transparent),
+      transparent 58%
+    ),
+    var(--color-surface-default);
+}
+
+.block {
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2svh, 22px);
+  text-align: center;
+  padding-block: clamp(36px, 9svh, 112px);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--color-primary-strong);
+}
+
+.status::before {
+  content: "";
+  inline-size: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-secondary) 16%, transparent);
+}
+
+.block h1 {
+  margin: 0;
+  font: 700 clamp(2rem, 4.6vw, 4rem) / 1.18 var(--font-heading);
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.block:lang(ar) h1 {
+  line-height: 1.48;
+}
+.message {
+  color: var(--color-text-muted);
+  max-inline-size: min(60ch, 100%);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  text-wrap: balance;
+  line-height: 1.72;
+}
+.message :is(p, ol, ul) {
+  margin: 0;
+}
+.message :is(ol, ul) {
+  text-align: start;
+  inline-size: fit-content;
+  margin-inline: auto;
+}
+
+.retry {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 26px;
+  min-block-size: 48px;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.6;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.retry svg {
+  flex-shrink: 0;
+}
+.retry:is(:hover, :focus-visible) {
+  background: var(--color-primary-strong);
+}
+.retry:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell:not([data-motion-profile="off"])) .stage {
+    & .retry svg {
+      transition: transform 0.32s ease-out;
+    }
+    & .retry:is(:hover, :focus-visible) svg {
+      transform: rotate(65deg);
+    }
+  }
+}

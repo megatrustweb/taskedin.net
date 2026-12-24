@@ -18,7 +18,7 @@ import { pageCreatePayload } from "../../../../features/page-builder/pages/page-
 
 // Create a page from an optional parent and an active template, then open its editor.
 export default function NewPagePage() {
-  const { api } = useAuth();
+  const { api, staff } = useAuth();
   const i18n = useAdminI18n();
   const { t } = i18n;
   const { notify } = useSnackbar();
@@ -65,8 +65,15 @@ export default function NewPagePage() {
     });
   }, [api, i18n]);
 
-  async function createPage(value: PageFormValue) {
+  async function createPage(value: PageFormValue, _dirty: boolean, intent?: "draft" | "publish") {
     const created = await api.createPage(pageCreatePayload(value));
+    if (intent === "publish") {
+      try {
+        await api.publishPage(created.id);
+      } catch {
+        notify({ title: t("pageBuilder.page.draftFallback"), tone: "error" });
+      }
+    }
     const destination = `/pages/${created.id}`;
     // Bypass the unsaved changes prompt only after the API returns a page ID.
     navigationGuard.permitNextNavigation();
@@ -100,6 +107,7 @@ export default function NewPagePage() {
         pages={pages}
         defaultLanguage={defaultLanguage}
         showStatus={false}
+        canPublish={!!staff?.permissions.includes("pages.publish")}
         submitLabel={t("pages.actions.createAndOpen")}
         templateMode="select"
         templates={templates}

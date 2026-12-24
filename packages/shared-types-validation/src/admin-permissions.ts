@@ -20,6 +20,10 @@ export type PermissionModuleKey = (typeof permissionModules)[number]["key"];
 export type PermissionAction = "view" | "manage" | "publish" | "export" | "retry" | "configure";
 
 const rawPermissionCatalogue = [
+  { key: "odoo.credentials.manage", module: "odoo", action: "configure" },
+  { key: "odoo.connection.test", module: "odoo", action: "configure" },
+  { key: "odoo.activate", module: "odoo", action: "configure" },
+  { key: "system.email.configure", module: "system", action: "configure" },
   { key: "pages.read", module: "pages", action: "view" },
   { key: "pages.write", module: "pages", action: "manage" },
   { key: "pages.publish", module: "pages", action: "publish" },
@@ -104,6 +108,10 @@ const permissionDependencies: Partial<Record<PermissionKey, readonly PermissionK
   "forms.export": ["forms.read"],
   "odoo.retry": ["odoo.read"],
   "odoo.configure": ["odoo.read"],
+  "odoo.credentials.manage": ["odoo.read"],
+  "odoo.connection.test": ["odoo.read"],
+  "odoo.activate": ["odoo.read"],
+  "system.email.configure": ["system.write", "system.read"],
   "media.write": ["media.read"],
   "settings.write": ["settings.read"],
   "branding.write": ["branding.read"],

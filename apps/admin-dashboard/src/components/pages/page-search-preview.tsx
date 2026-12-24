@@ -10,6 +10,7 @@ import type { PagePurpose } from "../../features/page-builder/types";
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { resolveMediaUrl } from "../../lib/media-picker";
 import type { CmsPage, MediaFile } from "../../lib/types";
+import { BidiUrl } from "../bidi-isolate";
 import { LocalizedLanguageSelect, type LocalizedFieldLanguage } from "../localized-field";
 import { useBranding } from "../shell/branding-context";
 import type { PageFormValue } from "./page-form-values";
@@ -106,48 +107,52 @@ export function PageSearchPreview({
   const hidden = !form.indexable || purpose === "NOT_FOUND";
 
   return (
-    <div className={styles.layout}>
-      <div className={styles.fields}>{children}</div>
-      <aside aria-label={heading} className={`panel ${styles.preview}`} data-search-preview="">
-        <header className={styles.heading}>
-          <Search aria-hidden size={18} />
-          <h2>{heading}</h2>
-          <LocalizedLanguageSelect
-            label={heading}
-            language={language}
-            onChange={onLanguageChange}
-          />
-        </header>
-        <div className={styles.result} dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
-          <div className={styles.source}>
-            <Globe2 aria-hidden size={18} />
-            {url ? (
-              <div>
-                <strong dir="ltr">{url.host}</strong>
-                <span dir="ltr">{displayUrl(url)}</span>
-              </div>
-            ) : (
-              <span dir="auto">{t("pages.result.noUrl")}</span>
-            )}
-          </div>
-          <div className={styles.snippet}>
-            <div>
-              <strong className={styles.title}>
-                {title || <bdi>{t("pages.result.noTitle")}</bdi>}
-              </strong>
-              <p>{description || <bdi>{t("pages.result.noDescription")}</bdi>}</p>
+    <div className={styles.frame}>
+      <div className={styles.layout}>
+        {children}
+        <aside aria-label={heading} className={`panel ${styles.preview}`} data-search-preview="">
+          <header className={styles.heading}>
+            <Search aria-hidden size={18} />
+            <h2>{heading}</h2>
+            <LocalizedLanguageSelect
+              label={heading}
+              language={language}
+              onChange={onLanguageChange}
+            />
+          </header>
+          <div className={styles.result} dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
+            <div className={styles.source}>
+              <Globe2 aria-hidden size={18} />
+              {url ? (
+                <div>
+                  <strong dir="ltr">{url.host}</strong>
+                  <span dir="ltr">
+                    <BidiUrl>{displayUrl(url)}</BidiUrl>
+                  </span>
+                </div>
+              ) : (
+                <span dir="auto">{t("pages.result.noUrl")}</span>
+              )}
             </div>
-            {thumbnail ? <img src={thumbnail} alt="" width={72} height={72} /> : null}
+            <div className={styles.snippet}>
+              <div>
+                <strong className={styles.title}>
+                  {title || <bdi>{t("pages.result.noTitle")}</bdi>}
+                </strong>
+                <p>{description || <bdi>{t("pages.result.noDescription")}</bdi>}</p>
+              </div>
+              {thumbnail ? <img src={thumbnail} alt="" width={72} height={72} /> : null}
+            </div>
           </div>
-        </div>
-        {hidden ? (
-          <small className={styles.warning}>
-            <SearchX aria-hidden size={16} />
-            {t("pages.result.noIndex")}
-          </small>
-        ) : null}
-        {purpose === "HOME" ? <small>{t("pages.result.home")}</small> : null}
-      </aside>
+          {hidden ? (
+            <small className={styles.warning}>
+              <SearchX aria-hidden size={16} />
+              {t("pages.result.noIndex")}
+            </small>
+          ) : null}
+          {purpose === "HOME" ? <small>{t("pages.result.home")}</small> : null}
+        </aside>
+      </div>
     </div>
   );
 }

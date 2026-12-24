@@ -1,0 +1,107 @@
+.estimate {
+  inline-size: min(100%, 34rem);
+  margin-block: clamp(4px, 1svh, 16px);
+  container-type: inline-size;
+}
+.clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(7px, 3.8cqi, 19px);
+  margin-inline: auto;
+  max-inline-size: 100%;
+}
+.clock > div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.clock > div > span {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: clamp(0.75rem, 3cqi, 0.875rem);
+}
+.clock strong {
+  display: flex;
+  gap: 3px;
+  color: var(--public-theme-light-surface);
+  font: 700 min(8.2cqi, 2.65rem)/1.56 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  perspective: 300px;
+}
+.digit {
+  --dial: color-mix(in srgb, var(--public-theme-light-text-primary) 83%, var(--color-primary));
+  position: relative;
+  display: block;
+  min-inline-size: 1.17em;
+  text-align: center;
+  padding-inline-end: 0.025em;
+  background: linear-gradient(
+    color-mix(in srgb, var(--dial), var(--color-primary) 20%),
+    var(--dial) 50%,
+    color-mix(in srgb, var(--dial), var(--color-primary) 12%) 50%,
+    var(--dial)
+  );
+  border: 1px solid color-mix(in srgb, var(--color-primary), transparent 45%);
+  border-radius: 0.2em;
+  box-shadow:
+    0 3px var(--dial),
+    0 7px 10px color-mix(in srgb, var(--dial) 18%, transparent);
+}
+.digit::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) -1px auto;
+  border-top: 1px solid var(--dial);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.digit > span {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  border-radius: inherit;
+  clip-path: inset(50% 0 0);
+  backface-visibility: hidden;
+}
+.clock[data-long-days] {
+  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+}
+.clock[data-long-days] strong {
+  font-size: min(5.2cqi, 1.8rem);
+}
+.estimate p {
+  margin-block: 18px 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+@container (max-width:335px) {
+  .clock,
+  .clock[data-long-days] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+  .clock strong {
+    font-size: clamp(1.2rem, 10cqi, 1.9rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell:not([data-motion-profile="off"])) .digit > span {
+    animation: flip 0.36s cubic-bezier(0.24, 0.84, 0.35, 1);
+  }
+}
+@keyframes flip {
+  from {
+    transform: rotateX(87deg);
+    opacity: 0.22;
+  }
+  to {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
+@media (scripting: none) {
+  .clock {
+    display: none;
+  }
+}

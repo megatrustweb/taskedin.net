@@ -1,4 +1,11 @@
 import { expect, type Page } from "@playwright/test";
+import { asObject, configText } from "../../../apps/public-website/src/lib/i18n";
+import {
+  buildPublicMediaMap,
+  selectPublicMedia
+} from "../../../apps/public-website/src/lib/public-media";
+import type { PublicFeatureEnvelope } from "../../../apps/public-website/src/lib/types";
+import { publishedPage } from "./published-page";
 
 import {
   defaultPublicHomeLanguage,
@@ -123,9 +130,48 @@ export async function expectPublicFeatureDetailSectionOrder(page: Page, guide: b
   }
 }
 
+// The feature hero image is optional. Compare the DOM to the two published
+// sources independently of whether the renderer created a media container.
+async function publishedHeroImageCount(page: Page) {
+  const [published, directory] = await Promise.all([
+    publishedPage(page),
+    page.request.get(new URL("/api/v1/public/features", page.url()).href)
+  ]);
+  expect(directory.ok()).toBe(true);
+  expect(published.page.purpose).toBe("FEATURE_DETAIL");
+  const hero = published.page.widgets?.find(
+    (widget) =>
+      widget.widgetDefinition?.key === "feature_detail_hero" &&
+      (!widget.status || widget.status === "ACTIVE")
+  );
+  if (!hero) throw new Error("Missing published Feature Detail hero");
+  const config = asObject(hero.config);
+  if (config.featureDetailLayout === "v3") return 0;
+  const { items, media }: PublicFeatureEnvelope = await directory.json();
+  const feature = items.find((item) => item.pageId === published.page.id);
+  if (!feature) throw new Error("Missing published feature metadata");
+  const mediaById = buildPublicMediaMap([...published.media, ...media]);
+  const sources = [configText(asObject(config.featureDetail), "mediaId"), feature.imageMediaId];
+  return Number(
+    sources.some(
+      (mediaId) =>
+        selectPublicMedia(mediaById, {
+          mediaId,
+          language: published.language,
+          usage: "meaningful",
+          required: false
+        })?.status === "ready"
+    )
+  );
+}
+
 export async function expectPublicFeatureDetailCounts(page: Page, guide: boolean) {
   await expect(page.locator("main h1")).toHaveCount(1);
-  await expect(page.locator("main .feature-detail-hero__visual img")).toHaveCount(1);
+  const heroImages = await publishedHeroImageCount(page);
+  const hero = page.locator("main .feature-detail-hero__visual img");
+  await expect(page.locator("main .feature-detail-hero__media")).toHaveCount(heroImages);
+  await expect(hero).toHaveCount(heroImages);
+  if (heroImages) await expect(hero).toHaveAttribute("alt", /\S/);
   const labels = await page
     .locator("main img")
     .evaluateAll((images) => images.map((image) => image.getAttribute("alt")));
@@ -151,22 +197,27 @@ export async function expectPublicFeatureDetailCounts(page: Page, guide: boolean
         .locator(".feature-guide .article-toc a")
         .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))
     ).toEqual(targets);
-    return;
+    return heroImages;
   }
   await expect(page.locator(".feature-detail-problem-card")).toHaveCount(5);
   await expect(page.locator(".feature-detail-process-step")).toHaveCount(5);
   await expect(page.locator(".feature-detail-benefit-card")).toHaveCount(6);
   await expect(page.locator(".feature-detail-team-card")).toHaveCount(6);
   await expect(page.locator(".feature-detail-media-card")).toHaveCount(3);
+  return heroImages;
 }
 
-export async function expectPublicFeatureDetailHeroLayout(page: Page, width: number) {
+export async function expectPublicFeatureDetailHeroLayout(
+  page: Page,
+  width: number,
+  heroImages: number
+) {
   const columns = await page
     .locator(".feature-detail-hero__layout")
     .evaluate((element) =>
       getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean)
     );
-  expect(columns).toHaveLength(width < 840 ? 1 : 2);
+  expect(columns).toHaveLength(width < 840 || !heroImages ? 1 : 2);
 
   if (width < 600) {
     const copy = await page.locator(".feature-detail-hero__copy").boundingBox();

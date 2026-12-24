@@ -16,10 +16,12 @@ import {
   Users,
   type LucideIcon
 } from "lucide-react";
-import type { ComponentProps } from "react";
+import { lazy, Suspense, type ComponentProps } from "react";
 import type { PublicFeatureIconKey } from "@taskedin/shared-types-validation";
 
-const featureIcons: Record<PublicFeatureIconKey, LucideIcon> = {
+// Keep the whole gallery out of the navigation bundle on sites using the original icons.
+const GalleryIcon = lazy(async () => ({ default: (await import("./block-icon")).BlockIcon }));
+const featureIcons: Partial<Record<PublicFeatureIconKey, LucideIcon>> = {
   activity: Activity,
   "bar-chart-2": ChartNoAxesColumnIncreasing,
   "calendar-check": CalendarCheck,
@@ -42,5 +44,10 @@ export function FeatureIcon({
   ...props
 }: Readonly<{ iconKey: PublicFeatureIconKey }> & ComponentProps<LucideIcon>) {
   const Icon = featureIcons[iconKey];
-  return <Icon {...props} />;
+  if (Icon) return <Icon {...props} />;
+  return (
+    <Suspense fallback={<Layers {...props} />}>
+      <GalleryIcon iconKey={iconKey} {...props} />
+    </Suspense>
+  );
 }

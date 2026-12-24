@@ -1,0 +1,109 @@
+.panel[data-empty-results] {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: clamp(32px, 5vi, 68px) clamp(16px, 4vi, 40px);
+  background:
+    radial-gradient(
+      ellipse 52% 124% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 8%, transparent),
+      transparent
+    ),
+    var(--color-surface);
+}
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100px;
+  block-size: 82px;
+  margin-block-end: 6px;
+  color: var(--color-primary);
+}
+.art::before,
+.art::after {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 68px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  transform: rotate(-14deg) translate(-10px, 1px);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+.art::after {
+  transform: rotate(11deg) translate(8px, -3px);
+  background: var(--color-surface);
+  box-shadow: 0 9px 20px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+.art > svg {
+  z-index: 1;
+  transform: rotate(11deg) translate(8px, -3px);
+}
+.art .lens {
+  position: absolute;
+  bottom: 0;
+  right: 1px;
+  color: var(--color-text-primary);
+  fill: color-mix(in srgb, var(--color-secondary) 42%, var(--color-surface));
+  transform: none;
+}
+.panel .message,
+.panel .hint {
+  text-wrap: balance;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.panel .message {
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2vi, 1.5rem);
+}
+.panel .hint {
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+.panel[data-empty-results] > :is(button, a) {
+  margin-block-start: 8px;
+  max-inline-size: min(100%, max(10rem, 100vi - 9rem));
+  white-space: normal;
+  text-wrap: balance;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: clamp(0.875rem, 2vi, 1rem);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.panel[data-empty-results] > :is(button, a):is(:hover, :focus-visible) {
+  border-color: var(--color-primary);
+  background: var(--color-surface-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell:not([data-motion-profile="off"])) .art .lens {
+    animation: inspect 3s ease-in-out infinite;
+  }
+}
+@keyframes inspect {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  40% {
+    transform: translate(-26px, -22px);
+  }
+  68% {
+    transform: translate(-10px, -29px);
+  }
+}

@@ -1,4 +1,8 @@
-import { pricingCurrencyCodeSchema, type PricingType } from "@taskedin/shared-types-validation";
+import {
+  MAX_PUBLISHED_PRICING_PLANS,
+  pricingCurrencyCodeSchema,
+  type PricingType
+} from "@taskedin/shared-types-validation";
 import { createAdminTranslator, type AdminTranslator } from "../i18n/translator";
 
 export interface PricingPlanSummary {
@@ -20,6 +24,14 @@ export function activePricingPlans(plans: PricingPlanSummary[]) {
   return plans.filter((plan) => plan.status === "PUBLISHED");
 }
 
+export function canPublishPricingPlan(
+  plans: readonly Pick<PricingPlanSummary, "id" | "status">[],
+  editingId?: string
+) {
+  const others = plans.filter((plan) => plan.id !== editingId && plan.status === "PUBLISHED");
+  return others.length < MAX_PUBLISHED_PRICING_PLANS;
+}
+
 type PricingTranslator = Pick<AdminTranslator, "locale" | "number" | "t">;
 const defaultPricingTranslator = createAdminTranslator("en");
 
@@ -28,7 +40,7 @@ export function pricingPlanCountWarning(
   translator: PricingTranslator = defaultPricingTranslator
 ) {
   const activeCount = activePricingPlans(plans).length;
-  if (activeCount === 3) return null;
+  if (activeCount >= 1 && activeCount <= MAX_PUBLISHED_PRICING_PLANS) return null;
   return translator.t("pricing.readiness.planCount", {
     count: translator.number(activeCount)
   });

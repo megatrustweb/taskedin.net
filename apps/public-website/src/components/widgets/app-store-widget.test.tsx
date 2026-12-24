@@ -4,10 +4,13 @@ import {
 } from "@taskedin/shared-types-validation";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import type { WidgetBlockProps } from "./widget-types";
 import { AppStoreWidget } from "./app-store-widget";
+import { preloadStoreFallingRays } from "../interaction/background-islands.client";
+
+beforeAll(preloadStoreFallingRays);
 
 const pageWidgetId = "11111111-1111-4111-8111-111111111111";
 const iosUrl = "https://apps.apple.com/eg/app/taskedin/id1593347270";
@@ -156,6 +159,30 @@ describe("AppStoreWidget tracked QR", () => {
     const markup = renderToStaticMarkup(<AppStoreWidget {...input} />);
     expect(markup).not.toContain("home-store-badges");
     expect(markup).not.toContain(iosUrl);
+  });
+
+  it("renders managed wide device links after the copy and before the artwork", () => {
+    const input = props("storeDownload");
+    const widget = {
+      ...input.widget,
+      content: {
+        ...input.widget.content,
+        primaryCtaLabel: "Get iOS",
+        secondaryCtaLabel: "Get Android"
+      },
+      config: {
+        ...input.widget.config,
+        primaryCtaExternalLinkKey: "app_store",
+        secondaryCtaExternalLinkKey: "google_play"
+      }
+    };
+    const markup = renderToStaticMarkup(<AppStoreWidget {...input} widget={widget} />);
+    expect(markup).toContain(iosUrl);
+    expect(markup).toContain(androidUrl);
+    expect(markup.indexOf("Get iOS")).toBeGreaterThan(markup.indexOf("Take Taskedin"));
+    expect(markup.indexOf("Get Android")).toBeGreaterThan(markup.indexOf("Get iOS"));
+    expect(markup.indexOf("Get Android")).toBeLessThan(markup.indexOf("home-app-layout__media"));
+    expect(markup).not.toContain("home-store-badges");
   });
 
   it("renders seeded device artwork and Falling Rays without a QR or coded mockups", () => {

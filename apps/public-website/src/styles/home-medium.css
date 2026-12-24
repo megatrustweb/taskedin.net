@@ -1,14 +1,10 @@
 @media (600px <= width < 840px) {
-  .home-pricing__grid {
-    --home-pricing-card-stable-size: 675px;
-  }
-
   .home-showcase-rail .home-card-rail {
-    grid-auto-columns: minmax(250px, 40vw);
+    grid-auto-columns: clamp(224px, 35vw, 268px);
   }
 
   .home-showcase-rail .home-card {
-    min-block-size: 400px;
+    min-block-size: 340px;
   }
 
   .home-showcase-rail .home-carousel__footer {
@@ -63,34 +59,24 @@
   }
 }
 
-@media (min-width: 1200px) {
-  .home-pricing__grid {
-    --home-pricing-card-stable-size: clamp(695px, calc(1199px - 35vw), 779px);
-  }
-}
-
 @media (840px <= width < 1200px) {
-  .home-pricing__grid {
-    --home-pricing-card-stable-size: clamp(694px, calc(1120px - 35.3vw), 821px);
-  }
-
   .home-pricing__card {
     padding-inline: 20px;
   }
 
-  .home-pricing__price {
+  :where(.home-section) .home-pricing__price {
     column-gap: 4px;
   }
 
-  .home-pricing__price strong {
+  :where(.home-section) .home-pricing__price strong {
     font-size: 36px;
   }
 
-  .home-pricing__price > span:not(.sr-only) {
+  :where(.home-section) .home-pricing__price > span:not(.sr-only) {
     font-size: 0.875rem;
   }
 
-  .home-pricing__price del {
+  :where(.home-section) .home-pricing__price del {
     font-size: 0.875rem;
   }
 
@@ -114,7 +100,7 @@
   }
 
   .home-showcase-rail .home-card-rail {
-    grid-auto-columns: clamp(270px, 28vw, 320px);
+    grid-auto-columns: clamp(244px, 25vw, 280px);
   }
 
   .home-section {

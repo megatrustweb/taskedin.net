@@ -1,8 +1,12 @@
 "use client";
 
 import { ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useRef } from "react";
-import type { PublicMedia, PublicHeaderConfig } from "@taskedin/shared-types-validation";
+import { useEffect, useRef, type ReactNode } from "react";
+import type {
+  MaintenanceBlockConfig,
+  PublicMedia,
+  PublicHeaderConfig
+} from "@taskedin/shared-types-validation";
 import type { NavigationItem, FooterSection } from "../../lib/types";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import {
@@ -32,7 +36,7 @@ import {
 import styles from "./site-visual.module.css";
 
 export interface SitePreviewProps {
-  kind: "header" | "footer";
+  kind: "header" | "footer" | "maintenance";
   language: "ar" | "en";
   onLanguageChange: (language: "ar" | "en") => void;
   draft: {
@@ -40,6 +44,7 @@ export interface SitePreviewProps {
     navigation?: NavigationItem[];
     header?: PublicHeaderConfig;
     media?: PublicMedia[];
+    maintenance?: MaintenanceBlockConfig;
   };
 }
 
@@ -79,9 +84,10 @@ export function projectShellDraft({ kind, draft }: Pick<SitePreviewProps, "kind"
 export function SitePreview({
   kind,
   draft,
+  historyControls,
   language,
   onLanguageChange
-}: Readonly<SitePreviewProps>) {
+}: Readonly<SitePreviewProps & { historyControls?: ReactNode }>) {
   const { t, locale, direction } = useAdminI18n();
   const { colorScheme, selection, setSelection } = usePreviewAppearance();
   const {
@@ -110,8 +116,9 @@ export function SitePreview({
       post({
         type: previewMessageTypes.page,
         payload: {
-          mode: "shell",
-          shell: projectShellDraft({ kind, draft }),
+          ...(kind === "maintenance"
+            ? { mode: "maintenance", maintenance: draft.maintenance }
+            : { mode: "shell", shell: projectShellDraft({ kind, draft }) }),
           adminLocale: locale,
           language,
           colorScheme,
@@ -137,8 +144,11 @@ export function SitePreview({
     <div className={`visual-canvas-column ${styles.canvas}`} data-admin-direction={direction}>
       <div className="page-visual-editor__toolbar">
         <div className="page-visual-editor__identity">
-          <h2>{t("structure.shell.preview")}</h2>
+          <h2>
+            {t(kind === "maintenance" ? "general.maintenance.editor" : "structure.shell.preview")}
+          </h2>
         </div>
+        {historyControls}
         <PreviewViewportSwitcher viewport={device.key} changeViewport={selectViewport} />
         <PreviewToolbarControls
           appearanceMessages={{

@@ -1,5 +1,7 @@
 import {
   CUSTOM_CODE_RENDERER_KEY,
+  maintenanceBlockSchema,
+  type MaintenanceBlockConfig,
   publicFeatureCategorySchema,
   type PublicFeatureCategory,
   publicMediaSchema,
@@ -64,6 +66,7 @@ import { shellSchema, type ShellDraft } from "./shell-projection";
 export type PreviewState =
   | PagePreviewState
   | PopupPreviewState
+  | (PreviewStateBase & { mode: "maintenance"; maintenance: MaintenanceBlockConfig })
   | (PreviewStateBase & { mode: "shell"; shell: ShellDraft });
 export type PreviewColorScheme = "light" | "dark" | "system";
 
@@ -86,11 +89,15 @@ export function isPreviewState(value: unknown): value is PreviewState {
       record.colorScheme === "system") &&
     (record.language === "ar" || record.language === "en") &&
     typeof record.viewportHeight === "number" &&
-    Number.isFinite(record.viewportHeight) &&
-    record.viewportHeight >= 560 &&
-    record.viewportHeight <= 1200 &&
+    Number.isSafeInteger(record.viewportHeight) &&
+    record.viewportHeight >=
+      (record.mode === "composition" || record.mode === "maintenance" ? 240 : 560) &&
+    record.viewportHeight <=
+      (record.mode === "composition" || record.mode === "maintenance" ? 3840 : 1200) &&
     publicMediaSchema.array().safeParse(record.media).success;
   if (!commonIsValid) return false;
+  if (record.mode === "maintenance")
+    return maintenanceBlockSchema.safeParse(record.maintenance).success;
   if (record.mode === "shell") return shellSchema.safeParse(record.shell).success;
   if (record.mode === "popup") return publicPopupCampaignSchema.safeParse(record.popup).success;
   const page = record.page as Record<string, unknown> | undefined;

@@ -12,6 +12,8 @@ import type {
   PaginatedResponse,
   SectionAddInput,
   SectionContentInput,
+  SectionHistoryInput,
+  SectionHistoryResult,
   SectionMutationResponse,
   SectionOrderInput,
   SectionVersionInput,
@@ -30,6 +32,14 @@ export interface PageBuilderTransport {
 }
 
 export interface PageBuilderApi {
+  restorePageSections(
+    pageId: string,
+    input: SectionHistoryInput
+  ): Promise<PageCompositionResponse & SectionHistoryResult>;
+  restoreTemplateSections(
+    templateId: string,
+    input: SectionHistoryInput
+  ): Promise<SectionHistoryResult>;
   listBlocks(query?: string): Promise<BlockListResponse>;
   blockUsage(
     id: string,
@@ -121,6 +131,9 @@ export function createPageBuilderApi(transport: PageBuilderTransport): PageBuild
     `/cms/${owner}/${ownerId}/sections${sectionId ? `/${sectionId}` : ""}`;
 
   return {
+    restorePageSections: (id, input) => transport.post(sectionPath("pages", id, "history"), input),
+    restoreTemplateSections: (id, input) =>
+      transport.post(sectionPath("templates", id, "history"), input),
     listBlocks: (query = "") => transport.get(`/cms/blocks${query}`),
     blockUsage: (id, kind, page, pageSize) =>
       transport.get(

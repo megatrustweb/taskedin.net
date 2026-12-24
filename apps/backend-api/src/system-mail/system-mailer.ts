@@ -3,15 +3,14 @@ import {
   ConflictException,
   Injectable,
   Logger,
-  ServiceUnavailableException,
-  type OnModuleDestroy
+  ServiceUnavailableException
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { rejectedByServer, retryableMessage } from "./retry-policy.js";
 import type { SystemEmailLog } from "@taskedin/database/client";
 import type { AuditService } from "../audit/audit.service.js";
 import { createTransport } from "nodemailer";
-import { buildMailConfig } from "../config/mail.config.js";
+import { SmtpProvider } from "./smtp-provider.js";
+import { pinSmtpHost } from "./smtp-endpoints.js";
 import { PrismaService } from "../database/prisma.service.js";
 import {
   defaults,
@@ -23,50 +22,20 @@ import {
 } from "./mail-templates.js";
 import type { PasswordResetMailInput } from "../auth/password-reset-mailer.js";
 
-export function mailRuntime(config: ConfigService) {
-  const names = [
-    "APP_ENV",
-    "ADMIN_SITE_URL",
-    "MAIL_TRANSPORT",
-    "SMTP_FROM",
-    "SMTP_HOST",
-    "SMTP_PORT",
-    "SMTP_TLS_MODE",
-    "SMTP_USERNAME",
-    "SMTP_PASSWORD"
-  ];
-  return buildMailConfig(Object.fromEntries(names.map((key) => [key, config.get(key)])));
-}
 const destinations = {
   CONTACT: "/forms/requests",
   QUOTE: "/pricing/quote-requests",
   POPUP: "/popups/leads",
-  INTEGRATION: "/odoo/logs",
+  INTEGRATION: "/forms/odoo",
   SECURITY: "/system/security"
 };
 @Injectable()
-export class SystemMailer implements OnModuleDestroy {
+export class SystemMailer {
   private readonly logger = new Logger(SystemMailer.name);
-  private readonly settings;
-  private readonly smtp;
-  readonly mode;
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
-    @Inject(ConfigService) config: ConfigService
-  ) {
-    const cfg = mailRuntime(config);
-    this.settings = cfg;
-    this.smtp = cfg.transport === "smtp" ? createTransport(cfg.transportOptions) : null;
-    this.mode =
-      cfg.transport === "disabled"
-        ? "disabled"
-        : cfg.transportOptions.ignoreTLS
-          ? "capture"
-          : "smtp";
-  }
-  onModuleDestroy() {
-    this.smtp?.close();
-  }
+    @Inject(SmtpProvider) private readonly provider: SmtpProvider
+  ) {}
   async policy() {
     return (
       (await this.db.systemEmailPolicy.findUnique({
@@ -81,13 +50,24 @@ export class SystemMailer implements OnModuleDestroy {
     );
   }
   async available() {
-    return this.mode !== "disabled" && (await this.policy()).enabled;
+    const { mode, policy } = await this.status();
+    return mode !== "disabled" && policy.enabled;
   }
   async status() {
+    const [{ config, version }, policy] = await Promise.all([
+      this.provider.runtime(),
+      this.policy()
+    ]);
     return {
-      mode: this.mode,
-      from: this.settings.transport === "smtp" ? this.settings.sender : null,
-      policy: await this.policy()
+      mode:
+        config.transport === "disabled"
+          ? "disabled"
+          : config.transportOptions.ignoreTLS
+            ? "capture"
+            : "smtp",
+      from: config.transport === "smtp" ? config.sender : null,
+      providerVersion: version,
+      policy
     };
   }
   private async template(event: MailEvent) {
@@ -97,20 +77,19 @@ export class SystemMailer implements OnModuleDestroy {
     await this.account("RESET", input);
   }
   async account(event: "RESET" | "INVITE", input: PasswordResetMailInput) {
-    if (this.settings.transport !== "smtp")
-      throw new ServiceUnavailableException("Mail is disabled.");
     const template = await this.template(event);
     validateCopy(event, template);
-    const url = new URL("/reset-password", this.settings.adminSiteUrl);
-    url.hash = new URLSearchParams({ token: input.token }).toString();
-    await this.send(
-      event,
-      template.language,
-      input.to,
-      renderMessage(template, template.language, url.href, input.ttlMinutes)
-    );
+    await this.send(event, template.language, input.to, (origin) => {
+      const url = new URL("/reset-password", origin);
+      url.hash = new URLSearchParams({ token: input.token }).toString();
+      return renderMessage(template, template.language, url.href, input.ttlMinutes);
+    });
   }
-  async test(to: string, language: string) {
+  async test(
+    to: string,
+    language: string,
+    expected: { providerVersion: number; policyVersion: number }
+  ) {
     const copy =
       language === "ar"
         ? { subject: "اختبار بريد تاسكدين", text: "تم اختبار إعدادات إرسال البريد الإلكتروني." }
@@ -118,21 +97,36 @@ export class SystemMailer implements OnModuleDestroy {
             subject: "Taskedin mail test",
             text: "This message tests your outgoing mail settings."
           };
-    return this.send("TEST", language, to, copy);
+    return this.send("TEST", language, to, () => copy, { expected });
   }
   private async send(
     event: MailEvent | "TEST",
     language: string,
     to: string,
-    content: { subject: string; text: string },
-    recipientStaffId?: string,
-    retry?: { previous: SystemEmailLog; actorId: string; audit: AuditService }
+    render: (origin: string) => { subject: string; text: string },
+    {
+      recipientStaffId,
+      retry,
+      expected
+    }: {
+      recipientStaffId?: string;
+      retry?: { previous: SystemEmailLog; actorId: string; audit: AuditService };
+      expected?: { providerVersion: number; policyVersion: number };
+    } = {}
   ) {
-    const cfg = this.settings;
-    const policy = await this.policy();
+    const [{ config: cfg, managed, version }, policy] = await Promise.all([
+      this.provider.runtime(),
+      this.policy()
+    ]);
+    if (
+      expected &&
+      (expected.providerVersion !== version || expected.policyVersion !== policy.version)
+    )
+      throw new ConflictException("Email settings changed. Reload before testing.");
     const data = { event, language, recipient: to.slice(0, 1) + "***@***" };
-    if (cfg.transport === "disabled" || !this.smtp || !policy.enabled)
+    if (cfg.transport === "disabled" || !policy.enabled)
       throw new ServiceUnavailableException("Mail is disabled.");
+    const content = render(cfg.adminSiteUrl);
     const initial = {
       ...data,
       status: "PENDING",
@@ -168,15 +162,21 @@ export class SystemMailer implements OnModuleDestroy {
           return next;
         })
       : await this.db.systemEmailLog.create({ data: initial });
-    const status = this.mode === "capture" ? "CAPTURED" : "ACCEPTED";
+    const status = cfg.transportOptions.ignoreTLS ? "CAPTURED" : "ACCEPTED";
     try {
-      const info = await this.smtp.sendMail({
-        from: { address: cfg.sender, name: policy.senderName ?? "Taskedin" },
-        replyTo: policy.replyTo ?? undefined,
-        to: { address: to, name: "" },
-        ...content
-      });
-      if (!info.accepted?.length) throw new Error("Recipient rejected");
+      const options = managed ? await pinSmtpHost(cfg.transportOptions) : cfg.transportOptions;
+      const smtp = createTransport(options);
+      try {
+        const info = await smtp.sendMail({
+          from: { address: cfg.sender, name: policy.senderName ?? "Taskedin" },
+          replyTo: policy.replyTo ?? undefined,
+          to: { address: to, name: "" },
+          ...content
+        });
+        if (!info.accepted?.length) throw new Error("Recipient rejected");
+      } finally {
+        smtp.close();
+      }
     } catch (error) {
       await this.db.systemEmailLog.update({
         where: { id: pending.id },
@@ -193,7 +193,7 @@ export class SystemMailer implements OnModuleDestroy {
     );
   }
   private async sendPasswordNotice(staffId: string) {
-    if (this.settings.transport !== "smtp" || !(await this.available())) return;
+    if (!(await this.available())) return;
     const staff = await this.db.staffUser.findFirst({
       where: { id: staffId, status: "ACTIVE" },
       select: { email: true }
@@ -201,19 +201,14 @@ export class SystemMailer implements OnModuleDestroy {
     if (!staff) return;
     const template = await this.template("PASSWORD_CHANGED");
     validateCopy("PASSWORD_CHANGED", template);
-    const link = new URL("/profile", this.settings.adminSiteUrl).href;
-    await this.send(
-      "PASSWORD_CHANGED",
-      template.language,
-      staff.email,
-      renderMessage(template, template.language, link)
+    await this.send("PASSWORD_CHANGED", template.language, staff.email, (origin) =>
+      renderMessage(template, template.language, new URL("/profile", origin).href)
     );
   }
   async retry(id: string, actorId: string, audit: AuditService) {
     const denied = () => new ConflictException("This email cannot be retried.");
     const previous = await this.db.systemEmailLog.findUnique({ where: { id } });
-    if (!previous || !retryableMessage(previous) || this.settings.transport !== "smtp")
-      throw denied();
+    if (!previous || !retryableMessage(previous)) throw denied();
     const event = previous.event;
     const template = await this.template(event);
     if (!template.enabled || !template.recipients.includes(previous.recipientStaffId))
@@ -228,15 +223,15 @@ export class SystemMailer implements OnModuleDestroy {
       select: { email: true }
     });
     if (!staff) throw denied();
-    const content = renderMessage(
-      template,
-      template.language,
-      new URL(destinations[event], this.settings.adminSiteUrl).href
-    );
-    return this.send(event, template.language, staff.email, content, previous.recipientStaffId, {
-      previous,
-      actorId,
-      audit
+    const render = (origin: string) =>
+      renderMessage(template, template.language, new URL(destinations[event], origin).href);
+    return this.send(event, template.language, staff.email, render, {
+      recipientStaffId: previous.recipientStaffId,
+      retry: {
+        previous,
+        actorId,
+        audit
+      }
     });
   }
   notify(event: NotificationEvent) {
@@ -245,7 +240,6 @@ export class SystemMailer implements OnModuleDestroy {
     );
   }
   private async dispatch(event: NotificationEvent) {
-    if (this.settings.transport !== "smtp") return;
     const template = await this.template(event);
     if (!template.enabled || !template.recipients.length || !(await this.available())) return;
     validateCopy(event, template);
@@ -259,11 +253,11 @@ export class SystemMailer implements OnModuleDestroy {
       select: { email: true, id: true },
       take: 10
     });
-    const link = new URL(destinations[event], this.settings.adminSiteUrl).href;
-    const content = renderMessage(template, template.language, link);
+    const render = (origin: string) =>
+      renderMessage(template, template.language, new URL(destinations[event], origin).href);
     for (const person of staff)
-      await this.send(event, template.language, person.email, content, person.id).catch(() =>
-        this.logger.warn({ code: "SYSTEM_NOTIFICATION_DELIVERY_FAILED", event })
-      );
+      await this.send(event, template.language, person.email, render, {
+        recipientStaffId: person.id
+      }).catch(() => this.logger.warn({ code: "SYSTEM_NOTIFICATION_DELIVERY_FAILED", event }));
   }
 }

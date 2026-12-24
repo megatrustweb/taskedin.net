@@ -16,6 +16,7 @@ const HOLD_TO_CENTER_MS = 110;
 
 type RailSettings = Readonly<{
   centered: boolean;
+  snapDrag?: boolean;
   count: number;
   direction: "ltr" | "rtl";
   initialIndex: number;
@@ -94,7 +95,7 @@ export function connectCarouselRail(rail: HTMLElement, settings: RailSettings) {
   }
 
   function dragTo(left: number, behavior: ScrollBehavior) {
-    if (!centered) return left;
+    if (!centered && !settings.snapDrag) return left;
     if (!drag) {
       const first = rail.children.item(0);
       const second = rail.children.item(1);

@@ -1,0 +1,265 @@
+@import "./pricing-offer-grid.css";
+@import "./home-plan-dock.css";
+
+/* Keep the section's fill and custom decoration layers independently editable. */
+.home-section--pricing_teaser--default > [data-decoration="gridDots"] {
+  background:
+    radial-gradient(
+      ellipse at 0 32%,
+      color-mix(in srgb, var(--color-secondary) 23%, transparent),
+      transparent 46%
+    ),
+    radial-gradient(
+      ellipse at 100% 44%,
+      color-mix(in srgb, var(--color-primary) 17%, transparent),
+      transparent 50%
+    );
+}
+
+.home-section--pricing_teaser--default > [data-decoration="gridDots"]::before,
+.home-section--pricing_teaser--default > [data-decoration="gridDots"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  inline-size: 42%;
+  block-size: min(64%, 680px);
+  background: repeating-radial-gradient(
+    ellipse at 0 100%,
+    transparent 0 16px,
+    color-mix(in srgb, var(--color-secondary) 29%, transparent) 17px,
+    transparent 18px
+  );
+  mask-image: radial-gradient(ellipse at 0 56%, currentColor, transparent 70%);
+}
+
+.home-section--pricing_teaser--default > [data-decoration="gridDots"]::after {
+  left: auto;
+  right: 0;
+  --color-secondary: var(--color-primary);
+  transform: scaleX(-1);
+}
+
+.home-pricing__grid {
+  justify-content: center;
+  max-inline-size: none;
+  padding-block-start: 20px;
+}
+
+@media (min-width: 840px) {
+  .home-pricing__grid:has(> :only-child) {
+    --block-columns: minmax(0, 464px);
+    grid-template-columns: var(--block-columns);
+  }
+
+  .home-pricing__grid:has(> :nth-child(2):last-child) {
+    --block-columns: repeat(2, minmax(0, 464px));
+    grid-template-columns: var(--block-columns);
+  }
+}
+
+.home-pricing__card {
+  inline-size: 100%;
+  max-inline-size: 464px;
+  padding-block-end: clamp(18px, 1.65vw, 24px);
+  justify-self: center;
+  --plan-tint: var(--color-secondary);
+  --plan-ink: var(--figma-teal-text);
+  --plan-wash: color-mix(in srgb, var(--plan-tint) 10%, transparent);
+  --plan-line: color-mix(in srgb, var(--plan-tint) 25%, transparent);
+  --plan-muted: color-mix(in srgb, var(--color-text-muted) 65%, var(--color-text-primary));
+  --checklist-ink: var(--plan-ink);
+  --home-pricing-card-accent-background: linear-gradient(var(--plan-tint), var(--plan-tint));
+  --home-pricing-card-border: color-mix(in srgb, var(--plan-tint) 28%, var(--color-line));
+  isolation: isolate;
+}
+
+.home-pricing__card:not(:first-child) {
+  --plan-tint: var(--color-primary);
+  --plan-ink: color-mix(in srgb, var(--color-primary) 65%, var(--color-text-primary));
+}
+
+.home-pricing__card[data-highlighted="true"] {
+  --plan-tint: var(--color-secondary);
+  --plan-ink: var(--color-on-dark);
+  --plan-muted: var(--home-pricing-highlight-copy, var(--color-on-dark));
+  --plan-line: color-mix(in srgb, var(--color-on-dark) 24%, transparent);
+  --plan-wash: color-mix(in srgb, var(--color-on-dark) 9%, transparent);
+  --home-pricing-highlight-background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--color-primary) 62%, var(--figma-purple-deep)),
+    color-mix(in srgb, var(--color-primary) 39%, var(--figma-purple-deep)) 80%
+  );
+}
+
+.home-pricing__card::before {
+  background: radial-gradient(ellipse at 50% 0, var(--plan-wash), transparent 70%);
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 210px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.home-pricing__card-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.home-pricing__plan-name {
+  grid-area: 1 / 1;
+  white-space: pre-line;
+}
+
+.home-pricing__description {
+  grid-column: 1 / -1;
+}
+
+.home-pricing__card:not([data-highlighted]) .home-pricing__description p {
+  color: var(--plan-muted);
+}
+
+/* The slots reserve stable space across billing switches. Paint only the active
+   price or quote at its own intrinsic height, independent of neighboring cards. */
+.home-pricing__quote-slot > [data-quote-summary],
+.home-pricing__price-slot > .home-pricing__price {
+  align-self: start;
+  background: var(--plan-wash);
+  border-inline-start: 3px solid var(--plan-tint);
+  padding: 12px clamp(10px, 1.25vw, 18px);
+  border-radius: var(--radius-control);
+}
+
+.home-pricing__quote-slot > [data-quote-summary] {
+  gap: 2px;
+}
+
+.home-pricing__quote-slot > [data-quote-summary] > strong {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  color: var(--plan-ink);
+}
+
+/* Size both billing periods against the same available space, including currency. */
+:where(.home-section) .home-pricing__price-slot {
+  container-type: inline-size;
+}
+
+:where(.home-section) .home-pricing__price strong {
+  font-size: clamp(1.25rem, 14cqi, 2.6875rem);
+}
+
+.home-pricing__features {
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.home-pricing__features h4 {
+  font-size: 1rem;
+}
+
+.home-pricing__features > ul > li {
+  font-size: 0.9375rem;
+}
+
+/* Keep the hit target still when the quote dialog takes and returns focus. */
+.site-shell .home-pricing .home-pricing__card > button.cms-link[aria-haspopup="dialog"]:hover {
+  transform: none;
+}
+
+.home-pricing__card > .cms-link:focus-visible {
+  outline: 3px solid var(--plan-ink);
+  outline-offset: 3px;
+}
+
+.home-pricing__card > [data-plan-trial] {
+  margin-block-start: -14px;
+}
+
+/* Share prices, inclusions and actions within each row of a larger catalogue. */
+@media (min-width: 600px) {
+  .home-pricing__grid:has(> :nth-child(4)) {
+    /* Leave empty trial rows at zero height. Card margins separate the rows. */
+    --home-grid-gap: 0 clamp(14px, 1.5vw, 22px);
+    padding-block-start: 0;
+    --block-columns: repeat(2, minmax(0, 464px));
+    grid-template-columns: var(--block-layout, var(--block-columns)) !important;
+  }
+
+  .home-pricing__grid:has(> .home-pricing__card > [data-plan-trial]) {
+    --offer-rows: 6;
+  }
+
+  .home-pricing__grid:has(> :nth-child(4)) > .home-pricing__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-row: span var(--offer-rows, 5);
+    margin-block: 20px 16px;
+    row-gap: 0;
+    block-size: auto;
+    padding-inline: clamp(16px, 1.5vw, 24px);
+
+    & > .home-pricing__card-header {
+      container-type: inline-size;
+      align-content: start;
+      column-gap: 8px;
+      margin-block-end: 18px;
+    }
+
+    & .home-pricing__plan-name {
+      font-size: clamp(1.25rem, 8cqi, 1.75rem);
+    }
+
+    & .home-pricing__layers {
+      inline-size: clamp(42px, 20cqi, 64px);
+    }
+
+    & > :is(.home-pricing__price-slot, .home-pricing__quote-slot) {
+      grid-row: 2;
+    }
+
+    & > .home-pricing__features {
+      grid-row: 3;
+      margin-block-start: 18px;
+    }
+
+    & > .home-pricing__modules {
+      grid-row: 4;
+      align-self: end;
+      margin-block: 18px 10px;
+    }
+
+    & > :is(.cms-link, noscript) {
+      grid-row: 5;
+      margin-block-start: 18px;
+    }
+
+    & > [data-plan-trial] {
+      grid-row: 6;
+      margin-block-start: 4px;
+    }
+  }
+}
+
+@media (600px <= width < 1200px) {
+  .home-pricing__grid:has(> :nth-child(4)) > .home-pricing__card:nth-child(3) {
+    --pricing-entrance-delay: 0ms;
+  }
+
+  .home-pricing__card:nth-child(4) {
+    --pricing-entrance-delay: 80ms;
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-pricing__grid:has(> :nth-child(4)) {
+    --block-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .home-pricing__card:nth-child(4):last-child {
+    --pricing-entrance-delay: 240ms;
+  }
+}

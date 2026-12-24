@@ -13,7 +13,12 @@ import type {
   SupportedLanguage
 } from "../lib/types";
 import { PublicPageRenderer } from "./public-page-renderer";
-import { preloadHeroDecorations } from "./interaction/home-interaction-islands.client";
+import {
+  preloadHeroDecorations,
+  preloadHomePricingCards
+} from "./interaction/home-interaction-islands.client";
+import { preloadStellarBackground } from "./interaction/background-islands.client";
+import { preloadCustomCodeFrame } from "./custom-code/custom-code-frame-island.client";
 import { LivePublicPageRenderer } from "./live-public-page-renderer";
 import { LiveWidgetBlock } from "./widgets/live-widget-block";
 import { preloadContactServiceRequestIsland } from "./widgets/contact-service-request-island.client";
@@ -24,8 +29,20 @@ import {
 } from "../app/admin-preview/admin-live-preview.client";
 import { PublicColorSchemeProvider } from "./shell/public-color-scheme-provider.client";
 
+// Resolve the route split point for synchronous React static rendering.
+vi.mock("./interaction/pricing-billing-cards-island.client", async () => {
+  const { PricingBillingCards } = await import("./interaction/pricing-billing-cards.client");
+  return { PricingBillingCardsIsland: PricingBillingCards };
+});
+
 beforeAll(async () => {
-  await Promise.all([preloadContactServiceRequestIsland(), preloadHeroDecorations()]);
+  await Promise.all([
+    preloadContactServiceRequestIsland(),
+    preloadHeroDecorations(),
+    preloadHomePricingCards(),
+    preloadStellarBackground(),
+    preloadCustomCodeFrame()
+  ]);
 });
 
 const bootstrap: PublicBootstrap = {
@@ -325,7 +342,7 @@ describe("LivePublicPageRenderer family parity", () => {
     ["pricing", "inner_hero", "pricingHero", "Widget title"],
     ["blogs", "inner_hero", "blogsIndexHero", "Widget title"],
     ["onboarding", "inner_hero", "onboardingHero", "Widget title"],
-    ["faqs", "inner_hero", "faqsHero", "Widget title"],
+    ["faqs", "cta_banner", "faqsCta", "Widget title"],
     ["contact", "inner_hero", "contactHero", "Widget title"],
     ["policy", "inner_hero", "policyHero", "Widget title"],
     ["legacy", "rich_text", null, "Widget title"]

@@ -1,0 +1,149 @@
+.selection,
+.matrix,
+.contents,
+.planCells {
+  display: grid;
+  min-inline-size: 0;
+  gap: 14px;
+}
+.selection p,
+.matrix p {
+  margin: 0;
+}
+.options,
+.selectionHeader,
+.sort,
+.plan,
+.plan label,
+.plan span,
+.options label,
+.hide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.options,
+.selectionHeader {
+  flex-wrap: wrap;
+}
+.options label,
+.hide {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.options {
+  gap: 12px 20px;
+}
+.plan input,
+.options input,
+.hide input {
+  accent-color: var(--primary);
+  inline-size: 16px;
+  block-size: 16px;
+}
+.selectionHeader {
+  justify-content: space-between;
+}
+
+.selectionHeader button,
+.plan .drag,
+.sort button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  min-block-size: 36px;
+  font: inherit;
+  font-weight: 600;
+  padding: 6px;
+  cursor: pointer;
+}
+.selectionHeader button {
+  color: var(--primary-strong);
+  font-size: 0.85rem;
+  gap: 6px;
+}
+.plans {
+  display: grid;
+  gap: 6px;
+}
+.plan .drag {
+  touch-action: none;
+  cursor: grab;
+  color: var(--primary-strong);
+}
+.plan[data-dragging="true"] {
+  z-index: 1;
+  position: relative;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.selectionHeader button:disabled,
+.sort button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.plan {
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-block-size: 44px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.plan[data-selected="true"],
+.cell[data-popular="true"] {
+  border-color: color-mix(in srgb, var(--primary) 46%, var(--line));
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.plan label {
+  flex: 1;
+  cursor: pointer;
+  min-inline-size: 0;
+}
+.plan input {
+  flex-shrink: 0;
+}
+.sort {
+  gap: 1px;
+}
+.selectionHeader button:not(:disabled):hover,
+.plan .drag:hover,
+.sort button:not(:disabled):hover {
+  background: var(--surface-muted);
+}
+.planCells {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: start;
+}
+.cell,
+.column {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  gap: 12px;
+  background: var(--surface);
+  min-inline-size: 0;
+}
+.column summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.column[open] summary {
+  margin-block-end: 12px;
+}
+.contents {
+  grid-template-columns: minmax(0, 1fr);
+}
+.matrix {
+  container-type: inline-size;
+}
+@container (min-width: 620px) {
+  .contents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

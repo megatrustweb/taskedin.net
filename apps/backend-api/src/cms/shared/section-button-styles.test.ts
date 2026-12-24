@@ -1,4 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
+import { blockButtonStyles } from "@taskedin/shared-types-validation";
 import { describe, expect, it } from "vitest";
 import { normalizeSectionConfig } from "./section-config-validation.js";
 
@@ -19,6 +20,17 @@ describe("block button style write boundary", () => {
       normalizeSectionConfig("blog_listing", { ...config, buttonStyles, unsafe: "value" })
     ).toThrow(BadRequestException);
   });
+
+  it.each(blockButtonStyles)(
+    "accepts the portable %s style without changing the section",
+    (style) => {
+      const buttonStyles = { primary: style, highlighted: style, "card:stable-id": style };
+      expect(normalizeSectionConfig("blog_listing", { ...config, buttonStyles })).toEqual({
+        ...(normalizeSectionConfig("blog_listing", config) as object),
+        buttonStyles
+      });
+    }
+  );
 
   it.each([
     null,

@@ -6,6 +6,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "@taskedin/shared-types-validation/public-widget-presentation-values": new URL(
+        "../../packages/shared-types-validation/src/public-widget-presentation-values.ts",
+        import.meta.url
+      ).pathname,
       "@taskedin/shared-types-validation/block-icons": new URL(
         "../../packages/shared-types-validation/src/block-icons.ts",
         import.meta.url

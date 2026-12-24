@@ -1,0 +1,63 @@
+.about-cards:is(.about-cards--aboutReasons, .about-cards--aboutPrinciples) .home-widget__actions {
+  justify-content: center;
+  margin-block-start: clamp(28px, 3.3vw, 48px);
+}
+.about-card.about-card--aboutReasons {
+  --accent-ink: color-mix(in srgb, var(--about-accent) 75%, var(--color-text-primary));
+  --accent-paint: color-mix(in srgb, var(--about-accent) 12%, var(--color-surface-elevated));
+  padding: clamp(22px, 2.2vw, 34px);
+  text-align: start;
+  gap: 10px;
+  border-radius: 22px;
+  background: linear-gradient(154deg, var(--accent-paint), var(--color-surface-elevated) 56%);
+  border-color: color-mix(in srgb, var(--about-accent) 25%, var(--color-line));
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--about-accent) 15%, transparent);
+}
+.about-card.about-card--aboutReasons .about-card__icon {
+  inline-size: 56px;
+  block-size: 56px;
+  margin-block-end: 12px;
+}
+.about-card--aboutReasons .about-card__icon:not(:has(> .cms-media)) {
+  padding: 8px;
+  background: var(--color-surface-elevated);
+  color: var(--accent-ink);
+  border-radius: 16px;
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--about-accent) 12%, transparent);
+}
+.about-card--aboutReasons::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 42%;
+  block-size: min(94px, 40%);
+  background: repeating-linear-gradient(126deg, transparent 0 10px, var(--about-accent) 10px 11px);
+  mask-image: linear-gradient(38deg, transparent 42%, currentColor);
+  opacity: 0.22;
+}
+.about-card--aboutReasons:dir(rtl)::before {
+  scale: -1 1;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-card--aboutReasons::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 2px;
+    background: radial-gradient(
+      160px circle at var(--card-light-x, 50%) var(--card-light-y, 50%),
+      var(--accent-ink),
+      var(--about-accent) 38%,
+      transparent
+    );
+    mask:
+      linear-gradient(currentColor 0 0) content-box,
+      linear-gradient(currentColor 0 0);
+    mask-composite: exclude;
+    opacity: var(--card-light-glow, 0);
+  }
+}

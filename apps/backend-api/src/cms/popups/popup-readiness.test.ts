@@ -84,6 +84,17 @@ function resources(overrides: Partial<PopupReadinessResources> = {}): PopupReadi
 }
 
 describe("popup activation readiness", () => {
+  it("checks every selected benefit image before activation in each locale", () => {
+    const offer = campaign();
+    offer.contentAr.benefits[0]!.iconMediaId = "missing";
+    offer.contentEn.benefits[0]!.iconMediaId = mediaId;
+    expect(evaluatePopupReadiness(offer, resources())).toMatchObject({
+      ready: false,
+      issues: [{ path: "contentAr.benefits.0.iconMediaId", code: "POPUP_IMAGE_INVALID" }]
+    });
+    offer.contentAr.benefits[0]!.iconMediaId = mediaId;
+    expect(evaluatePopupReadiness(offer, resources())).toEqual({ ready: true, issues: [] });
+  });
   it("accepts synchronized bilingual content, shared image fallback, and a reachable Page CTA", () => {
     expect(evaluatePopupReadiness(campaign(), resources())).toEqual({ ready: true, issues: [] });
   });

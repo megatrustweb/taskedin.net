@@ -83,6 +83,7 @@ export function CtaEditor({
       <CmsDestinationPicker
         key={reset}
         hideClear
+        actionLabel={{ ar: value.labelAr, en: value.labelEn }}
         allowDirectHttp={allowDirectHttp}
         allowedKinds={allowedKinds}
         error={incompleteDestinationError}

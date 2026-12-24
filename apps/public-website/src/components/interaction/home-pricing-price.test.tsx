@@ -18,6 +18,24 @@ const price = {
 };
 
 describe("Home pricing presentation", () => {
+  it("announces the free price without an annual bill or zero savings note", () => {
+    const markup = renderToStaticMarkup(
+      <HomePricingPrice
+        active
+        currency="USD"
+        labels={labels}
+        language="en"
+        missingPriceLabel="Contact us"
+        price={{ ...price, billedAmount: 0, amount: 0, savingsPercent: 0 }}
+        yearly
+      />
+    );
+    expect(markup).toContain('<span class="pricing-price-counter__value sr-only">$0</span>');
+    expect(markup).not.toMatch(
+      /data-has-billing-note|home-pricing__billing-note|Billed annually at|Save/
+    );
+  });
+
   it("keeps one accessible animated counter in the active presentation", () => {
     const markup = renderToStaticMarkup(
       <HomePricingPrice

@@ -1,4 +1,5 @@
-import { ChevronDown } from "lucide-react";
+import { Search, Share2 } from "lucide-react";
+import { EditorPanel } from "../editor-panel";
 import type { MutableRefObject } from "react";
 
 import type { MediaFile } from "../../lib/types";
@@ -10,6 +11,7 @@ import type { PageFormChange, PageFormManualState, PageFormValue } from "./page-
 import { pageIssueMessage } from "./page-form-validation";
 
 export function PageMetadataSections({
+  section = "all",
   onSelectPageImage,
   initiallyOpen = true,
   onPreviewLanguageChange,
@@ -19,6 +21,7 @@ export function PageMetadataSections({
   issues = [],
   manual
 }: Readonly<{
+  section?: "all" | "search" | "social";
   change: PageFormChange;
   onSelectPageImage?: (image: MediaFile) => void;
   initiallyOpen?: boolean;
@@ -32,20 +35,14 @@ export function PageMetadataSections({
 
   return (
     <div className="page-form-section-pair">
-      <details
-        className="panel page-form-section"
-        id={`${formId}-search-panel`}
-        open={initiallyOpen}
-        tabIndex={-1}
-      >
-        <summary className="page-form-section__heading">
-          <div>
-            <h2 id={`${formId}-seo`}>{t("pages.metadata.search.title")}</h2>
-            <p>{t("pages.metadata.search.description")}</p>
-          </div>
-          <ChevronDown aria-hidden size={19} />
-        </summary>
-        <div className="page-form-section__body">
+      {section !== "social" && (
+        <EditorPanel
+          title={t("pages.metadata.search.title")}
+          description={t("pages.metadata.search.description")}
+          icon={Search}
+          id={`${formId}-search-panel`}
+          defaultOpen={initiallyOpen}
+        >
           <div className="page-form-grid page-form-grid--seo">
             <LocalizedField
               errors={{
@@ -155,23 +152,17 @@ export function PageMetadataSections({
               <small className="muted">{t("pages.metadata.pageImageHint")}</small>
             </div>
           </div>
-        </div>
-      </details>
+        </EditorPanel>
+      )}
 
-      <details
-        className="panel page-form-section"
-        id={`${formId}-social-panel`}
-        open={initiallyOpen}
-        tabIndex={-1}
-      >
-        <summary className="page-form-section__heading">
-          <div>
-            <h2 id={`${formId}-social`}>{t("pages.metadata.social.title")}</h2>
-            <p>{t("pages.metadata.social.description")}</p>
-          </div>
-          <ChevronDown aria-hidden size={19} />
-        </summary>
-        <div className="page-form-section__body">
+      {section !== "search" && (
+        <EditorPanel
+          title={t("pages.metadata.social.title")}
+          description={t("pages.metadata.social.description")}
+          icon={Share2}
+          id={`${formId}-social-panel`}
+          defaultOpen={initiallyOpen}
+        >
           <div className="page-form-grid page-form-grid--social">
             <LocalizedField
               errors={{
@@ -230,8 +221,8 @@ export function PageMetadataSections({
               />
             </div>
           </div>
-        </div>
-      </details>
+        </EditorPanel>
+      )}
     </div>
   );
 }

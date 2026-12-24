@@ -11,7 +11,12 @@ import type { JsonObject, JsonValue } from "../../../../lib/types";
 import type { AdminEditorIssue } from "../../../editor-safety/editor-issues";
 import { ConfiguredMedia } from "./configured-media";
 import { BillingPeriodField, ContactLinksField, FaqCategoryField } from "./collection-options";
-import { getConfiguredFieldValue, managedTextInputHintForField } from "../field-helpers";
+import {
+  getConfiguredFieldValue,
+  managedTextInputHintForField,
+  sectionTextKind,
+  sectionTextRows
+} from "../field-helpers";
 import { issueMessage } from "../issue-fields";
 import type { FieldConfig, WidgetConfig, WidgetEditorValue } from "../types";
 import { localizedWidgetFieldLabel } from "../widget-localization";
@@ -22,7 +27,7 @@ export { JsonArrayField, JsonWidgetEditor } from "./json-fields";
 export const bilingualText = (
   key: string,
   label: string,
-  kind: FieldConfig["kind"] = "text",
+  kind: FieldConfig["kind"] = sectionTextKind(key),
   presets?: readonly string[]
 ): FieldConfig => ({ key, label, kind, presets, target: "content" });
 
@@ -80,11 +85,6 @@ export const baseSectionConfigs: Record<string, WidgetConfig> = {
       bilingualText("description", "Description", "formattedText"),
       sectionCta("primary", "Primary CTA"),
       sectionCta("secondary", "Secondary CTA"),
-      bilingualText("visualTitle", "Dashboard preview title"),
-      bilingualText("visualStatus", "Dashboard preview status"),
-      bilingualText("visualRowOne", "Dashboard preview row 1"),
-      bilingualText("visualRowTwo", "Dashboard preview row 2"),
-      bilingualText("visualRowThree", "Dashboard preview row 3"),
       media("backgroundMediaId", "Background media"),
       media("mediaId", "Hero media"),
       { key: "showBreadcrumbs", label: "Show breadcrumbs", kind: "boolean", target: "config" }
@@ -179,6 +179,25 @@ export function ConfiguredField({
             </span>
           ) : null}
         </div>
+      );
+    }
+    if (
+      field.kind === "boolean" &&
+      (field.key === "showBreadcrumbs" ||
+        field.presets?.some((p) => p === "blogsIndex" || p === "blogsFeatured"))
+    ) {
+      return (
+        <label className="editor-checkbox">
+          <input
+            id={targetId}
+            type="checkbox"
+            aria-invalid={Boolean(configError) || undefined}
+            checked={Boolean(current)}
+            onChange={(event) => setConfigValue(event.target.checked)}
+          />
+          {label}
+          {configError && <span className="field-error">{configError}</span>}
+        </label>
       );
     }
     if (field.kind === "boolean") {
@@ -283,10 +302,10 @@ export function ConfiguredField({
       onChange={(language, next) =>
         setLocalizedValue(language === "ar" ? "contentAr" : "contentEn", next)
       }
-      rows={field.key === "title" ? 3 : 5}
+      rows={sectionTextRows(field.key)}
       value={{
-        ar: String(value.contentAr[field.key] ?? fallback),
-        en: String(value.contentEn[field.key] ?? fallback)
+        ar: String(value.contentAr[field.key] ?? field.localizedDefault?.ar ?? fallback),
+        en: String(value.contentEn[field.key] ?? field.localizedDefault?.en ?? fallback)
       }}
     />
   );

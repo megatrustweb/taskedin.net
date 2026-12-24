@@ -229,7 +229,8 @@ export const auditEntityTypes = [
   "BrandingSettings",
   "ExternalLink",
   "OdooSyncLog",
-  "OdooSettings"
+  "OdooSettings",
+  "IntegrationProfile"
 ] as const;
 
 export type AuditEntityType = (typeof auditEntityTypes)[number];

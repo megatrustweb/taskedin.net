@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { applicationVersions } from "../config/application-versions.js";
+import { dashboardVersions } from "../config/application-versions.js";
 import { buildDashboardTrend, DashboardService } from "./dashboard.service.js";
 
 function createPrismaMock() {
@@ -47,12 +47,30 @@ describe("DashboardService", () => {
     expect(result.summary.pages).toEqual({ archived: 0, draft: 2, published: 5, total: 7 });
     expect(result.summary.media).toBeNull();
     expect(result.summary.requests).toBeNull();
-    expect(result.versions).toEqual(applicationVersions);
+    expect(result.versions).toEqual(dashboardVersions(process.env));
     expect(result.content.map((item) => item.key)).toEqual(["pages", "faqs", "onboarding"]);
     expect(prisma.mediaFile.groupBy).not.toHaveBeenCalled();
     expect(prisma.formSubmission.groupBy).not.toHaveBeenCalled();
     expect(prisma.auditLog.findMany).not.toHaveBeenCalled();
+    expect(prisma.pricingPlan.groupBy).not.toHaveBeenCalled();
   });
+
+  it.each([0, 1, 2, 3, 4, 5, 6])(
+    "checks pricing readiness for %i published plans independently of drafts",
+    async (published) => {
+      const prisma = createPrismaMock();
+      prisma.pricingPlan.groupBy.mockResolvedValue([
+        { status: "DRAFT", _count: { _all: 2 } },
+        { status: "PUBLISHED", _count: { _all: published } }
+      ]);
+      const service = new DashboardService(prisma as never);
+      const result = await service.overview(["pricing.read"], 7);
+      const warning = result.attention.find((item) => item.key === "pricing-readiness");
+      if (published === 0 || published > 5)
+        expect(warning).toMatchObject({ count: published, target: 5 });
+      else expect(warning).toBeUndefined();
+    }
+  );
 
   it("calculates operational health and attention items from aggregate data", async () => {
     const prisma = createPrismaMock();

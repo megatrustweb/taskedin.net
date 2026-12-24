@@ -5,7 +5,7 @@ import test from "node:test";
 import { verifyPublicDelivery } from "./verify-public-delivery.mjs";
 
 const assetPath = "/_next/static/chunks/app-0123456789abcdef.js";
-const uploadPath = `/uploads/${"a".repeat(64)}.webp`;
+const uploadPath = `/uploads/public-design/${"a".repeat(64)}/logo-320w.webp`;
 
 function documentHeaders(frameAncestors, { preview = false } = {}) {
   return {

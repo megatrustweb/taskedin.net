@@ -27,6 +27,7 @@ import { SecurityRedisClient } from "../common/redis/security-redis.client.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { OdooService } from "../odoo/odoo.service.js";
 import { MediaService } from "../media/media.service.js";
+import { SystemMailer } from "../system-mail/system-mailer.js";
 import { backupStatus } from "./backup-status.js";
 import { operationalLogs, jobs, workers, siteProbe } from "./operations.js";
 import { inspectMedia, storageReport } from "./storage-report.js";
@@ -43,6 +44,7 @@ export class SystemController {
     @Inject(MEDIA_STORAGE) private readonly storage: MediaStorage,
     @Inject(UploadPolicyService) private readonly policy: UploadPolicyService,
     @Inject(MediaService) private readonly media: MediaService,
+    @Inject(SystemMailer) private readonly mailer: SystemMailer,
     @Inject(OdooService) private readonly odoo: OdooService
   ) {}
 
@@ -70,7 +72,7 @@ export class SystemController {
           () => "unavailable"
         ) ?? "unknown",
         workers(),
-        this.db.systemEmailPolicy.findUnique({ where: { id: "default" } }),
+        this.mailer.status(),
         actor.permissions.includes("system.logs.read")
           ? this.db.systemOperation.count({
               where: { severity: "ERROR", createdAt: { gte: new Date(Date.now() - 86400000) } }
@@ -81,9 +83,9 @@ export class SystemController {
         siteProbe("admin", deployed)
       ]);
     const mail =
-      this.config.get("MAIL_TRANSPORT") !== "smtp" || delivery?.enabled === false
+      delivery.mode === "disabled" || !delivery.policy.enabled
         ? "disabled"
-        : this.config.get("SMTP_TLS_MODE") === "capture"
+        : delivery.mode === "capture"
           ? "capture"
           : "configured";
     const checks = {

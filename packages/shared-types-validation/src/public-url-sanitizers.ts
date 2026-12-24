@@ -80,6 +80,19 @@ export function isSafePublicInternalUrl(value: string): boolean {
   }
 }
 
+export function isTrustpilotProfileUrl(value: string): boolean {
+  if (!isSafePublicHttpUrl(value)) return false;
+  const url = new URL(value);
+  return (
+    url.protocol === "https:" &&
+    !url.port &&
+    !url.username &&
+    !url.password &&
+    /^(?:(?:www|[a-z]{2})\.)?trustpilot\.com$/.test(url.hostname) &&
+    /^\/review\/[a-z0-9-]+(?:\.[a-z0-9-]+)+\/?$/i.test(url.pathname)
+  );
+}
+
 export function isSafePublicHttpUrl(value: string): boolean {
   if (!isWellFormedPublicUrl(value) || value.startsWith("/")) return false;
 
@@ -119,6 +132,56 @@ export function currentUploadUrl(value: string): string {
   return isLocalSiteHost(url.hostname) && url.pathname.startsWith("/uploads/")
     ? url.pathname + url.search + url.hash
     : value;
+}
+
+// Both forms address the same object. Only the verified identifier and original
+// extension participate in lookup, so previously shared filenames remain valid.
+const uploadIdentity =
+  "/uploads/(?:public-design/[a-f0-9]{64}|media/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})";
+const originalUpload = new RegExp("^(" + uploadIdentity + ")\\.([a-z0-9]{1,10})$", "u");
+const namedUpload = new RegExp(
+  "^(" + uploadIdentity + ")/([^/?#]{1,1200})\\.([a-z0-9]{1,10})$",
+  "u"
+);
+
+export function namedUploadUrl(value: string, fileName: unknown, width?: number): string {
+  const url = currentUploadUrl(value);
+  const match = originalUpload.exec(originalUploadPath(url));
+  if (!match || typeof fileName !== "string" || fileName.length > 255) return url;
+  const stem = fileName
+    .normalize("NFKC")
+    .trim()
+    .replace(/\.(?!(?:v|rev)?\d+$)[a-z0-9]{1,10}$/iu, "")
+    .toLowerCase()
+    .replace(/\p{M}+/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/gu, "");
+  const slug = Array.from(stem).slice(0, 80).join("").replace(/-$/u, "");
+  if (!slug) return url;
+  const size = width && Number.isSafeInteger(width) && width > 0 ? "-" + width + "w" : "";
+  return match[1] + "/" + encodeURIComponent(slug) + size + "." + match[2];
+}
+
+export function originalUploadPath(pathname: string): string {
+  const match = namedUpload.exec(pathname);
+  if (!match) return pathname;
+  try {
+    if (!/^[\p{L}\p{N}-]{1,100}$/u.test(decodeURIComponent(match[2]!))) return pathname;
+  } catch {
+    return pathname;
+  }
+  return match[1] + "." + match[3];
+}
+
+export function isLibraryRasterUrl(url: string, mimeType: string): boolean {
+  const match = originalUpload.exec(originalUploadPath(url));
+  if (!match) return false;
+  const extension = match[2];
+  if (extension === "jpg" || extension === "jpeg") return mimeType === "image/jpeg";
+  return (
+    (extension === "png" || extension === "webp" || extension === "avif") &&
+    mimeType === "image/" + extension
+  );
 }
 
 export function sanitizePublicInternalUrl(input: unknown): string | null {

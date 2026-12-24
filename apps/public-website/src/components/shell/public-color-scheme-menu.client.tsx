@@ -78,7 +78,7 @@ export function PublicColorSchemeMenu({ language }: Readonly<{ language: Support
 
   useEffect(() => {
     if (!isOpen) return;
-    optionRefs.current[selectedIndex]?.focus();
+    optionRefs.current[selectedIndex]?.focus({ preventScroll: true });
 
     function handlePointerDown(event: PointerEvent) {
       if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
@@ -92,7 +92,8 @@ export function PublicColorSchemeMenu({ language }: Readonly<{ language: Support
 
   function closeAndRestoreFocus() {
     setIsOpen(false);
-    triggerRef.current?.focus();
+    // The sticky header can be translated above its original document position.
+    triggerRef.current?.focus({ preventScroll: true });
   }
 
   function selectPreference(option: PublicColorSchemePreference, origin: PublicThemeRevealOrigin) {
@@ -139,7 +140,7 @@ export function PublicColorSchemeMenu({ language }: Readonly<{ language: Support
     );
     if (nextIndex === index && !["Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    optionRefs.current[nextIndex]?.focus();
+    optionRefs.current[nextIndex]?.focus({ preventScroll: true });
   }
 
   return (

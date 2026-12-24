@@ -8,6 +8,10 @@ import {
 } from "./admin-permissions.ts";
 
 const expectedPermissionKeys = [
+  "odoo.credentials.manage",
+  "odoo.connection.test",
+  "odoo.activate",
+  "system.email.configure",
   "pages.read",
   "pages.write",
   "pages.publish",

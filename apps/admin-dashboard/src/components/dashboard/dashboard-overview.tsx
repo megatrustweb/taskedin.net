@@ -167,7 +167,7 @@ export function DashboardOverviewView({
               failed: number(odoo.failed),
               retrying: number(odoo.retrying)
             })}
-            href="/odoo"
+            href="/forms/odoo"
             icon={CloudCog}
             label={t("dashboard.kpi.odooSuccess")}
             tone="green"

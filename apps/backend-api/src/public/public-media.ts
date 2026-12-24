@@ -1,5 +1,6 @@
 import {
-  currentUploadUrl,
+  isLibraryRasterUrl,
+  namedUploadUrl,
   publicMediaSchema,
   publicMediaVariantSchema,
   retiredHeroMediaFields,
@@ -11,13 +12,17 @@ const publicMediaIdPattern = /^[A-Za-z0-9_-]{1,128}$/;
 export const mediaSelect = () =>
   ({
     id: true,
+    fileName: true,
     publicUrl: true,
     mimeType: true,
     width: true,
     height: true,
     altTextAr: true,
     altTextEn: true,
+    captionAr: true,
+    captionEn: true,
     metadata: true,
+    updatedAt: true,
     deletedAt: true
   }) as const;
 const maximumTraversalDepth = 32;
@@ -25,6 +30,7 @@ const ignoredPropertyNames = new Set([
   "__proto__",
   "prototype",
   "constructor",
+  "mediaText",
   ...retiredHeroMediaFields.filter((key) => key !== "backgroundMediaId")
 ]);
 
@@ -145,12 +151,25 @@ export function toPublicMedia(row: unknown): PublicMedia | null {
   const projected: Record<string, unknown> = {
     id: record.id,
     url:
-      typeof record.publicUrl === "string" ? currentUploadUrl(record.publicUrl) : record.publicUrl,
+      typeof record.publicUrl === "string"
+        ? namedUploadUrl(record.publicUrl, record.fileName)
+        : record.publicUrl,
     mimeType: record.mimeType,
     altTextAr: typeof record.altTextAr === "string" ? record.altTextAr : "",
     altTextEn: typeof record.altTextEn === "string" ? record.altTextEn : "",
     variants: []
   };
+
+  for (const key of ["captionAr", "captionEn"] as const) {
+    const caption = record[key];
+    if (
+      typeof caption === "string" &&
+      caption.trim() &&
+      caption.length <= 1000 &&
+      !/[<>]/.test(caption)
+    )
+      projected[key] = caption.trim();
+  }
 
   if (isValidDimension(record.width) && isValidDimension(record.height)) {
     projected.width = record.width;
@@ -170,12 +189,22 @@ export function toPublicMedia(row: unknown): PublicMedia | null {
   }
 
   const variants = metadataValue(record.metadata, "variants");
-  if (Array.isArray(variants)) {
-    projected.variants = variants
-      .map((variant) => publicMediaVariantSchema.safeParse(variant))
-      .filter((parsed) => parsed.success)
-      .slice(0, 10)
-      .map(({ data }) => ({ ...data, url: currentUploadUrl(data.url) }));
+  const publicVariants = (Array.isArray(variants) ? variants : [])
+    .map((variant) => publicMediaVariantSchema.safeParse(variant))
+    .filter((parsed) => parsed.success)
+    .slice(0, 10)
+    .map(({ data }) => ({ ...data, url: namedUploadUrl(data.url, record.fileName, data.width) }));
+  projected.variants = publicVariants;
+
+  // In-place edits retain the original URL. Only locally optimized copies need a cache revision.
+  const updatedAt = dataPropertyValue(record, "updatedAt");
+  if (
+    !publicVariants.length &&
+    updatedAt instanceof Date &&
+    isLibraryRasterUrl(base.data.url, base.data.mimeType)
+  ) {
+    const revision = updatedAt.getTime();
+    if (Number.isSafeInteger(revision) && revision > 0) projected.imageRevision = revision;
   }
 
   const parsed = publicMediaSchema.safeParse(projected);

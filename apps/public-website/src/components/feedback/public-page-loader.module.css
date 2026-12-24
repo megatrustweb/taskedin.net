@@ -1,5 +1,6 @@
 .page {
   --loader-duration: var(--loader-exit-duration, 720ms);
+  font-family: var(--font-heading);
   align-items: center;
   background: transparent;
   display: grid;
@@ -21,6 +22,7 @@
 }
 
 .page[data-loader-phase="hidden"] {
+  content-visibility: hidden;
   pointer-events: none;
   visibility: hidden;
 }
@@ -240,12 +242,17 @@
   [data-loader-initial]:has(
     ~ :global(.site-shell)
       > :global(.site-main)
-      > :global(.home-section--hero--homeHeroV2):first-of-type
+      > :is(
+        :global(.home-section--hero--homeHeroV2),
+        :global(.pricing-page-section--inner_hero--pricingHero)
+      ):first-of-type
   )
 ) {
   --loader-stair-duration: 520ms;
   --loader-content-duration: 160ms;
-  animation: public-loader-layer-exit var(--loader-duration) linear forwards;
+  /* The strips animate continuously. Change inherited visibility only at the
+     deadline, without recomputing the whole loader on every intermediate frame. */
+  animation: public-loader-layer-exit 0s linear var(--loader-duration) forwards;
   pointer-events: none;
 }
 

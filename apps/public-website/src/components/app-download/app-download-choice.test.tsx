@@ -8,28 +8,33 @@ const iosUrl = "https://apps.apple.com/eg/app/taskedin/id1593347270";
 const androidUrl = "https://play.google.com/store/apps/details?id=com.megatrust.taskedinpro";
 
 describe("AppDownloadChoice", () => {
-  it("renders one semantic bilingual chooser with both official destinations", () => {
+  it("renders one semantic localized chooser with both official destinations", () => {
     const markup = renderToStaticMarkup(
       <AppDownloadChoice androidUrl={androidUrl} iosUrl={iosUrl} />
     );
 
     expect(markup).toContain("Choose your store");
-    expect(markup).toContain("اختر متجر التطبيقات");
+    expect(markup).not.toContain("اختر متجر التطبيقات");
     expect(markup).toContain(`href="${iosUrl}"`);
     expect(markup).toContain(`href="${androidUrl}"`);
     expect(markup).toContain("/brand/store-badges/download-on-the-app-store.svg");
     expect(markup).toContain("/brand/store-badges/get-it-on-google-play.png");
-    expect(markup).toContain("/brand/taskedin-favicon.png");
+    expect(markup).not.toContain("/brand/taskedin-favicon.png");
     expect(markup).toContain('href="/"');
     expect(markup).toMatch(/<main[^>]*dir="ltr"[^>]*lang="en"/);
-    expect(markup).toContain('dir="rtl"');
+    const arabic = renderToStaticMarkup(
+      <AppDownloadChoice androidUrl={androidUrl} iosUrl={iosUrl} language="ar" />
+    );
+    expect(arabic).toContain('dir="rtl"');
+    expect(arabic).toContain("اختر متجر التطبيقات");
+    expect(arabic).not.toContain("Choose your store");
   });
 
   it("renders a branded link-only unavailable state without external store links", () => {
     const markup = renderToStaticMarkup(<AppDownloadChoice />);
 
     expect(markup).toContain("Download temporarily unavailable");
-    expect(markup).toContain("التحميل غير متاح مؤقتًا");
+    expect(markup).not.toContain("التحميل غير متاح مؤقتًا");
     expect(markup).toContain('href="/"');
     expect(markup).not.toContain("apps.apple.com");
     expect(markup).not.toContain("play.google.com");

@@ -44,7 +44,7 @@ const fixedCustomColorClassifications = new Map<string, CustomColorClassificatio
     { kind: "protected", reason: "The fixed-dark feature-wheel artwork owns this text tone." }
   ],
   [
-    "home-figma.css|--home-logo-mark",
+    "logo-marquee.css|--home-logo-mark",
     { kind: "protected", reason: "Logo-card marks retain their authored brand colors." }
   ]
 ]);
@@ -154,22 +154,27 @@ const REVIEWED_CUSTOM_COLOR_INVENTORY = {
   "about-timeline-effects.css": {
     classifications: { adaptive: 0, decorative: 36, protected: 0, "semantic-source": 0 },
     count: 36,
-    digest: "8d4c093f00c1bd6545eea97ce99f9729a4170b13569c21dd35b07a76bfa54461"
+    digest: "c08a8ef5c84010956a0350d29356bfcc4c6a79fabd070ac3dd262b3355eb303a"
   },
   "about-timeline.css": {
     classifications: { adaptive: 0, decorative: 19, protected: 0, "semantic-source": 0 },
     count: 19,
-    digest: "eb6e51634116100965d4a0738de5f8204f888441f75167845cb47bc04a26e51a"
+    digest: "ddc94e4b973d1920451b55890671bd5f18d993f24692845f1f37b35f8ffb7526"
   },
   "color-scheme.css": {
     classifications: { adaptive: 0, decorative: 0, protected: 0, "semantic-source": 86 },
     count: 86,
-    digest: "12249841ebd11623d2abd74cbf0672b6a9f660354aab97ed034a09340d1a7317"
+    digest: "9e02fc099b2795429315c404e2e254b95d6bf18efdda8e13df813dbf6a4e62e3"
   },
   "home-figma.css": {
-    classifications: { adaptive: 191, decorative: 113, protected: 15, "semantic-source": 0 },
-    count: 319,
-    digest: "9a068f63f86a7b97ecb1cf4e03a57f551f9a24394f022b4ff42e3b1505f3b494"
+    classifications: { adaptive: 191, decorative: 113, protected: 5, "semantic-source": 0 },
+    count: 309,
+    digest: "4fe94cd00d634526b06006ab9c23eae3a4342f0116ee63b63db3936229466348"
+  },
+  "logo-marquee.css": {
+    classifications: { adaptive: 0, decorative: 0, protected: 10, "semantic-source": 0 },
+    count: 10,
+    digest: "a0efd7115d048ecea9e1b86e9d5c8d3caed1b9801d353fa651db24c3afead73b"
   }
 };
 

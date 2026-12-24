@@ -1,0 +1,47 @@
+.surface {
+  container: page-data / inline-size;
+}
+
+.columns,
+.single,
+.fields {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.fields {
+  container: page-form / inline-size;
+}
+
+.columns .fields :global(.page-form-section-pair) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container page-data (min-width: 730px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page-form (max-width: 749px) {
+  .fields :global(.page-form-grid.page-form-grid--settings),
+  .fields :global(.page-form-grid.page-form-grid--identity),
+  .fields :global(.page-form-grid.page-form-grid--seo),
+  .fields :global(.page-form-grid.page-form-grid--social),
+  .fields :global(.grid.cols-2) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page-form (max-width: 535px) {
+  .fields :global(.page-form-grid.page-form-grid--settings),
+  .fields :global(.page-form-grid.page-form-grid--identity),
+  .fields :global(.page-form-grid.page-form-grid--seo),
+  .fields :global(.page-form-grid.page-form-grid--social),
+  .fields :global(.grid.cols-2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

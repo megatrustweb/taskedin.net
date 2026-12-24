@@ -3,6 +3,7 @@ import { isPublicMediaVariantMimeType } from "@taskedin/shared-types-validation/
 import type { CSSProperties, ReactEventHandler, Ref } from "react";
 
 import type { ReadyPublicMedia, SelectedPublicMedia } from "../../lib/public-media";
+import { responsivePublicRaster } from "../../lib/responsive-public-raster";
 import { EmptyMedia } from "./empty-media";
 
 const safeAspectRatioPattern = /^([1-9]\d{0,4}) \/ ([1-9]\d{0,4})$/;
@@ -52,7 +53,7 @@ export function CmsMedia({
     return <EmptyMedia aspectRatio={media.aspectRatio} label={media.label} />;
   }
 
-  const safeSources = media.sources.filter(safeSource);
+  const safeSources = responsivePublicRaster(media, sizes).sources.filter(safeSource);
 
   return (
     <picture className="cms-media" data-media-id={media.id}>
@@ -61,6 +62,7 @@ export function CmsMedia({
       ))}
       <img
         alt={media.alt}
+        aria-description={media.caption && media.caption !== media.alt ? media.caption : undefined}
         aria-hidden={media.decorative || undefined}
         decoding="async"
         fetchPriority={priority ? "high" : undefined}

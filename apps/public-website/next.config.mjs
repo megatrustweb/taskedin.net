@@ -4,6 +4,8 @@ import { createSameOriginProxyRewrites } from "../../infrastructure/scripts/same
 import { nextBrowserSecurityHeaderRule } from "../../infrastructure/scripts/next-security-headers.mjs";
 
 const appDirectory = dirname(fileURLToPath(import.meta.url));
+// Only revision aliases for local library rasters enter the image cache.
+const mediaKey = [8, 4, 4, 4, 12].map((length) => "[a-f0-9]".repeat(length)).join("-");
 const allowedDevOrigins = [
   ...new Set(
     (process.env.NEXT_ALLOWED_DEV_ORIGINS ?? "")
@@ -20,7 +22,9 @@ const nextConfig = {
   images: {
     localPatterns: [
       { pathname: "/brand/taskedin-favicon.png", search: "" },
-      { pathname: "/uploads/public-design/*", search: "" }
+      { pathname: "/uploads/public-design/*", search: "" },
+      { pathname: "/uploads/public-design/*/*", search: "" },
+      { pathname: `/uploads/media/${mediaKey}/v-+([0-9]).@(png|jpg|jpeg|webp|avif)`, search: "" }
     ],
     formats: ["image/webp"],
     maximumRedirects: 0,

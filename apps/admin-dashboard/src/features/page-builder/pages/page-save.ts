@@ -1,3 +1,4 @@
+import { mapPageEditorFailure } from "../../../components/pages/page-form-validation";
 import type { PageFormValue } from "../../../components/pages/page-form";
 import type { AdminTranslator } from "../../../i18n/translator";
 import type { CmsPage } from "../../../lib/types";
@@ -5,7 +6,8 @@ import type { AdminEditorFailure } from "../../editor-safety/editor-issues";
 import type { PageBuilderApi } from "../api";
 import { mapCompositionFailure } from "../composition-editor/composition-issues";
 import { hasSectionContentChanges } from "../composition-editor/composition-drafts";
-import type { SectionDraft } from "../composition-editor/types";
+import { savePageStructure } from "./page-structure-save";
+import type { CompositionDraftHandle, SectionDraft } from "../composition-editor/types";
 import { localizedBlockName } from "../page-builder-localization";
 import type { PageCompositionResponse } from "../types";
 import {
@@ -19,10 +21,12 @@ import { validatePageDrafts } from "./page-save-validation";
 interface PageSaveRequest {
   api: {
     updatePage: (id: string, payload: unknown) => Promise<CmsPage>;
-    pageBuilder: Pick<PageBuilderApi, "updatePageSection" | "setPageSectionVisibility">;
+    pageBuilder: Pick<PageBuilderApi, "updatePageSection" | "setPageSectionVisibility"> &
+      Partial<Pick<PageBuilderApi, "restorePageSections">>;
   };
   page: CmsPage;
   drafts: readonly SectionDraft[];
+  structure?: CompositionDraftHandle["structure"];
   metadata?: PageFormValue;
   translator: AdminTranslator;
 }
@@ -30,6 +34,7 @@ interface PageSaveRequest {
 interface PageSaveResult {
   page: CmsPage;
   saved: readonly SectionDraft[];
+  structureSaved?: boolean;
   metadataSaved: boolean;
   failure?: AdminEditorFailure;
 }
@@ -77,6 +82,7 @@ export async function savePageDrafts({
   page,
   drafts,
   metadata,
+  structure,
   translator
 }: PageSaveRequest): Promise<PageSaveResult> {
   const { t, locale, number } = translator;
@@ -102,7 +108,11 @@ export async function savePageDrafts({
   const saved: SectionDraft[] = [];
   // Each existing endpoint commits independently. Never retry with an unseen
   // owner version or clear the failed draft and the rest of the queue.
+  const restored = structure
+    ? drafts.filter((d) => !structure.base.some((row) => row.id === d.section.id))
+    : [];
   for (const draft of drafts) {
+    if (restored.includes(draft)) continue;
     const { section, value } = draft;
     try {
       if (hasSectionContentChanges(draft)) {
@@ -152,6 +162,30 @@ export async function savePageDrafts({
                 }
               ]
         }
+      };
+    }
+  }
+  if (structure) {
+    try {
+      if (!api.pageBuilder.restorePageSections) throw new Error("Section history unavailable");
+      current = await savePageStructure(current, structure, restored, {
+        restorePageSections: api.pageBuilder.restorePageSections
+      });
+      return {
+        page: current,
+        saved: [...saved, ...restored],
+        structureSaved: true,
+        metadataSaved: Boolean(metadata)
+      };
+    } catch (error) {
+      const failure = mapPageEditorFailure(error, "save", translator);
+      return {
+        page: current,
+        saved,
+        metadataSaved: Boolean(metadata),
+        failure: isCompositionConflict(error)
+          ? { ...failure, message: t("pageBuilder.page.compositionConflict") }
+          : failure
       };
     }
   }

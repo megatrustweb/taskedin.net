@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { publishedHome } from "./published-page";
 
 export const publicHomeWidths = [390, 768, 1024, 1440, 1728] as const;
 
@@ -38,7 +39,7 @@ export function homeDirection(language: PublicHomeLanguage) {
   return language === "ar" ? "rtl" : "ltr";
 }
 
-async function suppressUnrelatedPublicPopup(page: Page) {
+export async function suppressUnrelatedPublicPopup(page: Page) {
   await page.addInitScript(() => {
     const prototype = Storage.prototype as Storage & {
       __taskedinPublicHomePopupSuppressed?: boolean;
@@ -286,9 +287,9 @@ export async function expectStableMediaDimensions(page: Page) {
 }
 
 export async function expectCmsActionSafety(page: Page, language: PublicHomeLanguage) {
-  const prefix = language === defaultPublicHomeLanguage ? "" : `/${language}`;
-  for (const path of ["/pricing", "/contact-us", "/blogs", "/faqs"]) {
-    await expect(page.locator(`main a[href="${prefix}${path}"]`).first()).toBeVisible();
+  const { path } = await publishedHome(page, language);
+  for (const slug of ["pricing", "contact-us", "blogs", "faqs"]) {
+    await expect(page.locator(`main a[href="${path(slug)}"]`).first()).toBeVisible();
   }
 
   await expect(page.locator('a[href*="example.invalid"], a[href^="#"]')).toHaveCount(0);
@@ -301,16 +302,16 @@ export async function expectCmsActionSafety(page: Page, language: PublicHomeLang
     await expect(primaryAction).toHaveAttribute("target", "_blank");
     await expect(primaryAction).toHaveAttribute("rel", /noopener/);
   } else {
-    expect(primaryHref).toBe(`${prefix}/pricing`);
+    expect(primaryHref).toBe(path("pricing"));
     expect(await primaryAction.getAttribute("target")).toBeNull();
     expect(await primaryAction.getAttribute("rel")).toBeNull();
   }
   await expect(hero.getByRole("link", { name: secondaryLabel })).toHaveAttribute(
     "href",
-    `${prefix}/contact-us`
+    path("contact-us")
   );
 
-  const showcaseActions = page.locator('.home-showcase-rail a[href$="/features"]');
+  const showcaseActions = page.locator(`.home-showcase-rail a[href="${path("features")}"]`);
   await expect(showcaseActions.first()).toBeVisible();
   expect(await showcaseActions.count()).toBeGreaterThan(0);
 

@@ -48,38 +48,3 @@ export function EditorialCategoryField({
     </Field>
   );
 }
-
-export function EditorialTagFields({
-  tags,
-  selected,
-  onChange
-}: Readonly<{
-  tags: readonly Taxon[];
-  selected: string[];
-  onChange: (ids: string[]) => void;
-}>) {
-  const { locale, t } = useAdminI18n();
-  return (
-    <fieldset className="form-section">
-      <legend>{t("content.blog.tags.group")}</legend>
-      <div className="grid cols-2">
-        {tags.map((tag) => (
-          <label className="row" key={tag.id}>
-            <input
-              type="checkbox"
-              checked={selected.includes(tag.id)}
-              onChange={(event) =>
-                onChange(
-                  event.target.checked
-                    ? [...selected, tag.id]
-                    : selected.filter((id) => id !== tag.id)
-                )
-              }
-            />
-            {locale === "ar" ? tag.nameAr || tag.nameEn : tag.nameEn || tag.nameAr}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}

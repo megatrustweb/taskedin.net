@@ -1,0 +1,171 @@
+.preview {
+  --swatch-violet: color-mix(
+    in srgb,
+    var(--admin-light-primary-strong) 76%,
+    var(--admin-dark-surface)
+  );
+  --swatch-lilac: color-mix(
+    in srgb,
+    var(--admin-light-primary-strong) 28%,
+    var(--admin-light-surface)
+  );
+  display: grid;
+  place-items: center;
+  padding: 8px 4px;
+  min-block-size: 50px;
+  border-radius: 8px;
+  background: var(--admin-surface-soft);
+  color: var(--primary-strong);
+}
+
+.large {
+  min-block-size: 62px;
+}
+
+.preview > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  gap: 4px;
+  padding: 5px 10px;
+  min-block-size: 32px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--admin-color-on-inverse);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.large > span {
+  min-block-size: 36px;
+  font-size: 13px;
+  padding: 7px 14px;
+}
+
+.preview:is(
+    [data-style^="section"],
+    [data-style^="plan"],
+    [data-style^="banner"],
+    [data-style="showcaseAction"],
+    [data-style="wheelAction"],
+    [data-style="orbitArrow"],
+    [data-style="solutionAction"]
+  )
+  > span {
+  border-radius: 8px;
+}
+
+.large:is([data-style="showcaseAction"], [data-style^="hero"]) > span {
+  padding-inline: 21px;
+}
+
+.large[data-style="wheelAction"] > span {
+  padding: 6px 11px;
+}
+
+.preview[data-style="main2"] > span,
+.preview[data-style="solutionAction"] > span {
+  background: var(--swatch-violet);
+  color: var(--admin-light-on-primary);
+}
+
+.preview[data-style="bannerPrimary"] > span {
+  background: var(--swatch-lilac);
+  color: var(--admin-light-text);
+}
+
+.preview:is([data-style="secondary1"], [data-style="headerOutline"]) > span {
+  background: var(--surface);
+  color: var(--primary-strong);
+  border-color: var(--primary);
+}
+
+.preview[data-style="secondary2"] > span,
+.preview[data-style="sectionSecondary"] > span,
+.preview[data-style="cardAccent"] > span {
+  color: var(--text);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+}
+
+.preview[data-style="cardAccent"] > span {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+}
+
+.preview:is([data-style="slideArrow"], [data-style="orbitArrow"]) > span {
+  background: var(--surface);
+  color: var(--primary-strong);
+  border-color: var(--line);
+  padding-inline-end: 5px;
+}
+
+.preview:is([data-style="slideArrow"], [data-style="orbitArrow"]) svg {
+  background: var(--primary);
+  color: var(--admin-color-on-inverse);
+  border-radius: 50%;
+  padding: 2px;
+}
+
+.preview:dir(rtl) > span svg {
+  transform: scaleX(-1);
+}
+
+.preview[data-style^="hero"] > span {
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+.preview:is([data-style="heroSecondary"], [data-style="backdrop"]) > span {
+  background: var(--admin-light-surface);
+  color: var(--admin-light-text);
+  border-color: var(--admin-light-border);
+}
+
+.preview[data-style="planHighlight"] {
+  background: var(--primary-fill);
+}
+
+.preview[data-style="planHighlight"] > span {
+  background: var(--admin-light-surface);
+  color: var(--primary-fill);
+}
+
+.preview[data-style^="header"] > span {
+  border-radius: 4px;
+  min-block-size: 32px;
+}
+
+.preview[data-style^="banner"],
+.preview[data-style="accentLink"],
+.preview[data-style="backdrop"] {
+  background: linear-gradient(125deg, var(--admin-dark-surface), var(--admin-light-primary-strong));
+}
+
+.preview[data-style="bannerSecondary"] > span {
+  border-color: var(--admin-light-surface);
+  background: color-mix(in srgb, var(--admin-light-surface) 10%, transparent);
+  color: var(--admin-light-on-primary);
+}
+
+.preview[data-style="trialLink"] > span,
+.preview[data-style="checklistLink"] > span,
+.preview[data-style="accentLink"] > span,
+.preview[data-style="articleLink"] > span {
+  background: transparent;
+  color: var(--primary-strong);
+  padding-inline: 0;
+}
+
+.preview[data-style="accentLink"] > span {
+  color: var(--swatch-lilac);
+}
+
+.preview[data-style="trialLink"] > span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}

@@ -1,17 +1,10 @@
+import { featureHighlightTones } from "@taskedin/shared-types-validation/section-background";
 import { draftText, referenceValue } from "./item-draft-values";
 import type { JsonObject, JsonValue } from "../../lib/types";
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
 
-export const featureHighlightTones = [
-  "teal",
-  "purple",
-  "orange",
-  "green",
-  "pink",
-  "lavender"
-] as const;
-
-export type FeatureHighlightTone = (typeof featureHighlightTones)[number];
+export { featureHighlightTones };
+export type FeatureHighlightTone = (typeof featureHighlightTones)[number] | `#${string}`;
 
 export type FeatureHighlightEditorItem = {
   actionExternalLinkKey: string;
@@ -48,7 +41,8 @@ function itemId(item: JsonObject, index: number) {
 function toneValue(...values: Array<JsonValue | undefined>): FeatureHighlightTone {
   const tone = values.find(
     (value): value is FeatureHighlightTone =>
-      typeof value === "string" && featureHighlightTones.includes(value as FeatureHighlightTone)
+      typeof value === "string" &&
+      (/^#[\da-f]{6}$/i.test(value) || featureHighlightTones.some((tone) => tone === value))
   );
   return tone ?? "teal";
 }

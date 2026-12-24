@@ -1,0 +1,74 @@
+.picker {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.trigger,
+.reset {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  text-align: start;
+}
+
+.trigger {
+  flex: 1;
+  gap: 10px;
+  grid-template-columns: 32px minmax(0, 1fr) 16px;
+  min-inline-size: 0;
+  padding: 7px 10px;
+}
+
+.swatch {
+  block-size: 32px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 8px;
+  inline-size: 32px;
+}
+
+.caption {
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.caption strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.caption bdi {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  justify-self: start;
+}
+
+.reset {
+  min-block-size: 38px;
+  min-inline-size: 38px;
+  place-content: center;
+}
+
+.picker > button:is(:hover, :focus-visible):enabled {
+  background: var(--surface-soft);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
+.picker > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.picker > button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}

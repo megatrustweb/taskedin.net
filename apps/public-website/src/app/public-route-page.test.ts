@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { defaultMaintenanceBlock, defaultPublicTheme } from "@taskedin/shared-types-validation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const apiMocks = vi.hoisted(() => ({
@@ -97,6 +99,25 @@ describe("Home Blog collection request config", () => {
 });
 
 describe("public route collection demand", () => {
+  it("shows only the maintenance block and noindex metadata before requesting collections", async () => {
+    apiMocks.getPublicPageByPath.mockResolvedValue({
+      ...publicResponse({ id: "home", purpose: "HOME", widgets: [] }),
+      theme: defaultPublicTheme,
+      siteSettings: {
+        visitorNotice: "maintenance",
+        maintenanceBlock: { ...defaultMaintenanceBlock, titleEn: "Planned release" }
+      }
+    });
+    const props = { params: Promise.resolve({ segments: [] }) };
+    expect(await generateMetadata(props)).toMatchObject({
+      robots: { index: false, follow: false }
+    });
+    const html = renderToStaticMarkup(await PublicRoutePage(props));
+    expect(html).toContain("Planned release");
+    expect(html).not.toContain("application/ld+json");
+    expect(apiMocks.getPublicCollections).not.toHaveBeenCalled();
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -191,47 +212,66 @@ describe("public route collection demand", () => {
     expect(apiMocks.getPublicCollections.mock.calls[0][1]).toBeUndefined();
   });
 
-  it("requests the exact Blog Post for JSON-LD even with collection-free content", async () => {
-    apiMocks.getPublicCollections.mockResolvedValue(emptyCollections());
-    apiMocks.getPublicPageByPath.mockResolvedValue(
-      publicResponse({
-        id: "post-page",
-        purpose: "BLOG_POST",
-        slugAr: "post",
-        slugEn: "post",
-        titleAr: "مقال",
-        titleEn: "Post",
-        widgets: [
-          {
-            config: {},
-            contentAr: {},
-            contentEn: {},
-            id: "post-content",
-            ordering: 0,
-            status: "ACTIVE",
-            widgetDefinition: {
-              id: "post-content-definition",
-              key: "blog_post_content",
-              nameAr: "المقال",
-              nameEn: "Post content"
-            }
-          }
-        ]
-      })
-    );
+  it.each([undefined, "DRAFT", "ACTIVE"])(
+    "keeps the current post lookup with related section %s",
+    async (status) => {
+      apiMocks.getPublicCollections.mockResolvedValue(emptyCollections());
+      apiMocks.getPublicPageByPath.mockResolvedValue(
+        publicResponse({
+          id: "post-page",
+          purpose: "BLOG_POST",
+          slugAr: "post",
+          slugEn: "post",
+          titleAr: "مقال",
+          titleEn: "Post",
+          widgets: [
+            {
+              config: {},
+              contentAr: {},
+              contentEn: {},
+              id: "post-content",
+              ordering: 0,
+              status: "ACTIVE",
+              widgetDefinition: {
+                id: "post-content-definition",
+                key: "blog_post_content",
+                nameAr: "المقال",
+                nameEn: "Post content"
+              }
+            },
+            ...(status
+              ? [
+                  {
+                    status,
+                    id: "related",
+                    ordering: 1,
+                    widgetDefinition: { key: "blog_listing" },
+                    config: { presentation: { widgetKey: "blog_listing", preset: "blogsRelated" } }
+                  }
+                ]
+              : [])
+          ]
+        })
+      );
 
-    await PublicRoutePage({ params: Promise.resolve({ segments: ["blogs", "post"] }) });
+      await PublicRoutePage({
+        params: Promise.resolve({ segments: ["blogs", "post"] }),
+        searchParams: Promise.resolve({ q: "ignore", relatedLimit: "24" })
+      });
 
-    expect([...apiMocks.getPublicCollections.mock.calls[0][0]]).toEqual(["blog"]);
-    expect(apiMocks.getPublicCollections.mock.calls[0][1]).toEqual({
-      blog: {
-        featuredLimit: 0,
-        language: "en",
-        pageId: "post-page",
-        pageSize: 1
-      }
-    });
-  });
+      expect(apiMocks.getPublicCollections).toHaveBeenCalledTimes(1);
+      expect([...apiMocks.getPublicCollections.mock.calls[0][0]]).toEqual(["blog"]);
+      expect(apiMocks.getPublicCollections.mock.calls[0][1]).toEqual({
+        blog: {
+          featuredLimit: 0,
+          language: "en",
+          pageId: "post-page",
+          pageSize: 1,
+          ...(status === "ACTIVE" ? { relatedLimit: 3 } : {})
+        }
+      });
+    }
+  );
 });
 
 describe("public route metadata media", () => {

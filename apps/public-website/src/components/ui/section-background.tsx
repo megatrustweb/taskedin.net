@@ -5,6 +5,7 @@ import {
   type SectionBackground,
   type SectionDecoration
 } from "@taskedin/shared-types-validation/section-background";
+import { ScrollMask } from "./scroll-mask";
 import { AnimatedSectionLayer, FloatingShapeLayer } from "./section-layer.client";
 
 // A missing override keeps the original fill, artwork, or both. On blocks
@@ -41,6 +42,7 @@ export function SectionLayer({
   layer,
   order
 }: Readonly<{ layer: SectionDecoration; order?: number }>) {
+  if (layer.kind === "scrollMask") return null;
   return (
     <div className="section-art__layer" data-layer={layer.kind} style={layerStyle(layer, order)}>
       {layer.kind === "floatingShapes" ? (
@@ -86,6 +88,7 @@ export function BackgroundBoundary({
   return (
     <div className="section-surface" {...sectionSurface(surface)}>
       <SectionLayers surface={surface} />
+      <ScrollMask layers={surface.decorations} />
       {children}
     </div>
   );

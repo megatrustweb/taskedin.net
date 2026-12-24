@@ -9,6 +9,7 @@ import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 import { safeValidationException } from "./common/validation/safe-validation-error.js";
 import { registerLocalMediaStaticAssets } from "./media/local-media-static.js";
 import { parseTrustedProxyHops } from "./config/trusted-proxy.js";
+import { registerEditorialParser } from "./config/editorial-body-parser.js";
 import { registerOpenApi } from "./config/openapi-bootstrap.js";
 import type { OpenApiAppEnvironment } from "./config/openapi-policy.js";
 
@@ -28,6 +29,7 @@ async function bootstrap(): Promise<void> {
       .map((origin) => origin.trim()),
     credentials: true
   });
+  registerEditorialParser(app, apiPrefix);
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

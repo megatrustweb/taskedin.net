@@ -49,6 +49,7 @@ function fixture() {
   const events: string[] = [];
   const tx = {
     odooSettings: { findUniqueOrThrow: vi.fn().mockResolvedValue(settings), updateMany: updated() },
+    popupLeadSubmission: { updateMany: updated() },
     formSubmission: {
       create: vi.fn().mockResolvedValue({ id: formSubmissionId }),
       updateMany: updated()
@@ -228,6 +229,43 @@ describe("Admin simulation", () => {
 });
 
 describe("Manual Odoo retry", () => {
+  it("checks the popup campaign and strips the log namespace only for the persisted lead key", async () => {
+    const { service, tx, enqueue } = fixture();
+    const key = "popup-lead-" + formSubmissionId;
+    const log = {
+      ...failed,
+      routeKey: "popup_lead",
+      formSubmissionId: null,
+      popupLeadSubmissionId: formSubmissionId,
+      popupLeadSubmission: { popupCampaignId: id },
+      idempotencyKey: key
+    };
+    tx.odooSettings.findUniqueOrThrow.mockResolvedValue({
+      ...settings,
+      routes: ["popup_lead"],
+      popupCampaignIds: [id]
+    });
+    for (const campaign of [null, formSubmissionId]) {
+      tx.odooSyncLog.findUnique.mockResolvedValueOnce({
+        ...log,
+        popupLeadSubmission: { popupCampaignId: campaign }
+      });
+      await conflict(service.retry(id, { version: 4 }, actor));
+    }
+    tx.odooSyncLog.findUnique.mockResolvedValueOnce(log);
+    await service.retry(id, { version: 4 }, actor);
+    expect(tx.popupLeadSubmission.updateMany).toHaveBeenCalledWith({
+      where: { id: formSubmissionId, idempotencyKey: formSubmissionId, odooSyncStatus: "FAILED" },
+      data: { odooSyncStatus: "PENDING" }
+    });
+    expect(enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        popupLeadSubmissionId: formSubmissionId,
+        formSubmissionId: null,
+        idempotencyKey: key
+      })
+    );
+  });
   it.each([{}, { version: 0 }, { version: 1.5 }, { version: 4, requestedBy: "other" }])(
     "rejects malformed preconditions %#",
     async (body) => {

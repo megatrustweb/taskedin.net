@@ -1,6 +1,6 @@
 # Application releases
 
-The first release shows **Public v1.0.0**, **Admin v1.0.0** and **API v1.0.0** on the authenticated dashboard. The three labels use the full major, minor and patch numbers from the application manifests. OpenAPI reads the same API version.
+The [1.1.0 release](whats-new.md) ships **Public v1.1.0**, **Admin v1.1.0** and **API v1.1.0**. The worker follows the API release. Check for dashboard-specific environment overrides before verifying the displayed versions. The three labels use the full major, minor and patch numbers from the application manifests. OpenAPI reads the same API version.
 
 ## Before a release
 

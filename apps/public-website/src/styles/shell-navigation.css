@@ -36,6 +36,7 @@
 }
 
 .shell-actions--desktop {
+  --action-height: 40px;
   display: none;
 }
 

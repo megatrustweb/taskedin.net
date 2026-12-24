@@ -61,6 +61,38 @@ describe("Pricing managed-content contracts", () => {
     expect(resolvePricingPlanDetails(details)).toEqual({ data: details, issues: [] });
   });
 
+  it("accepts structured feature artwork and a managed secondary link while rejecting arbitrary URLs and icon names", () => {
+    const plan = {
+      ...details,
+      trialExternalLinkKey: "other_trial",
+      features: [{ ar: "مهام", en: "Tasks", iconKey: "badge-check", iconMediaId: "badge" }]
+    };
+    expect(pricingPlanDetailsV1Schema.parse(plan)).toEqual(plan);
+    for (const value of [
+      { trialExternalLinkKey: "https://example.test" },
+      { features: [{ ...plan.features[0], iconMediaId: "/image.png" }] },
+      { features: [{ ...plan.features[0], iconKey: "unknown" }] }
+    ]) {
+      expect(pricingPlanDetailsV1Schema.safeParse({ ...plan, ...value }).success).toBe(false);
+    }
+  });
+
+  it("resolves optional Contact routing and plain trial text without copying between languages", () => {
+    const trialLabel = { ar: "جرّب مجانًا", en: "" };
+    const input = { ...details, trialLabel, ctaContactPage: true };
+    expect(resolvePricingPlanDetails(input)).toEqual({ data: input, issues: [] });
+    for (const invalid of [
+      { trialLabel: { ar: " ", en: "" } },
+      { trialLabel: { ...trialLabel, en: "<b>Try</b>" } },
+      { trialLabel: { ...trialLabel, en: "x".repeat(1001) } },
+      { trialLabel: { ...trialLabel, url: "https://example.org" } },
+      { ctaContactPage: "true" },
+      { ctaContactPage: false }
+    ]) {
+      expect(resolvePricingPlanDetails({ ...details, ...invalid }).data).toBeNull();
+    }
+  });
+
   it("accepts typed comparison cells keyed by immutable plan keys", () => {
     expect(pricingComparisonValuesV1Schema.parse(comparison)).toEqual(comparison);
     expect(resolvePricingComparisonValues(comparison)).toEqual({ data: comparison, issues: [] });
@@ -124,6 +156,19 @@ describe("Pricing managed-content contracts", () => {
     };
 
     expect(publicPricingResponseSchema.safeParse(response).success).toBe(true);
+    const plans = ["free", "team", "business", "pro", "enterprise"].map((key, ordering) => ({
+      ...response.plans[0],
+      id: key,
+      key,
+      ordering
+    }));
+    expect(publicPricingResponseSchema.safeParse({ ...response, plans }).success).toBe(true);
+    expect(
+      publicPricingResponseSchema.safeParse({
+        ...response,
+        plans: [...plans, { ...plans[0], id: "extra", key: "extra", ordering: 5 }]
+      }).success
+    ).toBe(false);
     expect(
       publicPricingResponseSchema.safeParse({
         ...response,
@@ -131,6 +176,19 @@ describe("Pricing managed-content contracts", () => {
       }).success
     ).toBe(false);
     const quote = { ...response.plans[0], pricingType: "REQUEST_QUOTE", yearlyPrice: null };
+    const trial = { ...details, trialLabel: { ar: "جرّب", en: "Try" } };
+    const contact = { ...details, ctaContactPage: true };
+    const fixed = response.plans[0];
+    for (const invalid of [
+      { ...fixed, showTrialButton: false, details: trial },
+      { ...fixed, ctaExternalLinkKey: "subscribe", details: contact },
+      { ...quote, details: contact },
+      { ...quote, showTrialButton: true, details: trial }
+    ]) {
+      expect(publicPricingResponseSchema.safeParse({ ...response, plans: [invalid] }).success).toBe(
+        false
+      );
+    }
     expect(publicPricingResponseSchema.safeParse({ ...response, plans: [quote] }).success).toBe(
       true
     );

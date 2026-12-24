@@ -75,7 +75,7 @@ function alternatePath(
   return pathSegments.length ? `/${pathSegments.join("/")}` : "/";
 }
 
-function StandaloneNotFound({ language }: Readonly<{ language: SupportedLanguage }>) {
+export function StandaloneNotFound({ language }: Readonly<{ language: SupportedLanguage }>) {
   const homeHref = language === defaultLanguageFromEnv() ? "/" : `/${language}`;
   return (
     <main className="error-page" dir={language === "ar" ? "rtl" : "ltr"}>
@@ -94,6 +94,10 @@ export async function PublicNotFoundPage() {
   const response = await loadNotFoundResponse(language);
   if (!response) return <StandaloneNotFound language={language} />;
 
+  if (response.siteSettings?.visitorNotice === "maintenance") {
+    const { MaintenanceBlock } = await import("../components/maintenance/maintenance-block");
+    return <MaintenanceBlock data={response} serverTime={Date.now()} />;
+  }
   const originalPath = headerList.get("x-taskedin-original-path") ?? "/";
   return (
     <PublicShell

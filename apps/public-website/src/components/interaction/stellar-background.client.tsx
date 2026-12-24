@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
-import { useLoopVisibility } from "./use-loop-visibility.client";
+import { gravityEntryInset, useLoopVisibility } from "./use-loop-visibility.client";
 import { useMotionEnvironment } from "./use-motion-environment.client";
 import { deferCanvas } from "./defer-canvas";
 import {
@@ -146,6 +146,15 @@ function StarField({ interactive, running }: Readonly<{ interactive: boolean; ru
     const parallax = parallaxRef.current;
     if (!host || !parallax || !running) return;
 
+    // The CSS star layers keep travelling on touch. Without pointer input
+    // the parallax spring stays exactly at its initial offset.
+    if (!interactive) {
+      parallax.style.transform = "translate3d(1px, 1px, 0)";
+      return () => {
+        parallax.style.removeProperty("transform");
+      };
+    }
+
     let frameId = 0;
     let lastTime = performance.now();
     let targetX = 1;
@@ -175,9 +184,7 @@ function StarField({ interactive, running }: Readonly<{ interactive: boolean; ru
       frameId = window.requestAnimationFrame(renderFrame);
     };
 
-    if (interactive) {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-    }
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
     frameId = window.requestAnimationFrame(renderFrame);
     return () => {
       window.cancelAnimationFrame(frameId);
@@ -235,7 +242,7 @@ export function StellarBackground({
 }: Readonly<{ intensity?: number; variant: StellarBackgroundVariant }>) {
   const { inViewport, ref } = useLoopVisibility<HTMLDivElement>(
     undefined,
-    variant === "gravity" ? 112 : 0
+    variant === "gravity" ? gravityEntryInset : 0
   );
   const { policy, ready } = useMotionEnvironment({
     allowCompactAutoplay: true,

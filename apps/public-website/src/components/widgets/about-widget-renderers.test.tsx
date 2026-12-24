@@ -18,9 +18,19 @@ import type {
 } from "../../lib/types";
 import { PublicPageRenderer } from "../public-page-renderer";
 import { preloadAboutOriginTimelineIsland } from "../interaction/about-origin-timeline-island.client";
+import {
+  preloadAntigravityBackground,
+  preloadStellarBackground
+} from "../interaction/background-islands.client";
+import { preloadAboutCapabilitySelector } from "../interaction/collection-islands.client";
 
 beforeAll(async () => {
-  await preloadAboutOriginTimelineIsland();
+  await Promise.all([
+    preloadAntigravityBackground(),
+    preloadStellarBackground(),
+    preloadAboutOriginTimelineIsland(),
+    preloadAboutCapabilitySelector()
+  ]);
 });
 
 function declarationValue(rule: Rule, property: string) {
@@ -158,12 +168,12 @@ const widgets: PublicPageWidget[] = [
     title: "What we stand for"
   }),
   aboutWidget(
-    "media_gallery",
-    "aboutProductSpotlight",
+    "benefits",
+    "mediaSplit",
     5,
     {
-      bullets: [{ id: "visibility", label: "A shared view of ownership and progress" }],
-      description: "Product spotlight description",
+      benefits: [{ id: "visibility", title: "A shared view of ownership and progress" }],
+      description: "Checklist description",
       mediaAlt: "Product dashboard",
       primaryCtaLabel: "Explore Features",
       secondaryCtaLabel: "Contact Us",
@@ -232,6 +242,26 @@ function renderAbout(
 }
 
 describe("About widget renderers", () => {
+  it("renders optional decorative badge images and preserves the 19px icon fallback", () => {
+    const banner = aboutWidget("cta_banner", "aboutCta", 0, {
+      title: "Start now",
+      badges: [
+        { id: "time", label: "Time", iconMediaId: dashboard.id, iconKey: "clock" },
+        { id: "team", label: "Team", iconMediaId: "missing", iconKey: "users" },
+        "Work"
+      ]
+    });
+    const markup = renderAbout("en", {}, [banner]);
+    expect(markup).toContain('data-media-id="about-dashboard"');
+    expect(markup).toContain('sizes="19px"');
+    expect(markup).toContain('alt=""');
+    expect(markup).not.toContain("lucide-clock");
+    expect(markup).toContain("lucide-users");
+    expect(markup).toContain("lucide-check");
+    expect(markup).toContain('width="19"');
+    expect(markup).toContain("Work");
+  });
+
   it("resolves optional managed actions on repeated About cards", () => {
     const managed = aboutWidget("cards_grid", "aboutReasons", 0, {
       cards_grid: [
@@ -258,11 +288,78 @@ describe("About widget renderers", () => {
     expect(markup).toContain("See capability");
   });
 
+  it.each(["aboutReasons", "aboutPrinciples"])(
+    "keeps the %s primary action below the grid without requiring media",
+    (preset) => {
+      const source = aboutWidget(
+        "cards_grid",
+        preset,
+        1,
+        {
+          cards_grid: [{ id: "one", title: "A reason" }],
+          title: "Grid",
+          primaryCtaLabel: "Explore"
+        },
+        undefined,
+        { primaryCtaLink: "/features" }
+      );
+      const markup = renderAbout("en", {}, [source]);
+      expect(markup).toContain('href="/en/features"');
+      expect(markup.indexOf("home-widget__actions")).toBeGreaterThan(markup.indexOf("A reason"));
+      expect(markup).not.toContain("about-card__icon");
+    }
+  );
+
   it("starts the About hero on first paint without waiting for hydration", () => {
     const hero = renderAbout("ar", {}, [widgets[0]!]);
     expect(hero).toContain('data-motion-state="hero-revealed"');
     expect(hero).not.toContain('data-motion-state="hero-prepared"');
     expect(hero).toContain('fetchPriority="high"');
+  });
+
+  it("renders custom hero icons, independent point icons and workspace examples on the server", () => {
+    const source = widgets[0]!;
+    const markup = renderAbout("en", {}, [
+      {
+        ...source,
+        contentEn: {
+          ...(source.contentEn as JsonObject),
+          accents: [
+            {
+              id: "1",
+              iconKey: "users",
+              iconColor: "#563cb3",
+              backgroundColor: "#cbcbff",
+              showBackground: false
+            },
+            { id: "2", iconKey: "badge-check", backgroundColor: "#fceecb" }
+          ]
+        }
+      },
+      aboutWidget("rich_text", "aboutStory", 1, {
+        title: "How teams work",
+        bullets: [{ id: "owners", label: "Owners", iconKey: "users", iconColor: "#7038ad" }]
+      }),
+      aboutWidget("logo_grid", "aboutBrands", 2, {
+        title: "Teams",
+        workspaceExamples: [
+          {
+            id: "1",
+            iconKey: "users",
+            label: "Customer support",
+            description: "Assign requests to owners."
+          }
+        ]
+      })
+    ]);
+    expect(markup).toContain('data-transparent="true"');
+    expect(markup).toContain("color:#563cb3");
+    expect(markup).not.toContain("#cbcbff");
+    expect(markup).toContain("background-color:#fceecb");
+    expect(markup).toContain("about-story__symbol");
+    expect(markup).toContain("color:#7038ad");
+    expect(markup).toContain("Customer support");
+    expect(markup).toContain("Assign requests to owners.");
   });
 
   it("keeps the pinned timeline separate and honors an empty list of hero decorations", () => {
@@ -288,7 +385,7 @@ describe("About widget renderers", () => {
   it("renders the exact ten-section composition with one H1", () => {
     const markup = renderAbout("en");
 
-    expect(markup.match(/class="section-shell about-section/g)).toHaveLength(10);
+    expect(markup.match(/class="section-shell (?:home|about)-section/g)).toHaveLength(10);
     expect(markup.match(/<h1/g)).toHaveLength(1);
     for (const preset of [
       "aboutHero",
@@ -296,7 +393,7 @@ describe("About widget renderers", () => {
       "aboutOriginTimeline",
       "aboutStory",
       "aboutPrinciples",
-      "aboutProductSpotlight",
+      "mediaSplit",
       "aboutCapabilities",
       "aboutResults",
       "aboutBrands",
@@ -313,6 +410,8 @@ describe("About widget renderers", () => {
     for (let index = 1; index <= 8; index += 1) {
       expect(markup).toContain(`Capability ${index}`);
     }
+    expect(markup).toContain('data-active-index="0"');
+    expect(markup.match(/<details[^>]+about-capability-card[^>]*open/g)).toHaveLength(1);
     expect(markup).toContain('data-capability-selector="about-6"');
     expect(markup).toContain('data-about-origin-timeline="about-2"');
     expect(markup).toContain('data-about-timeline-ready="false"');
@@ -394,7 +493,14 @@ describe("About widget renderers", () => {
     expect(css).toContain(
       "min(var(--about-section-title-size), var(--about-section-title-size-cap, 999px))"
     );
-    expect(css).toContain("block-size: 50px");
+    const actions = readFileSync(
+      new URL("../../styles/block-buttons.css", import.meta.url),
+      "utf8"
+    );
+    expect(actions).toContain("--action-height: 48px");
+    expect(css).toMatch(
+      /\.about-widget \.home-widget__actions \.cms-link\s*\{[^}]*min-block-size: var\(--action-height\)/u
+    );
     expect(css).toContain("opacity: 1");
     expect(css).toContain("transition-property: transform");
   });

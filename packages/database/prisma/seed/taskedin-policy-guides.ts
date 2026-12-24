@@ -99,5 +99,25 @@ export const policyGuides = {
         "استخدم بريد العمل المرتبط بالحساب واذكر رقم الفاتورة. تجنّب إرسال رقم البطاقة بالكامل أو كلمات المرور أو رموز التحقق."
       ]
     }
+  },
+  "delivery-policy": {
+    en: {
+      summary:
+        "Check a missing workspace invitation and find out what to include when requesting help.",
+      contact: "Tell us what happened when you tried to open your workspace invitation.",
+      sections: [
+        "If an invitation is missing, check the address you used and your spam folder. Ask your workspace administrator to confirm the invitation went to the right address.",
+        "When contacting support, include the time of the attempt and the error message. Never share your password or verification codes."
+      ]
+    },
+    ar: {
+      summary:
+        "تعرّف على خطوات التحقّق من دعوة الانضمام إلى مساحة العمل والمعلومات المطلوبة لطلب المساعدة.",
+      contact: "أخبرنا بما حدث عند محاولة فتح دعوة الانضمام إلى مساحة العمل.",
+      sections: [
+        "إذا لم تجد دعوة الانضمام، راجع عنوان البريد الذي استخدمته ومجلد الرسائل غير المرغوب فيها. تأكد مع مسؤول مساحة العمل من إرسال الدعوة إلى العنوان الصحيح.",
+        "عند التواصل مع الدعم، اذكر وقت المحاولة ونص الخطأ الذي ظهر لك. لا ترسل كلمة المرور أو رموز التحقق."
+      ]
+    }
   }
 } as const;

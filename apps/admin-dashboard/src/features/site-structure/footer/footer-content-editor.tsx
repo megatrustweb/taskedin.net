@@ -6,11 +6,7 @@ import { useAdminI18n } from "../../../i18n/admin-i18n-provider";
 import { FooterText, type FooterEditorContext } from "./footer-controls";
 import { footerFormat } from "./footer-state";
 import { FooterGroupsEditor } from "./footer-groups-editor";
-import {
-  FooterContactsEditor,
-  FooterExternalEditor,
-  FooterProfileEditor
-} from "./footer-details-editor";
+import { FooterExternalEditor } from "./footer-details-editor";
 import { FooterLegacyEditor } from "./footer-legacy-editor";
 import styles from "../structure.module.css";
 
@@ -46,10 +42,8 @@ export function FooterContentEditor({ context }: Readonly<{ context: FooterEdito
         <>
           <FooterGroupsEditor context={context} kind="navigationGroups" />
           <FooterGroupsEditor context={context} kind="policyGroups" />
-          <FooterContactsEditor context={context} />
           <FooterExternalEditor context={context} kind="socialLinks" />
           <FooterExternalEditor context={context} kind="platformLinks" />
-          <FooterProfileEditor context={context} />
         </>
       ) : format === "legacy" ? (
         <FooterLegacyEditor context={context} />

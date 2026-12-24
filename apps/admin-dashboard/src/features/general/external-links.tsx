@@ -4,6 +4,7 @@ import { Archive, Plus } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { managedLinkTypes, sanitizePublicHttpUrl } from "@taskedin/shared-types-validation";
 import { AdminFilterBar, AdminFilterSearch } from "../../components/admin-filter-bar";
+import { BidiUrl } from "../../components/bidi-isolate";
 import { AdminDataTable, type AdminTableSort } from "../../components/data-table/admin-data-table";
 import { TableRowActions } from "../../components/data-table/table-row-actions";
 import { BilingualTableTitle } from "../../components/pages/bilingual-table-cells";
@@ -98,7 +99,7 @@ export function ExternalLinks({ canWrite }: Readonly<{ canWrite: boolean }>) {
         const url = sanitizePublicHttpUrl(row.original.url);
         return url ? (
           <a dir="ltr" href={url} target="_blank" rel="noreferrer">
-            {url}
+            <BidiUrl>{url}</BidiUrl>
           </a>
         ) : (
           <small className="muted">{t("settings.externalLinks.notProvided")}</small>

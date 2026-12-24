@@ -1,11 +1,11 @@
 {
   "name": "@taskedin/backend-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "NestJS backend API for Taskedin CMS.",
   "type": "module",
   "scripts": {
-    "dev": "node --env-file=../../.env ../../infrastructure/scripts/restore-local-seed-media.mjs && tsx watch --env-file=../../.env src/main.ts",
+    "dev": "node --env-file=../../.env ../../infrastructure/scripts/restore-local-seed-media.mjs && tsx watch --env-file=../../.env --import=../../infrastructure/scripts/local-provider-environment.mjs src/main.ts",
     "start": "tsx src/main.ts",
     "build": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
@@ -24,6 +24,7 @@
     "@taskedin/cms-page-builder-engine": "workspace:*",
     "@taskedin/database": "workspace:*",
     "@taskedin/media": "workspace:*",
+    "@taskedin/odoo": "workspace:*",
     "@taskedin/shared-types-validation": "workspace:*",
     "argon2": "^0.44.0",
     "bullmq": "5.65.0",
@@ -32,12 +33,12 @@
     "helmet": "^8.2.0",
     "ioredis": "5.8.2",
     "multer": "2.5.0",
-    "nodemailer": "10.1.4",
+    "nodemailer": "10.6.7",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "tsx": "4.20.0",
-    "zod": "4.6.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@nestjs/testing": "^11.1.27",

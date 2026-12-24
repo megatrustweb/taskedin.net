@@ -1,4 +1,5 @@
 import type { Prisma } from "@taskedin/database/client";
+import { publicPageSummarySelect } from "./public-page-projection.js";
 
 const facet = {
   id: true,
@@ -34,3 +35,24 @@ export const blogCardFields = {
   category: { select: facet },
   tags: { select: { tag: { select: facet } } }
 } satisfies Prisma.BlogPostSelect;
+
+// Listing and related cards omit the article body and detailed SEO fields.
+export function blogCardSelect() {
+  return {
+    ...blogCardFields,
+    page: { select: publicPageSummarySelect() }
+  } satisfies Prisma.BlogPostSelect;
+}
+
+export function blogDetailSelect() {
+  return {
+    ...blogCardSelect(),
+    contentAr: true,
+    contentEn: true,
+    seoJson: true,
+    ogJson: true,
+    canonicalUrlAr: true,
+    canonicalUrlEn: true,
+    indexable: true
+  } satisfies Prisma.BlogPostSelect;
+}

@@ -56,7 +56,8 @@ export const arDashboardMessages = {
   "dashboard.attention.pageDrafts.description.two": "صفحتان لم تُنشرا بعد.",
   "dashboard.attention.pageDrafts.description.zero": "لا توجد مسودات صفحات تنتظر النشر.",
   "dashboard.attention.pageDrafts.title": "مسودات الصفحات",
-  "dashboard.attention.pricingReadiness.description": "نُشرت {count} من أصل {target} خطط مطلوبة.",
+  "dashboard.attention.pricingReadiness.description":
+    "عدد الباقات المنشورة حاليًا {count}. انشر من باقة واحدة إلى {target} باقات.",
   "dashboard.attention.pricingReadiness.title": "جاهزية الأسعار",
   "dashboard.attention.title": "تحتاج إلى متابعة",
   "dashboard.content.archived": "المؤرشف",
@@ -106,8 +107,7 @@ export const arDashboardMessages = {
   "dashboard.quickActions.branding.title": "إعدادات الهوية البصرية",
   "dashboard.quickActions.description": "ابدأ أكثر مسارات العمل استخدامًا ضمن صلاحيات دورك.",
   "dashboard.quickActions.eyebrow": "اختصارات",
-  "dashboard.quickActions.managePricing.description":
-    "راجع نشر خطط الأسعار الثلاث ومسار المقارنة بينها.",
+  "dashboard.quickActions.managePricing.description": "راجع الباقات المنشورة وجدول المقارنة بينها.",
   "dashboard.quickActions.managePricing.title": "إدارة الأسعار",
   "dashboard.quickActions.newBlogPost.description":
     "أعدّ محتوى تحريريًا بالعربية والإنجليزية مع بيانات النشر.",

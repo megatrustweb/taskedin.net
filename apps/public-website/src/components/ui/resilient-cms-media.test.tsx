@@ -54,4 +54,12 @@ describe("ResilientCmsMedia", () => {
       mediaFailureDetectedAfterHydration(readyMedia, { complete: false, naturalWidth: 0 })
     ).toBeNull();
   });
+
+  it("retries a replacement at the same URL after a cached image failure", () => {
+    const before = { ...readyMedia, imageRevision: 100 };
+    const replacement = { ...before, imageRevision: 101 };
+    const failure = mediaFailureDetectedAfterHydration(before, { complete: true, naturalWidth: 0 });
+    expect(mediaAfterRuntimeFailure(before, failure)?.status).toBe("missing");
+    expect(mediaAfterRuntimeFailure(replacement, failure)).toBe(replacement);
+  });
 });

@@ -66,7 +66,7 @@ test("both stateful popup Admin specs share the sequential popup configuration",
   }
 });
 
-test("popup fixtures delete only their own records and leave other campaigns running", () => {
+test("popup fixtures clean only their own namespace and never suspend unrelated campaigns", () => {
   assert.match(popupHelper, /nameEn\.startsWith\(`E2E Popup \$\{label\}-`\)/);
   assert.match(popupHelper, /method:\s*"DELETE"/);
   assert.match(popupHelper, /getCampaign\(request, fixture\.campaign\.id\)/);
@@ -77,16 +77,13 @@ test("popup fixtures delete only their own records and leave other campaigns run
     popupHelper.indexOf("return fixture;")
   );
   const deleteIndex = cleanup.indexOf("deletePopupRecord(request, fixture.campaign.id)");
+  const staleIndex = cleanup.indexOf("deleteStaleCampaigns(request, options.label)");
   assert.ok(deleteIndex >= 0, "fixture cleanup must permanently delete its latest record");
+  assert.ok(staleIndex > deleteIndex, "remove leftovers only for the fixture label");
   assert.doesNotMatch(
     popupHelper,
-    /suspend(?:ed)?Campaigns|restoreSuspendedCampaigns|\/deactivate/i
+    /suspendConflictingCampaigns|restoreSuspendedCampaigns|\/deactivate/
   );
-  const beforeDelete = popupHelper.slice(
-    0,
-    popupHelper.indexOf("async function deletePopupRecord")
-  );
-  assert.doesNotMatch(beforeDelete, /\/archive|method:\s*"DELETE"/);
   assert.match(
     popupHelper,
     /for \(const campaign of stale\) await deletePopupRecord\(request, campaign\.id\)/

@@ -10,6 +10,9 @@ import {
   publicFeaturesLanguages
 } from "./helpers/public-features";
 
+// Audit settled contrast without sampling an intermediate reveal frame.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 for (const language of publicFeaturesLanguages) {
   for (const width of [390, 1440] as const) {
     test(`${language} Features at ${width}px is axe-clean and semantically ordered`, async ({
@@ -25,6 +28,10 @@ for (const language of publicFeaturesLanguages) {
       await expect(page.locator(".features-filter__chips")).toHaveAttribute("role", "group");
       await expectNoHorizontalOverflow(page);
 
+      // The mixed About block opts into offscreen content-visibility. Exercise the
+      // real reveal path before sampling all text colors.
+      await page.locator(".about-story").scrollIntoViewIfNeeded();
+      await expect(page.locator(".about-section [data-motion-boundary]")).toHaveCSS("opacity", "1");
       const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();

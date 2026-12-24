@@ -137,6 +137,7 @@ describe("normalizeFeatureDetailSectionContent", () => {
     ["how_it_works", "featureDetailProcess", "steps", "id", "changed-id"],
     ["benefits", "featureDetailBenefits", "benefits", "iconKey", "target"],
     ["benefits", "featureDetailBenefits", "teamUseCases", "id", "changed-id"],
+    ["benefits", "featureDetailBenefits", "teamUseCases", "iconColor", "#123456"],
     ["media_gallery", "featureDetailMedia", "mediaItems", "mediaId", "other-media"],
     ["media_gallery", "featureDetailMedia", "mediaItems", "actionPageId", "other-page"],
     ["cta_banner", "featureDetailCta", "trustItems", "id", "changed-id"]

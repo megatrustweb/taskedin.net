@@ -19,7 +19,6 @@ describe("Admin domain labels", () => {
     expect(getAdminDomainLabelKey("action.ARCHIVE")).toBe("common.actions.archive");
     expect(getAdminDomainLabelKey("popupTarget.SELECTED_PAGES")).toBe("popups.target.selected");
     expect(getAdminDomainLabelKey("billingCycle.YEARLY")).toBe("pricing.billing.yearly");
-    expect(getAdminDomainLabelKey("comparisonCell.NUMBER")).toBe("pricing.comparison.cell.number");
     expect(formatAdminDomainLabel("action.UNPUBLISH", createAdminTranslator("ar"))).toBe(
       "إلغاء النشر"
     );
@@ -40,9 +39,6 @@ describe("Admin domain labels", () => {
     );
     expect(formatAdminDomainLabel("billingCycle.MONTHLY", createAdminTranslator("ar"))).toBe(
       "شهري"
-    );
-    expect(formatAdminDomainLabel("comparisonCell.TEXT", createAdminTranslator("ar"))).toBe(
-      "نص مترجم"
     );
   });
 });

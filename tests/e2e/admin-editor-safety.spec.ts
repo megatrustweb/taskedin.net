@@ -23,7 +23,7 @@ test("Add Page reveals hidden localized errors and guards links, reload, and dis
 
   const englishTitle = page.getByRole("textbox", { name: "Title in English", exact: true });
   await englishTitle.fill(`Editor safety ${Date.now()}`);
-  await page.getByRole("button", { name: "Create and open visual editor" }).click();
+  await page.getByRole("button", { name: "Save as draft" }).click();
   const summary = page.getByRole("alert").filter({ hasText: "Page was not created" });
   await expect(summary).toContainText("Review the highlighted Page fields");
   await summary.locator("button[data-editor-issue-id]").first().click();
@@ -61,7 +61,7 @@ test("Edit Page retains metadata and Section drafts after a structured save fail
 }) => {
   test.setTimeout(120_000);
   const cmsPage = await prisma.page.findFirstOrThrow({
-    where: { widgets: { some: {} } },
+    where: { purpose: "HOME", widgets: { some: {} } },
     select: { id: true }
   });
   await loginAsSeededAdmin(page);
@@ -74,9 +74,9 @@ test("Edit Page retains metadata and Section drafts after a structured save fail
   await page
     .getByRole("textbox", { name: "Canonical URL in English", exact: true })
     .fill("/editor-safety");
-  const pagePattern = `**/api/v1/cms/pages/${cmsPage.id}`;
+  const pagePattern = `**/api/v1/cms/pages/${cmsPage.id}/editorial`;
   await page.route(pagePattern, async (route) => {
-    if (route.request().method() !== "PATCH") return route.continue();
+    if (route.request().method() !== "POST") return route.continue();
     await route.fulfill({
       contentType: "application/json",
       json: {
@@ -88,7 +88,7 @@ test("Edit Page retains metadata and Section drafts after a structured save fail
   });
   await page
     .locator(".page-editor-header")
-    .getByRole("button", { name: "Save Page", exact: true })
+    .getByRole("button", { name: "Save as draft", exact: true })
     .click();
   const metadataFailure = page.getByRole("alert").filter({ hasText: "Page could not be saved" });
   await expect(metadataFailure).toBeVisible();
@@ -143,7 +143,7 @@ test("Template create, duplicate, and Section failures keep actionable drafts", 
       status: 409
     });
   });
-  const create = page.getByRole("button", { name: "Create Template" });
+  const create = page.getByRole("button", { name: "Save as draft" });
   await expect(create).toBeEnabled();
   await create.click();
   const createFailure = page.getByRole("alert").filter({ hasText: "Template could not be saved" });
@@ -172,9 +172,9 @@ test("Template create, duplicate, and Section failures keep actionable drafts", 
   const eyebrow = page.getByLabel("Eyebrow in English");
   const sectionDraft = `${await eyebrow.inputValue()} safety`.trim();
   await eyebrow.fill(sectionDraft);
-  const sectionPattern = `**/api/v1/cms/templates/${heroSection.templateId}/sections/${heroSection.id}`;
+  const sectionPattern = `**/api/v1/cms/templates/${heroSection.templateId}/editorial`;
   await page.route(sectionPattern, async (route) => {
-    if (route.request().method() !== "PATCH") return route.continue();
+    if (route.request().method() !== "POST") return route.continue();
     await route.fulfill({
       contentType: "application/json",
       json: {
@@ -190,7 +190,10 @@ test("Template create, duplicate, and Section failures keep actionable drafts", 
       status: 400
     });
   });
-  await page.getByRole("button", { name: "Save Section" }).click();
+  await page
+    .locator(".template-metadata-actions")
+    .getByRole("button", { name: "Save as draft" })
+    .click();
   const sectionFailure = page.getByRole("alert").filter({ hasText: "Section could not be saved" });
   await expect(sectionFailure).toBeVisible();
   await sectionFailure.locator("button[data-editor-issue-id]").click();

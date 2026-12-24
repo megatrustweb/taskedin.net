@@ -1,5 +1,6 @@
 import type { AdminLocale } from "../../i18n/admin-locale";
 import type { AdminMessageKey } from "../../i18n/messages/catalog";
+import { localInputInstant, localScheduleInput } from "../../lib/local-date";
 import type { BlogPost, PageStatus } from "../../lib/types";
 
 export interface BlogPostForm {
@@ -25,6 +26,7 @@ export interface BlogPostForm {
   featuredOrder: string;
   status: PageStatus;
   publishedAt: string;
+  originalPublishedAt?: string;
   scheduledAt: string;
   canonicalUrlAr: string;
   canonicalUrlEn: string;
@@ -60,10 +62,6 @@ const emptyForm: BlogPostForm = {
   indexable: true
 };
 
-function dateTimeLocal(value?: string | null) {
-  return value ? new Date(value).toISOString().slice(0, 16) : "";
-}
-
 export function blogPostForm(item?: BlogPost | null): BlogPostForm {
   if (!item) return { ...emptyForm, tagIds: [] };
   return {
@@ -88,12 +86,27 @@ export function blogPostForm(item?: BlogPost | null): BlogPostForm {
     isFeatured: item.isFeatured,
     featuredOrder: item.featuredOrder.toString(),
     status: item.status,
-    publishedAt: dateTimeLocal(item.publishedAt),
-    scheduledAt: dateTimeLocal(item.scheduledAt),
+    publishedAt: localScheduleInput(item.publishedAt),
+    originalPublishedAt: item.publishedAt ?? undefined,
+    scheduledAt: localScheduleInput(item.scheduledAt),
     canonicalUrlAr: item.canonicalUrlAr ?? "",
     canonicalUrlEn: item.canonicalUrlEn ?? "",
     indexable: item.indexable
   };
+}
+
+export function publicationError(form: BlogPostForm | null, now = Date.now()) {
+  if (!form || (!form.publishedAt && !form.originalPublishedAt)) return null;
+  const instant = localInputInstant(form.publishedAt);
+  return instant && Date.parse(instant) < now ? null : "content.blog.validation.pastPublication";
+}
+
+export function publicationPayload(form: BlogPostForm): { publishedAt?: string } {
+  // Omission keeps sub-minute precision and the original offset at a DST overlap.
+  if (form.publishedAt === localScheduleInput(form.originalPublishedAt)) return {};
+  const instant = localInputInstant(form.publishedAt);
+  if (!instant || publicationError(form)) throw new Error("Invalid publication date");
+  return { publishedAt: instant };
 }
 
 function optionalString(value: string) {
@@ -120,14 +133,10 @@ export function blogPostValidationKey(form: BlogPostForm): AdminMessageKey | nul
   if (![form.titleAr, form.titleEn, form.slugAr, form.slugEn].every((value) => value.trim())) {
     return "content.blog.validation.requiredIdentity";
   }
-  if (
-    [form.publishedAt, form.scheduledAt].some(
-      (value) => value && Number.isNaN(new Date(value).getTime())
-    )
-  ) {
+  if (form.scheduledAt && Number.isNaN(new Date(form.scheduledAt).getTime())) {
     return "content.blog.validation.invalidSchedule";
   }
-  return null;
+  return publicationError(form);
 }
 
 export function blogPostPayload(form: BlogPostForm) {
@@ -153,8 +162,7 @@ export function blogPostPayload(form: BlogPostForm) {
     isFeatured: form.isFeatured,
     featuredOrder: Number(form.featuredOrder || 0),
     status: form.status,
-    publishedAt: form.publishedAt ? new Date(form.publishedAt).toISOString() : undefined,
-    scheduledAt: form.scheduledAt ? new Date(form.scheduledAt).toISOString() : undefined,
+    ...publicationPayload(form),
     canonicalUrlAr: optionalString(form.canonicalUrlAr),
     canonicalUrlEn: optionalString(form.canonicalUrlEn),
     indexable: form.indexable

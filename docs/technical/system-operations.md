@@ -20,15 +20,17 @@ Operational events help localize a fault. For a change to staff, permissions or 
 
 ## Service status and logs
 
-- `GET /overview` samples the public favicon, dashboard login, API, PostgreSQL, security Redis, storage adapter and BullMQ worker. The two HTTP probes only use internal service names or loopback. A connected simulation worker with dispatch disabled is on standby. A configured SMTP transport still needs a delivery test. Backup status and recent error counts require the corresponding read permissions.
+- `GET /overview` samples the public favicon, dashboard login, API, PostgreSQL, security Redis, storage adapter and BullMQ worker. The two HTTP probes only use internal service names or loopback. The worker probe checks the queue for the selected Odoo runtime. Queue reachability does not establish active delivery or provider acceptance. Mail status uses the active [SMTP provider and delivery switch](system-security-mail.md#mail-delivery). Use an account-only test to check delivery. Backup status and recent error counts require the corresponding read permissions.
 - `GET /logs` requires `system.logs.read`. Filter by service, severity, date and search text. Sort by time, status, duration, service, severity or operation. Use the request ID to correlate a response with the operational event.
 - The API records writes, errors, requests taking at least two seconds and failed service checks. It uses route patterns and omits request bodies, query strings, credentials and identities. The writer limits outstanding requests and prunes entries older than 30 days on an hourly check triggered by writes. Operational logging is best effort. For staff changes use the transactional Audit Trail. Host, proxy and browser logs remain separate.
 
 ## Jobs
 
-`GET /jobs` returns recent mail outcomes and authorized publication and Odoo work. It includes at most 200 Odoo rows, 200 scheduled posts, 100 publication events and 100 mail results. Odoo visibility requires `odoo.read` and publication visibility requires `blog.read`. The guarded `POST /jobs/:id/retry` delegates to Odoo's existing version, lease, attempt and duplicate protection and requires `odoo.read`, `odoo.retry` and `system.jobs.retry`. Manage scheduled content through the article editor. Mail retries use the [email log](system-security-mail.md).
+`GET /jobs` returns recent mail outcomes and authorized publication and Odoo work. It includes at most 200 Odoo rows, 200 scheduled posts, 100 publication events and 100 mail results. Odoo visibility requires `odoo.read` and publication visibility requires `blog.read`. The guarded `POST /jobs/:id/retry` delegates to Odoo's existing version, lease, attempt and duplicate protection and requires `odoo.read`, `odoo.retry` and `system.jobs.retry`. Review Odoo status and eligible failures in [Forms](admin-dashboard.md#odoo-in-forms). Manage scheduled content through the article editor. Mail retries use the [email log](system-security-mail.md).
 
 ## Media controls
+
+The file upload dashboard separates file rules, optimization, storage distribution and inventory into tabs. Rule edits use a dialog. The inventory tab requires `media.read`.
 
 `GET /file-uploads` reports settings and stored object counts and bytes. `PATCH /file-uploads` requires `system.uploads.write`, a trusted origin and the current version. Rules apply to new uploads. The maximum sizes are 25 MiB for images, 5 MiB for SVG, 50 MiB for documents and 100 MiB for videos. Operators can lower caps, exclude supported formats and configure optional resizing and WebP or AVIF conversion. Upstream request size limits still apply. No existing asset is rewritten.
 

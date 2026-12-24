@@ -88,6 +88,7 @@ export function pageSections(page: CmsPage | null): SectionEditorSubject[] {
 export function pageSectionToEditor(section: CmsPageSection): SectionEditorSubject {
   const block = section.blockDefinition;
   return {
+    pageSource: section,
     id: section.id,
     ownerId: section.pageId,
     ownerKind: "page",

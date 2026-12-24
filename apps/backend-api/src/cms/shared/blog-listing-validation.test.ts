@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SectionWriteValidationService } from "./section-write-validation.service.js";
 
 function validate(
-  preset: "blogsFeatured" | "blogsIndex",
+  preset: "blogsFeatured" | "blogsIndex" | "blogsRelated",
   settings: Record<string, unknown>,
   contentEn: Record<string, unknown> = {},
   contentAr: Record<string, unknown> = {}
@@ -24,6 +24,23 @@ function validate(
 }
 
 describe("Blog listing writes", () => {
+  it("accepts only localized copy and shared styling for related articles", async () => {
+    const contentAr = { title: "مقالات ذات صلة", readMoreLabel: "تابع القراءة" };
+    const contentEn = { title: "More to explore", readMoreLabel: "Read" };
+    const settings = { buttonStyles: { cards: "main1" } };
+    await expect(validate("blogsRelated", settings, contentEn, contentAr)).resolves.toMatchObject({
+      contentAr,
+      contentEn,
+      config: settings
+    });
+    for (const field of [{ pageSize: 12 }, { featuredLimit: 3 }, { selectedPostIds: [] }]) {
+      await expect(validate("blogsRelated", field)).rejects.toBeInstanceOf(BadRequestException);
+    }
+    await expect(validate("blogsRelated", {}, {}, { html: "unexpected" })).rejects.toBeInstanceOf(
+      BadRequestException
+    );
+  });
+
   it("accepts independent bilingual rail labels and numeric limits including zero", async () => {
     const contentEn = { featuredLabel: "Chosen for you", readMoreLabel: "Read" };
     const contentAr = { featuredLabel: "اختياراتنا", readMoreLabel: "اقرأ" };
@@ -32,6 +49,33 @@ describe("Blog listing writes", () => {
         validate("blogsFeatured", { featuredLimit }, contentEn, contentAr)
       ).resolves.toMatchObject({ config: { featuredLimit }, contentEn, contentAr });
     }
+  });
+
+  it("validates featured playback and category filter settings independently", async () => {
+    const settings = {
+      autoplay: false,
+      loop: true,
+      pauseOnHover: true,
+      pauseOnHold: false,
+      autoplayIntervalMs: 3501
+    };
+    await expect(validate("blogsFeatured", settings)).resolves.toMatchObject({ config: settings });
+    for (const invalid of [
+      { loop: 1 },
+      { autoplay: "false" },
+      { pauseOnHover: "false" },
+      { pauseOnHold: 0 },
+      { autoplayIntervalMs: 2999 },
+      { autoplayIntervalMs: 60001 }
+    ]) {
+      await expect(validate("blogsFeatured", invalid)).rejects.toBeInstanceOf(BadRequestException);
+    }
+    await expect(validate("blogsIndex", { categoriesEnabled: false })).resolves.toMatchObject({
+      config: { categoriesEnabled: false }
+    });
+    await expect(validate("blogsIndex", { categoriesEnabled: "no" })).rejects.toBeInstanceOf(
+      BadRequestException
+    );
   });
 
   it("never recreates a rail when saving an independent grid", async () => {

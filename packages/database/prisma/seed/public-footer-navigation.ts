@@ -75,7 +75,7 @@ export function buildLegacyPublicFooterNavigationGroups(
   ];
 }
 
-export function buildPublicFooterNavigationGroups(
+export function buildEarlierPublicFooterNavigationGroups(
   navigationByLabel: ReadonlyMap<string, NavigationTarget>
 ): FooterNavigationGroup[] {
   const item = (id: string, label: { ar: string; en: string }, navigationLabel: string) =>
@@ -161,6 +161,70 @@ export function buildPreviousPublicFooterNavigationGroups(
         item("footer-features-pricing", { ar: "الأسعار", en: "Pricing" }, "Pricing")
       ]
     },
-    ...buildPublicFooterNavigationGroups(navigationByLabel).slice(1)
+    ...buildEarlierPublicFooterNavigationGroups(navigationByLabel).slice(1)
   ];
+}
+
+const footerColumns = [
+  {
+    id: "footer-platform",
+    title: { ar: "المنصة", en: "Platform" },
+    items: [
+      ["home", "الرئيسية", "Home", "Home"],
+      ["features-overview", "كل المميزات", "All features", "Features"],
+      ["pricing", "الأسعار", "Pricing", "Pricing"],
+      ["about", "من نحن", "About us", "About"]
+    ]
+  },
+  {
+    id: "footer-work",
+    title: { ar: "إدارة العمل", en: "Work management" },
+    items: [
+      [
+        "task-project-management",
+        "المهام والمشاريع",
+        "Tasks & projects",
+        "Task & Project Management"
+      ],
+      ["checklists", "قوائم التحقق", "Checklists", "Checklists & Recurring Work"],
+      ["goals", "الأهداف", "Goals", "Goals & Responsibilities"],
+      ["meetings", "الاجتماعات", "Meetings", "Meetings & Decisions"]
+    ]
+  },
+  {
+    id: "footer-performance",
+    title: { ar: "متابعة الأداء", en: "Performance" },
+    items: [
+      ["workload", "أعباء العمل", "Workload", "Workload & Capacity Planning"],
+      ["time-tracking", "تتبّع الوقت", "Time tracking", "Time Tracking"],
+      ["detailed-reports", "التقارير", "Reports", "Dashboards & Detailed Reports"],
+      ["team-performance", "أداء الفريق", "Team performance", "Team Performance"]
+    ]
+  },
+  {
+    id: "footer-resources",
+    title: { ar: "المصادر والدعم", en: "Resources" },
+    items: [
+      ["resource-onboarding", "دليل البداية", "Getting started", "Onboarding"],
+      ["resource-blog", "المدونة", "Blog", "Blogs"],
+      ["resource-faqs", "الأسئلة الشائعة", "FAQs", "FAQs"],
+      ["contact", "تواصل معنا", "Contact us", "Contact"]
+    ]
+  }
+] as const;
+
+export const publicFooterNavigationLabels = footerColumns.flatMap(({ items }) =>
+  items.map(([, , , navigationLabel]) => navigationLabel)
+);
+
+export function buildPublicFooterNavigationGroups(
+  navigationByLabel: ReadonlyMap<string, NavigationTarget>
+): FooterNavigationGroup[] {
+  return footerColumns.map(({ id, title, items }) => ({
+    id,
+    title,
+    items: items.map(([key, ar, en, target]) =>
+      navigationReference(navigationByLabel, `footer-${key}`, { ar, en }, target)
+    )
+  }));
 }

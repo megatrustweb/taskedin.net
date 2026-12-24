@@ -1,18 +1,20 @@
 import { blockButtonStyle } from "@taskedin/shared-types-validation/button-styles";
 import { blockBackgroundDefault } from "@taskedin/shared-types-validation/section-background";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { localizedString, pagePath } from "../../lib/i18n";
+import { localizedInternalPath, localizedString, pagePath } from "../../lib/i18n";
 import { featureCardTitle } from "../../lib/feature-card";
 import { selectPublicMedia } from "../../lib/public-media";
 import { buildPublicWidgetViewModel } from "../../lib/widget-view-model";
+import { PointerGlowGrid } from "../interaction/pointer-glow-grid.client";
 import { MotionBoundary } from "../interaction/motion-boundary";
 import {
   type FeatureFilterCategory,
   type FeatureFilterItem
 } from "../interaction/feature-filter.client";
 import { FeatureFilterIsland } from "../interaction/feature-filter-island.client";
+import { ActionBanner } from "./action-banner";
 import { SectionHeading } from "../ui/section-heading";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { SectionShell } from "../ui/section-shell";
@@ -54,13 +56,23 @@ function FeaturesWidgetFrame({
           ...widget.sectionBackground
         }
       : widget.sectionBackground;
+  const hero =
+    presentation.preset === "featuresIndexHero" &&
+    presentation.motion !== "none" &&
+    presentation.intensity > 0;
   const content = (
     <div
       className={`features-index-widget ${className}`}
       data-widget-key={presentation.widgetKey}
       data-widget-preset={presentation.preset}
     >
-      {children}
+      {hero ? (
+        <PointerGlowGrid className="features-index-hero__stage" selector=":scope">
+          {children}
+        </PointerGlowGrid>
+      ) : (
+        children
+      )}
     </div>
   );
 
@@ -127,6 +139,21 @@ function FeaturesHero(props: Readonly<WidgetBlockProps>) {
       widget={widget}
     >
       <div className="features-index-hero__copy">
+        {widget.config.showBreadcrumbs !== false && (
+          <nav
+            className="features-index-hero__breadcrumb"
+            aria-label={language === "ar" ? "مسار التنقل" : "Breadcrumb"}
+          >
+            <a href={localizedInternalPath("/", language, props.bootstrap.defaultLanguage)}>
+              {language === "ar" ? "الرئيسية" : "Home"}
+            </a>
+            <ChevronRight aria-hidden size={15} />
+            <span aria-current="page">
+              {(language === "ar" ? page.titleAr : page.titleEn) ||
+                (language === "ar" ? "المميزات" : "Features")}
+            </span>
+          </nav>
+        )}
         <SectionHeading
           description={contentText(widget, "description")}
           eyebrow={contentText(widget, "eyebrow")}
@@ -209,6 +236,14 @@ function FeaturesListing(props: Readonly<WidgetBlockProps>) {
     id: category.id,
     label: localizedString(language, { ar: category.nameAr, en: category.nameEn })
   }));
+  // Keep editorial order within a category. Unlisted categories still have
+  // cards in All and follow the visible chips in catalogue order.
+  const rank = new Map<string, number>();
+  for (const { id } of [...filterCategories, ...collections.featureCategories]) {
+    if (!rank.has(id)) rank.set(id, rank.size);
+  }
+  const priority = (id?: string) => (id ? (rank.get(id) ?? rank.size) : rank.size);
+  indexFeatures.sort((a, b) => priority(a.category?.id) - priority(b.category?.id));
   const items: FeatureFilterItem[] = indexFeatures.flatMap((feature) => {
     const title = featureCardTitle(feature, language);
     const summary = localizedString(language, { ar: feature.summaryAr, en: feature.summaryEn });
@@ -326,7 +361,7 @@ function FeaturesCta(props: Readonly<WidgetBlockProps>) {
         sectionMotion={presentation.motion}
         title={title}
       />
-      <WidgetActions {...props} showUnavailable />
+      <ActionBanner {...props} />
     </FeaturesWidgetFrame>
   );
 }

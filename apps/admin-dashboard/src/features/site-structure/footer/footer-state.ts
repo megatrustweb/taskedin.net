@@ -46,7 +46,14 @@ export function writeFooterPath(
   value: JsonValue | undefined
 ): FooterDocuments {
   const set = (current: JsonValue | undefined, remaining: FooterPath): JsonValue | undefined => {
-    if (!remaining.length) return value;
+    if (!remaining.length) {
+      // A destination switch replaces a whole legacy row, including rows without a stored ID.
+      if (current && typeof current === "object" && value && typeof value === "object") {
+        const key = editorKeys.get(current);
+        if (key) editorKeys.set(value, key);
+      }
+      return value;
+    }
     const [key, ...rest] = remaining;
     if (typeof key === "number") {
       const copy = Array.isArray(current) ? [...current] : [];

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import { featureDetailTemplates } from "@taskedin/shared-types-validation";
 
 import type { TemplateSummary } from "../types";
 import {
   compatibleTemplateOptions,
+  editorialTemplateOptions,
   compositionTemplateLabel,
   loadAvailableTemplates,
   templateApplicationCopy,
@@ -28,6 +30,19 @@ function template(overrides: Partial<TemplateSummary> = {}): TemplateSummary {
 }
 
 describe("Page composition state", () => {
+  it("keeps the Feature template first, and offers other active snapshots to template editors", () => {
+    const original = template({
+      id: "feature",
+      key: featureDetailTemplates[0].key,
+      purpose: "FEATURE_DETAIL"
+    });
+    const custom = template({ isSystem: false });
+    const home = template({ id: "home", purpose: "HOME" });
+    const options = [custom, template({ id: "off", status: "ARCHIVED" }), original, home];
+    expect(editorialTemplateOptions(options, "features", true)).toEqual([original, custom, home]);
+    expect(editorialTemplateOptions(options, "features", false)).toEqual([original]);
+    expect(editorialTemplateOptions(options, "blogs", true)).toEqual([]);
+  });
   it("includes active templates past the first page without duplicates", async () => {
     const listTemplates = vi
       .fn()

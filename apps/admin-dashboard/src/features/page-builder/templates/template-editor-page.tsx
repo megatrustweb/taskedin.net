@@ -17,14 +17,20 @@ import { useAuth } from "../../../lib/auth-context";
 import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
 import { localizeAdminError } from "../../../i18n/admin-errors";
 import { createAdminTranslator } from "../../../i18n/translator";
-import { mapCompositionFailure } from "../composition-editor/composition-issues";
-import type { SectionEditorSubject } from "../composition-editor/types";
+
 import type { BlockSummary, TemplateDetail } from "../types";
 import { loadActiveBlocks } from "../blocks/block-options";
 import { localizedTemplateName } from "../page-builder-localization";
+import { DraftNotice } from "../draft-notice";
+import {
+  sectionFailure,
+  restoreTemplate,
+  serializeRows,
+  type WorkingCopy
+} from "../editorial-draft";
+import type { CompositionDraftHandle } from "../composition-editor/types";
 import { TemplateCompositionEditor } from "./template-composition-editor";
-import { createTemplateCompositionCallbacks } from "./template-composition-callbacks";
-import { mapTemplateEditorFailure } from "./template-editor-validation";
+
 import { TemplateIdentity } from "./template-identity";
 import { TemplateMetadataForm, type TemplateMetadataValue } from "./template-metadata-form";
 
@@ -46,7 +52,8 @@ export function TemplateEditorPage({
   duplicateSourceId,
   templateId
 }: Readonly<{ duplicateSourceId?: string; templateId?: string }>) {
-  const { api } = useAuth();
+  const { api, staff } = useAuth();
+  const writable = !!staff?.permissions.includes("templates.write");
   const { notify } = useSnackbar();
   const router = useRouter();
   const translator = useOptionalAdminI18n();
@@ -65,6 +72,8 @@ export function TemplateEditorPage({
   const [isBusy, setIsBusy] = useState(false);
   const [metadataDirty, setMetadataDirty] = useState(false);
   const [sectionDirtySources, setSectionDirtySources] = useState<readonly EditorDirtySource[]>([]);
+  const draftsRef = useRef<CompositionDraftHandle>(null);
+  const [copy, setCopy] = useState<WorkingCopy>({ version: 0 });
   const sourceId = templateId ?? duplicateSourceId;
   const mode = templateId ? "edit" : duplicateSourceId ? "duplicate" : "create";
   const dirtySources = mergeTemplateDirtySources(
@@ -80,14 +89,27 @@ export function TemplateEditorPage({
 
   const reload = useCallback(async () => {
     if (!templateId) return null;
-    const next = await api.pageBuilder.template(templateId);
+    const draft: WorkingCopy = writable
+      ? await api.get<WorkingCopy>(`/cms/templates/${templateId}/editorial`)
+      : { version: 0 };
+    const live = await api.pageBuilder.template(templateId);
+    const next =
+      draft.payload && live.version !== draft.payload.ownerVersion
+        ? live
+        : await restoreTemplate(api, live, draft);
+    setCopy(draft);
+    setSectionDirtySources([]);
     setTemplate(next);
     return next;
-  }, [api, templateId]);
+  }, [api, templateId, writable]);
 
   useEffect(() => {
     let active = true;
-    const templateRequest = sourceId ? api.pageBuilder.template(sourceId) : Promise.resolve(null);
+    const templateRequest = templateId
+      ? reload()
+      : sourceId
+        ? api.pageBuilder.template(sourceId)
+        : Promise.resolve(null);
     void Promise.all([templateRequest, loadActiveBlocks(api.pageBuilder)])
       .then(([nextTemplate, blockData]) => {
         if (!active) return;
@@ -106,25 +128,38 @@ export function TemplateEditorPage({
     return () => {
       active = false;
     };
-  }, [api, sourceId]);
+  }, [api, sourceId, templateId, reload]);
 
-  async function saveMetadata(value: TemplateMetadataValue) {
+  async function saveMetadata(value: TemplateMetadataValue, intent: "draft" | "publish" = "draft") {
     setIsBusy(true);
     setFailure(null);
     try {
       if (mode === "edit" && template) {
-        const updated = await api.pageBuilder.updateTemplate(template.id, {
-          key: value.key,
-          nameAr: value.nameAr,
-          nameEn: value.nameEn,
-          descriptionAr: value.descriptionAr,
-          descriptionEn: value.descriptionEn,
-          purpose: value.purpose,
-          expectedVersion: template.version
-        });
-        setTemplate(updated);
+        try {
+          await api.post(`/cms/templates/${template.id}/editorial`, {
+            ownerVersion: template.version,
+            draftId: copy.id,
+            draftVersion: copy.version,
+            intent,
+            template: value,
+            sections: serializeRows(draftsRef.current, copy)
+          });
+        } catch (error) {
+          const failure = sectionFailure(error, draftsRef.current, translator);
+          if (!failure) throw error;
+          showFailure(failure);
+          return false as const;
+        }
+        await reload();
         setMetadataDirty(false);
-        notify({ title: t("pageBuilder.templates.feedback.metadataSaved"), tone: "success" });
+        notify({
+          title: t(
+            intent === "publish"
+              ? "pageBuilder.page.publishedChanges"
+              : "pageBuilder.page.unpublished"
+          ),
+          tone: "success"
+        });
         return;
       }
       const input = {
@@ -142,6 +177,17 @@ export function TemplateEditorPage({
               expectedVersion: template.version
             })
           : await api.pageBuilder.createTemplate(input);
+      if (intent === "publish") {
+        try {
+          await api.post(`/cms/templates/${created.id}/editorial`, {
+            ownerVersion: created.version,
+            draftVersion: 0,
+            intent
+          });
+        } catch {
+          notify({ title: t("pageBuilder.page.draftFallback"), tone: "error" });
+        }
+      }
       notify({
         title: t(
           mode === "duplicate"
@@ -170,27 +216,18 @@ export function TemplateEditorPage({
     if (first) requestIssue(first);
   }
 
-  async function mutateComposition(action: () => Promise<unknown>, section?: SectionEditorSubject) {
-    try {
-      setIsBusy(true);
-      setFailure(null);
-      await action();
-      await reload();
-    } catch (actionError) {
-      showFailure(
-        section
-          ? mapCompositionFailure(actionError, section, translator)
-          : mapTemplateEditorFailure(actionError, translator)
-      );
-      throw actionError;
-    } finally {
-      setIsBusy(false);
-    }
-  }
-
   if (isLoading) {
     return <AdminContentSkeleton variant={mode === "edit" ? "template-editor" : "template-form"} />;
   }
+  if (template && copy.payload && copy.payload.ownerVersion !== template.version)
+    return (
+      <DraftNotice
+        stale
+        copy={copy}
+        reload={reload}
+        path={`/cms/templates/${template.id}/editorial`}
+      />
+    );
   if (sourceId && !template) {
     return <ErrorState message={loadError ?? t("pageBuilder.templates.notFound")} />;
   }
@@ -227,7 +264,16 @@ export function TemplateEditorPage({
       {loadError ? <ErrorState message={loadError} /> : null}
       {failure ? <EditorErrorSummary failure={failure} onIssue={requestIssue} /> : null}
       {template && mode === "edit" ? <TemplateIdentity template={template} /> : null}
+      {mode === "edit" && (copy.version > 0 || template?.status === "DRAFT") && (
+        <DraftNotice
+          copy={copy}
+          disabled={isBusy || dirtySources.length > 0}
+          reload={reload}
+          path={`/cms/templates/${templateId}/editorial`}
+        />
+      )}
       <TemplateMetadataForm
+        key={`details-${template?.version}-${copy.version}`}
         checkKeyAvailability={checkKeyAvailability}
         initial={metadataInitial(template, mode)}
         isBusy={isBusy}
@@ -243,12 +289,9 @@ export function TemplateEditorPage({
       />
       {template && mode === "edit" ? (
         <TemplateCompositionEditor
+          key={`blocks-${template.version}-${copy.version}`}
+          draftsRef={draftsRef}
           blocks={blocks}
-          callbacks={createTemplateCompositionCallbacks({
-            api,
-            mutate: mutateComposition,
-            template
-          })}
           issueRequest={issueRequest?.issue.sectionId ? issueRequest : undefined}
           issues={failure?.issues.filter((issue) => Boolean(issue.sectionId)) ?? []}
           blockSource={api.pageBuilder}

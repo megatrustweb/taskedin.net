@@ -24,6 +24,7 @@ import type {
   BrandingSnapshot,
   BrandingUpdate,
   CmsPage,
+  CmsTemplateLineage,
   CmsPagePreview,
   DashboardOverview,
   DashboardRange,
@@ -44,6 +45,7 @@ import type {
   PaginatedResponse,
   PricingComparisonRow,
   PricingModule,
+  PricingModuleUsage,
   PricingPlan,
   RequestType,
   SiteSettings
@@ -256,7 +258,11 @@ export class AdminApiClient {
   }
 
   pages(query = "") {
-    return this.get<PaginatedResponse<CmsPage>>(`/cms/pages${query}`);
+    return this.get<
+      PaginatedResponse<CmsPage> & {
+        sourceTemplates?: Pick<CmsTemplateLineage, "id" | "nameAr" | "nameEn">[];
+      }
+    >(`/cms/pages${query}`);
   }
 
   pageOptions() {
@@ -512,12 +518,18 @@ export class AdminApiClient {
     return this.contentList<PricingModule>("pricing-modules");
   }
 
+  pricingModuleUsage(id: string) {
+    return this.get<PricingModuleUsage>(`/content/pricing-modules/${encodeURIComponent(id)}/usage`);
+  }
+
   deletePricingItem(
-    endpoint: "pricing-modules" | "pricing-comparison-rows",
+    endpoint: "pricing-modules" | "pricing-plans",
     id: string,
-    updatedAt: string
+    updatedAt: string,
+    usageVersion?: string
   ) {
     const query = new URLSearchParams({ updatedAt });
+    if (endpoint === "pricing-modules" && usageVersion) query.set("usageVersion", usageVersion);
     return this.delete<{ id: string; deleted: true }>(
       `/content/${endpoint}/${encodeURIComponent(id)}?${query}`
     );
@@ -541,6 +553,12 @@ export class AdminApiClient {
 
   createNavigationItem(payload: unknown) {
     return this.post<NavigationItem>("/navigation/items", payload);
+  }
+
+  removeNavigationItem(id: string, expectedVersion: number) {
+    return this.delete<{ id: string; retainedForFooter: boolean }>(
+      `/navigation/items/${id}?expectedVersion=${expectedVersion}`
+    );
   }
 
   updateNavigationItem(id: string, payload: unknown) {

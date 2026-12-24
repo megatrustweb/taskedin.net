@@ -1,8 +1,10 @@
 # Database package
 
+The [one-time 1.1.0 content release](../../docs/technical/content-release.md) is an explicit operation distinct from the development seed and schema migrations.
+
 `@taskedin/database` owns the PostgreSQL Prisma schema, committed migrations, generated client, composition inspection, and development seed. Runtime consumers import `@taskedin/database/client`; the generated directory is local output.
 
-The pricing migration preserves previous numeric amounts and defaults plans to quote requests. Quotes retain a snapshot of selected modules on the service request. Review the [pricing data contract](../../docs/technical/database.md#plans-and-quotes) before modifying plan or submission records.
+The pricing migration preserves previous numeric amounts and defaults plans to quote requests. Quotes retain their plan and module snapshots after plan removal. Module deletion removes plan links while retaining section data for reassignment. Review the [pricing data contract](../../docs/technical/database.md#plans-and-quotes) before modifying plan or submission records.
 
 ## Schema and data changes
 

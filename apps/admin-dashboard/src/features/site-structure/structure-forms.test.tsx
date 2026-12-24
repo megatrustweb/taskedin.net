@@ -58,7 +58,14 @@ describe("shared site structure authoring surfaces", () => {
         />
       </AdminI18nTestProvider>
     );
-    expect(markup).toMatch(new RegExp(`<option[^>]*value="${key}"[^>]*selected`));
+    const label = field === "navigationItemId" ? "Navigation item" : "Managed external link";
+    const trigger = markup.match(
+      new RegExp(`<button[^>]*aria-label="${label}"[^>]*>.*?</button>`)
+    )?.[0];
+    expect(trigger).toContain('aria-haspopup="listbox"');
+    expect(trigger).toContain(`data-value="${key}"`);
+    expect(trigger).toContain(`<bdi>${key}</bdi>`);
+    expect(trigger).toContain("<em>Hidden</em>");
   });
   it.each(["ar", "en"] as const)(
     "renders a non-JSON legacy editor for %s with only the selected content language",

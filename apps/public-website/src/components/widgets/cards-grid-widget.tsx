@@ -22,7 +22,7 @@ import { CardCarousel } from "../interaction/collection-islands.client";
 import { carouselLabels } from "../interaction/interaction-labels";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { SolutionTabsWidget } from "./solution-tabs-widget";
-import { testimonialInitials } from "./testimonial-initials";
+import { TestimonialCard } from "./testimonial-card";
 
 const presetClasses = {
   showcaseSlider: "home-showcase-rail",
@@ -31,11 +31,11 @@ const presetClasses = {
 
 // Match the artwork slot inside the showcase rail, excluding card padding and borders.
 const showcaseImageSizes = [
-  "(width < 600px) clamp(166px, calc(57.14vw - 60px), 270px)",
-  "(width < 840px) max(220px, calc(40vw - 30px))",
-  "(width < 1200px) clamp(240px, calc(28vw - 30px), 290px)",
-  "(width < 1600px) clamp(250px, calc(24vw - 30px), 302px)",
-  "310px"
+  "(width < 600px) clamp(150px, calc(52.63vw - 58px), 222px)",
+  "(width < 840px) clamp(186px, calc(35vw - 38px), 230px)",
+  "(width < 1200px) clamp(206px, calc(25vw - 38px), 242px)",
+  "(width < 1600px) clamp(218px, calc(21vw - 38px), 250px)",
+  "clamp(250px, calc(17vw - 38px), 258px)"
 ].join(", ");
 
 export function CardsGridWidget(props: Readonly<WidgetBlockProps>) {
@@ -100,59 +100,17 @@ export function CardsGridWidget(props: Readonly<WidgetBlockProps>) {
       index
     ) => {
       if (preset === "testimonialCarousel") {
-        const name = itemText(item, "name");
-        const role = itemText(item, "role");
-        const rating = itemText(item, "rating");
-        const initials = testimonialInitials(name, language);
         return (
-          <article
-            className="home-card home-testimonial-card"
-            data-card-index={index}
-            data-testimonial-tone={index % 6}
-            key={`${title || widget.id}-${index}`}
-          >
-            <div className="home-card__body">
-              <div className="home-testimonial-card__topline">
-                {rating ? (
-                  <p
-                    aria-label={
-                      language === "ar" ? `${rating} من 5 نجوم` : `${rating} out of 5 stars`
-                    }
-                    className="home-testimonial-card__rating"
-                  >
-                    <span aria-hidden="true">★★★★★</span>
-                    <strong>{rating}</strong>
-                  </p>
-                ) : null}
-                <span aria-hidden="true" className="home-testimonial-card__quote-mark">
-                  “
-                </span>
-              </div>
-              <blockquote className="home-testimonial-card__quote">
-                {title ? <h3>{title}</h3> : null}
-                {description ? (
-                  <FormattedManagedText
-                    intensity={presentation.intensity}
-                    sectionMotion={presentation.motion}
-                    text={description}
-                  />
-                ) : null}
-              </blockquote>
-              {name || role ? (
-                <footer className="home-testimonial-card__person">
-                  {initials ? (
-                    <span aria-hidden="true" className="home-testimonial-card__avatar">
-                      {initials}
-                    </span>
-                  ) : null}
-                  <span className="home-testimonial-card__identity">
-                    {name ? <strong>{name}</strong> : null}
-                    {role ? <small>{role}</small> : null}
-                  </span>
-                </footer>
-              ) : null}
-            </div>
-          </article>
+          <TestimonialCard
+            key={id || `${widget.id}-${index}`}
+            index={index}
+            item={item}
+            description={description}
+            mediaId={mediaId}
+            language={language}
+            mediaById={mediaById}
+            widget={widget}
+          />
         );
       }
 
@@ -275,11 +233,13 @@ export function CardsGridWidget(props: Readonly<WidgetBlockProps>) {
       ) : (
         <CardCarousel
           autoplay={
-            preset === "showcaseSlider"
+            preset === "showcaseSlider" || preset === "testimonialCarousel"
               ? widget.config.autoplay !== false
               : widget.config.autoplay === true
           }
-          autoplayAtCompact={preset === "showcaseSlider"}
+          pauseOnHover={widget.config.pauseOnHover === true}
+          pauseOnHold={widget.config.pauseOnHold !== false}
+          autoplayAtCompact={preset === "showcaseSlider" || preset === "testimonialCarousel"}
           autoplayIntervalMs={
             preset === "showcaseSlider"
               ? configNumber(widget.config, "autoplayIntervalMs", 3500)
@@ -302,7 +262,10 @@ export function CardsGridWidget(props: Readonly<WidgetBlockProps>) {
           showAutoplayControl={false}
           showCounter={preset === "showcaseSlider"}
           showPagination={preset !== "showcaseSlider"}
-          stopAutoplayOnInteraction={preset !== "showcaseSlider"}
+          stopAutoplayOnInteraction={
+            preset !== "showcaseSlider" && preset !== "testimonialCarousel"
+          }
+          variant={preset === "testimonialCarousel" ? "snap" : "default"}
           widgetId={widget.id}
         >
           {renderedItems}

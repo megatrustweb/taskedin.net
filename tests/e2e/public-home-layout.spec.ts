@@ -1,6 +1,33 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-import { openPublicHome, publicHomeLanguages } from "./helpers/public-home";
+import { homePath, openPublicHome, publicHomeLanguages } from "./helpers/public-home";
+
+test.describe("server-rendered Device Hero", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const language of publicHomeLanguages) {
+    test(`${language} discovers the primary device before its picture and requests it once`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width: language === "ar" ? 390 : 1440, height: 900 });
+      const images: string[] = [];
+      page.on("request", (request) => {
+        if (request.resourceType() === "image") images.push(request.url());
+      });
+      const response = await page.goto(homePath(language));
+      expect(response?.ok()).toBe(true);
+      const html = await response!.text();
+      const device = html.indexOf("home-hero__device--browser");
+      expect(device).toBeGreaterThan(0);
+      const before = html.slice(0, device);
+      expect(before).toMatch(/<link\b[^>]*\bas="image"[^>]*>/u);
+      const image = page.locator(".home-hero__device--browser img");
+      await expect(image).toBeVisible();
+      const selected = await image.evaluate((node: HTMLImageElement) => node.currentSrc);
+      expect(images.filter((url) => url === selected)).toHaveLength(1);
+    });
+  }
+});
 
 async function expectWholeWords(labels: Locator) {
   expect(await labels.count()).toBeGreaterThan(0);
@@ -152,12 +179,18 @@ for (const language of publicHomeLanguages) {
   }) => {
     await openPublicHome(page, language, 390, 844);
     const stack = page.locator("[data-feature-wheel-compact-stack]");
+    await expect(page.locator(".home-section--cards_grid--featuresWheelV2")).toHaveCSS(
+      "content-visibility",
+      "visible"
+    );
     await stack.evaluate((list) => list.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(stack).toBeVisible();
     const back = page.locator(".shell-scroll-top");
-    await expect(back).toHaveAttribute("data-visible", "false");
+    await expect(back).toHaveAttribute("data-visible", "true");
     const cards = stack.locator("li[data-feature-wheel-stack-index]");
-    await expect(cards).toHaveCount(9);
+    const count = await page.locator("[data-feature-wheel-index]").count();
+    expect(count).toBeGreaterThan(1);
+    await expect(cards).toHaveCount(count);
     const result = await stack.evaluate(async (list) => {
       const items = Array.from(
         list.querySelectorAll<HTMLElement>("[data-feature-wheel-stack-index]")
@@ -166,7 +199,10 @@ for (const language of publicHomeLanguages) {
       const offset = scrollY + list.getBoundingClientRect().top;
       const step = items[0]!.offsetHeight + parseFloat(getComputedStyle(list).rowGap);
       const issues = new Set<string>();
-      for (const position of [0, 0.8, 2.2, 4.5, 6, 7.8, 8, 6.2, 3.1, 1, 0]) {
+      const anchor = getComputedStyle(items[0]!).top;
+      if (items.some((card) => getComputedStyle(card).top !== anchor))
+        issues.add("cumulative sticky offsets");
+      for (const position of [0, 0.8, 2.2, 4.5, 6, 7.8, items.length - 1, 6.2, 3.1, 1, 0]) {
         window.scrollTo({ top: offset + position * step, behavior: "instant" });
         await new Promise(requestAnimationFrame);
         for (const item of items) {
@@ -189,6 +225,20 @@ for (const language of publicHomeLanguages) {
     });
     expect(result.heights).toHaveLength(1);
     expect(result.issues).toEqual([]);
+    await stack.evaluate((list) => {
+      const card = list.firstElementChild as HTMLElement;
+      const step = card.offsetHeight + parseFloat(getComputedStyle(list).rowGap);
+      window.scrollBy({
+        top: list.getBoundingClientRect().top + step * (list.children.length - 2),
+        behavior: "instant"
+      });
+    });
+    await expect
+      .poll(() => stack.locator("[data-stack-past]").count())
+      .toBe(Math.max(0, count - 5));
+    await expect(cards.nth(count - 2)).toHaveCSS("position", "sticky");
+    await cards.first().locator("a").first().focus();
+    await expect(cards.first().locator("a").first()).toBeInViewport();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(cards.first()).toHaveCSS("top", "0px");
     await expect(cards.first()).toHaveCSS("transform", "none");
@@ -203,14 +253,14 @@ for (const language of publicHomeLanguages) {
       await expectWholeWords(labels);
       if (width >= 1200) {
         const collapsed = page.locator(
-          '[data-capability-state="condensed"] .home-feature-card__label--condensed'
+          '[data-capability-state="condensed"] .home-feature-card__label'
         );
         await collapsed.first().scrollIntoViewIfNeeded();
         await expectWholeWords(collapsed);
       }
 
       const tabs = page.locator(".home-tabs");
-      await tabs.locator(".home-tabs__tab").first().scrollIntoViewIfNeeded();
+      await tabs.evaluate((root) => root.scrollIntoView({ block: "start", behavior: "instant" }));
       await expect(tabs).toHaveAttribute("data-tabs-enhanced", "true");
       await expectActiveSolution(tabs);
       const next = tabs.locator(".home-tabs__tab").nth(1);
@@ -220,7 +270,7 @@ for (const language of publicHomeLanguages) {
     });
   }
 
-  test(`${language} Back to top yields to compact actions and works at the footer`, async ({
+  test(`${language} Back to top stays visible beside compact actions and works at the footer`, async ({
     page
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -235,7 +285,7 @@ for (const language of publicHomeLanguages) {
         top: scrollY + element.getBoundingClientRect().top - y
       });
     }, top);
-    await expect(back).toHaveAttribute("data-visible", "false");
+    await expect(back).toHaveAttribute("data-visible", "true");
     await page.locator(".shell-footer-lower").scrollIntoViewIfNeeded();
     await expect
       .poll(() =>

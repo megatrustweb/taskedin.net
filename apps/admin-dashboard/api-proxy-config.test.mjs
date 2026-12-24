@@ -2,6 +2,28 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createApiProxyRewrites } from "./api-proxy-config.mjs";
+import nextConfig from "./next.config.mjs";
+
+test("redirects old request and Odoo screens to the corresponding merged controls", async () => {
+  const redirects = await nextConfig.redirects();
+  for (const [source, destination] of Object.entries({
+    "/forms/export": "/forms/requests?export=csv",
+    "/odoo": "/forms/odoo",
+    "/odoo/logs": "/forms/odoo",
+    "/odoo/failed-queue": "/forms/odoo?status=FAILED",
+    "/odoo/field-mapping": "/forms/odoo/settings",
+    "/odoo/settings": "/forms/odoo/settings"
+  })) {
+    assert.deepEqual(
+      redirects.find((route) => route.source === source),
+      {
+        source,
+        destination,
+        permanent: false
+      }
+    );
+  }
+});
 
 test("returns no rewrite when the local proxy target is not configured", () => {
   assert.deepEqual(createApiProxyRewrites(undefined), []);
@@ -27,6 +49,16 @@ test("creates same-origin API and media rewrites for local browser access", () =
       {
         source: "/api/v1/:path*",
         destination: "http://127.0.0.1:4000/api/v1/:path*"
+      },
+      {
+        source:
+          "/uploads/public-design/:key([a-f0-9]{64})/:label([a-z0-9%-]{1,1200}).:ext([a-z0-9]{1,10})",
+        destination: "http://127.0.0.1:9000/taskedin-dev/public-design/:key.:ext"
+      },
+      {
+        source:
+          "/uploads/media/:key([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})/:label([a-z0-9%-]{1,1200}).:ext([a-z0-9]{1,10})",
+        destination: "http://127.0.0.1:9000/taskedin-dev/media/:key.:ext"
       },
       {
         source: "/uploads/:path*",

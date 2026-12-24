@@ -9,18 +9,22 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent
 } from "react";
 
 import type { SupportedLanguage } from "../../lib/types";
+import { responsiveWebpSource } from "../../lib/responsive-public-raster";
 import { acquireOverlayLock } from "../shell/overlay-lock";
 import { TrackedLink } from "../tracked-link";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { ChecklistMark } from "../ui/checklist-mark";
+import { FeatureIcon } from "../ui/feature-icon";
 import { ManagedText } from "../ui/managed-text";
 import { loadedPopupForm, preloadPopupForm } from "./popup-form-loader";
-import { popupImagePresentation, popupMediaSizes } from "./popup-media";
+import { popupImagePresentation } from "./popup-media";
 
 // The editor can open directly without going through the public scheduler.
 const PreviewForm = lazy(async () => {
@@ -78,7 +82,18 @@ function campaignDomId(campaignId: string) {
   return campaignId.replace(/[^a-zA-Z0-9_-]/g, "-");
 }
 
-export function PopupDialog({
+export function PopupDialog(props: ComponentProps<typeof PopupDialogContent>) {
+  // Public scheduling already loads the form before opening. A cold editor
+  // preview must also reveal the dialog and its fields in the same commit.
+  const dialog = <PopupDialogContent {...props} />;
+  return props.preview && props.campaign.kind === "CONTACT_FORM" ? (
+    <Suspense fallback={null}>{dialog}</Suspense>
+  ) : (
+    dialog
+  );
+}
+
+function PopupDialogContent({
   campaign,
   language,
   onClose,
@@ -109,15 +124,16 @@ export function PopupDialog({
   const offer = campaign.kind === "OFFER" ? campaign : null;
   const popupImage = popupImagePresentation(campaign.media);
 
-  useEffect(() => setShowMedia(true), [campaign.media.url]);
+  useEffect(() => setShowMedia(true), [campaign.media.url, campaign.media.imageRevision]);
 
   useEffect(() => {
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Focus can force layout. Move it before changing body overflow and making
+    // the page inert. A preview must leave focus in the parent editor.
+    if (!preview || document.hasFocus()) closeRef.current?.focus({ preventScroll: true });
     const lock = acquireOverlayLock();
     lockRef.current = lock;
-    // A preview may mount while its parent editor owns keyboard focus.
-    if (!preview || document.hasFocus()) closeRef.current?.focus({ preventScroll: true });
     lockBackground();
     return () => {
       const restore = lock.isTopmost();
@@ -211,12 +227,12 @@ export function PopupDialog({
           <X aria-hidden="true" size={25} strokeWidth={2.2} />
         </button>
         {showMedia ? (
-          <div className="promotional-popup__media">
-            <picture>
+          <div className="promotional-popup__media" data-wide={popupImage.wide || undefined}>
+            <picture style={{ "--popup-art-width": popupImage.phoneWidth } as CSSProperties}>
               {popupImage.sources.map((source) => (
                 <source
                   key={source.mimeType}
-                  sizes={popupMediaSizes}
+                  sizes={popupImage.sizes}
                   srcSet={source.srcSet}
                   type={source.mimeType}
                 />
@@ -234,7 +250,10 @@ export function PopupDialog({
             </picture>
           </div>
         ) : null}
-        <div className="promotional-popup__content">
+        <div
+          className="promotional-popup__content"
+          data-message-only={offer && offer.content.benefits.length === 0 ? true : undefined}
+        >
           <div className="promotional-popup__copy">
             <h2 id={titleId}>
               <ManagedText intensity={0} sectionMotion="none" text={campaign.content.headline} />
@@ -250,33 +269,69 @@ export function PopupDialog({
             ) : null}
             {offer?.content.benefits.length ? (
               <ul className="promotional-popup__benefits">
-                {offer.content.benefits.map((benefit) => (
-                  <li key={benefit.id}>
-                    <ChecklistMark size={26} />
-                    <FormattedManagedText intensity={0} sectionMotion="none" text={benefit.text} />
-                  </li>
-                ))}
+                {offer.content.benefits.map((benefit) => {
+                  const image = offer.benefitImages?.find(
+                    (item) => item.id === benefit.iconMediaId
+                  );
+                  const icon = image?.mimeType
+                    ? responsiveWebpSource(
+                        {
+                          src: image.url,
+                          mimeType: image.mimeType,
+                          imageRevision: image.imageRevision
+                        },
+                        "26px"
+                      )
+                    : undefined;
+                  return (
+                    <li key={benefit.id}>
+                      {image ? (
+                        <img
+                          alt=""
+                          width={26}
+                          height={26}
+                          decoding="async"
+                          sizes={icon ? "26px" : undefined}
+                          srcSet={icon?.srcSet}
+                          src={image.variant?.url ?? image.url}
+                        />
+                      ) : benefit.iconKey || benefit.iconColor ? (
+                        <FeatureIcon
+                          aria-hidden
+                          iconKey={benefit.iconKey ?? "badge-check"}
+                          size={26}
+                          style={{ color: benefit.iconColor }}
+                        />
+                      ) : (
+                        <ChecklistMark size={26} />
+                      )}
+                      <FormattedManagedText
+                        intensity={0}
+                        sectionMotion="none"
+                        text={benefit.text}
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             ) : null}
             {campaign.kind === "CONTACT_FORM" ? (
               <div className="promotional-popup__contact-form">
-                <Suspense fallback={null}>
-                  <PopupLeadForm
-                    context={
-                      preview
-                        ? { mode: "preview" }
-                        : {
-                            mode: "live",
-                            campaignId: campaign.id,
-                            campaignPublicRevision: campaign.publicRevision,
-                            pageId: requirePageId(pageId),
-                            language
-                          }
-                    }
-                    idPrefix={`popup-lead-${domId}`}
-                    labels={campaign.content.formLabels}
-                  />
-                </Suspense>
+                <PopupLeadForm
+                  context={
+                    preview
+                      ? { mode: "preview" }
+                      : {
+                          mode: "live",
+                          campaignId: campaign.id,
+                          campaignPublicRevision: campaign.publicRevision,
+                          pageId: requirePageId(pageId),
+                          language
+                        }
+                  }
+                  idPrefix={`popup-lead-${domId}`}
+                  labels={campaign.content.formLabels}
+                />
               </div>
             ) : null}
           </div>

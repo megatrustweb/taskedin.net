@@ -7,9 +7,9 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode
 } from "react";
-import { flushSync } from "react-dom";
 
 import {
   cancelPublicThemeTransition,
@@ -26,7 +26,31 @@ export interface PublicColorSchemeContextValue {
   setPreference(preference: PublicColorSchemePreference, origin?: PublicThemeRevealOrigin): void;
 }
 
-const PublicColorSchemeContext = createContext<PublicColorSchemeContextValue | null>(null);
+// Changing a root context also forces React to visit suspended sections that
+// have not hydrated yet. Only the appearance control needs to subscribe.
+function preferenceStore(initial: PublicColorSchemePreference) {
+  let current = initial;
+  const listeners = new Set<() => void>();
+  return {
+    getSnapshot: () => current,
+    getServerSnapshot: () => initial,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    update(next: PublicColorSchemePreference) {
+      current = next;
+      listeners.forEach((listener) => listener());
+    }
+  };
+}
+
+const PublicColorSchemeContext = createContext<{
+  store: ReturnType<typeof preferenceStore>;
+  setPreference: PublicColorSchemeContextValue["setPreference"];
+} | null>(null);
 
 function mediaQueryMatches(query: string) {
   return typeof window.matchMedia === "function" && window.matchMedia(query).matches;
@@ -36,7 +60,7 @@ export function PublicColorSchemeProvider({
   children,
   initialPreference
 }: Readonly<{ children: ReactNode; initialPreference: PublicColorSchemePreference }>) {
-  const [preference, setCurrentPreference] = useState(initialPreference);
+  const [store] = useState(() => preferenceStore(initialPreference));
   const activeTransitionRef = useRef<Readonly<{ id: string; transition: ViewTransition }> | null>(
     null
   );
@@ -45,6 +69,7 @@ export function PublicColorSchemeProvider({
   const setPreference = useCallback(
     (nextPreference: PublicColorSchemePreference, origin?: PublicThemeRevealOrigin) => {
       const root = document.documentElement;
+      const requestId = ++transitionSequenceRef.current;
       const activeTransition = activeTransitionRef.current;
       if (activeTransition) {
         activeTransitionRef.current = null;
@@ -57,11 +82,13 @@ export function PublicColorSchemeProvider({
         );
       }
 
+      const preference = store.getSnapshot();
       if (nextPreference === preference) return;
 
       const commitPreference = () => {
-        setCurrentPreference(nextPreference);
+        if (transitionSequenceRef.current !== requestId) return;
         root.dataset.publicColorScheme = nextPreference;
+        store.update(nextPreference);
         try {
           document.cookie = serializePublicColorSchemeCookie(nextPreference, {
             secure: window.location.protocol === "https:"
@@ -85,7 +112,7 @@ export function PublicColorSchemeProvider({
         return;
       }
 
-      const transitionId = `public-theme-${++transitionSequenceRef.current}`;
+      const transitionId = `public-theme-${requestId}`;
       preparePublicThemeReveal(root, {
         id: transitionId,
         origin,
@@ -94,9 +121,7 @@ export function PublicColorSchemeProvider({
 
       let transition: ViewTransition;
       try {
-        transition = document.startViewTransition(() => {
-          flushSync(commitPreference);
-        });
+        transition = document.startViewTransition(commitPreference);
       } catch {
         clearPublicThemeReveal(root, transitionId);
         commitPreference();
@@ -113,10 +138,10 @@ export function PublicColorSchemeProvider({
         })
         .catch(() => undefined);
     },
-    [preference]
+    [store]
   );
 
-  const value = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
+  const value = useMemo(() => ({ store, setPreference }), [store, setPreference]);
   return (
     <PublicColorSchemeContext.Provider value={value}>{children}</PublicColorSchemeContext.Provider>
   );
@@ -127,5 +152,11 @@ export function usePublicColorScheme() {
   if (!context) {
     throw new Error("usePublicColorScheme must be used within PublicColorSchemeProvider.");
   }
-  return context;
+  const { store, setPreference } = context;
+  const preference = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getServerSnapshot
+  );
+  return { preference, setPreference };
 }

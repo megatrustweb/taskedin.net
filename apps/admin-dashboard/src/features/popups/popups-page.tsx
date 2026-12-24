@@ -17,6 +17,7 @@ import { useAuth } from "../../lib/auth-context";
 import { hasPermission } from "../../lib/rbac";
 import { parsePopupsQuery, serializePopupsQuery, type PopupsQueryState } from "./popups-query";
 import { popupCopyNames } from "./popup-copy-name";
+import { PopupDeleteDialog } from "./popup-delete-dialog";
 import { PopupsFilters } from "./popups-filters";
 import { PopupsTable, type PopupActionKind } from "./popups-table";
 import { PopupOverlapNotice } from "./popup-overlap-notice";
@@ -51,6 +52,7 @@ export function PopupsPage() {
   const query = useMemo(() => parsePopupsQuery(new URLSearchParams(queryString)), [queryString]);
   const [searchDraft, setSearchDraft] = useState(query.q);
   const [popups, setPopups] = useState<PopupCampaignSummary[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<PopupCampaignSummary | null>(null);
   const [pagination, setPagination] = useState(emptyPagination);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
@@ -118,9 +120,6 @@ export function PopupsPage() {
 
   async function run(popup: PopupCampaignSummary, action: ManagedAction) {
     const popupName = localizedPopupName(locale, popup, t("common.values.unavailable"));
-    if (action === "delete" && !window.confirm(t("popups.confirm.delete", { name: popupName }))) {
-      return;
-    }
     setActivated(null);
     setBusyIds((current) => new Set(current).add(popup.id));
     setError(null);
@@ -203,6 +202,13 @@ export function PopupsPage() {
 
   return (
     <div className="pages-manager popups-page">
+      {deleteTarget && (
+        <PopupDeleteDialog
+          popup={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => void run(deleteTarget, "delete")}
+        />
+      )}
       <PageHeading
         actions={
           canWrite ? (
@@ -230,7 +236,9 @@ export function PopupsPage() {
           canPublish={canPublish}
           canWrite={canWrite}
           isLoading={isLoading}
-          onAction={(action, popup) => void run(popup, action)}
+          onAction={(action, popup) =>
+            action === "delete" ? setDeleteTarget(popup) : void run(popup, action)
+          }
           onPageChange={(page) => navigate({ ...query, page })}
           onPageSizeChange={(pageSize) =>
             navigate({ ...query, pageSize: pageSize as PopupsQueryState["pageSize"], page: 1 })

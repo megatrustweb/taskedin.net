@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 import { publicMediaSchema } from "./public-media.ts";
+import { blockIconKeys } from "./block-icons.ts";
+import { isSafePublicHttpUrl } from "./public-url-sanitizers.ts";
+
+export { pricingPlanLabels } from "./pricing-labels.ts";
+
+export const MAX_PUBLISHED_PRICING_PLANS = 5;
 
 const managedPricingTextSchema = z
   .string()
@@ -26,8 +32,21 @@ export const localizedPricingTextSchema = z
 export const pricingPlanDetailsV1Schema = z
   .object({
     version: z.literal(1),
-    features: z.array(localizedPricingTextSchema).max(50),
-    limits: z.array(localizedPricingTextSchema).max(20).default([])
+    features: z
+      .array(
+        localizedPricingTextSchema.safeExtend({
+          iconKey: z.enum(blockIconKeys).optional(),
+          iconMediaId: z
+            .string()
+            .regex(/^[A-Za-z0-9_-]{1,128}$/)
+            .optional()
+        })
+      )
+      .max(50),
+    limits: z.array(localizedPricingTextSchema).max(20).default([]),
+    trialLabel: localizedPricingTextSchema.optional(),
+    trialExternalLinkKey: pricingPlanKeySchema.optional(),
+    ctaContactPage: z.literal(true).optional()
   })
   .strict();
 
@@ -98,13 +117,21 @@ const optionalPricingCampaignTimestampSchema = z
   .union([z.literal(""), z.string().datetime({ offset: true })])
   .optional();
 
+export const pricingPlanSelectionSchema = z
+  .array(z.string().trim().min(1).max(128))
+  .max(MAX_PUBLISHED_PRICING_PLANS)
+  .refine((ids) => ids.length === new Set(ids).size, "Select a plan only once.");
+
 export const publicPricingTeaserConfigSchema = z
   .object({
     defaultBillingPeriod: z.enum(["monthly", "yearly"]).default("yearly"),
     offerEndsAt: optionalPricingCampaignTimestampSchema,
     offerStartsAt: optionalPricingCampaignTimestampSchema,
     pricingDisplayMode: pricingDisplayModeSchema.default("annualSavings"),
-    selectedPlanIds: z.array(z.string().trim().min(1).max(128)).max(3).optional(),
+    selectedPlanIds: pricingPlanSelectionSchema.optional(),
+    showFeatures: z.boolean().optional(),
+    showModules: z.boolean().optional(),
+    showLimits: z.boolean().optional(),
     showBillingToggle: z.boolean().default(true)
   })
   .passthrough()
@@ -146,6 +173,9 @@ export const publicPricingModuleSchema = z
     nameAr: managedPricingTextSchema,
     nameEn: managedPricingTextSchema,
     iconMediaId: z.string().min(1).nullable(),
+    iconKey: z.enum(blockIconKeys).nullish(),
+    linkPageId: z.string().min(1).max(128).nullish(),
+    linkUrl: z.string().max(2048).refine(isSafePublicHttpUrl).nullish(),
     tooltipAr: managedPricingTextSchema.nullable(),
     tooltipEn: managedPricingTextSchema.nullable(),
     ordering: z.number().int().min(0)
@@ -197,6 +227,18 @@ export const publicPricingPlanSchema = z
         plan.currency
       ].every((value) => value === null),
     "Quote-only plans must not expose pricing data."
+  )
+  .refine(
+    (plan) =>
+      (!plan.details.trialLabel && !plan.details.trialExternalLinkKey) ||
+      (plan.pricingType !== "REQUEST_QUOTE" && plan.showTrialButton),
+    "Trial overrides are only public for priced plans with a visible trial."
+  )
+  .refine(
+    (plan) =>
+      !plan.details.ctaContactPage ||
+      (plan.pricingType !== "REQUEST_QUOTE" && !plan.ctaExternalLinkKey),
+    "The Contact page is an exclusive primary destination for priced plans."
   );
 
 export const publicPricingComparisonRowSchema = z
@@ -211,7 +253,7 @@ export const publicPricingComparisonRowSchema = z
 
 export const publicPricingResponseSchema = z
   .object({
-    plans: z.array(publicPricingPlanSchema).max(3),
+    plans: z.array(publicPricingPlanSchema).max(MAX_PUBLISHED_PRICING_PLANS),
     modules: z.array(publicPricingModuleSchema).max(100),
     comparisonRows: z.array(publicPricingComparisonRowSchema).max(500),
     media: z.array(publicMediaSchema).max(500)

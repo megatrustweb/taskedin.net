@@ -21,7 +21,9 @@ export function blockFilter(
   const aliases = needle
     ? metadata
         .filter(([, value]) =>
-          [value.previousEn, value.previousAr].some((name) => name.toLowerCase().includes(needle))
+          [value.nameEn, value.nameAr, value.previousEn, value.previousAr].some((name) =>
+            name.toLowerCase().includes(needle)
+          )
         )
         .map(([key]) => key)
     : [];

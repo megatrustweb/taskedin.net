@@ -53,9 +53,13 @@ The dashboard cannot reconfigure DNS, server-side API discovery, CORS, authentic
 
 ## Persistence and validation
 
+Address changes require the current `expectedUpdatedAt` value. Site and Admin addresses use HTTP(S) origins. The API address includes the exact `/api/v1` path. Staging and production require HTTPS and reject loopback addresses. Saved site addresses drive published links and search previews. Staff requests use the Admin origin's `/api/v1` proxy, and unpublished content goes only to the trusted preview origin configured by the server. Without that origin the embedded preview stays blank. Legacy loopback upload links resolve through the current site's `/uploads/` route.
+
 Admin calls use the existing `/api/v1/settings/site`, `/branding` and `/external-links` resources under the settings controller. The UI sends only the current group's fields and submits the last read `updatedAt` as `expectedUpdatedAt` on edits. A stale write returns HTTP 409 and the editor keeps unsaved changes. Reload and reconcile before retrying. The service validates input, records audit events in the write transaction and expires the public bootstrap cache after a successful write. The admin uses a versioned archive update for links.
 
-The existing `SiteSettings.settingsJson` stores the allowlisted `seo` object, `landingPageId`, `analyticsEvents` and `analyticsMode`. Unknown persisted fields are left intact. Neither the raw JSON nor private addresses or staff identifiers belong in public responses. New fields need validators and a projection test. Structured theme updates preserve other tokens. Header configuration stays with the header editor. The branding reset action clears legacy description overrides so the editor can manage localized text in one place. The SEO preset populates both independent descriptions and title formats in the draft. Individual page overrides retain precedence.
+The existing `SiteSettings.settingsJson` stores the allowlisted `seo` object, `landingPageId`, `analyticsEvents` and `analyticsMode`. Unknown persisted fields are left intact. Neither the raw JSON nor private addresses or staff identifiers belong in public responses. New fields need validators and a projection test. Structured theme updates preserve other tokens. Header configuration stays with the header editor. The separate localized-description option clears legacy description overrides so the editor can manage localized text in one place. The SEO preset populates both independent descriptions and title formats in the draft. Individual page overrides retain precedence.
+
+See [Branding, colors and typography](admin-dashboard.md#branding-colors-and-typography) for palette inheritance, typography, scoped resets and dashboard updates.
 
 ## Root routing and search discovery
 
@@ -66,6 +70,12 @@ The public sitemap and admin preview share a URL projection. Only reachable, ind
 ## Public behavior
 
 The shell selects a light logo or the primary fallback for the header, a separate dark variant where available, and the secondary logo or header fallback for the footer. Dark mode follows the visitor's explicit or system preference. The company profile PDF is a fallback for a configured footer action whose selected file is missing. An omitted footer action remains hidden. Individual section assets and authored page metadata retain precedence over defaults.
+
+The system Maintenance block is configured under General → Site. The single block takes over the whole public route, so it is independent of the page template and the Blocks Library. Staff can edit the bilingual status, heading, formatted message and retry label before enabling the switch. The retry action makes a fresh request to the same path. Saving a change to the switch requires confirmation. Resetting block content leaves the switch untouched.
+
+The Visual Section editor uses the same trusted preview bridge and responsive viewports as Header and Footer. The iframe receives the validated maintenance draft only. Editing an incomplete field uses its default for preview while saving still requires a valid bilingual record. Retry and managed links stay inside preview. The CMS not-found page and download chooser use the same maintenance notice without changing their response contracts.
+
+The optional countdown accepts a local date and time in the editor's time zone. The API stores the estimate as ISO UTC with millisecond precision in `SiteSettings.settingsJson.maintenanceBlock`, alongside the version 1 allowlisted content. The editor supplies `expectedUpdatedAt`. Existing records without the block use localized defaults. The public response includes the settings only during maintenance. Visitors see the absolute estimate in UTC before hydration and local time afterwards. The digits pause in background tabs and disappear with the estimate at expiry. An estimate does not reopen the site. An editor must turn off maintenance mode when work finishes.
 
 A maintenance setting projects a temporary visitor notice. Public pages render a localized notice and noindex metadata with a normal HTML response. This is a presentation control. It does not stop the API, enforce access restrictions or change server response codes. Staff tools remain available. Robots exclusions likewise provide crawler instructions and cannot replace access controls.
 

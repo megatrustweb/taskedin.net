@@ -7,6 +7,7 @@ import { CmsDestinationPicker } from "./cms-destination-picker";
 import { CtaEditor } from "./cta-editor";
 import {
   loadCmsDestinationOptions,
+  registerCreatedLink,
   type CmsDestinationOptions
 } from "./use-cms-destination-options";
 
@@ -196,5 +197,9 @@ describe("CtaEditor", () => {
     expect(api.externalLinks).toHaveBeenCalledTimes(1);
     expect((await first).externalLinks[0]?.type).toBe("FREE_TRIAL");
     expect((await first).externalLinks.some((link) => link.status === "ARCHIVED")).toBe(false);
+    registerCreatedLink(api, { id: "new", type: "OTHER", status: "ACTIVE", key: "manual_new" });
+    const refreshed = await loadCmsDestinationOptions(api);
+    expect(refreshed.externalLinks.map((link) => link.key)).toEqual(["free_trial", "manual_new"]);
+    expect(api.externalLinks).toHaveBeenCalledTimes(1);
   });
 });

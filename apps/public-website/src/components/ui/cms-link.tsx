@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { TrackedLink } from "../tracked-link";
-import { withButtonStyle } from "./button-style";
+import { buttonLabel, withButtonStyle } from "./button-style";
 export { withButtonStyle };
 
 type CmsLinkVariant = "primary" | "secondary" | "text";
@@ -75,10 +75,14 @@ export function CmsLink(props: Readonly<CmsLinkProps>) {
 
   const variant = props.variant ?? "text";
   const className = withButtonStyle(`cms-link cms-link--${variant}`, props.buttonStyle);
+  const children =
+    typeof props.children === "string"
+      ? buttonLabel(props.children, props.buttonStyle)
+      : props.children;
   if (props.state === "disabled") {
     return (
       <span aria-disabled="true" className={className} role="link">
-        {props.children}
+        {children}
       </span>
     );
   }
@@ -92,7 +96,7 @@ export function CmsLink(props: Readonly<CmsLinkProps>) {
   const newTab = props.kind === "external" && props.newTab === true;
   const rel = newTab ? "noopener noreferrer" : undefined;
   const target = newTab ? "_blank" : undefined;
-  const content = linkContent(variant, props.children);
+  const content = linkContent(variant, children);
   if (props.tracking) {
     return (
       <TrackedLink
@@ -120,7 +124,8 @@ export function CmsLink(props: Readonly<CmsLinkProps>) {
     rel,
     target
   };
-  return props.kind === "internal" ? (
+  // Fragment links belong to the current document and do not require a route transition.
+  return props.kind === "internal" && !href.startsWith("#") ? (
     <Link {...linkProps} prefetch={props.prefetch}>
       {content}
     </Link>

@@ -1,0 +1,86 @@
+/* Small-screen reading scale. Preserve branded overrides, body editors,
+   small badges, touch targets and 16px form controls. */
+@media (width < 600px) {
+  .site-shell {
+    --compact-display: clamp(1.75rem, 7.65vi, 2rem);
+    --compact-headline: clamp(1.4375rem, 6.35vi, 1.6875rem);
+    --compact-copy: clamp(0.9375rem, 3.8vi, 1rem);
+  }
+
+  .site-shell .status-message h1 {
+    font-size: var(--compact-display);
+  }
+  .site-shell .status-message__description {
+    font-size: var(--compact-copy);
+  }
+  .site-shell .section-shell :is(.home-use-cases-rail, .home-blog__body) h3 .cms-link {
+    font-size: inherit !important;
+  }
+  .site-shell .section-shell:not(.article-reading):not(:has(.policy-document__article)) {
+    font-size: var(--compact-copy);
+  }
+  .site-shell:not([data-brand-type~="display-size"])
+    .section-shell[data-heading-scale="default"]
+    :is(
+      .cms-section-heading > h1,
+      .home-hero__headline,
+      .policy-hero > h1,
+      .article-hero__intro h1
+    ) {
+    font-size: var(--compact-display) !important;
+  }
+  .site-shell:not([data-brand-type~="headline-size"])
+    .section-shell[data-heading-scale="default"]:not(
+      .home-section--company_profile_download--default
+    )
+    :is(
+      .cms-section-heading > h2,
+      .policy-section-heading > h2,
+      .policy-cta__copy > h2,
+      .onboarding-library__heading > h2
+    ) {
+    font-size: var(--compact-headline) !important;
+  }
+  .site-shell:not([data-brand-type~="body-size"])
+    .section-shell
+    :is(
+      .cms-section-heading__description,
+      .home-hero__description,
+      .policy-hero__description,
+      .hero__lead,
+      .cms-formatted-text,
+      .cms-formatted-text > :is(p, ul, ol)
+    ):not(:where(article [class*="rich-text"] *)) {
+    font-size: var(--compact-copy) !important;
+    line-height: 1.65;
+  }
+  .site-shell:not([data-brand-type~="label-size"])
+    .section-shell
+    :is(.cms-section-heading__eyebrow, .home-hero__eyebrow) {
+    font-size: 0.75rem !important;
+  }
+  .site-shell:not([data-brand-type~="title-size"])
+    .section-shell[data-heading-scale="default"]
+    :is(
+      .features-card__title,
+      .home-blog__body h3,
+      .home-use-cases-rail h3,
+      .home-capability-columns .home-feature-card__title,
+      .about-story__steps h3,
+      .about-card h3,
+      .home-solution-panel h3,
+      .blogs-index-card__copy h3
+    ) {
+    font-size: clamp(1.0625rem, 4.6vi, 1.25rem) !important;
+  }
+  .site-shell:not([data-brand-type~="title-size"])
+    .section-shell[data-heading-scale="default"]
+    :is(
+      .home-pricing__plan-name,
+      .pricing-plan-card__header h3,
+      .features-wheel-card h3,
+      .blogs-index-featured-card__copy h3
+    ) {
+    font-size: clamp(1.25rem, 5.7vi, 1.45rem) !important;
+  }
+}

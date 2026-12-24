@@ -1,13 +1,11 @@
 "use client";
-import { isBlockIconKey } from "@taskedin/shared-types-validation/block-icons";
-
-import { BlockIconPicker } from "./block-icon-picker";
-import { CompositionImagePicker } from "../../features/page-builder/composition-editor/composition-image-picker";
+import { BenefitSymbolPicker } from "./benefit-symbol-picker";
+import { managedTextInputHintForField } from "../../features/page-builder/section-editors/field-helpers";
 import { SortableItemCards } from "./sortable-item-cards";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useAuth } from "../../lib/auth-context";
-import { CtaEditor } from "../cta/cta-editor";
+import { CmsDestinationPicker } from "../cta/cms-destination-picker";
 import { useCmsDestinationOptions } from "../cta/use-cms-destination-options";
 import { LocalizedField } from "../localized-field";
 
@@ -33,7 +31,8 @@ export function BenefitItemsEditor({
   onChange: (value: WidgetEditorValue) => void;
   value: WidgetEditorValue;
 }>) {
-  const { t } = useOptionalAdminI18n();
+  const translator = useOptionalAdminI18n();
+  const { t } = translator;
   const { api } = useAuth();
   const destinationOptions = useCmsDestinationOptions(api);
   const items = readBenefitItems(value);
@@ -58,6 +57,9 @@ export function BenefitItemsEditor({
       {(item, index) => (
         <div className="grid cols-2 showcase-card-editor__fields">
           <LocalizedField
+            kind="textarea"
+            rows={3}
+            hint={managedTextInputHintForField("title", "textarea", translator)}
             label={t("widgets.benefits.titleField")}
             onChange={(language, next) =>
               update(index, (current) => ({
@@ -69,6 +71,8 @@ export function BenefitItemsEditor({
           />
           <LocalizedField
             kind="formattedText"
+            rows={5}
+            hint={managedTextInputHintForField("description", "formattedText", translator)}
             label={t("widgets.benefits.descriptionField")}
             onChange={(language, next) =>
               update(index, (current) => ({
@@ -78,21 +82,13 @@ export function BenefitItemsEditor({
             }
             value={item.description}
           />
-          <CompositionImagePicker
-            label={t("common.benefitMedia")}
-            recommendedSize="96 × 96"
-            value={item.iconMediaId ?? ""}
-            onChange={(iconMediaId) => update(index, (current) => ({ ...current, iconMediaId }))}
+          <BenefitSymbolPicker
+            mediaPath={["benefits", item.id, "iconMediaId"]}
+            iconKey={item.iconKey}
+            iconMediaId={item.iconMediaId}
+            onChange={(next) => update(index, (current) => ({ ...current, ...next }))}
           />
-          <BlockIconPicker
-            label={t("widgets.benefits.icon")}
-            value={item.iconKey ?? "badge-check"}
-            onChange={(iconKey) => {
-              if (isBlockIconKey(iconKey)) update(index, (current) => ({ ...current, iconKey }));
-            }}
-            onReset={() => update(index, (current) => ({ ...current, iconKey: undefined }))}
-          />
-          <CtaEditor
+          <CmsDestinationPicker
             error={destinationOptions.error}
             id={`benefit-${item.id}`}
             isLoading={destinationOptions.isLoading}
@@ -106,7 +102,6 @@ export function BenefitItemsEditor({
                   next.externalLinkKey !== current.externalLinkKey;
                 return {
                   ...current,
-                  ctaLabel: { ar: next.labelAr, en: next.labelEn },
                   ctaPageId: next.pageId,
                   destinationEdited,
                   externalLinkKey: next.externalLinkKey,
@@ -117,8 +112,6 @@ export function BenefitItemsEditor({
             options={destinationOptions.data ?? { externalLinks: [], pages: [] }}
             value={{
               externalLinkKey: item.externalLinkKey,
-              labelAr: item.ctaLabel.ar,
-              labelEn: item.ctaLabel.en,
               link: item.link,
               pageId: item.ctaPageId
             }}

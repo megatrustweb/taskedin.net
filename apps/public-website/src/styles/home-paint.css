@@ -1,3 +1,5 @@
+@import "./logo-marquee.css";
+
 /* File-local paint tokens preserve approved artwork while UI roles adapt by mode. */
 :where(.site-shell) {
   --home-store-download-art:
@@ -24,22 +26,26 @@
   --home-store-ray-canvas-opacity: 0.76;
   --home-art-art-1kef8qq: rgb(0 0 0 / 78%);
   --home-art-art-qg11yi: #000;
-  --home-ui-fill-1wp0497: rgb(255 255 255 / 78%);
+  --home-ui-fill-1wp0497: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 78%,
+    transparent
+  );
   --home-ui-line-1q7h0mr: #d8dee9;
-  --home-ui-fill-1w5uku7: #f5f3ff;
-  --home-ui-line-wdient: #7c3aed;
-  --home-ui-text-xzhkak: #7c3aed;
-  --home-ui-text-1hvi3p8: #0f172a;
-  --home-ui-text-1d6q3gg: #64748b;
+  --home-ui-fill-1w5uku7: var(--brand-light-tint, #f5f3ff);
+  --home-ui-line-wdient: var(--brand-light-primary, #7c3aed);
+  --home-ui-text-xzhkak: var(--brand-light-primary, #7c3aed);
+  --home-ui-text-1hvi3p8: var(--brand-light-text, #0f172a);
+  --home-ui-text-1d6q3gg: var(--brand-light-muted, #64748b);
   --home-ui-shadow-7vjz32: rgb(73 47 112 / 0%);
   --home-ui-shadow-12gim03: rgb(73 47 112 / 18%);
-  --home-ui-fill-5ne97p: #ffffff;
+  --home-ui-fill-5ne97p: var(--brand-light-card, #ffffff);
   --home-ui-shadow-ojwxzr: rgb(73 47 112 / 14%);
   --home-ui-shadow-1mjw3re: rgb(73 47 112 / 22%);
-  --home-ui-fill-15um1yc: #25212a;
-  --home-ui-line-1a9qz6n: #25212a;
-  --home-ui-fill-1vlor6c: #faf8fd;
-  --home-ui-fill-5tu9ci: #f3eff7;
+  --home-ui-fill-15um1yc: var(--brand-light-text, #25212a);
+  --home-ui-line-1a9qz6n: var(--brand-light-text, #25212a);
+  --home-ui-fill-1vlor6c: var(--brand-light-tint, #faf8fd);
+  --home-ui-fill-5tu9ci: var(--brand-light-tint, #f3eff7);
   --home-ui-line-1a8aial: #d8cde7;
   --home-ui-shadow-rfzmyo: rgb(73 47 112 / 15%);
   --home-ui-fill-d19blo: #eaf7f6;
@@ -56,51 +62,123 @@
   --home-ui-line-xl1zv4: #c8e3ba;
   --home-ui-fill-1siruig: #fbeaf3;
   --home-ui-line-1w3yw76: #ebc1d5;
-  --home-ui-text-flc28s: #655d6c;
-  --home-ui-fill-1gzma0y: rgb(255 255 255);
-  --home-ui-fill-1cdw44b: rgb(124 58 237 / 92%);
-  --home-ui-fill-1ftpa60: rgb(110 187 185 / 84%);
+  --home-ui-text-flc28s: var(--brand-light-muted, #655d6c);
+  --home-ui-fill-1gzma0y: var(--brand-light-card, rgb(255 255 255));
+  --home-ui-fill-1cdw44b: color-mix(
+    in srgb,
+    var(--brand-light-primary, rgb(124 58 237)) 92%,
+    transparent
+  );
+  --home-ui-fill-1ftpa60: color-mix(
+    in srgb,
+    var(--brand-light-secondary, rgb(110 187 185)) 84%,
+    transparent
+  );
   --home-brand-text-d4q80t: #c4a7f4;
   --home-brand-text-baaqdg: #ffffff;
-  --home-brand-fill-byms77: rgb(124 58 237 / 17%);
-  --home-brand-line-1momirm: rgb(124 58 237 / 28%);
+  --home-brand-fill-byms77: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 17%,
+    transparent
+  );
+  --home-brand-line-1momirm: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 28%,
+    transparent
+  );
   --home-brand-shadow-1nsn3z: rgb(37 33 42 / 14%);
   --home-brand-fill-1ine7be: rgb(255 255 255 / 7%);
-  --home-ui-line-6vwfqs: rgb(255 255 255 / 10%);
-  --home-ui-fill-23yedy: #7c3aed;
-  --home-ui-text-g3w7h8: rgb(255 255 255 / 64%);
-  --home-ui-text-1og86t3: #ffffff;
-  --home-ui-shadow-tk0f5v: rgb(124 58 237 / 0%);
+  --home-ui-line-6vwfqs: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 10%,
+    transparent
+  );
+  --home-ui-fill-23yedy: var(--brand-light-primary, #7c3aed);
+  --home-ui-text-g3w7h8: color-mix(
+    in srgb,
+    var(--brand-light-contrast, rgb(255 255 255)) 64%,
+    transparent
+  );
+  --home-ui-text-1og86t3: var(--brand-light-contrast, #ffffff);
+  --home-ui-shadow-tk0f5v: color-mix(
+    in srgb,
+    var(--brand-light-primary, rgb(124 58 237)) 0%,
+    transparent
+  );
   --home-ui-fill-1rjuma9: #b794f4;
-  --home-ui-shadow-cj21m8: rgb(124 58 237 / 18%);
+  --home-ui-shadow-cj21m8: color-mix(
+    in srgb,
+    var(--brand-light-primary, rgb(124 58 237)) 18%,
+    transparent
+  );
   --home-ui-shadow-plnngt: rgb(183 148 244 / 78%);
   --home-ui-line-18cwh4n: #c4a7f4;
   --home-brand-fill-1m1hf7n: rgb(255 255 255);
-  --home-brand-fill-929rd: rgb(124 58 237);
-  --home-brand-fill-p4rcwy: rgb(110 187 185 / 92%);
-  --home-art-art-1eyav25: rgb(124 58 237 / 64%);
-  --home-art-art-w2nrzc: rgb(110 187 185 / 32%);
+  --home-brand-fill-929rd: var(--brand-art-primary, rgb(124 58 237));
+  --home-brand-fill-p4rcwy: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 92%,
+    transparent
+  );
+  --home-art-art-1eyav25: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 64%,
+    transparent
+  );
+  --home-art-art-w2nrzc: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 32%,
+    transparent
+  );
   --home-art-art-14q6l04: #fff;
-  --home-brand-fill-zea4oi: rgb(124 58 237 / 9%);
-  --home-brand-line-1k741l7: rgb(124 58 237 / 16%);
+  --home-brand-fill-zea4oi: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 9%,
+    transparent
+  );
+  --home-brand-line-1k741l7: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 16%,
+    transparent
+  );
   --home-brand-text-z2jwrk: #696171;
   --home-art-fill-1kbu5c4: rgb(255 255 255 / 72%);
   --home-art-fill-g2kxkf: rgb(255 255 255 / 15%);
   --home-art-fill-11hadlz: #d9c8f5;
   --home-art-fill-blfc1x: #eee7fa;
   --home-art-fill-dkflu2: #e1f4f2;
-  --home-art-line-t26c97: rgb(124 58 237 / 12%);
+  --home-art-line-t26c97: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 12%,
+    transparent
+  );
   --home-art-fill-1b3oofb: rgb(112 193 191 / 48%);
   --home-art-art-1x0hram: rgb(37 33 42 / 18%);
   --home-brand-fill-1iawnt6: #b794f4;
-  --home-brand-fill-1iha5rp: rgb(110 187 185 / 80%);
+  --home-brand-fill-1iha5rp: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 80%,
+    transparent
+  );
   --home-brand-shadow-13uztst: rgb(183 148 244 / 24%);
-  --home-brand-line-1c3j7iq: rgb(113 80 156 / 16%);
+  --home-brand-line-1c3j7iq: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(113 80 156)) 16%,
+    transparent
+  );
   --home-brand-fill-od04s2: rgb(255 255 255 / 34%);
   --home-brand-shadow-1nxxd7f: rgb(61 35 92 / 18%);
   --home-brand-shadow-mlijtp: rgb(61 35 92 / 12%);
-  --home-brand-fill-qiro0v: rgb(124 58 237 / 13%);
-  --home-brand-fill-k2vmgw: rgb(110 187 185 / 18%);
+  --home-brand-fill-qiro0v: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 13%,
+    transparent
+  );
+  --home-brand-fill-k2vmgw: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 18%,
+    transparent
+  );
   --home-brand-fill-1nonyiq: rgb(255 255 255 / 92%);
   --home-brand-line-1p8xzus: rgb(255 255 255 / 22%);
   --home-brand-shadow-l5gqzj: rgb(5 4 7 / 38%);
@@ -108,16 +186,24 @@
   --home-brand-fill-1qgtlf8: rgb(255 255 255 / 94%);
   --home-brand-shadow-1rcqi0t: rgb(37 33 42 / 12%);
   --home-brand-fill-rd8iau: rgb(255 255 255 / 96%);
-  --home-ui-text-1sv3jay: #25212a;
+  --home-ui-text-1sv3jay: var(--brand-light-text, #25212a);
   --home-ui-fill-17437ew: #d1c8dc;
   --home-art-fill-efmnhw: #fff;
   --home-art-shadow-138dgee: rgb(55 46 65 / 9%);
-  --home-ui-fill-94w1oi: #f7f5fa;
-  --home-art-fill-16961xq: rgb(124 58 237 / 10%);
-  --home-ui-fill-wfr87x: #f8fafc;
-  --home-ui-line-dcz9oi: #f8fafc;
-  --home-ui-shadow-1s884of: rgb(37 33 42 / 8%);
-  --home-ui-shadow-156qp0w: #f8fafc;
+  --home-ui-fill-94w1oi: var(--brand-light-tint, #f7f5fa);
+  --home-art-fill-16961xq: color-mix(
+    in srgb,
+    var(--brand-art-primary, rgb(124 58 237)) 10%,
+    transparent
+  );
+  --home-ui-fill-wfr87x: var(--brand-light-background, #f8fafc);
+  --home-ui-line-dcz9oi: var(--brand-light-background, #f8fafc);
+  --home-ui-shadow-1s884of: color-mix(
+    in srgb,
+    var(--brand-light-text, rgb(37 33 42)) 8%,
+    transparent
+  );
+  --home-ui-shadow-156qp0w: var(--brand-light-background, #f8fafc);
   --home-art-art-7psau4: rgb(48 35 68 / 12%);
   --home-art-art-1mxvrut: rgb(48 35 68 / 20%);
   --home-art-fill-bblcot: #f7f5fa;
@@ -135,18 +221,18 @@
   --home-art-text-7v17h1: #151a25;
   --home-art-text-1tp9f4u: #ef8c8d;
   --home-art-fill-h073xp: #e6eaf0;
-  --home-ui-text-xsnxjn: #fff;
+  --home-ui-text-xsnxjn: var(--brand-light-contrast, #fff);
   --home-ui-shadow-1itlb79: rgb(44 37 52 / 7%);
-  --home-ui-fill-10erex: #fff;
+  --home-ui-fill-10erex: var(--brand-light-card, #fff);
   --home-brand-text-1sc29i6: #fff;
   --home-brand-text-1okkjs4: #c8c2cc;
   --home-brand-fill-po34kn: #282230;
-  --home-brand-line-kkq8xe: #7c3aed;
+  --home-brand-line-kkq8xe: var(--brand-art-primary, #7c3aed);
   --home-brand-line-1dojbbv: #413749;
   --home-brand-shadow-ttjruq: rgb(0 0 0 / 22%);
-  --home-brand-fill-6q6rd1: #7c3aed;
+  --home-brand-fill-6q6rd1: var(--brand-art-primary, #7c3aed);
   --home-brand-fill-1vx35ow: #fff;
-  --home-art-art-18xjvb5: #7c3aed;
+  --home-art-art-18xjvb5: var(--brand-art-primary, #7c3aed);
   --home-brand-fill-1p0pgsi: #2e2737;
   --home-brand-line-ryp9mw: #4c4057;
   --home-brand-shadow-demxwb: rgb(0 0 0 / 32%);
@@ -160,65 +246,129 @@
   --home-art-fill-hm8av: #48a36e;
   --home-art-fill-kece37: #d89f2d;
   --home-brand-line-2x8oi5: #fff;
-  --home-brand-text-g4oush: #5b2cad;
-  --home-brand-text-5e3o7r: #7c3aed;
+  --home-brand-text-g4oush: var(--brand-art-primary, #5b2cad);
+  --home-brand-text-5e3o7r: var(--brand-art-primary, #7c3aed);
   --home-ui-shadow-1cfd5sm: rgb(38 30 46 / 10%);
   --home-ui-shadow-1qzi1ma: rgb(38 30 46 / 14%);
   --home-ui-shadow-1cv4n28: rgb(38 30 46 / 16%);
-  --home-ui-fill-1b5slbj: rgb(255 255 255 / 85%);
-  --home-ui-text-c6mh8y: #292330;
-  --home-ui-text-1rojotx: #29242e;
-  --home-ui-text-mrs48m: #625b68;
-  --home-ui-shadow-y4u8xz: rgb(65 141 140 / 24%);
-  --home-ui-fill-1da1jnx: rgb(255 255 255 / 72%);
+  --home-ui-fill-1b5slbj: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 85%,
+    transparent
+  );
+  --home-ui-text-c6mh8y: var(--brand-light-text, #292330);
+  --home-ui-text-1rojotx: var(--brand-light-text, #29242e);
+  --home-ui-text-mrs48m: var(--brand-light-muted, #625b68);
+  --home-ui-shadow-y4u8xz: color-mix(
+    in srgb,
+    var(--brand-light-secondary, rgb(65 141 140)) 24%,
+    transparent
+  );
+  --home-ui-fill-1da1jnx: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 72%,
+    transparent
+  );
   --home-art-fill-njdp1l: #f2f1f4;
-  --home-ui-line-18lgqoq: #ffffff;
-  --home-ui-fill-eyo6as: rgb(113 80 156 / 94%);
-  --home-ui-fill-wb2v7r: rgb(92 69 130 / 96%);
-  --home-ui-line-atgu2j: rgb(255 255 255 / 24%);
+  --home-ui-line-18lgqoq: var(--brand-light-card, #ffffff);
+  --home-ui-fill-eyo6as: color-mix(
+    in srgb,
+    var(--brand-light-primary, rgb(113 80 156)) 94%,
+    transparent
+  );
+  --home-ui-fill-wb2v7r: color-mix(
+    in srgb,
+    var(--brand-light-primary, rgb(92 69 130)) 96%,
+    transparent
+  );
+  --home-ui-line-atgu2j: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 24%,
+    transparent
+  );
   --home-ui-shadow-w49i77: rgb(65 43 94 / 18%);
-  --home-ui-text-1hkt7px: rgb(255 255 255 / 78%);
-  --home-ui-line-1n5uo1o: #fff;
-  --home-ui-shadow-12sfdez: rgb(37 33 42 / 4%);
+  --home-ui-text-1hkt7px: color-mix(
+    in srgb,
+    var(--brand-light-contrast, rgb(255 255 255)) 78%,
+    transparent
+  );
+  --home-ui-line-1n5uo1o: var(--brand-light-card, #fff);
+  --home-ui-shadow-12sfdez: color-mix(
+    in srgb,
+    var(--brand-light-text, rgb(37 33 42)) 4%,
+    transparent
+  );
   --home-ui-shadow-1pxiibs: rgb(73 47 112 / 6%);
-  --home-ui-shadow-1d11guz: rgb(37 33 42 / 11%);
-  --home-ui-fill-1sotvi0: rgb(110 187 185 / 8%);
+  --home-ui-shadow-1d11guz: color-mix(
+    in srgb,
+    var(--brand-light-text, rgb(37 33 42)) 11%,
+    transparent
+  );
+  --home-ui-fill-1sotvi0: color-mix(
+    in srgb,
+    var(--brand-light-secondary, rgb(110 187 185)) 8%,
+    transparent
+  );
   --home-ui-line-1qluo53: #e4e0e8;
-  --home-ui-shadow-kacjra: rgb(37 33 42 / 7%);
-  --home-ui-fill-1mluugz: #795ba4;
-  --home-ui-fill-xw7rqr: #584078;
+  --home-ui-shadow-kacjra: color-mix(
+    in srgb,
+    var(--brand-light-text, rgb(37 33 42)) 7%,
+    transparent
+  );
+  --home-ui-fill-1mluugz: var(--brand-light-primary, #795ba4);
+  --home-ui-fill-xw7rqr: var(--brand-light-primary, #584078);
   --home-ui-shadow-1dnuqkr: rgb(83 57 119 / 20%);
   --home-ui-text-12myyee: #173f3e;
-  --home-ui-text-3il39z: #255b5a;
+  --home-ui-text-3il39z: var(--brand-light-secondary, #255b5a);
   --home-ui-fill-g3n6mg: #f39d5b;
   --home-ui-fill-62b1ck: #e46684;
-  --home-ui-text-dz9102: #151323;
+  --home-ui-text-dz9102: var(--brand-light-text, #151323);
   --home-ui-line-i6mi0d: #e7e3eb;
-  --home-ui-text-1wabczn: rgb(255 255 255 / 72%);
-  --home-ui-text-1gbzdps: #665f6b;
-  --home-ui-text-ri261q: #6f6878;
-  --home-ui-line-4g7jhn: #24202a;
-  --home-ui-text-1vfc9g6: #24202a;
-  --home-ui-fill-6rdwoo: #24202a;
-  --home-ui-text-1r6wxvo: #625d68;
+  --home-ui-text-1wabczn: color-mix(
+    in srgb,
+    var(--brand-light-contrast, rgb(255 255 255)) 72%,
+    transparent
+  );
+  --home-ui-text-1gbzdps: var(--brand-light-muted, #665f6b);
+  --home-ui-text-ri261q: var(--brand-light-muted, #6f6878);
+  --home-ui-line-4g7jhn: var(--brand-light-text, #24202a);
+  --home-ui-text-1vfc9g6: var(--brand-light-text, #24202a);
+  --home-ui-fill-6rdwoo: var(--brand-light-text, #24202a);
+  --home-ui-text-1r6wxvo: var(--brand-light-muted, #625d68);
   --home-ui-fill-19cx0is: #12151c;
   --home-ui-line-ba64qf: #12151c;
   --home-ui-line-zip9vs: #d8dde5;
-  --home-ui-text-bwu03f: #5f5a65;
-  --home-ui-fill-14kaufi: rgb(255 255 255 / 82%);
-  --home-ui-line-4f4etb: rgb(255 255 255 / 64%);
+  --home-ui-text-bwu03f: var(--brand-light-muted, #5f5a65);
+  --home-ui-fill-14kaufi: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 82%,
+    transparent
+  );
+  --home-ui-line-4f4etb: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 64%,
+    transparent
+  );
   --home-ui-shadow-1jy60zm: rgb(28 31 38 / 15%);
-  --home-ui-fill-182gqzt: rgb(255 255 255 / 65%);
+  --home-ui-fill-182gqzt: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 65%,
+    transparent
+  );
   --home-art-shadow-dbe50g: rgb(31 77 77 / 13%);
   --home-art-fill-1o4sr0y: #eeeef2;
   --home-art-text-1hihmi9: #25212a;
   --home-art-fill-cozan7: #f7f6f8;
   --home-art-text-m8h597: #2b2630;
   --home-ui-fill-s5ig11: #7765da;
-  --home-ui-fill-1e0jbh9: #4d1591;
+  --home-ui-fill-1e0jbh9: var(--brand-light-primary, #4d1591);
   --home-ui-shadow-1krfe9x: rgb(27 12 54 / 30%);
   --home-ui-shadow-1qfc76u: rgb(27 12 54 / 44%);
-  --home-ui-text-24sfdp: rgb(255 255 255 / 70%);
+  --home-ui-text-24sfdp: color-mix(
+    in srgb,
+    var(--brand-light-contrast, rgb(255 255 255)) 70%,
+    transparent
+  );
   --home-art-fill-1qruucm: #080808;
   --home-art-fill-6fut8: rgb(255 255 255 / 10%);
   --home-art-shadow-1m671no: rgb(28 10 61 / 26%);
@@ -226,16 +376,20 @@
   --home-art-line-1eehccm: #d8c8ff;
   --home-ui-shadow-1kxsqw9: rgb(36 20 63 / 24%);
   --home-ui-line-1dzylm9: #d8c8ff;
-  --home-ui-text-9xe4xt: #77717e;
+  --home-ui-text-9xe4xt: var(--brand-light-muted, #77717e);
   --home-ui-shadow-10ji8by: rgb(47 39 58 / 9%);
   --home-ui-text-bh1ysr: #e7a12d;
-  --home-ui-text-1kxx689: #302a35;
-  --home-ui-text-ezpwta: #746d79;
+  --home-ui-text-1kxx689: var(--brand-light-text, #302a35);
+  --home-ui-text-ezpwta: var(--brand-light-muted, #746d79);
   --home-ui-shadow-zur9xs: rgb(63 52 75 / 9%);
   --home-ui-shadow-1fi3g30: rgb(47 39 58 / 12%);
-  --home-ui-fill-r62rvr: #f2eefb;
+  --home-ui-fill-r62rvr: var(--brand-light-tint, #f2eefb);
   --home-ui-fill-rp6oaf: #e8f7f6;
-  --home-art-fill-13ebx11: rgb(110 187 185 / 48%);
+  --home-art-fill-13ebx11: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 48%,
+    transparent
+  );
   --home-art-fill-x0n74k: rgb(130 95 202 / 30%);
   --home-art-fill-16vsft5: #f5f1fc;
   --home-art-fill-1rocja5: #eaf8f7;
@@ -247,10 +401,14 @@
   --home-brand-fill-1m052jm: rgb(203 237 242 / 46%);
   --home-brand-fill-1tkk4k4: #f8f7fc;
   --home-art-art-c09qw2: rgb(0 0 0 / 92%);
-  --home-ui-fill-45ktuc: #5e249d;
+  --home-ui-fill-45ktuc: var(--brand-light-primary, #5e249d);
   --home-ui-fill-1p9uboa: #4d45bf;
   --home-ui-fill-1r2agx9: #2fa9e5;
-  --home-ui-fill-4w5oq3: rgb(255 255 255 / 5%);
+  --home-ui-fill-4w5oq3: color-mix(
+    in srgb,
+    var(--brand-light-card, rgb(255 255 255)) 5%,
+    transparent
+  );
   --home-ui-fill-15tj73x: rgb(109 228 241 / 8%);
   --home-brand-fill-b00973: rgb(255 255 255 / 4%);
   --home-brand-text-itukhj: rgb(255 255 255 / 80%);

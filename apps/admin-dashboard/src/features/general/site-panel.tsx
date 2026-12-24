@@ -1,4 +1,5 @@
 import { AnalyticsChoices } from "./analytics-choices";
+import { MaintenanceSettings } from "./maintenance-settings";
 import { useState } from "react";
 import {
   ExternalLink,
@@ -28,6 +29,7 @@ import type { SiteTab } from "./site-data";
 import styles from "./general.module.css";
 
 interface Props {
+  disabled?: boolean;
   tab: SiteTab;
   value: SiteSettings;
   change: (value: SiteSettings) => void;
@@ -41,7 +43,7 @@ function Heading({ Icon, title }: Readonly<{ Icon: LucideIcon; title: string }>)
   );
 }
 
-export function SitePanel({ tab, value, change }: Readonly<Props>) {
+export function SitePanel({ tab, value, change, disabled }: Readonly<Props>) {
   const { locale, t } = useAdminI18n();
   const [language, setLanguage] = useState<"ar" | "en">(locale);
   const update = (patch: Partial<SiteSettings>) => change({ ...value, ...patch });
@@ -102,18 +104,9 @@ export function SitePanel({ tab, value, change }: Readonly<Props>) {
             />
             {t("general.loader")}
           </label>
-          <label className={styles.check}>
-            <input
-              className="admin-table-checkbox"
-              type="checkbox"
-              checked={value.maintenanceMode}
-              onChange={(event) => update({ maintenanceMode: event.target.checked })}
-            />
-            {t("settings.site.maintenance")}
-          </label>
-          {value.maintenanceMode && <div className="notice">{t("general.maintenance")}</div>}
         </section>
         <RoutesPreview value={value} site={site} update={update} />
+        <MaintenanceSettings value={value} update={update} disabled={disabled} />
       </>
     );
   }

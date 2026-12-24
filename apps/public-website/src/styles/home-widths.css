@@ -66,7 +66,7 @@
 }
 
 @media (width < 1200px) {
-  .home-capability-selector {
+  :where(.home-section) .home-capability-selector {
     display: block !important;
     overflow: visible !important;
     padding-block: 8px clamp(80px, 12svh, 124px);
@@ -100,14 +100,7 @@
     margin-block-end: 0;
   }
 
-  .home-capability-columns .home-feature-card__label--condensed {
-    display: none;
-  }
-
-  .home-capability-columns .home-feature-card__label--expanded,
-  .home-capability-columns
-    .home-feature-card[data-capability-state="expanded"]
-    .home-feature-card__label--expanded {
+  .home-capability-columns .home-feature-card__label {
     display: block;
     font-size: 11px;
     margin: 0 0 12px;

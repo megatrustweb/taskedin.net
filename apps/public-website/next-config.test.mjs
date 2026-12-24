@@ -51,6 +51,14 @@ test("proxies browser API and media requests through the public-site origin", as
       destination: "http://127.0.0.1:4000/api/v1/:path*"
     },
     {
+      source: expect.stringMatching(/^\/uploads\/public-design\/:key\(/),
+      destination: "http://127.0.0.1:9000/taskedin-dev/public-design/:key.:ext"
+    },
+    {
+      source: expect.stringMatching(/^\/uploads\/media\/:key\(/),
+      destination: "http://127.0.0.1:9000/taskedin-dev/media/:key.:ext"
+    },
+    {
       source: "/uploads/:path*",
       destination: "http://127.0.0.1:9000/taskedin-dev/:path*"
     }

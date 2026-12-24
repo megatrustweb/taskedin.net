@@ -1,104 +1,239 @@
+@import "./logo-marquee.css";
+@import "./about-accent-cards.css";
+
 .about-widget:is(.about-cards, .about-brands) .cms-section-heading {
   margin-block-end: clamp(28px, 3.3vw, 50px);
-  max-inline-size: 830px;
+  max-inline-size: none;
 }
-.about-cards--aboutReasons .about-card {
-  box-shadow: 0 12px 34px color-mix(in srgb, var(--color-primary-strong) 8%, transparent);
+:is(.about-cards--aboutReasons, .about-cards--aboutPrinciples) .about-card-grid {
+  --gap: clamp(16px, 1.6vw, 24px);
+  --columns: 1;
+  display: flex;
+  gap: var(--gap);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+:is(.about-cards--aboutReasons, .about-cards--aboutPrinciples)
+  .about-card-grid
+  > [role="listitem"] {
+  flex: 0 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+}
+.about-card {
   overflow: clip;
-}
-.about-card--aboutReasons::before {
-  content: "";
-  border-block-start: 3px solid var(--about-accent);
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: clamp(20px, 2.25vw, 34px);
-  inline-size: 52px;
-}
-.about-card--aboutReasons::after {
-  content: "";
-  inline-size: 120px;
-  aspect-ratio: 1;
-  position: absolute;
-  inset-inline-end: -28px;
-  inset-block-start: -28px;
-  border-radius: 50%;
-  border: 15px solid color-mix(in srgb, var(--about-accent) 6%, transparent);
-  pointer-events: none;
+  isolation: isolate;
+  overflow-wrap: anywhere;
 }
 .about-card--aboutPrinciples {
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 18px;
-  align-content: center;
-  border-radius: 18px;
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+  --running-radius: 22px;
+  --running-color: var(--color-primary);
+  overflow: visible;
+  text-align: center;
+  background: var(--color-surface-elevated);
+  padding: clamp(18px, 2vw, 28px);
+}
+.about-card--aboutPrinciples::before {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in srgb, var(--about-accent) 14%, transparent),
+    transparent 70%
+  );
+  z-index: -1;
+}
+.about-card--aboutPrinciples::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 22%;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, transparent, var(--about-accent), transparent);
+  scale: 0.35 1;
+  opacity: 0.45;
+}
+.about-card .about-card__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
 }
 .about-card--aboutPrinciples .about-card__icon {
-  grid-row: 1 / span 3;
+  inline-size: 100%;
+  background: transparent;
+  block-size: clamp(110px, 9.4vw, 144px);
+  padding: 6px;
 }
-.about-card--aboutPrinciples > :not(.about-card__icon) {
-  grid-column: 2;
+.about-card .about-card__icon .cms-media,
+.about-card .about-card__icon .cms-media img {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+  object-position: center;
 }
-.about-card--aboutPrinciples:not(:has(.about-card__icon)) {
-  grid-template-columns: 0 1fr;
-  column-gap: 0;
+.about-card .about-card__icon .cms-media {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
 }
-.about-card--aboutPrinciples h3 {
-  font-size: 1.135rem;
-}
-.about-card--aboutPrinciples .cms-formatted-text {
-  font-size: 0.95rem;
-  text-wrap: pretty;
+.about-card--aboutPrinciples .about-card__icon .cms-media img {
+  filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--about-accent) 16%, transparent));
 }
 .about-section--cards_grid--aboutResults {
-  background: var(--color-surface-soft);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-surface-soft));
 }
 .about-cards--aboutResults .about-card-grid {
-  border: 1px solid var(--about-card-border);
-  border-radius: 26px;
-  box-shadow: var(--about-card-shadow);
   gap: 1px;
-  background: var(--color-line);
   overflow: clip;
+  border: 1px solid var(--about-card-border);
+  border-radius: 18px;
+  background: var(--about-card-border);
 }
 .about-card--aboutResults {
-  border: none;
   border-radius: 0;
-  align-content: start;
-  padding: clamp(24px, 2.6vw, 40px);
+  border: 0;
+  background: var(--color-surface-elevated);
+  gap: 12px;
+  padding: clamp(22px, 2.3vw, 38px);
+}
+.about-card--aboutResults::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: clamp(20px, 2vw, 34px);
+  inset-block-start: clamp(33px, 3.2vw, 50px);
+  inline-size: clamp(40px, 4vw, 60px);
+  block-size: 28px;
+  background: repeating-linear-gradient(-60deg, transparent 0 5px, currentColor 5px 7px);
+  color: var(--about-accent);
+  opacity: 0.26;
+  z-index: -1;
+}
+.about-card--aboutResults::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--about-accent);
+  transform-origin: left;
+  scale: 0 1;
+}
+.about-card--aboutResults:dir(rtl)::after {
+  transform-origin: right;
 }
 .about-card__value {
-  color: var(--color-primary);
-  font-family: var(--font-heading);
-  font-size: clamp(2.25rem, 3.6vw, 3.75rem);
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-block-end: 10px;
-}
-.about-card__value::after {
-  content: "";
-  flex: 1;
-  block-size: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--color-secondary), transparent);
-}
-.about-widget:dir(rtl) .about-card__value::after {
-  background: linear-gradient(-90deg, var(--color-secondary), transparent);
+  display: block;
+  color: color-mix(in srgb, var(--about-accent) 68%, var(--color-text-primary));
+  font: 700 clamp(2.25rem, 3.2vw, 3.35rem)/1.2 var(--font-heading);
+  margin-block-end: 14px;
+  font-variant-numeric: tabular-nums;
+  inline-size: 100%;
+  padding-inline-end: 64px;
+  padding-block-end: 18px;
+  border-block-end: 1px solid var(--about-card-border);
 }
 .section-shell.about-section--logo_grid--aboutBrands {
-  background: var(--color-surface-default);
+  background: linear-gradient(180deg, var(--color-surface-default), var(--color-surface));
 }
 .about-brands__marquee {
-  margin-inline: calc(var(--layout-gutter) * -1);
+  position: relative;
+  border-block: 1px solid var(--about-card-border);
+  padding-block: clamp(8px, 1.3vw, 18px);
 }
 .about-brands__marquee .home-logo-rail__tracks {
-  gap: 14px;
+  gap: 0;
+  margin: 0;
+  padding-block: 0;
+}
+.about-brands__marquee .home-logo-marquee {
+  --home-logo-gap: var(--static-logo-gap, var(--logo-rail-gap, 56px));
+  padding-block: 12px;
+}
+.about-brands__marquee .home-logo-marquee__group {
+  justify-content: space-around;
+  min-inline-size: 50vw;
 }
 .about-brands__marquee .home-logo-card {
-  background: var(--color-surface);
-  border-color: var(--about-card-border);
-  box-shadow: var(--shadow-card);
+  --logo-width: clamp(158px, 15.2vw, 212px);
+  --logo-height: 52px;
+  border: 1px solid color-mix(in srgb, var(--about-card-border) 64%, transparent);
+  background: var(--color-surface-elevated);
+  border-radius: 16px;
+  box-shadow: 0 5px 11px -6px color-mix(in srgb, var(--color-inverse-surface) 14%, transparent);
+  inline-size: var(--static-logo-size, var(--logo-width));
+  min-inline-size: 0;
+  padding: 10px 12px;
+  block-size: 80px;
+  display: flex;
+  justify-content: center;
+}
+.about-brands__marquee .home-logo-card[data-image-only] :is(.cms-media, img) {
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+.about-brands__marquee .home-logo-card__mark {
+  inline-size: 34px;
+  flex-basis: 34px;
+}
+/* Static rows fit the available panel instead of keeping the animated
+   track's large inter-logo gap and wrapping a lone fifth mark. */
+@media (prefers-reduced-motion: reduce) {
+  .about-brands__marquee {
+    --static-logo-gap: clamp(10px, 1.25vw, 20px);
+    --static-logo-size: min(46%, clamp(164px, 18.5%, 216px));
+  }
+}
+.site-shell[data-motion-profile="off"] .about-brands__marquee {
+  --static-logo-gap: clamp(10px, 1.25vw, 20px);
+  --static-logo-size: min(46%, clamp(164px, 18.5%, 216px));
+}
+
+@media (width < 600px) {
+  .about-brands__marquee .home-logo-card {
+    padding-inline: 6px;
+    gap: 6px;
+  }
+  .about-brands__marquee .home-logo-card__name {
+    font-size: 13px;
+  }
+}
+.about-brands__examples {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(18px, 2.8vw, 44px);
+  padding: 0;
+  margin: clamp(28px, 3vw, 48px) 0 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.about-brands__examples li {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+}
+.about-brands__examples svg {
+  color: var(--color-primary);
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 10px;
+  border-radius: 13px;
+  background: var(--about-tint);
+}
+.about-brands__examples h3 {
+  font: 700 1.12rem/1.5 var(--font-heading);
+  margin: 6px 0 8px;
+}
+.about-brands__examples p {
+  line-height: 1.7;
+  color: var(--color-text-muted);
+  margin: 0;
 }
 .about-brands__empty {
   display: flex;
@@ -106,58 +241,77 @@
   gap: 16px;
   margin: 0 auto;
   inline-size: fit-content;
-  max-inline-size: 100%;
-  padding: 18px clamp(18px, 3vw, 38px);
-  background: var(--color-surface-elevated);
-  border: 1px dashed color-mix(in srgb, var(--color-primary) 36%, var(--color-line));
-  border-radius: 20px;
-  font-size: 0.94rem;
   color: var(--color-text-muted);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 .about-brands__empty svg {
+  color: var(--color-secondary);
   flex: none;
-  color: var(--color-primary);
 }
-
+@media (min-width: 600px) {
+  :is(.about-cards--aboutReasons, .about-cards--aboutPrinciples) .about-card-grid {
+    --columns: 2;
+  }
+}
+@media (min-width: 960px) {
+  :is(.about-cards--aboutReasons, .about-cards--aboutPrinciples) .about-card-grid {
+    --columns: 3;
+  }
+}
+@media (min-width: 1200px) {
+  .about-cards--aboutReasons .about-card-grid {
+    --columns: 4;
+  }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .about-card:not(.about-card--aboutResults) {
+  .about-card,
+  .about-card::before,
+  .about-card::after,
+  .about-card__icon .cms-media,
+  .about-brands__marquee .home-logo-card {
     transition:
-      transform 220ms ease,
-      border-color 220ms ease,
-      box-shadow 220ms ease;
+      translate 300ms ease,
+      scale 350ms ease,
+      border-color 280ms ease,
+      box-shadow 280ms ease,
+      opacity 280ms ease;
   }
-  .about-card:not(.about-card--aboutResults):is(:hover, :focus-within) {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--about-accent) 50%, var(--color-line));
-    box-shadow: var(--about-card-shadow);
+  .about-card:not(.about-card--aboutResults):is(:hover, :focus-within),
+  .about-brands__marquee .home-logo-card:hover {
+    translate: 0 -5px;
+    border-color: color-mix(in srgb, var(--about-accent) 48%, var(--color-line));
+    box-shadow: var(--shadow-card);
+  }
+  .about-card:is(:hover, :focus-within) .about-card__icon .cms-media {
+    scale: 1.08;
+  }
+  .about-card:not(.about-card--aboutReasons):is(:hover, :focus-within)::after {
+    scale: 1 1;
+    opacity: 1;
+  }
+  .about-card--aboutResults:is(:hover, :focus-within)::before {
+    opacity: 0.68;
+    translate: -5px 0;
   }
 }
-@media (min-width: 600px) and (max-width: 1099px) {
-  .about-card--aboutPrinciples {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .about-section
+      [data-motion-enhanced="true"]
+      :is(.about-card__value, .about-card--aboutPrinciples .about-card__icon) {
+      animation: about-metric-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
   }
 }
-@media (max-width: 599px) {
-  .about-card--aboutPrinciples {
-    gap: 6px 14px;
+@keyframes about-metric-rise {
+  from {
+    translate: 0 18px;
+    opacity: 0.32;
   }
-  .about-card__icon {
-    inline-size: 44px;
-    block-size: 44px;
-    border-radius: 14px;
-  }
-  .about-card__icon .cms-media img {
-    inline-size: 26px;
-    block-size: 26px;
-  }
-  .about-card--aboutResults {
-    gap: 9px;
-  }
-  .about-brands__empty {
-    flex-direction: column;
-    gap: 8px;
+  to {
+    translate: 0;
+    opacity: 1;
   }
 }

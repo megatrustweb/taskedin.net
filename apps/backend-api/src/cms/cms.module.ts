@@ -1,3 +1,5 @@
+import { EditorialService } from "./editorial/editorial.service.js";
+import { EditorialController } from "./editorial/editorial.controller.js";
 import { Module } from "@nestjs/common";
 import { AuditModule } from "../audit/audit.module.js";
 import { DeletionsService } from "./deletions/deletions.service.js";
@@ -25,6 +27,7 @@ import { TemplateUsageService } from "./templates/template-usage.service.js";
 @Module({
   imports: [AuditModule],
   controllers: [
+    EditorialController,
     DeletionsController,
     BlocksController,
     TemplatesController,
@@ -34,6 +37,7 @@ import { TemplateUsageService } from "./templates/template-usage.service.js";
   ],
   exports: [PagePublicationService],
   providers: [
+    EditorialService,
     DeletionsService,
     BlocksService,
     PreviewMediaService,

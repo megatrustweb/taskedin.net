@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { PopupDialog } from "./popup-dialog";
-import { preloadPopupForm } from "./popup-form-loader";
+import * as formLoader from "./popup-form-loader";
 
 const campaign: PublicPopupCampaign = {
   id: "campaign-1",
@@ -74,6 +74,37 @@ const contactCampaign: PublicPopupCampaign = {
 };
 
 describe("PopupDialog", () => {
+  it("shows benefit images and gallery colors, centering the copy only for empty offers", () => {
+    if (campaign.kind !== "OFFER") throw new Error("Offer fixture missing");
+    const render = (value: PublicPopupCampaign) =>
+      renderToStaticMarkup(
+        <PopupDialog
+          campaign={value}
+          language="en"
+          onClose={vi.fn()}
+          onCta={vi.fn()}
+          persistent={false}
+          setPersistent={vi.fn()}
+        />
+      );
+    const html = render({
+      ...campaign,
+      content: {
+        ...campaign.content,
+        benefits: [
+          { id: "image", text: "Picture", iconMediaId: "icon" },
+          { id: "gallery", text: "Colored", iconKey: "globe", iconColor: "#5c4ca0" }
+        ]
+      },
+      benefitImages: [{ id: "icon", url: "/uploads/tiny.webp" }]
+    });
+    expect(html).toContain("/uploads/tiny.webp");
+    expect(html).toContain("color:#5c4ca0");
+    expect(html).not.toContain("data-message-only");
+    const empty = render({ ...campaign, content: { ...campaign.content, benefits: [] } });
+    expect(empty).toContain('data-message-only="true"');
+    expect(empty).not.toContain("promotional-popup__benefits");
+  });
   it("renders labelled modal semantics, content, media, benefit, CTA, and 44px close class", () => {
     const markup = renderToStaticMarkup(
       <PopupDialog
@@ -95,12 +126,17 @@ describe("PopupDialog", () => {
     expect(markup).toContain("Benefit");
     expect(markup).toContain("checklist-mark");
     expect(markup).toContain("/offer.webp");
-    expect(markup).toContain("<picture>");
+    expect(markup).toContain('data-wide="true"');
+    expect(markup).toContain(
+      '<picture style="--popup-art-width:calc(clamp(144px, 24svh, 224px) * 1200 / 900)'
+    );
     expect(markup).toContain('type="image/webp"');
     expect(markup).toContain(
       'srcSet="/offer-384.webp 384w, /offer-768.webp 768w, /offer.webp 1200w"'
     );
-    expect(markup).toContain('sizes="(max-width: 599px) calc(100vw - 24px)');
+    expect(markup).toContain(
+      'sizes="(max-width: 599px) min(calc(100vw - 56px), calc(clamp(144px, 24svh, 224px) * 1200 / 900))'
+    );
     expect(markup).toContain('href="/pricing"');
     expect(markup).toContain(
       'data-analytics-params="{&quot;action&quot;:&quot;cta&quot;,&quot;campaignId&quot;:&quot;campaign-1&quot;}"'
@@ -140,8 +176,29 @@ describe("PopupDialog", () => {
     expect(markup).not.toContain("data-analytics-event");
   });
 
+  it("keeps the entire contact preview pending while the form first loads", () => {
+    const coldForm = vi.spyOn(formLoader, "loadedPopupForm").mockReturnValue(undefined);
+    try {
+      const pending = renderToStaticMarkup(
+        <PopupDialog
+          campaign={contactCampaign}
+          language="en"
+          onClose={vi.fn()}
+          onCta={vi.fn()}
+          persistent={false}
+          preview
+          setPersistent={vi.fn()}
+        />
+      );
+      expect(coldForm).toHaveBeenCalled();
+      expect(pending).not.toContain('role="dialog"');
+    } finally {
+      coldForm.mockRestore();
+    }
+  });
+
   it("renders the contact form variant without offer benefits or CTA markup", async () => {
-    await preloadPopupForm();
+    await formLoader.preloadPopupForm();
     const markup = renderToStaticMarkup(
       <PopupDialog
         campaign={contactCampaign}
@@ -167,7 +224,7 @@ describe("PopupDialog", () => {
   });
 
   it("passes live Page context only outside protected preview", async () => {
-    await preloadPopupForm();
+    await formLoader.preloadPopupForm();
     const markup = renderToStaticMarkup(
       <PopupDialog
         campaign={contactCampaign}

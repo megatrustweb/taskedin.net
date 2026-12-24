@@ -32,46 +32,48 @@ describe("local public artwork served from object storage", () => {
   it("keeps the artwork branch separate from API, documents and other uploads", () => {
     const matches = (url: string) => unstable_doesMiddlewareMatch({ config, url });
     expect(matches(asset)).toBe(true);
+    expect(matches(asset.replace(".png", "/team-board.png"))).toBe(true);
     expect(matches("/en/features")).toBe(true);
     expect(matches("/uploads/media/report.pdf")).toBe(false);
     expect(matches("/api/v1/media")).toBe(false);
     expect(matches("/uploads/public-design/folder/image.png")).toBe(false);
   });
 
-  it.each(["GET", "HEAD"])(
-    "streams a public %s with no credentials or internal headers",
-    async (method) => {
-      upstream.mockResolvedValueOnce(
-        new Response(method === "HEAD" ? null : "png", {
-          headers: {
-            "content-type": "image/png",
-            "content-length": "3",
-            "set-cookie": "untrusted=1",
-            "x-amz-request-id": "private"
-          }
-        })
-      );
-      const response = await get(asset, method, {
-        cookie: "private=1",
-        authorization: "private",
-        origin: admin
-      });
-      expect(upstream).toHaveBeenCalledOnce();
-      const [url, init] = upstream.mock.calls[0]!;
-      expect(String(url)).toBe(target + asset.slice("/uploads".length));
-      expect(init).toMatchObject({ method, redirect: "error", cache: "no-store" });
-      expect(new Headers(init?.headers).has("cookie")).toBe(false);
-      expect(new Headers(init?.headers).has("authorization")).toBe(false);
-      expect(response.status).toBe(200);
-      expect(response.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
-      expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
-      expect(response.headers.get("access-control-allow-origin")).toBe(admin);
-      expect(response.headers.has("access-control-allow-credentials")).toBe(false);
-      expect(response.headers.has("set-cookie")).toBe(false);
-      expect(response.headers.has("x-amz-request-id")).toBe(false);
-      expect(await response.text()).toBe(method === "HEAD" ? "" : "png");
-    }
-  );
+  it.each([
+    ["GET", asset],
+    ["HEAD", asset],
+    ["GET", asset.replace(".png", "/team-board.png")]
+  ])("streams a public %s for %s with no credentials or internal headers", async (method, path) => {
+    upstream.mockResolvedValueOnce(
+      new Response(method === "HEAD" ? null : "png", {
+        headers: {
+          "content-type": "image/png",
+          "content-length": "3",
+          "set-cookie": "untrusted=1",
+          "x-amz-request-id": "private"
+        }
+      })
+    );
+    const response = await get(path, method, {
+      cookie: "private=1",
+      authorization: "private",
+      origin: admin
+    });
+    expect(upstream).toHaveBeenCalledOnce();
+    const [url, init] = upstream.mock.calls[0]!;
+    expect(String(url)).toBe(target + asset.slice("/uploads".length));
+    expect(init).toMatchObject({ method, redirect: "error", cache: "no-store" });
+    expect(new Headers(init?.headers).has("cookie")).toBe(false);
+    expect(new Headers(init?.headers).has("authorization")).toBe(false);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+    expect(response.headers.get("access-control-allow-origin")).toBe(admin);
+    expect(response.headers.has("access-control-allow-credentials")).toBe(false);
+    expect(response.headers.has("set-cookie")).toBe(false);
+    expect(response.headers.has("x-amz-request-id")).toBe(false);
+    expect(await response.text()).toBe(method === "HEAD" ? "" : "png");
+  });
 
   it("revalidates without granting arbitrary origins access", async () => {
     upstream.mockResolvedValueOnce(new Response(null, { status: 304, headers: { etag: '"a"' } }));

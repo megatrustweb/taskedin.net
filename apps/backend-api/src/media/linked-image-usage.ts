@@ -13,8 +13,25 @@ export function featureCategoryImageUsages(
   });
 }
 
+export function pricingFeatureImageUsages(
+  db: Pick<Prisma.TransactionClient, "pricingPlan">,
+  ids: string[]
+) {
+  // One containment predicate per ID. A single PostgreSQL array query would
+  // require the plan to include all of the files being deleted.
+  return db.pricingPlan.findMany({
+    where: {
+      OR: ids.map((iconMediaId) => ({
+        featuresJson: { path: ["features"], array_contains: [{ iconMediaId }] }
+      }))
+    },
+    select: { id: true, nameAr: true, nameEn: true },
+    orderBy: [{ ordering: "asc" }, { id: "asc" }]
+  });
+}
+
 export async function assertUnusedLinkedImages(
-  db: Pick<Prisma.TransactionClient, "pricingModule" | "featureCategory">,
+  db: Pick<Prisma.TransactionClient, "pricingModule" | "pricingPlan" | "featureCategory">,
   ids: string[]
 ) {
   if (!ids.length) return;
@@ -30,6 +47,14 @@ export async function assertUnusedLinkedImages(
       modules
     });
   }
+  const plans = await pricingFeatureImageUsages(db, ids);
+  if (plans.length) {
+    throw new ConflictException({
+      code: "PRICING_IMAGE_IN_USE",
+      message: "Remove or replace this image in the linked pricing plans first.",
+      plans
+    });
+  }
   const categories = await featureCategoryImageUsages(db, ids);
   if (categories.length)
     throw new ConflictException({
@@ -39,7 +64,7 @@ export async function assertUnusedLinkedImages(
     });
 }
 
-// Module and category writers hold a shared lock while binding an image. Check dependencies
+// Pricing and category writers hold a shared lock while binding an image. Check dependencies
 // after acquiring the exclusive lock, then hide the file before touching storage.
 export function withRemovableFiles<T>(
   db: PrismaService,

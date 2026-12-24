@@ -65,14 +65,35 @@
 }
 
 .shell-footer-groups {
+  align-items: start;
   display: grid;
-  gap: var(--space-lg);
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 32px clamp(20px, 2vw, 32px);
+  justify-items: stretch;
+  text-align: start;
 }
 
 .shell-footer-group {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .shell-footer-groups > .shell-footer-group:has(> h2:first-child + ul:last-child) {
+    align-content: start;
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-sm);
+  }
+
+  .shell-footer-groups > .shell-footer-group:has(> h2:first-child + ul:last-child) h2 {
+    margin-block: 0;
+  }
+
+  .shell-footer-groups > .shell-footer-group:has(> h2:first-child + ul:last-child) > ul {
+    align-self: start;
+    grid-row: 2;
+  }
 }
 
 .shell-footer-group h2 {

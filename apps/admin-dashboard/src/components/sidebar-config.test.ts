@@ -3,6 +3,18 @@ import { describe, expect, it } from "vitest";
 import { sidebarGroups } from "./sidebar-config";
 
 describe("Pages sidebar configuration", () => {
+  it("groups request workflows and Odoo under one entry without widening access", () => {
+    const group = sidebarGroups.find(({ key }) => key === "forms-requests");
+    expect(group?.items.map(({ href, permissions }) => [href, permissions])).toEqual([
+      ["/forms/requests", ["forms.read"]],
+      ["/forms/request-types", ["forms.read"]],
+      ["/forms/odoo", ["odoo.read"]],
+      ["/forms/odoo/settings", ["odoo.read"]]
+    ]);
+    expect(sidebarGroups.some(({ key }) => key === "odoo-integration")).toBe(false);
+    expect(new Set(group?.items.map(({ icon }) => icon)).size).toBe(4);
+  });
+
   it("keeps Pages separate from Popups and never restores Widgets", () => {
     const pages = sidebarGroups.find((group) => group.key === "pages");
     expect(pages?.items.map(({ labelKey, href }) => [labelKey, href])).toEqual([

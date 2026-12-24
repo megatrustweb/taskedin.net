@@ -30,7 +30,7 @@ describe("Home testimonial carousel seed migration", () => {
 
     expect(result.changed).toBe(true);
     expect(result.config).toMatchObject({
-      autoplay: false,
+      autoplay: true,
       autoplayIntervalMs: 6_000,
       loop: true,
       seedMigrations: { [publicHomeTestimonialsV1MigrationKey]: true }
@@ -45,7 +45,7 @@ describe("Home testimonial carousel seed migration", () => {
     const current = testimonialState();
     current.config = {
       ...current.config,
-      autoplay: true,
+      autoplay: false,
       autoplayIntervalMs: 8_000,
       loop: false
     };
@@ -56,7 +56,11 @@ describe("Home testimonial carousel seed migration", () => {
 
     expect(result.contentEn.testimonials).toEqual([{ name: "Custom profile" }]);
     expect(result.contentAr.testimonials).toEqual([]);
-    expect(result.config).toMatchObject({ autoplay: true, autoplayIntervalMs: 8_000, loop: false });
+    expect(result.config).toMatchObject({
+      autoplay: false,
+      autoplayIntervalMs: 8_000,
+      loop: false
+    });
   });
 
   it("runs once and ignores non-testimonial card presets", () => {

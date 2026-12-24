@@ -1,0 +1,87 @@
+/* Each role is applied only when its size or weight departs from the seed.
+   The scoped cascade takes precedence over route CSS loaded on later navigations.
+   Editorial rich text, embedded documents and the shell retain independent sizing. */
+[data-brand-type~="display-size"] :is(section, .section-surface) h1 {
+  font-size: min(var(--type-display-size), clamp(2rem, 8vw, 6rem)) !important;
+  line-height: 1.2 !important;
+}
+
+[data-brand-type~="display-weight"] :is(section, .section-surface) h1 {
+  font-weight: var(--type-display-weight) !important;
+}
+
+[data-brand-type~="headline-size"] :is(section, .section-surface) h2 {
+  font-size: min(var(--type-headline-size), clamp(2rem, 4vw, 2.5rem)) !important;
+  line-height: 1.2 !important;
+}
+
+[data-brand-type~="headline-weight"] :is(section, .section-surface) h2 {
+  font-weight: var(--type-headline-weight) !important;
+}
+
+[data-brand-type~="title-size"] :is(section, .section-surface) :is(h3, h4) {
+  font-size: min(var(--type-title-size), clamp(1.25rem, 4vw, 2.25rem)) !important;
+  line-height: 1.35 !important;
+}
+
+[data-brand-type~="title-weight"] :is(section, .section-surface) :is(h3, h4) {
+  font-weight: var(--type-title-weight) !important;
+}
+
+[data-brand-type~="body-size"]
+  :is(section, .section-surface)
+  :is(
+    [class*="__description"],
+    [class*="__subtitle"],
+    .cms-formatted-text,
+    .cms-formatted-text > p,
+    .cms-formatted-text > ul,
+    .cms-formatted-text > ol,
+    .hero__lead
+  ):not(:where(article [class*="rich-text"] *)) {
+  font-size: var(--type-body-size) !important;
+  line-height: 1.6 !important;
+}
+
+[data-brand-type~="body-weight"]
+  :is(section, .section-surface)
+  :is(
+    [class*="__description"],
+    [class*="__subtitle"],
+    .cms-formatted-text,
+    .cms-formatted-text > p,
+    .cms-formatted-text > ul,
+    .cms-formatted-text > ol,
+    .hero__lead
+  ):not(:where(article [class*="rich-text"] *)) {
+  font-weight: var(--type-body-weight) !important;
+}
+
+[data-brand-type~="label-size"]
+  :is(section, .section-surface)
+  :is([class*="__eyebrow"], [class*="__label"], .button) {
+  font-size: var(--type-label-size) !important;
+  line-height: 1.35 !important;
+}
+
+[data-brand-type~="label-weight"]
+  :is(section, .section-surface)
+  :is([class*="__eyebrow"], [class*="__label"], .button) {
+  font-weight: var(--type-label-weight) !important;
+}
+
+[data-brand-type~="headline-size"] :is(section, .section-surface) h2:lang(ar),
+[data-brand-type~="display-size"] :is(section, .section-surface) h1:lang(ar),
+[data-brand-type~="title-size"] :is(section, .section-surface) :is(h3, h4):lang(ar) {
+  line-height: 1.5 !important;
+}
+
+.site-shell[lang="ar"][data-brand-type~="arabic-fonts"],
+.site-shell[lang="ar"][data-brand-type~="arabic-fonts"] * {
+  font-family: var(--font-body);
+}
+
+.site-shell[lang="ar"][data-brand-type~="arabic-fonts"] :is(h1, h2, h3, h4),
+.site-shell[lang="ar"][data-brand-type~="arabic-fonts"] :is(h1, h2, h3, h4) * {
+  font-family: var(--font-heading);
+}

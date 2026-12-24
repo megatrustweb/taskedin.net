@@ -90,7 +90,6 @@ const innerHeroPresentationSchema = z
       "pricingHero",
       "blogsIndexHero",
       "onboardingHero",
-      "faqsHero",
       "contactHero",
       "policyHero"
     ]),
@@ -177,7 +176,7 @@ const benefitsPresentationSchema = z
 const mediaGalleryPresentationSchema = z
   .object({
     widgetKey: z.literal("media_gallery"),
-    preset: z.enum(["default", "aboutProductSpotlight", "featureDetailMedia"]),
+    preset: z.enum(["default", "featureDetailMedia"]),
     ...presentationFields
   })
   .strict();
@@ -240,7 +239,7 @@ const logoGridPresentationSchema = z
 const blogListingPresentationSchema = z
   .object({
     widgetKey: z.literal("blog_listing"),
-    preset: z.enum(["default", "blogsFeatured", "blogsIndex"]),
+    preset: z.enum(["default", "blogsFeatured", "blogsIndex", "blogsRelated"]),
     ...presentationFields
   })
   .strict();

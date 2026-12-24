@@ -1,0 +1,69 @@
+.pricing-plan-card > :is(.pricing-plan-card__price, [data-quote-summary]) {
+  container-type: inline-size;
+  padding-block: 20px 22px;
+  min-block-size: 0;
+  align-content: center;
+  min-inline-size: 0;
+}
+
+.pricing-plan-card > [data-quote-summary] {
+  gap: 3px;
+}
+
+.pricing-plan-card > [data-quote-summary] > strong {
+  font-size: clamp(1.25rem, 7.5cqi, 1.75rem);
+  color: var(--plan-ink);
+}
+
+/* The inactive period measures wrapped prices without adding a live counter. */
+.pricing-plan-card__price {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  color: var(--plan-muted);
+}
+
+.pricing-plan-card__price .home-pricing__price {
+  grid-area: 1 / 1;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.pricing-plan-card__price [data-active="false"] {
+  visibility: hidden;
+}
+
+.pricing-plan-card__price .home-pricing__price-measure {
+  display: inline-flex;
+}
+
+.pricing-plan-card__price [data-active="false"] .pricing-price-counter__digit::before {
+  transition: none;
+}
+
+.pricing-plan-card__price strong {
+  color: var(--plan-ink);
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 12cqi, 2.5rem);
+  line-height: 1.2;
+}
+
+.pricing-plan-card__price .home-pricing__price-pending {
+  font-size: 22px;
+}
+
+.pricing-plan-card__price del {
+  margin-inline-start: 4px;
+}
+
+.pricing-plan-card__price .home-pricing__billing-note {
+  color: inherit;
+  flex-basis: 100%;
+  line-height: 1.6;
+  font-size: 13px;
+  font-weight: 600;
+}

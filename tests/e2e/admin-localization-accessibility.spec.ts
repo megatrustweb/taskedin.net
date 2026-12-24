@@ -68,6 +68,8 @@ test("table, long-form, Media, popup, and Page Builder archetypes pass axe", asy
   const routes = [
     adminArchetypeRoutes.table,
     adminArchetypeRoutes.longForm,
+    adminArchetypeRoutes.odoo,
+    adminArchetypeRoutes.odooSettings,
     adminArchetypeRoutes.media,
     adminArchetypeRoutes.popupEditor,
     pageEditor!

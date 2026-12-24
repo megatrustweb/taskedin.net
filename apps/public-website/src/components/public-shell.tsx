@@ -3,12 +3,14 @@ import type { PublicPopupCampaign } from "@taskedin/shared-types-validation";
 
 import { buildPublicMediaMap, selectPublicMedia } from "../lib/public-media";
 import { buildPublicShellModel } from "../lib/public-shell-model";
-import { publicThemeStyle } from "../lib/public-theme";
+import { brandTypeOverrides, publicThemeStyle } from "../lib/public-theme";
 import type { PublicBootstrap, PublicPage, SupportedLanguage } from "../lib/types";
 import { AnalyticsScripts } from "./analytics-scripts";
+import { LinkPreviews } from "./link-preview/link-previews.client";
 import { PublicFamilyStyles } from "./public-family-styles";
 import { PublicDocumentLanguage } from "./shell/public-document-language.client";
 import { SiteFooter } from "./shell/site-footer";
+import { FloatingContact } from "./shell/floating-contact";
 import { SiteHeader } from "./shell/site-header";
 import { ScrollToTopButton } from "./shell/scroll-to-top.client";
 import { SmoothScrollController } from "./shell/smooth-scroll-controller.client";
@@ -49,11 +51,11 @@ export function PublicShell({
   const light = logo(branding?.lightLogoMediaId) ?? logo(branding?.primaryLogoMediaId);
   const dark = logo(branding?.darkLogoMediaId);
   const headerLogo = light ?? dark;
-  const footerLogo = logo(branding?.secondaryLogoMediaId) ?? headerLogo;
+  const footerLogo = headerLogo ?? logo(branding?.secondaryLogoMediaId);
 
   return (
     <>
-      {!preview ? <PublicDocumentLanguage language={language} /> : null}
+      {!preview ? <PublicDocumentLanguage language={language} rememberForDownloads /> : null}
       <PublicFamilyStyles
         includeInactive={preview}
         language={language}
@@ -62,12 +64,14 @@ export function PublicShell({
       />
       <div
         className="site-shell"
+        data-brand-type={brandTypeOverrides(bootstrap.theme, language)}
         data-motion-profile={bootstrap.theme.motion.profile}
         dir={model.direction}
         lang={language}
         style={publicThemeStyle(bootstrap.theme, language) as CSSProperties}
       >
         {!preview ? <SmoothScrollController /> : null}
+        {!preview && <LinkPreviews key={page.id + language} language={language} />}
         {!preview ? (
           <AnalyticsScripts
             nonce={nonce}
@@ -81,6 +85,14 @@ export function PublicShell({
           {children}
         </main>
         {!preview ? <ScrollToTopButton language={language} /> : null}
+        {!preview && (
+          <FloatingContact
+            site={bootstrap}
+            language={language}
+            socials={model.footer.socialLinks}
+            mediaById={mediaById}
+          />
+        )}
         <SiteFooter logo={footerLogo} model={model} />
         {!preview && popups?.length ? (
           <LivePromotionalPopup

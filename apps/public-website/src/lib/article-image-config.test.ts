@@ -27,7 +27,9 @@ describe("article image optimization", () => {
   it("keeps optimization local and bounded, including the existing brand image", () => {
     expect(nextConfig.images?.localPatterns).toEqual([
       { pathname: "/brand/taskedin-favicon.png", search: "" },
-      { pathname: "/uploads/public-design/*", search: "" }
+      { pathname: "/uploads/public-design/*", search: "" },
+      { pathname: "/uploads/public-design/*/*", search: "" },
+      { pathname: expect.stringMatching(/^\/uploads\/media\/.*\/v-/u), search: "" }
     ]);
     expect(nextConfig.images?.maximumRedirects).toBe(0);
     expect(nextConfig.images?.maximumResponseBody).toBe(25 * 1024 * 1024);

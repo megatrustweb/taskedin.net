@@ -40,6 +40,27 @@ describe("onboarding learning path editor state", () => {
     expect(result.config).toEqual(current.config);
   });
 
+  it("keeps a selected icon with its pricing step in both languages, including reset", () => {
+    const current = {
+      contentAr: { steps: value.contentAr.cards },
+      contentEn: { steps: value.contentEn.cards }
+    };
+    const steps = readOnboardingLearningPathSteps(current, "steps");
+    steps[0]!.iconKey = "calendar";
+    const saved = writeOnboardingLearningPathSteps(
+      current,
+      moveOnboardingLearningPathStep(steps, 0, 1),
+      "steps"
+    );
+    for (const locale of ["contentAr", "contentEn"] as const)
+      expect(saved[locale].steps[1]).toMatchObject({ id: "workspace", iconKey: "calendar" });
+    const restored = readOnboardingLearningPathSteps(saved, "steps");
+    expect(restored[1]?.iconKey).toBe("calendar");
+    restored[1]!.iconKey = "";
+    expect(
+      writeOnboardingLearningPathSteps(saved, restored, "steps").contentEn.steps[1]
+    ).not.toHaveProperty("iconKey");
+  });
   it("pairs independently-authored languages by stable step ID", () => {
     expect(readOnboardingLearningPathSteps(value)).toEqual([
       {

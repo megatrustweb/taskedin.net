@@ -12,7 +12,7 @@ import {
 import type { SupportedLanguage } from "../../lib/types";
 import { browserPopupStorage, cleanupPopupDismissals, isPopupDismissed } from "./popup-dismissal";
 import { preloadPopupForm } from "./popup-form-loader";
-import { preloadPopupImage } from "./popup-media";
+import { createPopupImageWarmup } from "./popup-media";
 import { installPopupSchedule, whenPopupClear } from "./popup-page-events";
 import { createPopupSchedule, currentPopup } from "./popup-schedule";
 
@@ -59,19 +59,20 @@ export function LivePromotionalPopup({
     publicRevision: number;
     Popup: Awaited<ReturnType<typeof prepare>>;
   }>();
-  const warmImage = useEffectEvent((candidate: PublicPopupCampaign) => {
-    const latest = currentPopup(campaigns, candidate);
-    if (latest) preloadPopupImage(latest.media);
-  });
+  const currentMedia = useEffectEvent(
+    (candidate: PublicPopupCampaign) => currentPopup(campaigns, candidate)?.media
+  );
 
   useEffect(() => {
     const storage = browserPopupStorage();
+    const images = createPopupImageWarmup();
     const cleanup = scheduleCleanup(() => cleanupPopupDismissals(visit.campaigns, storage));
     const schedule = createPopupSchedule({
       campaigns: visit.campaigns,
       isSuppressed: (campaign) => isPopupDismissed(campaign.id, campaign.publicRevision, storage),
       prepare: (campaign) => {
-        warmImage(campaign);
+        const media = currentMedia(campaign);
+        if (media) images.warm(media);
         return prepare(campaign);
       },
       show: ({ id, publicRevision }, Popup) => setActive({ id, publicRevision, Popup }),
@@ -80,6 +81,7 @@ export function LivePromotionalPopup({
     const uninstall = installPopupSchedule(schedule, visit.hydrating);
     return () => {
       uninstall();
+      images.dispose();
       cleanup();
     };
   }, [visit]);

@@ -1,23 +1,45 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import manifest from "../../package.json" with { type: "json" };
 import { parse as parseYaml } from "yaml";
 
-const approvedNextVersion = "16.4.5";
+const approvedNextVersion = "16.5.3";
+const approvedSharpVersion = "0.35.6";
+const approvedMailVersion = "10.6.7";
+const approvedSanitizerVersion = "2.18.2";
+const approvedTools = Object.freeze({
+  lighthouse: "13.9.0",
+  vite: "8.4.4",
+  vitest: "4.1.12",
+  yaml: "2.9.1"
+});
 const requiredSecurityOverrides = Object.freeze({
+  "@smithy/core@3": "3.38.1",
   "baseline-browser-mapping": "2.11.0",
+  "body-parser@2": "2.4.0",
+  "browserslist@4": "4.28.7",
+  "cross-spawn@7": "7.1.1",
   "js-yaml": "4.3.2",
   multer: "2.5.0",
   "nanoid@3": "3.3.20",
   "postcss@8": "8.5.29",
   "proxy-addr": "2.0.8",
-  qs: "6.16.1",
+  qs: "6.17.2",
+  "semver@7": "7.8.6",
   "source-map-js": "1.2.2",
-  "body-parser@2": "2.4.0",
-  "cross-spawn@7": "7.1.1",
-  "semver@7": "7.8.6"
+  "zod@4": "4.6.7"
 });
+const lockPins = new Map([
+  ...Object.entries(requiredSecurityOverrides),
+  ...Object.entries(approvedTools),
+  ["@vitest/mocker", approvedTools.vitest],
+  ["next", approvedNextVersion],
+  ["nodemailer", approvedMailVersion],
+  ["sanitize-html", approvedSanitizerVersion],
+  ["sharp", approvedSharpVersion]
+]);
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultRepositoryRoot = resolve(scriptDirectory, "../..");
 
@@ -49,6 +71,14 @@ export function validateSecurityDependencyPolicy({
   rootManifest
 }) {
   const errors = [];
+  for (const [name, version] of Object.entries(approvedTools)) {
+    if (rootManifest?.devDependencies?.[name] !== version) {
+      errors.push(`Root devDependency ${name} must be pinned exactly to ${version}`);
+    }
+    if (!Object.hasOwn(lockfile?.packages ?? {}, `${name}@${version}`)) {
+      errors.push(`Lockfile must contain ${name} ${version}`);
+    }
+  }
   if (publicManifest?.dependencies?.next !== approvedNextVersion) {
     errors.push(`Public website Next.js must be pinned exactly to ${approvedNextVersion}`);
   }
@@ -58,11 +88,27 @@ export function validateSecurityDependencyPolicy({
   if (!Object.hasOwn(lockfile?.packages ?? {}, `next@${approvedNextVersion}`)) {
     errors.push(`Lockfile must contain Next.js ${approvedNextVersion}`);
   }
+  if (!Object.hasOwn(lockfile?.packages ?? {}, `sharp@${approvedSharpVersion}`)) {
+    errors.push(`Lockfile must contain Sharp ${approvedSharpVersion}`);
+  }
+  for (const key of Object.keys(lockfile?.packages ?? {})) {
+    const pkg = packageIdentity(key);
+    if (!pkg) continue;
+    const majorKey = `${pkg.name}@${pkg.version.split(".")[0]}`;
+    const expected = lockPins.get(majorKey) ?? lockPins.get(pkg.name);
+    if (expected && expected !== pkg.version) {
+      errors.push(`Lockfile contains ${key}, expected ${expected}`);
+    }
+  }
   for (const [label, actual, expected] of [
-    ["Backend Multer", backendManifest?.dependencies?.multer, "2.5.0"],
-    ["Backend Nodemailer", backendManifest?.dependencies?.nodemailer, "10.1.4"],
-    ["Backend Sharp", backendManifest?.dependencies?.sharp, "0.35.5"],
-    ["Page builder sanitize-html", builderManifest?.dependencies?.["sanitize-html"], "2.18.1"],
+    ["Backend Multer", backendManifest?.dependencies?.multer, requiredSecurityOverrides.multer],
+    ["Backend Nodemailer", backendManifest?.dependencies?.nodemailer, approvedMailVersion],
+    ["Backend Sharp", backendManifest?.dependencies?.sharp, approvedSharpVersion],
+    [
+      "Page builder sanitize-html",
+      builderManifest?.dependencies?.["sanitize-html"],
+      approvedSanitizerVersion
+    ],
     ["Admin PostCSS", adminManifest?.devDependencies?.postcss, "8.5.29"],
     ["Public PostCSS", publicManifest?.devDependencies?.postcss, "8.5.29"]
   ]) {

@@ -16,7 +16,7 @@ flowchart LR
 
 ## Requirements
 
-- Node.js 22 as selected by [`.nvmrc`](../../.nvmrc). The release toolchain uses 22.23.2. The engine range is `>=22.12 <23`.
+- Node.js `>=22.19 <23` as required by the workspace and Lighthouse. Use 22.23.2 to match the release container build. See [`.nvmrc`](../../.nvmrc).
 - Corepack and pnpm `10.13.1`, as pinned by `packageManager`.
 - Docker Engine with Compose v2; Docker Desktop is suitable on Windows.
 - Git. CMS content archives also require a working `tar` executable.
@@ -108,7 +108,11 @@ corepack pnpm local:public
 | Liveness    | `http://localhost:4000/api/v1/health`       | Process is serving HTTP                         |
 | Readiness   | `http://localhost:4000/api/v1/health/ready` | Database and configured Redis probe             |
 
-The Next.js launchers resolve the root environment file. The backend development script restores missing local seed media before starting its watcher. Odoo simulation defaults off. To exercise it, use an isolated local database and Redis, set `ODOO_SYNC_ENABLED=false` and `ODOO_SIMULATION_ENABLED=true` for both API and worker, and start both with the same queue prefix and `APP_ENV=local`. Open `/odoo/settings` at the configured admin origin to enable routing and run the synthetic test. See [Integrations and jobs](integrations-and-jobs.md) for permissions and recovery. No live Odoo transport is active.
+The Next.js launchers resolve the root environment file. The backend development script restores missing local seed media before starting its watcher. Odoo delivery defaults off. For an isolated simulation, use synthetic data, local PostgreSQL and Redis, `ODOO_SYNC_ENABLED=false` and `ODOO_SIMULATION_ENABLED=true` on the API and worker, with the same queue prefix and `APP_ENV=local`. Save a route and run the synthetic test at `/forms/odoo/settings`. Review `/forms/odoo` for a `SIM-` result. No Odoo account, approved origin or profile key is needed for simulation.
+
+For local dashboard configuration, API and worker development commands can [load a private provider file](../../infrastructure/scripts/local-provider-environment.mjs) from the ignored `.local-storage/provider-dev/.env` with access restricted to your account. Only `APP_ENV=local` outside CI and test runs can use this file. It supplies missing values for `INTEGRATION_ENCRYPTION_KEY`, `ODOO_ALLOWED_ORIGINS` and `SMTP_ALLOWED_HOSTS`. It cannot enable delivery. Restart the local API and worker to reload it. Keep test and production keys separate.
+
+Keep external provider tests separate. The [connection check](api-reference.md#odoo-api) can contact an approved Odoo origin. Use injected test responses for development. For [SMTP verification](system-security-mail.md#test-and-diagnose), use a private capture inbox with synthetic accounts. See [Integrations and jobs](integrations-and-jobs.md) for delivery and recovery.
 
 ### Verify a clean start
 

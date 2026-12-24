@@ -175,7 +175,8 @@ describe("Page edit search result", () => {
     });
     expect(markup).toMatch(/id="page-details-form-basic-panel"[^>]*open/);
     expect(markup).not.toMatch(/id="page-details-form-(search|social)-panel"[^>]*open/);
-    expect(preview).toContain("SEO title | تاسكدين - Taskedin.");
+    expect(markup).toMatch(/<\/details><aside[^>]+data-search-preview/);
+    expect(preview).toContain("SEO title | تاسكدين - Taskedin");
     expect(preview).toContain("Preview only");
     expect(preview).toContain("https://example.test/en/post");
   });
@@ -184,7 +185,7 @@ describe("Page edit search result", () => {
       brandNameAr: "مثال",
       brandNameEn: "Example"
     });
-    expect(preview).toContain("مثال - Example.");
+    expect(preview).toContain("مثال - Example");
     expect(preview).not.toContain("عنوان الصفحة");
     expect(preview).not.toContain(" | ");
   });
@@ -209,5 +210,14 @@ describe("Page edit search result", () => {
       "https://example.test/"
     );
     expect(renderPreview("ar", { slugAr: "الرئيسية" }, "HOME").preview).not.toContain("/الرئيسية");
+  });
+
+  it("isolates nested Arabic slugs in the search preview without changing their order", () => {
+    const { preview } = renderPreview("ar", {
+      canonicalUrlAr: "https://example.test/المميزات/الاجتماعات-والقرارات"
+    });
+    expect(preview).toContain(
+      'https://example.test/<bdi dir="auto">المميزات</bdi>/<bdi dir="auto">الاجتماعات-والقرارات</bdi>'
+    );
   });
 });

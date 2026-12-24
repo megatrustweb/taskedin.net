@@ -14,10 +14,12 @@ export type PageFailureOperation = "create" | "save" | "publish";
 interface PageIssueTarget {
   fieldId: string;
   language?: "ar" | "en";
-  panel: "basic" | "search" | "social";
+  panel: "basic" | "search" | "social" | "blog";
 }
 
 const fieldTargets: Record<string, PageIssueTarget> = {
+  publishedAt: { fieldId: "blog-published-at", panel: "blog" },
+  "blog.publishedAt": { fieldId: "blog-published-at", panel: "blog" },
   titleAr: { fieldId: "page-title", language: "ar", panel: "basic" },
   titleEn: { fieldId: "page-title", language: "en", panel: "basic" },
   slugAr: { fieldId: "page-slug", language: "ar", panel: "basic" },
@@ -112,6 +114,17 @@ export function mapPageEditorFailure(
   const issues = readAdminApiIssues(error).map((apiIssue) => {
     const target = resolvePageIssueTarget(apiIssue.path);
     const isSectionIssue = Boolean(apiIssue.sectionId);
+    if (
+      target?.panel === "blog" &&
+      apiIssue.code === "PAST_TIMESTAMP_REQUIRED" &&
+      !isSectionIssue
+    ) {
+      return issueFor(
+        apiIssue.code,
+        apiIssue.path,
+        translator.t("content.blog.validation.pastPublication")
+      );
+    }
     return {
       code: apiIssue.code,
       fieldId: target?.fieldId,

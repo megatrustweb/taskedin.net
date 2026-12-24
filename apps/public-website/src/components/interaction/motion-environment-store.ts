@@ -18,13 +18,12 @@ export const serverMotionEnvironment: MotionEnvironmentSnapshot = Object.freeze(
 
 export function createMotionEnvironmentStore(adapter: {
   read: () => MotionEnvironmentSnapshot;
-  listen: (notify: () => void) => () => void;
+  listen: (notify: () => void, setVisible: (visible: boolean) => void) => () => void;
 }) {
   const listeners = new Set<() => void>();
   let snapshot = serverMotionEnvironment;
   let detach: (() => void) | undefined;
-  const update = () => {
-    const next = adapter.read();
+  const publish = (next: MotionEnvironmentSnapshot) => {
     if (
       (Object.keys(next) as Array<keyof MotionEnvironmentSnapshot>).every(
         (key) => next[key] === snapshot[key]
@@ -34,6 +33,10 @@ export function createMotionEnvironmentStore(adapter: {
     snapshot = next;
     for (const listener of listeners) listener();
   };
+  const update = () => publish(adapter.read());
+  // An overlay changes overflow before notifying. Do not synchronously read
+  // viewport dimensions while that change is waiting for layout.
+  const setVisible = (documentVisible: boolean) => publish({ ...snapshot, documentVisible });
   return {
     getSnapshot: () => snapshot,
     getServerSnapshot: () => serverMotionEnvironment,
@@ -41,7 +44,7 @@ export function createMotionEnvironmentStore(adapter: {
       listeners.add(listener);
       if (listeners.size === 1) {
         snapshot = adapter.read();
-        detach = adapter.listen(update);
+        detach = adapter.listen(update, setVisible);
       }
       return () => {
         listeners.delete(listener);

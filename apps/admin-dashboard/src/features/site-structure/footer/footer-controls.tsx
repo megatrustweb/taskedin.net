@@ -60,6 +60,7 @@ export function FooterText({
         };
   return (
     <LocalizedField
+      id={`footer-${path.join("-")}`}
       label={label}
       value={pair}
       language={context.language}

@@ -50,9 +50,18 @@ export async function loadPopupReadinessResources(
   client: Pick<Prisma.TransactionClient, "mediaFile" | "page" | "externalLink">,
   campaign: PopupCampaignWrite
 ): Promise<PopupReadinessResources> {
-  const mediaIds = [campaign.sharedMediaId, campaign.mediaIdAr, campaign.mediaIdEn].filter(
-    (id): id is string => Boolean(id)
-  );
+  const icons =
+    campaign.kind === "OFFER"
+      ? [...campaign.contentAr.benefits, ...campaign.contentEn.benefits].map(
+          (row) => row.iconMediaId
+        )
+      : [];
+  const mediaIds = [
+    campaign.sharedMediaId,
+    campaign.mediaIdAr,
+    campaign.mediaIdEn,
+    ...new Set(icons)
+  ].filter((id): id is string => Boolean(id));
   const [media, pages, links] = await Promise.all([
     client.mediaFile.findMany({
       where: { id: { in: mediaIds } },
@@ -122,6 +131,19 @@ export function evaluatePopupReadiness(
     }
   }
 
+  if (campaign.kind === "OFFER") {
+    for (const locale of ["contentAr", "contentEn"] as const) {
+      campaign[locale].benefits.forEach(({ iconMediaId }, index) => {
+        if (iconMediaId && !isPublicImage(resources.media.get(iconMediaId)))
+          add(
+            issues,
+            locale + ".benefits." + index + ".iconMediaId",
+            "POPUP_IMAGE_INVALID",
+            "Choose a non-deleted public image."
+          );
+      });
+    }
+  }
   const destination = campaign.kind === "OFFER" ? campaign.config.destination : null;
   if (destination?.kind === "page") {
     const page = resources.pages.get(destination.pageId);

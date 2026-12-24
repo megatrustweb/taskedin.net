@@ -4,7 +4,8 @@ import { createSimulatedOdooService } from "@taskedin/odoo";
 import {
   odooQueuePrefix,
   odooSimulationEnabled,
-  odooSimulationQueue,
+  odooQueueName,
+  odooLiveEnabled,
   type OdooSyncJobPayload
 } from "@taskedin/shared-types-validation";
 import { Queue, Worker } from "bullmq";
@@ -18,13 +19,14 @@ function queueError() {
 }
 
 export async function startWorker(env: NodeJS.ProcessEnv = process.env) {
-  if (!odooSimulationEnabled(env)) return undefined;
+  if (!odooSimulationEnabled(env) && !odooLiveEnabled(env)) return undefined;
   if (!env.REDIS_URL || !env.DATABASE_URL) {
     throw new Error("ODOO_SIMULATION_STORAGE_REQUIRED");
   }
 
   const prisma = new PrismaClient({ datasourceUrl: env.DATABASE_URL, log: [] });
-  const syncService = createSimulatedOdooService();
+  const syncService = odooLiveEnabled(env) ? undefined : createSimulatedOdooService();
+  const odooSimulationQueue = odooQueueName(env);
   const prefix = odooQueuePrefix(env);
   const url = env.REDIS_URL;
   const queue = new Queue<OdooSyncJobPayload>(odooSimulationQueue, {
@@ -66,7 +68,7 @@ export async function startWorker(env: NodeJS.ProcessEnv = process.env) {
 async function run() {
   const worker = await startWorker();
   if (!worker) {
-    console.info("ODOO_SIMULATION_DISABLED");
+    console.info("ODOO_DELIVERY_DISABLED");
     // The self-hosted service expects a process even when delivery is disabled.
     // Its health probe independently checks storage. No queue is consumed here.
     if (process.env.NODE_ENV === "production") setInterval(() => {}, 3_600_000);

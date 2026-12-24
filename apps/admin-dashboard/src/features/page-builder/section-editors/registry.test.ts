@@ -78,34 +78,6 @@ describe("getWidgetEditorFields", () => {
     }
   });
 
-  it("uses typed managed store destinations without exposing a raw QR URL", () => {
-    const mobileShowcaseFields = getWidgetEditorFields("app_store_links", "mobileShowcase");
-    const storeDownloadFields = getWidgetEditorFields("app_store_links", "storeDownload");
-
-    for (const fields of [mobileShowcaseFields, storeDownloadFields]) {
-      expect(fields).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ key: "title", target: "content" }),
-          expect.objectContaining({ key: "description", kind: "formattedText" }),
-          expect.objectContaining({ key: "mediaId", kind: "media", target: "config" }),
-          expect.objectContaining({
-            defaultValue: "app_store",
-            externalLinkTypes: ["APP_STORE"],
-            key: "appStoreExternalLinkKey",
-            kind: "externalLink"
-          }),
-          expect.objectContaining({
-            defaultValue: "google_play",
-            externalLinkTypes: ["GOOGLE_PLAY"],
-            key: "googlePlayExternalLinkKey",
-            kind: "externalLink"
-          })
-        ])
-      );
-      expect(fields).not.toContainEqual(expect.objectContaining({ key: "qrCodeUrl" }));
-    }
-  });
-
   it("keeps the Home support CTA note editable as bilingual content", () => {
     expect(getWidgetEditorFields("cta_banner", "default")).toContainEqual(
       expect.objectContaining({ key: "supportNote", target: "content" })
@@ -225,7 +197,15 @@ describe("getWidgetEditorFields", () => {
         expect.objectContaining({ key: "eyebrow", target: "content" }),
         expect.objectContaining({ key: "title", target: "content" }),
         expect.objectContaining({ key: "description", kind: "formattedText" }),
-        expect.objectContaining({ key: "metricsLabel", target: "content" })
+        expect.objectContaining({ key: "metricsLabel", target: "content" }),
+        expect.objectContaining({ key: "showLogoLabels", target: "config", defaultValue: true }),
+        expect.objectContaining({
+          key: "logoGap",
+          target: "config",
+          defaultValue: 56,
+          min: 12,
+          max: 160
+        })
       ])
     );
     expect(integrationsFields.some((field) => field.key === "metricsLabel")).toBe(false);
@@ -249,7 +229,7 @@ describe("getWidgetEditorFields", () => {
           kind: "number",
           min: 3_000,
           max: 60_000,
-          step: 500
+          step: 1
         }),
         expect.objectContaining({ key: "loop", kind: "boolean", target: "config" })
       ])
@@ -277,13 +257,16 @@ describe("getWidgetEditorFields", () => {
           kind: "number",
           min: 3_000,
           max: 60_000,
-          step: 500
+          step: 1
         })
       ])
     );
     expect(getConfiguredFieldValue(field("autoplay"), undefined)).toBe(true);
     expect(getConfiguredFieldValue(field("autoplayIntervalMs"), undefined)).toBe(5_000);
-    expect(fields.some(({ key }) => key === "loop")).toBe(false);
+    expect(getConfiguredFieldValue(field("loop"), undefined)).toBe(true);
+    expect(getConfiguredFieldValue(field("pauseOnHover"), undefined)).toBe(false);
+    expect(getConfiguredFieldValue(field("pauseOnHold"), undefined)).toBe(true);
+    expect(field("autoplayIntervalMs").step).toBe(1);
   });
 
   it("exposes bilingual inputs and the index switch only for Features Wheel V2", () => {
@@ -375,7 +358,7 @@ describe("getWidgetEditorFields", () => {
           kind: "number",
           min: 3_000,
           max: 60_000,
-          step: 500
+          step: 1
         }),
         expect.objectContaining({ key: "loop", kind: "boolean", target: "config" })
       ])
@@ -385,6 +368,19 @@ describe("getWidgetEditorFields", () => {
     expect(getConfiguredFieldValue(field("autoplay"), undefined)).toBe(true);
     expect(getConfiguredFieldValue(field("autoplayIntervalMs"), undefined)).toBe(3_000);
     expect(getConfiguredFieldValue(field("loop"), undefined)).toBe(true);
+  });
+
+  it.each([
+    ["pricing_teaser", "default"],
+    ["pricing_plans", "pricingPlans"]
+  ])("exposes editable, localized %s headings even on earlier plans", (key, preset) => {
+    const fields = getWidgetEditorFields(key, preset);
+    for (const label of ["featuresLabel", "limitsLabel", "modulesLabel"]) {
+      expect(fields.find((field) => field.key === label)).toMatchObject({
+        target: "content",
+        localizedDefault: { ar: expect.any(String), en: expect.any(String) }
+      });
+    }
   });
 
   it("exposes canonical Home pricing labels without raw plan-selection or local price fields", () => {

@@ -1,0 +1,217 @@
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .cms-section-heading
+  > :nth-child(1) {
+  --home-stagger-delay: 80ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .cms-section-heading
+  > :nth-child(2) {
+  --home-stagger-delay: 200ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .cms-section-heading
+  > :nth-child(3) {
+  --home-stagger-delay: 320ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(1),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="0"] {
+  --home-stagger-delay: 440ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(2),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="1"] {
+  --home-stagger-delay: 520ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(3),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="2"] {
+  --home-stagger-delay: 600ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(4),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="3"] {
+  --home-stagger-delay: 680ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(5),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="4"] {
+  --home-stagger-delay: 760ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(6),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="5"] {
+  --home-stagger-delay: 840ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(7),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="6"] {
+  --home-stagger-delay: 920ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(8),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index="7"] {
+  --home-stagger-delay: 1000ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-benefit-list > li,
+    .home-blog__card,
+    .home-capability-selector > .home-feature-card,
+    .home-cta__benefits > li,
+    .home-faq__item,
+    .home-impact-metrics > *,
+    .home-logo-marquee,
+    .home-logo-metrics,
+    .home-pricing__card
+  ):nth-child(n + 9),
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-carousel__slide[data-carousel-copy][data-carousel-index]:not(
+    [data-carousel-index="0"],
+    [data-carousel-index="1"],
+    [data-carousel-index="2"],
+    [data-carousel-index="3"],
+    [data-carousel-index="4"],
+    [data-carousel-index="5"],
+    [data-carousel-index="6"],
+    [data-carousel-index="7"]
+  ) {
+  --home-stagger-delay: 1080ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  :is(
+    .home-carousel__footer,
+    .home-cta__action-column > :not(.home-cta__benefits),
+    .home-widget__actions
+  ) {
+  --home-stagger-delay: 1080ms !important;
+}
+
+[data-motion-boundary][data-motion-enhanced="true"][data-motion-replay="true"]
+  .home-widget[data-motion-sequence="staggered"]
+  .home-company-profile__content
+  > .home-company-profile__actions {
+  --home-stagger-delay: 120ms !important;
+}

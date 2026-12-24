@@ -1,0 +1,359 @@
+@import "./ink-banner.css";
+
+.home-cta::after {
+  content: none;
+}
+
+.home-cta .home-cta__content {
+  gap: clamp(28px, 4vw, 68px);
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.home-cta__content > :only-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.home-cta .home-cta__content .cms-section-heading {
+  margin-block-end: 0;
+  text-wrap: pretty;
+}
+
+.home-cta .cms-section-heading h2 {
+  letter-spacing: normal;
+}
+
+.home-cta .cms-section-heading__eyebrow,
+.home-cta .cms-formatted-text a {
+  color: var(--banner-mint);
+}
+
+.home-hero__extras {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px 20px;
+  justify-content: center;
+  margin-block-start: 18px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.home-hero__extras .home-hero__note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: center;
+  white-space: pre-line;
+  margin: 0;
+}
+.home-hero__evidence,
+.home-hero__logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-hero__evidence {
+  flex-wrap: wrap;
+  gap: 6px 11px;
+  max-inline-size: 100%;
+  text-align: start;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.home-hero__evidence p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.home-hero__logos > span {
+  inline-size: clamp(32px, 3vi, 38px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--color-on-dark);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  overflow: hidden;
+}
+.home-hero__logos > span + span {
+  margin-inline-start: -8px;
+}
+.home-hero__logos > span[data-fill-circle] {
+  padding: 0;
+  border: 2px solid var(--color-on-dark);
+}
+.home-hero__logos > span[data-fill-circle] img {
+  object-fit: cover;
+}
+.home-hero__logos :is(.cms-media, img) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  min-block-size: 0;
+  margin: 0;
+}
+.home-hero__stars {
+  color: var(--color-rating-star);
+  letter-spacing: 0.05em;
+}
+.home-hero__copy:has(.home-hero__extras[data-dense]) .home-hero__heading:has(.home-hero__eyebrow) {
+  margin-block-start: calc(-1 * min(var(--block-edge-space, 12px), 1vw));
+}
+@media (max-width: 599px) {
+  .home-hero__evidence {
+    text-align: center;
+  }
+}
+.home-hero__extras > .cms-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--color-text-primary);
+  gap: 4px 10px;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-hero__review {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.4vi, 8px);
+  min-inline-size: 0;
+}
+.home-hero__review-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 700 0.875rem/1 var(--font-inter);
+  letter-spacing: -0.045em;
+}
+.home-hero__review-stars {
+  display: flex;
+  gap: 2px;
+}
+.home-hero__review-stars > span {
+  --star-size: 10px;
+  display: grid;
+  place-items: center;
+  inline-size: 14px;
+  block-size: 14px;
+  background: var(--color-trustpilot);
+}
+.home-hero__review-stars > span[data-fill="empty"] {
+  background: var(--color-line);
+}
+.home-hero__review-stars > span[data-fill="half"] {
+  background: linear-gradient(to right, var(--color-trustpilot) 50%, var(--color-line) 50%);
+}
+.home-hero__review-brand::before,
+.home-hero__review-stars > span::before {
+  content: "";
+  display: block;
+  inline-size: var(--star-size, 12px);
+  block-size: var(--star-size, 12px);
+  background: var(--color-on-dark);
+  clip-path: polygon(
+    50% 0%,
+    62% 36%,
+    100% 36%,
+    69% 60%,
+    81% 97%,
+    50% 75%,
+    19% 97%,
+    31% 60%,
+    0% 36%,
+    38% 36%
+  );
+}
+.home-hero__review-brand::before {
+  --star-size: 16px;
+  background: var(--color-trustpilot);
+  transform: translateY(-1px);
+}
+.home-hero__review-copy {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+}
+.home-hero__extras > .cms-link:hover {
+  color: color-mix(in srgb, var(--color-trustpilot) 40%, var(--color-text-primary));
+}
+:is(.home-hero__extras, .home-cta) .home-cta__benefits {
+  color: var(--home-cta-copy, var(--color-text-muted));
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px clamp(12px, 1.3vw, 18px);
+  justify-content: center;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+:is(.home-hero__extras, .home-cta) .home-cta__benefits li {
+  font-size: 0.8125rem;
+  font-weight: 450;
+  gap: 6px;
+  line-height: 1.55;
+  min-inline-size: 0;
+  white-space: pre-line;
+}
+
+.home-cta__icon {
+  --checklist-ink: currentColor;
+  block-size: 17px;
+  color: var(--banner-mint, var(--color-primary));
+  display: inline-grid;
+  flex: none;
+  inline-size: 17px;
+  place-items: center;
+}
+
+.home-cta__icon :is(.cms-media, img) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: contain;
+}
+
+.home-media-split .home-benefit-list h3 {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.home-media-split .home-benefit-list h3 .cms-link {
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  gap: 6px;
+  min-block-size: 26px;
+  padding: 0;
+  text-align: start;
+  text-underline-offset: 4px;
+}
+
+.home-media-split .home-benefit-list .cms-link .lucide-arrow-right {
+  color: var(--color-primary);
+  flex: none;
+}
+
+.home-media-split .home-benefit-list .cms-link:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+}
+
+.home-media-split .home-benefit-list .cms-link:active {
+  color: var(--color-primary);
+}
+
+:is(.home-hero__extras, .home-benefit-list) .cms-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+:is(.home-cta__benefits, .home-benefit-list .cms-link):dir(rtl) .lucide-arrow-right {
+  transform: scaleX(-1);
+}
+
+.home-cta .home-cta__action-column {
+  gap: 16px;
+  inline-size: min(100%, 28rem);
+  justify-items: center;
+  min-inline-size: 0;
+}
+
+.home-cta .home-cta__action-column > .home-widget__actions {
+  align-items: stretch;
+  display: flex;
+  flex-flow: row wrap;
+  gap: 12px;
+  inline-size: 100%;
+  justify-content: center;
+}
+
+.home-cta .home-cta__action-column .cms-link {
+  border-radius: var(--radius-control);
+  flex: 1 1 12.5rem;
+  inline-size: auto;
+  line-height: 1.45;
+  min-inline-size: 0;
+  padding-inline: 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.home-cta .cms-link__letter-swap {
+  min-inline-size: 0;
+  white-space: pre-wrap;
+}
+
+.home-cta .home-cta__action-column .cms-link--secondary {
+  --home-cta-action-surface: color-mix(in srgb, var(--color-on-dark) 6%, transparent);
+  --home-cta-action-text: var(--color-on-dark);
+  --home-cta-action-border: color-mix(in srgb, var(--color-on-dark) 48%, transparent);
+  --home-cta-action-hover-surface: color-mix(in srgb, var(--color-on-dark) 14%, transparent);
+  --home-cta-action-hover-text: var(--color-on-dark);
+}
+
+.home-cta__action-column .cms-link:focus-visible {
+  outline-color: var(--banner-mint);
+}
+
+.home-cta .home-cta__support-note {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  margin: 0;
+  text-align: start;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+.home-cta__copy .cms-section-heading + .home-cta__support-note {
+  margin-block-start: 12px;
+}
+
+@media (width < 840px) {
+  .home-cta .home-cta__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-cta .home-cta__action-column {
+    justify-self: center;
+  }
+
+  .home-cta .home-cta__action-column > .home-widget__actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(8px, 2vi, 12px);
+  }
+
+  .home-cta .home-cta__action-column .cms-link {
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: 46px;
+    font-size: clamp(0.8125rem, 3.5vi, 1rem);
+    padding-inline: clamp(6px, 2vi, 14px);
+    gap: 5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (width < 600px) {
+  .home-cta .home-cta__action-column {
+    inline-size: 100%;
+  }
+}

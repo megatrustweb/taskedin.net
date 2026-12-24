@@ -33,6 +33,19 @@ test.describe("responsive bilingual public Contact", () => {
         ).toHaveCount(0);
         await expect(page.locator(".contact-help-card")).toHaveCount(4);
         await expect(page.locator('.contact-form input[role="combobox"]')).toBeVisible();
+        const form = page.locator(".contact-service__form-panel");
+        const guide = page.locator(".contact-service__trust");
+        await expect(guide).toBeVisible();
+        const panelBox = (await form.boundingBox())!;
+        const guideBox = (await guide.boundingBox())!;
+        // CMS layout controls can stack or reverse the panels at any breakpoint.
+        const gap = Math.max(
+          guideBox.y - panelBox.y - panelBox.height,
+          panelBox.y - guideBox.y - guideBox.height,
+          guideBox.x - panelBox.x - panelBox.width,
+          panelBox.x - guideBox.x - guideBox.width
+        );
+        expect(gap).toBeGreaterThan(10);
         await expect
           .poll(() => page.locator('.contact-form input[name="requestTypeId"]').count())
           .toBeGreaterThan(0);
@@ -78,10 +91,13 @@ test("the strict form validates and retries the same intent after a lost reply",
     "Review the highlighted fields"
   );
 
+  await expect(page.locator('.contact-form input[name="fullName"]')).toBeFocused();
   await page.locator('input[name="fullName"]').fill("Taskedin QA");
   await page.locator('input[name="email"]').fill("qa@example.test");
   await page.locator('.contact-form input[role="combobox"]').fill("Egypt");
   await page.locator('.contact-form [data-country="EG"]').click();
+  await page.locator('.contact-form input[name="city"]').press("Tab");
+  await expect(page.locator('.contact-form input[name="requestTypeId"]').first()).toBeFocused();
   const requestType = page.locator(".contact-form__request-chip").first();
   await requestType.scrollIntoViewIfNeeded();
   await requestType.click();
@@ -120,7 +136,9 @@ test("contact actions expose only configured channels and lead to the form", asy
   );
   await expect(page.locator(".contact-socials a").first()).toBeVisible();
   await page.locator('.contact-hero a[href="#contact-request"]').click();
+  await expect(page).toHaveURL(/#contact-request$/);
   await expect(page.locator("#contact-request h2")).toBeInViewport();
+  await expect(page.locator("#contact-request .contact-form")).toBeInViewport();
   await expect(page.locator("main")).not.toContainText("10 Example Street");
 });
 
@@ -190,8 +208,10 @@ for (const language of publicContactLanguages) {
     await picker.fill(language === "ar" ? "Egypt" : "مصر");
     await expect(picker).toHaveCSS("direction", language === "ar" ? "ltr" : "rtl");
     const egypt = form.locator('[data-country="EG"]');
-    await expect(egypt.locator("[data-flag-emoji],[data-flag-fallback]")).toBeVisible();
+    await expect(egypt.locator("[data-flag-emoji]")).toBeVisible();
+    await expect(egypt.locator("[data-flag-emoji]")).toHaveText("🇪🇬");
     await picker.press("Enter");
+    await expect(form.locator("[data-flag-emoji]")).toHaveText("🇪🇬");
     await expect(form.locator('[name="country"]')).toHaveValue("EG");
     await picker.click();
     await picker.press("Escape");

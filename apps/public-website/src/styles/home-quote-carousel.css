@@ -1,0 +1,231 @@
+/* Scoped to the quote preset. Showcase cards share the carousel primitives. */
+.home-testimonials .home-testimonial-card {
+  --quote-pad: clamp(20px, 2vw, 32px);
+  --quote-line: color-mix(in srgb, var(--testimonial-accent) 24%, var(--color-line));
+  --quote-ink: color-mix(in srgb, var(--testimonial-accent) 38%, var(--color-text-primary));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--testimonial-accent) 9%, var(--color-surface)),
+    var(--color-surface) 44%
+  );
+  border-color: var(--quote-line);
+  border-radius: clamp(20px, 2vw, 28px);
+  box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--quote-ink) 20%, transparent);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.home-testimonials .home-testimonial-card::before {
+  content: none;
+}
+
+.home-testimonials .home-testimonial-card .home-card__body {
+  padding: var(--quote-pad) var(--quote-pad) 0;
+}
+
+.home-testimonials .home-testimonial-card__topline {
+  align-items: center;
+  column-gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-testimonials .home-testimonial-card__quote-mark {
+  block-size: 42px;
+  color: var(--testimonial-accent);
+  font-size: 88px;
+  line-height: 0.96;
+  text-shadow: 3px 4px 0 color-mix(in srgb, var(--testimonial-accent) 20%, transparent);
+}
+
+.home-testimonials .home-testimonial-card__rating {
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.home-testimonials .home-testimonial-card__rating strong {
+  color: var(--color-text-primary);
+  font-size: 14px;
+}
+
+.home-testimonials .home-testimonial-card__rating .home-testimonial-card__stars {
+  color: var(--color-line-strong);
+  position: relative;
+}
+
+.home-testimonials .home-testimonial-card__rating span {
+  font-family: system-ui, sans-serif;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.home-testimonials .home-testimonial-card__stars > span {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+.home-testimonials .home-testimonial-card__quote {
+  gap: 14px;
+  margin-block: 20px var(--quote-pad);
+}
+
+.home-testimonials .home-testimonial-card__quote h3 {
+  color: var(--color-text-primary);
+  font-size: clamp(19px, 1.56vw, 23px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.home-testimonials:lang(ar) .home-testimonial-card__quote h3 {
+  line-height: 1.5;
+}
+
+.home-testimonials .home-testimonial-card__quote :is(p, li) {
+  color: color-mix(in srgb, var(--color-text-primary) 24%, var(--color-text-muted));
+  font-size: clamp(15px, 1.12vw, 16px);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.home-testimonials .home-testimonial-card__person {
+  --quote-rings: 100%;
+  --quote-ring-line: color-mix(in srgb, var(--quote-line) 45%, transparent);
+  background:
+    radial-gradient(
+      circle at var(--quote-rings) 100%,
+      transparent 38px,
+      var(--quote-ring-line) 39px,
+      transparent 40px 58px,
+      var(--quote-ring-line) 59px,
+      transparent 60px 78px,
+      var(--quote-ring-line) 79px,
+      transparent 80px
+    ),
+    color-mix(in srgb, var(--testimonial-accent) 8%, var(--color-surface));
+  border-color: var(--quote-line);
+  gap: 15px;
+  margin-inline: calc(-1 * var(--quote-pad));
+  min-block-size: 90px;
+  padding: 18px var(--quote-pad);
+}
+
+.home-testimonials:dir(rtl) .home-testimonial-card__person {
+  --quote-rings: 0%;
+}
+
+.home-testimonials .home-testimonial-card__avatar {
+  background: color-mix(in srgb, var(--testimonial-accent) 22%, var(--color-surface));
+  block-size: 48px;
+  border: 2px solid var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--quote-line),
+    0 4px 12px color-mix(in srgb, var(--testimonial-accent) 14%, transparent);
+  color: var(--quote-ink);
+  flex-basis: 48px;
+  font-size: 15px;
+  overflow: hidden;
+  position: relative;
+}
+
+.home-testimonials .home-testimonial-card__avatar .cms-media,
+.home-testimonials .home-testimonial-card__avatar img {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+}
+
+.home-testimonials .home-testimonial-card__identity {
+  gap: 4px;
+}
+
+.home-testimonials .home-testimonial-card__identity strong {
+  color: var(--color-text-primary);
+  font-size: 15px;
+}
+
+.home-testimonials .home-testimonial-card__identity small {
+  color: color-mix(in srgb, var(--color-text-primary) 35%, var(--color-text-muted));
+  font-size: 13px;
+}
+
+.home-testimonials .home-carousel__footer .home-carousel__controls {
+  max-inline-size: 100%;
+}
+
+.home-testimonials .home-carousel__pagination {
+  flex-wrap: wrap;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.home-testimonials .home-carousel__control {
+  flex-shrink: 0;
+}
+
+/* Leave room for the shadow while keeping the neighbouring copy outside
+   the visible rail. The controller reads the same inset when aligning. */
+.home-testimonials .home-card-rail {
+  --carousel-alignment-inset: 20px;
+  margin-inline: calc(-1 * var(--carousel-alignment-inset));
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    currentColor var(--carousel-alignment-inset),
+    currentColor calc(100% - var(--carousel-alignment-inset)),
+    transparent
+  );
+}
+
+.home-testimonials [data-draggable="true"] .home-card-rail {
+  cursor: grab;
+  user-select: none;
+}
+
+.home-testimonials [data-draggable="true"] .home-card-rail[data-dragging="true"] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.home-testimonials .home-carousel__footer .home-carousel__controls {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (width < 840px) {
+  .home-testimonials .home-card-rail {
+    --carousel-alignment-inset: 14px;
+  }
+
+  .home-testimonials .home-carousel__footer {
+    padding-inline: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-testimonials .home-testimonial-card:is(:hover, :focus-within) {
+    border-color: var(--testimonial-accent);
+    box-shadow: var(--shadow-floating);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .site-shell:not([data-motion-profile="off"])
+    .home-testimonials
+    .home-testimonial-card__quote-mark {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-shell:not([data-motion-profile="off"])
+    .home-testimonials
+    .home-testimonial-card:is(:hover, :focus-within)
+    .home-testimonial-card__quote-mark {
+    transform: translateY(-3px) scale(1.08);
+  }
+}

@@ -189,7 +189,6 @@ export function buildPublicFeatureDetailWidgets(
   mediaIds: Readonly<Record<string, string>>,
   relatedIds: ReadonlyMap<PublicFeatureDetailKey, string>
 ): PublicFeatureDetailWidgetSeed[] {
-  const heroMediaId = requiredMediaId(mediaIds, "home-hero-browser");
   const presets = [
     "featureDetailHero",
     "featureDetailProblem",
@@ -204,11 +203,9 @@ export function buildPublicFeatureDetailWidgets(
     const preset = presets[ordering]!;
     const narrative = publicFeatureDetailNarratives[seed.key];
     const featureDetail =
-      preset === "featureDetailHero"
-        ? { mediaId: heroMediaId }
-        : preset === "featureDetailRelated"
-          ? { relatedFeaturePageIds: relatedPageIds(seed, relatedIds) }
-          : {};
+      preset === "featureDetailRelated"
+        ? { relatedFeaturePageIds: relatedPageIds(seed, relatedIds) }
+        : {};
     return {
       key,
       ordering,

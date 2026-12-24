@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { expectPlanModes, expectQuoteDialog } from "./helpers/public-pricing";
+import { expectPlanModes, expectQuoteDialog, settlePricingControl } from "./helpers/public-pricing";
 
 import {
   expectNoHorizontalOverflow,
@@ -9,7 +9,7 @@ import {
 } from "./helpers/public-home";
 
 async function expectCardSpacing(cards: Locator) {
-  const geometry = await cards.evaluateAll((nodes) =>
+  const geometry = await cards.evaluateAll((nodes: HTMLElement[]) =>
     nodes.map((card) => {
       // Layout offsets ignore the reveal animation's temporary transform.
       const gaps = (items: HTMLElement[]) =>
@@ -19,7 +19,7 @@ async function expectCardSpacing(cards: Locator) {
         });
       const body = Array.from(
         card.querySelectorAll<HTMLElement>(
-          ":scope > :is(.home-pricing__card-header, .home-pricing__price-slot, [data-quote-summary], .home-pricing__features, [data-plan-modules])"
+          ":scope > :is(.home-pricing__card-header, .home-pricing__price-slot, .home-pricing__quote-slot, .home-pricing__features)"
         )
       ).filter((item) => item.offsetHeight > 0);
       const features = Array.from(
@@ -28,9 +28,15 @@ async function expectCardSpacing(cards: Locator) {
       const primary = card.querySelector<HTMLElement>(":scope > .cms-link");
       const footer =
         card.querySelector<HTMLElement>(":scope > div:last-child:has(> .cms-link)") ?? primary;
-      const last = body.at(-1);
+      const modules = card.querySelector<HTMLElement>(".home-pricing__modules");
+      const content = body.at(-1);
+      const last = modules ?? content;
       return {
+        top: card.offsetTop,
+        primaryBottom: primary ? primary.offsetTop + primary.offsetHeight : null,
         sectionGaps: gaps(body),
+        moduleGap:
+          modules && content ? modules.offsetTop - content.offsetTop - content.offsetHeight : null,
         featureGaps: gaps(features),
         actionGap: primary && last ? primary.offsetTop - last.offsetTop - last.offsetHeight : null,
         bottom: footer
@@ -45,8 +51,20 @@ async function expectCardSpacing(cards: Locator) {
   for (const card of geometry) {
     for (const gap of card.sectionGaps) expect(Math.abs(gap - 18)).toBeLessThanOrEqual(1);
     for (const gap of card.featureGaps) expect(Math.abs(gap - 13)).toBeLessThanOrEqual(1);
+    if (card.moduleGap !== null) expect(card.moduleGap).toBeGreaterThanOrEqual(17);
     if (card.actionGap !== null) expect(card.actionGap).toBeGreaterThanOrEqual(17);
-    if (card.bottom !== null) expect(Math.abs(card.bottom)).toBeLessThanOrEqual(1);
+    // A secondary trial link reserves a row beneath all primary buttons in its row.
+    if (card.bottom !== null) {
+      const peers = geometry.filter((peer) => peer.top === card.top && peer.bottom !== null);
+      const smallestGap = Math.min(...peers.map((peer) => peer.bottom!));
+      expect(Math.abs(smallestGap)).toBeLessThanOrEqual(1);
+      if (card.primaryBottom !== null) {
+        for (const peer of peers) {
+          if (peer.primaryBottom !== null)
+            expect(Math.abs(card.primaryBottom - peer.primaryBottom)).toBeLessThanOrEqual(1);
+        }
+      }
+    }
   }
 }
 
@@ -80,22 +98,7 @@ for (const language of publicHomeLanguages) {
       await expect(toggle).toHaveAttribute("data-period", "yearly");
 
       await cards.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
-      await toggle.evaluate(async (element) => {
-        const animations = new Set<Animation>();
-        for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
-          for (const animation of ancestor.getAnimations()) {
-            if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) {
-              animations.add(animation);
-            }
-          }
-        }
-        await Promise.all([...animations].map((animation) => animation.finished));
-        element.scrollIntoView({ behavior: "instant", block: "center" });
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-        );
-      });
-      await toggle.locator("button").first().hover();
+      await settlePricingControl(toggle.locator("button").first());
       const toggleBox = await toggle.boundingBox();
       expect(toggleBox!.y).toBeGreaterThan(900 / 4);
       expect(toggleBox!.y + toggleBox!.height).toBeLessThan((900 * 3) / 4);
@@ -154,9 +157,11 @@ for (const language of publicHomeLanguages) {
             "true"
           );
           await expect(card.locator(":scope > .cms-link")).toBeVisible();
-          expect(
-            await card.evaluate((node) => node.lastElementChild?.classList.contains("cms-link"))
-          ).toBe(true);
+          await expect(
+            card.locator(
+              ":scope > .cms-link:last-child, :scope > .cms-link + [data-plan-trial]:last-child > a.cms-link"
+            )
+          ).toBeVisible();
         }
         await expect(counter).toHaveAttribute("data-test-counter-identity", "retained");
       }
@@ -189,7 +194,12 @@ test("late hydration preserves Hero content already revealed by the bootstrap fa
   });
   await page.addInitScript(() => {
     const state = window as typeof window & {
-      __homeLateHeroSamples?: LateHeroSample[];
+      __homeLateHeroSamples?: Array<{
+        opacity: number;
+        bootstrap: string;
+        controllerReady: boolean;
+        state: string;
+      }>;
     };
     state.__homeLateHeroSamples = [];
     const observe = () => {
@@ -200,7 +210,6 @@ test("late hydration preserves Hero content already revealed by the bootstrap fa
           opacity: Number.parseFloat(getComputedStyle(media).opacity),
           bootstrap: document.documentElement.dataset.motionBootstrap ?? "",
           controllerReady: document.documentElement.dataset.motionControllerReady === "true",
-          enhanced: boundary.dataset.motionEnhanced ?? "",
           state: boundary.dataset.motionState ?? ""
         });
       requestAnimationFrame(observe);
@@ -208,6 +217,7 @@ test("late hydration preserves Hero content already revealed by the bootstrap fa
     requestAnimationFrame(observe);
   });
   await openPublicHome(page, "en", 1440, 900);
+  await expect(page.locator("html")).toHaveAttribute("data-motion-controller-ready", "true");
   const boundary = page.locator(".home-hero").locator("xpath=ancestor::*[@data-motion-boundary]");
   await expect(boundary).toHaveAttribute("data-motion-enhanced", "true");
   await expect(page.locator("html")).toHaveAttribute("data-motion-controller-ready", "true");
@@ -216,7 +226,12 @@ test("late hydration preserves Hero content already revealed by the bootstrap fa
     () =>
       (
         window as typeof window & {
-          __homeLateHeroSamples?: LateHeroSample[];
+          __homeLateHeroSamples?: Array<{
+            opacity: number;
+            bootstrap: string;
+            controllerReady: boolean;
+            state: string;
+          }>;
         }
       ).__homeLateHeroSamples ?? []
   );
@@ -224,14 +239,11 @@ test("late hydration preserves Hero content already revealed by the bootstrap fa
     body: JSON.stringify(samples),
     contentType: "application/json"
   });
-  // The server enhances the device Hero. Only controller readiness distinguishes hydration.
+  // The server already marks the hero as enhanced. Track actual controller
+  // readiness to distinguish the bootstrap fallback from hydrated content.
   const fallbackVisible = samples.findIndex(
-    ({ opacity, bootstrap, controllerReady, enhanced, state }) =>
-      opacity >= 0.99 &&
-      bootstrap === "disabled" &&
-      !controllerReady &&
-      enhanced === "true" &&
-      state === "hero-revealed"
+    ({ opacity, bootstrap, controllerReady, state }) =>
+      opacity >= 0.99 && bootstrap === "disabled" && !controllerReady && state === "hero-revealed"
   );
   expect(fallbackVisible).toBeGreaterThanOrEqual(0);
   expect(samples.slice(fallbackVisible).some(({ controllerReady }) => controllerReady)).toBe(true);

@@ -9,6 +9,7 @@ import { Prisma, type WidgetStatus } from "@taskedin/database/client";
 
 import { AuditService } from "../../audit/audit.service.js";
 import { PrismaService } from "../../database/prisma.service.js";
+import { blockIdentityUpdate } from "../shared/block-identity.js";
 import { optimisticUpdate } from "../shared/optimistic-update.js";
 import { PreviewMediaService } from "../shared/preview-media.service.js";
 import type {
@@ -126,6 +127,7 @@ export class TemplatesService {
           ...section,
           blockDefinition: {
             ...block,
+            ...blockIdentityUpdate(block),
             rendererDefinitionId: widgetDefinitionId,
             renderer: widgetDefinition
           }
@@ -321,7 +323,7 @@ export class TemplatesService {
   }
 }
 
-function normalizeTemplateKey(value: string): string {
+export function normalizeTemplateKey(value: string): string {
   const key = value
     .trim()
     .toLowerCase()

@@ -1,47 +1,49 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AdminDialog } from "../../components/admin-dialog";
 import { Button, ErrorState, Field, TextInput, SelectInput } from "../../components/ui";
-import { Pencil } from "lucide-react";
-import { TableIconButton } from "../../components/data-table/admin-data-table";
 import { ApiClientError } from "../../lib/api-client";
-import { Inventory } from "./inventory";
-import { Report, Metrics, LocalTable, ServiceBadge, styles, useOps } from "./shared";
+import { Report, styles, useOps } from "./shared";
+import { UploadSections } from "./upload-sections";
+import type { Kind, UploadData, UploadTab } from "./upload-settings";
 
-const types = ["images", "svg", "documents", "videos"] as const;
-type Kind = (typeof types)[number];
-type Limit = { enabled: boolean; mb: number; blocked?: string[] };
-type Rules = Record<Kind, Limit> & {
-  optimization: { format: string; quality: number; maxSide: number };
-};
-type UploadData = {
-  rules: Rules;
-  version: number;
-  ceilings: Record<Kind, number>;
-  formats: Record<Kind, string[]>;
-  scanner: boolean;
-  provider: string;
-  state: string;
-  available: number | null;
-  groups: { mime: string; files: number; bytes: number; provider: string }[];
-};
-
-function Editor({ initial, reload }: { initial: UploadData; reload: () => void }) {
-  const { api, label, bytes, number, can, failure } = useOps();
-  const { rules, ceilings, groups } = initial;
+function Editor({
+  initial,
+  reload,
+  tab,
+  onTab
+}: {
+  initial: UploadData;
+  reload: () => void;
+  tab: UploadTab;
+  onTab: (tab: UploadTab) => void;
+}) {
+  const { api, label, number, can, failure } = useOps();
+  const { rules, ceilings } = initial;
   const [edit, setEdit] = useState<Kind | "optimization">(),
     [draft, setDraft] = useState(rules),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const write = can("system.uploads.write");
   const config = draft.optimization;
-  function open(key: Kind | "optimization") {
-    setDraft(rules);
-    setError("");
-    setEdit(key);
-  }
+  const noFormats =
+    edit &&
+    edit !== "optimization" &&
+    draft[edit].enabled &&
+    draft[edit].blocked?.length === initial.formats[edit].length;
+  const blockedOutput = draft.images.enabled && draft.images.blocked?.includes("." + config.format);
+  const cannotSave =
+    busy || !write || JSON.stringify(draft) === JSON.stringify(rules) || noFormats || blockedOutput;
+  const open = useCallback(
+    (key: Kind | "optimization") => {
+      setDraft(rules);
+      setError("");
+      setEdit(key);
+    },
+    [rules]
+  );
   async function save() {
-    if (busy) return;
+    if (cannotSave) return;
     setBusy(true);
     setError("");
     try {
@@ -58,113 +60,7 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
   }
   return (
     <>
-      <Metrics
-        items={[
-          [
-            label("provider"),
-            <span key="provider">
-              {initial.provider.toUpperCase()} · <ServiceBadge status={initial.state} />
-            </span>
-          ],
-          [label("files"), number(groups.reduce((n, g) => n + g.files, 0))],
-          [label("bytes"), bytes(groups.reduce((n, g) => n + g.bytes, 0))],
-          [label("available"), bytes(initial.available)]
-        ]}
-      />
-      <section className="panel stack">
-        <h2>{label("rules")}</h2>
-        <LocalTable
-          title="rules"
-          rowId={(row) => row.kind}
-          rows={types.map((kind) => ({ kind, ...rules[kind] }))}
-          columns={[
-            {
-              id: "kind",
-              header: label("type"),
-              cell: ({ row }) => <strong>{label(row.original.kind)}</strong>
-            },
-            {
-              id: "enabled",
-              header: label("status"),
-              cell: ({ row }) => (
-                <ServiceBadge status={row.original.enabled ? "enabled" : "disabled"} />
-              )
-            },
-            { id: "mb", header: label("limit"), cell: ({ row }) => number(row.original.mb) },
-            {
-              id: "max",
-              header: label("max"),
-              cell: ({ row }) => number(ceilings[row.original.kind])
-            },
-            {
-              id: "actions",
-              cell: ({ row }) =>
-                write ? (
-                  <TableIconButton
-                    icon={<Pencil size={16} />}
-                    label={label("edit") + " " + label(row.original.kind)}
-                    onClick={() => open(row.original.kind)}
-                  />
-                ) : null
-            }
-          ]}
-        />
-        <p className="muted">{label(initial.scanner ? "scanner" : "checkTypeDesc")}</p>
-      </section>
-      <section className="panel stack">
-        <div className="row">
-          <h2>
-            {label("optimization")} · {label(rules.optimization.format)}
-          </h2>
-          {write && (
-            <Button variant="secondary" onClick={() => open("optimization")}>
-              {label("edit")}
-            </Button>
-          )}
-        </div>
-        <p className="muted">{label("optimizationDesc")}</p>
-        {rules.optimization.format !== "original" && (
-          <p>
-            {label("quality")} {number(rules.optimization.quality)} · {label("maxSide")}{" "}
-            {number(rules.optimization.maxSide)}
-          </p>
-        )}
-      </section>
-      <section className="panel stack">
-        <h2>{label("distribution")}</h2>
-        <LocalTable
-          title="distribution"
-          rows={groups}
-          rowId={(r) => r.provider + r.mime}
-          columns={[
-            {
-              id: "provider",
-              header: label("provider"),
-              enableSorting: true,
-              cell: ({ row }) => (row.original.provider === "S3" ? "S3" : label("development"))
-            },
-            {
-              id: "mime",
-              header: label("type"),
-              enableSorting: true,
-              cell: ({ row }) => <bdi dir="ltr">{row.original.mime}</bdi>
-            },
-            {
-              id: "files",
-              header: label("files"),
-              enableSorting: true,
-              cell: ({ row }) => number(row.original.files)
-            },
-            {
-              id: "bytes",
-              header: label("bytes"),
-              enableSorting: true,
-              cell: ({ row }) => bytes(row.original.bytes)
-            }
-          ]}
-        />
-      </section>
-      {can("media.read") && <Inventory />}
+      <UploadSections data={initial} tab={tab} onTab={onTab} onEdit={write ? open : undefined} />
       {write && edit && (
         <AdminDialog
           open
@@ -173,19 +69,7 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
           isBusy={busy}
           onClose={() => setEdit(undefined)}
           footer={
-            <Button
-              type="submit"
-              form="upload-rules"
-              disabled={
-                busy ||
-                JSON.stringify(draft) === JSON.stringify(rules) ||
-                (edit !== "optimization" &&
-                  draft[edit].enabled &&
-                  draft[edit].blocked?.length === initial.formats[edit].length) ||
-                (draft.images.enabled &&
-                  draft.images.blocked?.includes("." + draft.optimization.format))
-              }
-            >
+            <Button type="submit" form="upload-rules" disabled={cannotSave}>
               {label("save")}
             </Button>
           }
@@ -203,9 +87,11 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
                 <Field label={label("format")}>
                   <SelectInput
                     value={config.format}
-                    onChange={(e) =>
-                      setDraft({ ...draft, optimization: { ...config, format: e.target.value } })
-                    }
+                    onChange={(e) => {
+                      const format = e.target.value;
+                      const values = format === "original" ? rules.optimization : config;
+                      setDraft({ ...draft, optimization: { ...values, format } });
+                    }}
                   >
                     <option value="original">{label("original")}</option>
                     <option value="webp" disabled={draft.images.blocked?.includes(".webp")}>
@@ -259,7 +145,8 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
                               type="checkbox"
                               checked={!blocked.includes(ext)}
                               disabled={
-                                !draft[edit].enabled || ext === "." + draft.optimization.format
+                                !draft[edit].enabled ||
+                                (ext === "." + config.format && !blocked.includes(ext))
                               }
                               onChange={(e) =>
                                 setDraft({
@@ -280,7 +167,10 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
                     </div>
                   </div>
                 )}
-                <Field label={label("limit")} hint={label("max") + " · " + number(ceilings[edit])}>
+                <Field
+                  label={label("limitField")}
+                  hint={label("max") + " · " + number(ceilings[edit]) + " MiB"}
+                >
                   <TextInput
                     required
                     type="number"
@@ -294,6 +184,16 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
                 </Field>
               </>
             )}
+            {noFormats && (
+              <p role="alert" className="notice">
+                {label("chooseFormat")}
+              </p>
+            )}
+            {blockedOutput && (
+              <p role="alert" className="notice">
+                {label("allowOutput")}
+              </p>
+            )}
             {error && <ErrorState message={error} />}
           </form>
         </AdminDialog>
@@ -305,6 +205,7 @@ function Editor({ initial, reload }: { initial: UploadData; reload: () => void }
 export function UploadPage() {
   const { label } = useOps();
   const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState<UploadTab>("rules");
   return (
     <Report<UploadData> title="uploads" description="uploadsDesc" endpoint="file-uploads">
       {(data, reload) => (
@@ -316,6 +217,11 @@ export function UploadPage() {
           )}
           <Editor
             initial={data}
+            tab={tab}
+            onTab={(next) => {
+              setSaved(false);
+              setTab(next);
+            }}
             reload={() => {
               setSaved(true);
               reload();

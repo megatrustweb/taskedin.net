@@ -10,7 +10,6 @@ import {
   BarChart3,
   BookOpen,
   Boxes,
-  Download,
   Files,
   FilePlus2,
   FileText,
@@ -32,7 +31,6 @@ import {
   Shield,
   SquarePlus,
   Tags,
-  Table2,
   UserRound,
   UsersRound,
   UploadCloud
@@ -201,12 +199,6 @@ export const sidebarGroups: SidebarGroup[] = [
         permissions: ["pricing.read"]
       },
       {
-        labelKey: "shell.navigation.comparisonTable",
-        href: "/pricing/comparison-table",
-        icon: Table2,
-        permissions: ["pricing.read"]
-      },
-      {
         labelKey: "shell.navigation.quotes",
         href: "/pricing/quote-requests",
         icon: FileText,
@@ -232,36 +224,17 @@ export const sidebarGroups: SidebarGroup[] = [
         permissions: ["forms.read"]
       },
       {
-        labelKey: "shell.navigation.export",
-        href: "/forms/export",
-        icon: Download,
-        allPermissions: ["forms.read", "forms.export"]
-      }
-    ]
-  },
-  {
-    key: "odoo-integration",
-    labelKey: "shell.navigation.odooIntegration",
-    icon: Gauge,
-    items: [
-      {
-        labelKey: "shell.navigation.syncDashboard",
-        href: "/odoo",
+        labelKey: "shell.navigation.odooSync",
+        href: "/forms/odoo",
         icon: Gauge,
         permissions: ["odoo.read"]
       },
       {
-        labelKey: "shell.navigation.failedSyncQueue",
-        href: "/odoo/failed-queue",
+        labelKey: "odoo.settings.title",
+        href: "/forms/odoo/settings",
+        icon: Settings,
         permissions: ["odoo.read"]
-      },
-      { labelKey: "shell.navigation.syncLogs", href: "/odoo/logs", permissions: ["odoo.read"] },
-      {
-        labelKey: "shell.navigation.fieldMapping",
-        href: "/odoo/field-mapping",
-        permissions: ["odoo.read"]
-      },
-      { labelKey: "shell.navigation.settings", href: "/odoo/settings", permissions: ["odoo.read"] }
+      }
     ]
   },
   {

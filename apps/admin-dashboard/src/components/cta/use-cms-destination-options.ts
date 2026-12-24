@@ -21,7 +21,7 @@ export const cmsExternalLinkTypes = [
 
 export type CmsExternalLinkType = (typeof cmsExternalLinkTypes)[number];
 
-function isCmsExternalLinkType(value: string): value is CmsExternalLinkType {
+export function isCmsExternalLinkType(value: string): value is CmsExternalLinkType {
   return cmsExternalLinkTypes.some((type) => type === value);
 }
 
@@ -36,6 +36,7 @@ export type CmsPageDestinationOption = {
 export type CmsExternalLinkDestinationOption = {
   id: string;
   key: string;
+  url?: string | null;
   labelAr?: string | null;
   labelEn?: string | null;
   status: LinkStatus;
@@ -54,6 +55,25 @@ type CmsDestinationOptionsState = {
 };
 
 const optionsPromiseCache = new WeakMap<AdminApiClient, Promise<CmsDestinationOptions>>();
+type OptionListener = (options: CmsDestinationOptions) => void;
+const listeners = new WeakMap<AdminApiClient, Set<OptionListener>>();
+
+// A link created inside a section is also available in other open action editors.
+export function registerCreatedLink(api: AdminApiClient, link: CmsExternalLinkDestinationOption) {
+  const existing = optionsPromiseCache.get(api);
+  if (!existing) return;
+  const next = existing.then((options) => ({
+    ...options,
+    externalLinks: [...options.externalLinks.filter((item) => item.key !== link.key), link]
+  }));
+  optionsPromiseCache.set(api, next);
+  void next.then(
+    (options) => listeners.get(api)?.forEach((notify) => notify(options)),
+    () => {
+      if (optionsPromiseCache.get(api) === next) optionsPromiseCache.delete(api);
+    }
+  );
+}
 
 export function loadCmsDestinationOptions(api: AdminApiClient): Promise<CmsDestinationOptions> {
   const cached = optionsPromiseCache.get(api);
@@ -67,6 +87,7 @@ export function loadCmsDestinationOptions(api: AdminApiClient): Promise<CmsDesti
           {
             id: link.id,
             key: link.key,
+            url: link.url,
             labelAr: link.labelAr,
             labelEn: link.labelEn,
             status: link.status,
@@ -100,10 +121,14 @@ export function useCmsDestinationOptions(api: AdminApiClient): CmsDestinationOpt
 
   useEffect(() => {
     let active = true;
+    const subscribers = listeners.get(api) ?? new Set<OptionListener>();
+    listeners.set(api, subscribers);
+    const receive = (data: CmsDestinationOptions) => {
+      if (active) setState({ data, error: null, isLoading: false });
+    };
+    subscribers.add(receive);
     void loadCmsDestinationOptions(api)
-      .then((data) => {
-        if (active) setState({ data, error: null, isLoading: false });
-      })
+      .then(receive)
       .catch((error: unknown) => {
         if (!active) return;
         setState({
@@ -114,6 +139,7 @@ export function useCmsDestinationOptions(api: AdminApiClient): CmsDestinationOpt
       });
     return () => {
       active = false;
+      subscribers.delete(receive);
     };
   }, [api, i18n]);
 

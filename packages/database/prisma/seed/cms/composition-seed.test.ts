@@ -26,6 +26,21 @@ import {
 import { templateCatalog } from "./templates.ts";
 
 describe("block catalogue synchronization", () => {
+  it("keeps Contact as the source of Form Link Hero defaults even when FAQ sorts first", () => {
+    const widget = {
+      contentAr: { title: "تواصل" },
+      contentEn: { title: "Contact" },
+      config: { presentation: { preset: "contactHero" } },
+      widgetDefinition: { key: "inner_hero" }
+    };
+    const sources = collectBlockSeedSources([
+      { ...widget, page: { purpose: "FAQ" }, contentEn: { title: "FAQs" } },
+      { ...widget, page: { purpose: "CONTACT" } }
+    ]);
+    expect([...sources.keys()]).toEqual(["contact.inner_hero.contactHero"]);
+    expect(sources.get("contact.inner_hero.contactHero")?.contentEn).toEqual(widget.contentEn);
+  });
+
   it("makes the static custom-code source available before and after Page source loading", async () => {
     const initial = initialBlockSeedSources();
     const prisma = {
@@ -51,6 +66,25 @@ describe("block catalogue synchronization", () => {
         javascript: expect.stringContaining("addEventListener"),
         javascriptEnabled: false
       }
+    });
+    for (const source of [
+      customCodeBlockSeedSource.contentAr,
+      customCodeBlockSeedSource.contentEn
+    ]) {
+      const html = String((source as { html: string }).html);
+      expect(html.match(/<section\b/g)).toHaveLength(7);
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).not.toMatch(/https?:|<script|<style|<iframe|<form|<svg/);
+      expect(html).toContain("<details open>");
+      expect(html.match(/<details class="action">/g)).toHaveLength(2);
+      expect(html).not.toContain('href="#');
+    }
+    expect(customCodeBlockSeedSource.config).toMatchObject({
+      css: expect.stringContaining("prefers-reduced-motion: no-preference"),
+      javascript: expect.stringContaining("aria-pressed")
+    });
+    expect(customCodeBlockSeedSource.config).toMatchObject({
+      css: expect.stringContaining("prefers-color-scheme: dark")
     });
     expect(initial.get(CUSTOM_CODE_BLOCK_KEY)).toEqual(customCodeBlockSeedSource);
     expect(loaded.get(CUSTOM_CODE_BLOCK_KEY)).toEqual(customCodeBlockSeedSource);
@@ -227,6 +261,25 @@ describe("block catalogue synchronization", () => {
 });
 
 describe("composition lineage synchronization", () => {
+  it("keeps directory-specific snapshots out of reused Block defaults", () => {
+    const sources = collectBlockSeedSources([
+      {
+        contentAr: {},
+        contentEn: {},
+        config: { presentation: { preset: "aboutStory" } },
+        page: { purpose: "FEATURES_INDEX" },
+        widgetDefinition: { key: "rich_text" }
+      },
+      {
+        contentAr: {},
+        contentEn: {},
+        config: { presentation: { preset: "storeDownload" } },
+        page: { purpose: "FEATURES_INDEX" },
+        widgetDefinition: { key: "app_store_links" }
+      }
+    ]);
+    expect(sources.size).toBe(0);
+  });
   it("collects the oldest canonical page snapshot for each semantic block", () => {
     const sources = collectBlockSeedSources([
       {

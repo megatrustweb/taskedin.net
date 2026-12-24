@@ -106,6 +106,7 @@ export function Confirm({
   description,
   children,
   validate,
+  resolveError,
   submit,
   close,
   danger = false
@@ -114,6 +115,7 @@ export function Confirm({
   description?: string;
   children?: ReactNode;
   validate?: (data: FormData) => string | undefined;
+  resolveError?: (cause: unknown) => string | undefined;
   submit: (proof: Proof, data: FormData) => Promise<void>;
   close: () => void;
   danger?: boolean;
@@ -154,7 +156,7 @@ export function Confirm({
               );
               close();
             } catch (err) {
-              setError(errorMessage(err));
+              setError(resolveError?.(err) ?? errorMessage(err));
             } finally {
               setBusy(false);
             }

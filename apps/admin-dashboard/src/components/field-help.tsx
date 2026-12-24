@@ -9,54 +9,20 @@ import { useOptionalAdminI18n } from "../i18n/admin-i18n-provider";
 import { AdminDialog } from "./admin-dialog";
 import { GlobalTooltip } from "./global-tooltip";
 
-type Example = {
-  initial: string;
-  type: "text" | "date" | "datetime-local" | "select";
-  options?: string[];
-};
-function exampleFor(field: Element | null, fallback: string): Example {
-  const select = field?.querySelector("select");
-  if (select)
-    return {
-      initial: select.selectedOptions[0]?.text || fallback,
-      type: "select",
-      options: Array.from(select.options, (option) => option.text)
-    };
-  const control = field?.querySelector<HTMLTextAreaElement | HTMLInputElement>(
-    "textarea,input[type=text],input[type=date],input[type=datetime-local],input:not([type])"
-  );
-  if (control?.type === "date" || control?.type === "datetime-local")
-    return { initial: control.value, type: control.type };
-  return {
-    type: "text",
-    initial: control?.value.slice(0, 1000) || control?.placeholder || fallback
-  };
-}
-function samplePreview(type: Example["type"], value: string, locale: string) {
-  if ((type === "date" || type === "datetime-local") && !Number.isFinite(Date.parse(value)))
-    return "—";
-  if (type === "date" && value)
-    return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
-      new Date(value)
-    );
-  if (type === "datetime-local" && value) return new Date(value).toISOString();
-  return value || "—";
-}
-
 function Sample({
-  sample,
-  managed,
-  highlight
+  initial,
+  highlight,
+  rotate
 }: {
-  sample: Example;
-  managed: boolean;
+  initial: string;
   highlight: boolean;
+  rotate: boolean;
 }) {
-  const { t, locale } = useOptionalAdminI18n();
-  const [value, setValue] = useState(sample.initial);
+  const { t } = useOptionalAdminI18n();
+  const [value, setValue] = useState(initial);
   const [step, setStep] = useState(0);
   const parsed = parseManagedRotatingText(value);
-  const playing = managed && parsed.hasRotation;
+  const playing = rotate && parsed.hasRotation;
   useEffect(() => {
     if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => setStep((n) => n + 1), TASKEDIN_ROTATION_STEP_MS);
@@ -66,38 +32,26 @@ function Sample({
     <div className="stack field-help-example">
       <label className="field">
         {t("common.help.sample")}
-        {sample.type === "select" ? (
-          <select value={value} onChange={(e) => setValue(e.target.value)}>
-            {sample.options?.map((text, i) => (
-              <option key={i}>{text}</option>
-            ))}
-          </select>
-        ) : sample.type !== "text" ? (
-          <input type={sample.type} value={value} onChange={(e) => setValue(e.target.value)} />
-        ) : (
-          <textarea
-            dir="auto"
-            rows={3}
-            value={value}
-            maxLength={1000}
-            onChange={(event) => {
-              setValue(event.target.value);
-              setStep(0);
-            }}
-          />
-        )}
+        <textarea
+          dir="auto"
+          rows={3}
+          value={value}
+          maxLength={1000}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setStep(0);
+          }}
+        />
       </label>
       <strong>{t("common.help.preview")}</strong>
       <div dir="auto" className="field-help-preview">
-        {managed
-          ? parsed.segments.map((segment, index) => (
-              <span data-highlighted={(highlight && segment.highlighted) || undefined} key={index}>
-                {segment.kind === "static"
-                  ? segment.text
-                  : segment.options[step % segment.options.length]}
-              </span>
-            ))
-          : samplePreview(sample.type, value, locale)}
+        {parsed.segments.map((segment, index) => (
+          <span key={index} data-highlighted={(highlight && segment.highlighted) || undefined}>
+            {segment.kind === "static"
+              ? segment.text
+              : segment.options[step % segment.options.length]}
+          </span>
+        ))}
       </div>
       <div className="row">
         {playing ? (
@@ -110,7 +64,7 @@ function Sample({
           className="button secondary"
           onClick={() => {
             setStep(0);
-            setValue(sample.initial);
+            setValue(initial);
           }}
         >
           {t("common.help.reset")}
@@ -122,9 +76,24 @@ function Sample({
 
 export function FieldHelp({ label, hint }: { label: string; hint: string }) {
   const { t } = useOptionalAdminI18n();
-  const [example, setExample] = useState<Example>();
+  const [example, setExample] = useState<string>();
   const highlight = hint.includes("<highlight>");
-  const managed = highlight || /\[[^\]]*\/[^\]]*\]/u.test(hint);
+  const rotate = /\[[^\]]*\/[^\]]*\]/u.test(hint);
+  if (!rotate && !highlight)
+    return (
+      <GlobalTooltip content={hint}>
+        <span
+          role="img"
+          tabIndex={0}
+          className="field-help"
+          aria-label={t("common.forms.help", { label, hint })}
+        >
+          <span aria-hidden="true" className="field-help__trigger">
+            ?
+          </span>
+        </span>
+      </GlobalTooltip>
+    );
   return (
     <>
       <GlobalTooltip content={hint}>
@@ -133,18 +102,10 @@ export function FieldHelp({ label, hint }: { label: string; hint: string }) {
           aria-haspopup="dialog"
           aria-label={t("common.forms.help", { label, hint })}
           type="button"
-          onClick={(event) => {
-            const field = event.currentTarget.closest(".field");
+          onClick={() => {
             const sample = t("common.help.sampleText");
             setExample(
-              managed
-                ? {
-                    type: "text",
-                    initial: highlight
-                      ? sample.replace("[", "<highlight>[").replace("]", "]</highlight>")
-                      : sample
-                  }
-                : exampleFor(field, label)
+              highlight ? sample.replace("[", "<highlight>[").replace("]", "]</highlight>") : sample
             );
           }}
         >
@@ -155,7 +116,7 @@ export function FieldHelp({ label, hint }: { label: string; hint: string }) {
       </GlobalTooltip>
       {example !== undefined ? (
         <AdminDialog open title={label} description={hint} onClose={() => setExample(undefined)}>
-          <Sample sample={example} managed={managed} highlight={highlight} />
+          <Sample initial={example} rotate={rotate} highlight={highlight} />
         </AdminDialog>
       ) : null}
     </>

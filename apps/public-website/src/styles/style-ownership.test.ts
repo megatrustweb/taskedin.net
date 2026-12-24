@@ -36,7 +36,13 @@ const familyStyles = {
     "features-index.css",
     "features-directory.css"
   ],
-  "../components/widgets/families/home-widget-family.tsx": ["home-widgets.css", "home-figma.css"],
+  "../components/widgets/families/home-widget-family.tsx": [
+    "home-widgets.css",
+    "home-figma.css",
+    "home-plan-offers.css",
+    "home-plan-art.css",
+    "home-plan-modules.css"
+  ],
   "../components/widgets/families/onboarding-widget-family.tsx": [
     "onboarding.css",
     "onboarding-library.css",

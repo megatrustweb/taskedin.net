@@ -1,3 +1,4 @@
+import { originalUploadPath } from "@taskedin/shared-types-validation/public-url-sanitizers";
 import { asArray, asObject, stringFrom } from "./i18n";
 import type { JsonValue, PublicFeature, PublicPage, SupportedLanguage } from "./types";
 
@@ -25,7 +26,9 @@ export function capabilityArtwork(
     if (
       !feature ||
       !card ||
-      !media.get(stringFrom(card[locale].mediaId))?.url.endsWith(sampleBoard)
+      !originalUploadPath(media.get(stringFrom(card[locale].mediaId))?.url ?? "").endsWith(
+        sampleBoard
+      )
     )
       return [];
     return [{ feature, card }];

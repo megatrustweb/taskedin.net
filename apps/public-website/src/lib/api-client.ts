@@ -29,6 +29,8 @@ import type {
   PublicRequestType
 } from "./types";
 import { emptyPublicCollections } from "./empty-public-collections";
+import type { relatedArticleLimit } from "./blog-listing-config";
+import { parseRelatedArticles } from "./related-articles";
 import {
   invalidPublicApiResponse as invalidResponse,
   publicRequest,
@@ -50,6 +52,7 @@ export interface PublicBlogRequest {
   page?: number;
   pageSize?: number;
   featuredLimit?: number;
+  relatedLimit?: typeof relatedArticleLimit;
   pageId?: string;
   ids?: readonly string[];
 }
@@ -185,6 +188,9 @@ function parseBlogEnvelope(value: unknown, path: string): PublicBlogEnvelope {
   return {
     ...envelope,
     featuredItems: record.featuredItems as PublicBlogPost[],
+    ...(record.relatedItems === undefined
+      ? {}
+      : { relatedItems: parseRelatedArticles(record.relatedItems) }),
     categories: record.categories as PublicBlogEnvelope["categories"],
     tags: record.tags as PublicBlogEnvelope["tags"],
     pagination: pagination as PublicBlogEnvelope["pagination"],

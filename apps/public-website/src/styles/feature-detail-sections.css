@@ -1,23 +1,55 @@
 .feature-detail-problem-grid,
 .feature-detail-benefits-grid,
-.feature-detail-team-grid,
 .feature-detail-media-grid,
-.feature-detail-related-grid,
-.feature-detail-process-list {
+.feature-detail-related-grid {
   display: grid;
   gap: var(--detail-space);
 }
-
-.feature-detail-problem-grid {
+.feature-detail-problem-grid,
+.feature-detail-benefits-grid {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-
-.feature-detail-problem-card:nth-child(-n + 2) {
+.feature-detail-problem-card,
+.feature-detail-benefit-card {
+  grid-column: span 2;
+}
+/* Repeat full rows of two, then three. Center the last incomplete row. */
+@media (min-width: 1200px) {
+  .feature-detail-problem-grid > article:is(:nth-child(5n + 1), :nth-child(5n + 2)) {
+    grid-column: span 3;
+  }
+  .feature-detail-problem-grid > article:last-child:nth-child(5n + 1) {
+    grid-column: 2 / span 4;
+  }
+  .feature-detail-problem-grid > article:last-child:nth-child(5n + 3) {
+    grid-column: 3 / span 2;
+  }
+  .feature-detail-problem-grid > article:nth-child(5n + 3):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+}
+.feature-detail-benefits-grid:where(:has(> :last-child:nth-child(3n + 2)))
+  > article:nth-child(-n + 2),
+.feature-detail-benefits-grid:where(:has(> :last-child:nth-child(3n + 4)))
+  > article:nth-child(-n + 4) {
   grid-column: span 3;
 }
-
-.feature-detail-problem-card:nth-child(n + 3) {
-  grid-column: span 2;
+:is(.feature-detail-problem-grid, .feature-detail-benefits-grid) > article:only-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 1199px) {
+  :is(.feature-detail-problem-grid, .feature-detail-benefits-grid) > article:nth-child(n) {
+    grid-column: span 3;
+  }
+  :is(.feature-detail-problem-grid, .feature-detail-benefits-grid)
+    > article:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 599px) {
+  :is(.feature-detail-problem-grid, .feature-detail-benefits-grid) > article:nth-child(n) {
+    grid-column: 1/-1;
+  }
 }
 
 .feature-detail-widget article,
@@ -49,11 +81,22 @@
   align-content: start;
 }
 .feature-detail-problem-card {
+  position: relative;
+  --running-color: color-mix(in srgb, var(--item-accent) 75%, var(--color-secondary));
   background: linear-gradient(
     145deg,
     color-mix(in srgb, var(--item-wash) 55%, var(--color-surface-elevated)),
     var(--color-surface-elevated) 85%
   );
+}
+/* Freeze all segments together during startup and while away. Without the
+   motion bootstrap or an observer the original CSS loop remains available. */
+html[data-motion-bootstrap]:not([data-motion-bootstrap="pending"])
+  .feature-detail-problem-grid:not([data-border-loop])
+  .running-border
+  rect,
+.feature-detail-problem-grid[data-border-loop="paused"] .running-border rect {
+  animation-play-state: paused;
 }
 .feature-detail-problem-card__icon,
 .feature-detail-benefit-card__icon,
@@ -84,42 +127,6 @@
   color: var(--detail-muted);
 }
 
-.feature-detail-process-list {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.feature-detail-process-step {
-  position: relative;
-}
-.feature-detail-process-step:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 24px;
-  inset-inline-start: 60px;
-  inline-size: calc(100% - 60px);
-  border-block-start: 2px dashed color-mix(in srgb, var(--item-accent) 30%, transparent);
-}
-.feature-detail-process-step__number {
-  display: grid;
-  place-items: center;
-  block-size: 48px;
-  inline-size: 48px;
-  background: var(--item-accent);
-  color: var(--color-surface);
-  border-radius: 50%;
-  box-shadow: 0 0 0 6px var(--item-wash);
-  font-weight: 700;
-  font-size: 1.125rem;
-  margin-block: 0 25px;
-}
-.feature-detail-process-step h3 {
-  margin-block-end: 8px;
-}
-.feature-detail-benefits-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .feature-detail-benefit-card {
   box-shadow: none;
 }
@@ -145,8 +152,17 @@
   margin-block-end: 8px;
 }
 .feature-detail-team-grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 clamp(24px, 4vw, 66px);
+}
+.feature-detail-team-card:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+@media (max-width: 839px) {
+  .feature-detail-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .feature-detail-team-card {
   border-block-start: 1px solid var(--feature-detail-border);
@@ -156,8 +172,31 @@
   background: var(--color-surface-elevated);
 }
 .feature-detail-media-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  --gallery-columns: 3;
 }
+.feature-detail-media-grid > .feature-detail-media-card {
+  flex: 0 0 calc((100% + var(--detail-space)) / var(--gallery-columns) - var(--detail-space));
+}
+.feature-detail-media-card[data-media-only] {
+  align-self: center;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  display: block;
+  overflow: visible;
+}
+.feature-detail-media-card[data-media-only] .feature-detail-media-card__media {
+  padding: 0;
+  background: transparent;
+}
+.feature-detail-media-card[data-media-only] video {
+  border-radius: var(--radius-card);
+  box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--detail-ink) 32%, transparent);
+}
+
 .feature-detail-media-card {
   padding: 0;
   overflow: hidden;
@@ -174,6 +213,15 @@
   block-size: clamp(174px, 18vw, 276px);
   object-fit: contain;
 }
+.feature-detail-media-card__media video {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16/9;
+  max-block-size: min(65vh, 720px);
+  object-fit: contain;
+  background: var(--color-inverse-surface);
+  border-radius: var(--radius-control);
+}
 .feature-detail-media-card__copy {
   display: grid;
   gap: 10px;
@@ -185,22 +233,52 @@
 .feature-detail-related-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+@media (min-width: 1200px) {
+  .feature-detail-related-grid:has(> :last-child:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .feature-detail-related-grid:has(> :last-child:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .feature-detail-related-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 600px) and (max-width: 1199px) {
+  .feature-detail-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.feature-detail-related-card:only-child {
+  grid-column: 1/-1;
+}
 .feature-detail-related-card {
-  display: grid;
-  gap: 12px;
-  grid-template-rows: auto auto 1fr auto;
-  padding-block-end: 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(18px, 1.75vw, 26px);
+  background: linear-gradient(160deg, var(--item-wash) -40%, var(--color-surface-elevated) 54%);
+}
+.feature-detail-related-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .feature-detail-related-card__icon {
-  grid-row: auto;
-  margin-block-end: 6px;
+  flex: none;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--feature-detail-border);
+  box-shadow: var(--detail-shadow);
 }
 .feature-detail-related-card .cms-link {
   align-items: center;
   display: inline-flex;
   gap: 9px;
-  justify-self: start;
-  margin-block-start: 4px;
+  align-self: flex-end;
+  margin-block-start: auto;
   min-block-size: 44px;
 }
 .feature-detail-related-card .cms-link:not(.block-button) {
@@ -221,5 +299,23 @@
   }
   .site-shell:not([data-motion-profile="off"]) .feature-detail-media-card:hover img {
     transform: scale(1.04);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-problem-card {
+    transition:
+      transform 300ms ease,
+      box-shadow 300ms ease;
+  }
+  .site-shell:not([data-motion-profile="off"])
+    .feature-detail-problem-card:is(:hover, :focus-within) {
+    transform: translateY(-4px);
+    background: radial-gradient(
+      ellipse at var(--card-light-x, 50%) var(--card-light-y, 50%),
+      var(--item-wash),
+      var(--color-surface-elevated) 72%
+    );
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--item-accent) 14%, transparent);
   }
 }

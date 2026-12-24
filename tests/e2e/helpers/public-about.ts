@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { publishedIndexPath } from "./published-page";
 
 import {
   defaultPublicHomeLanguage,
@@ -17,7 +18,7 @@ export const publicAboutSectionOrder = [
   ["how_it_works", "aboutOriginTimeline"],
   ["rich_text", "aboutStory"],
   ["cards_grid", "aboutPrinciples"],
-  ["media_gallery", "aboutProductSpotlight"],
+  ["benefits", "mediaSplit"],
   ["cards_grid", "aboutCapabilities"],
   ["cards_grid", "aboutResults"],
   ["logo_grid", "aboutBrands"],
@@ -39,7 +40,9 @@ export async function openPublicAbout(
   height = 1_000
 ) {
   await page.setViewportSize({ width, height });
-  const response = await page.goto(aboutPath(language), { waitUntil: "domcontentloaded" });
+  const response = await page.goto(await publishedIndexPath(page, language, "about-us"), {
+    waitUntil: "domcontentloaded"
+  });
   expect(response?.ok(), `About ${language} returned ${response?.status()}`).toBe(true);
   await expect(page.locator(".site-shell")).toHaveAttribute("lang", language);
   await expect(page.locator(".site-shell")).toHaveAttribute("dir", aboutDirection(language));
@@ -53,22 +56,34 @@ export async function openPublicAbout(
 }
 
 export async function expectPublicAboutSectionOrder(page: Page) {
-  const actual = await page.locator("main .about-section").evaluateAll((sections) =>
-    sections.map((section) => {
-      const widget = section.querySelector<HTMLElement>(".about-widget");
-      return [widget?.dataset.widgetKey ?? "", widget?.dataset.widgetPreset ?? ""];
-    })
-  );
-  // The standard preset has ten blocks. The edited page repeats the
-  // spotlight before Story. Both variants have a strict order.
+  const actual = await page
+    .locator("main .about-section, main .home-section--benefits--mediaSplit")
+    .evaluateAll((sections) =>
+      sections.map((section) => {
+        const widget = section.querySelector<HTMLElement>(".about-widget, .home-media-split");
+        return [widget?.dataset.widgetKey ?? "", widget?.dataset.widgetPreset ?? ""];
+      })
+    );
+  // The live composition moves Checklist Split before Text and Steps; the template keeps it after the grid.
   const expected = [...publicAboutSectionOrder];
-  if (actual.length === 11) expected.splice(3, 0, publicAboutSectionOrder[5]);
+  if (actual[3]?.[1] === "mediaSplit") {
+    expected.splice(5, 1);
+    expected.splice(3, 0, publicAboutSectionOrder[5]);
+  }
   expect(actual).toEqual(expected);
 }
 
 export async function expectAboutTitleScale(page: Page, width: number) {
   const expected =
-    width >= 1600 ? 36 : width >= 1200 ? 34 : width >= 840 ? 32 : width >= 600 ? 30 : 26;
+    width >= 1600
+      ? 36
+      : width >= 1200
+        ? 34
+        : width >= 840
+          ? 32
+          : width >= 600
+            ? 30
+            : Math.max(23, Math.min(width * 0.0635, 27));
   const sizes = await page
     .locator(".about-widget .cms-section-heading h2")
     .evaluateAll((headings) =>
@@ -82,7 +97,7 @@ export async function expectAboutTitleScale(page: Page, width: number) {
 export async function expectAboutActionsSafe(page: Page, language: PublicHomeLanguage) {
   const prefix = language === defaultPublicHomeLanguage ? "" : `/${language}`;
   const hero = page.locator(".about-hero");
-  const product = page.locator(".about-product-spotlight");
+  const product = page.locator(".home-media-split");
 
   const verifyLink = async (container: typeof hero, slug: string, arabic: string) => {
     const destinations = [`${prefix}/${slug}`];

@@ -72,9 +72,14 @@ function figmaDeclarations(selector: string, source = figmaRoot) {
 
 function resolveFigmaPaint(value: string | undefined) {
   const tokens = figmaDeclarations(":where(.site-shell)");
-  return value?.replace(/var\((--home-[^)]+)\)/g, (reference, token: string) => {
-    return tokens.get(token) ?? reference;
-  });
+  // Without an explicit branding override the original tint and alpha must survive.
+  return value
+    ?.replace(
+      /var\((--home-[^)]+)\)/g,
+      (reference, token: string) => tokens.get(token) ?? reference
+    )
+    .replace(/var\(--brand-[\w-]+, (#[0-9a-f]+|rgb\([\d ]+\))\)/g, "$1")
+    .replace(/color-mix\(\s*in srgb, rgb\(([\d ]+)\) (\d+%), transparent\s*\)/g, "rgb($1 / $2)");
 }
 
 function motionDeclarations(selector: string) {
@@ -161,7 +166,7 @@ describe("Home render containment", () => {
   it("routes Home ink, surfaces, elevation, and Hero fade through adaptive tokens", () => {
     const section = figmaDeclarations(".home-section");
     const heroFade = figmaDeclarations(".home-hero__device-fade");
-    const carouselControl = figmaDeclarations(".home-carousel__control");
+    const carouselControl = figmaDeclarations(":where(.home-section) .home-carousel__control");
     const capabilityAction = figmaDeclarations(
       ".home-capability-columns > .home-widget__actions--slide-arrow .cms-link--primary"
     );
@@ -497,7 +502,9 @@ describe("Home render containment", () => {
     const group = figmaDeclarations(".home-store-badges--official");
     const link = figmaDeclarations(".home-store-badges--official .cms-link");
     const image = figmaDeclarations(".home-store-badges--official img");
-    const googleImage = figmaDeclarations(".home-store-badge-artwork--google-play");
+    const googleImage = figmaDeclarations(
+      ":where(.home-section) .home-store-badge-artwork--google-play"
+    );
     const hover = figmaDeclarations(".home-store-badges--official .cms-link:hover");
     const focus = figmaDeclarations(".home-store-badges--official .cms-link:focus-visible");
     const reducedMotionButton = declarationsAtMedia(
@@ -531,10 +538,14 @@ describe("Home render containment", () => {
 
   it("maps CMS feature-card tones to Figma-aligned surfaces and contains product media", () => {
     expect(
-      figmaDeclarations('.home-feature-card[data-tone="purple"]').get("--feature-card-accent")
+      figmaDeclarations(':where(.home-section) .home-feature-card[data-tone="purple"]').get(
+        "--feature-card-accent"
+      )
     ).toBe("#8e5be4");
     expect(
-      figmaDeclarations('.home-feature-card[data-tone="orange"]').get("--feature-card-surface")
+      figmaDeclarations(':where(.home-section) .home-feature-card[data-tone="orange"]').get(
+        "--feature-card-surface"
+      )
     ).toBe("#fff0e5");
     expect(
       resolveFigmaPaint(
@@ -544,9 +555,11 @@ describe("Home render containment", () => {
     expect(figmaDeclarations(".home-use-cases-rail .home-feature-card").get("background")).toBe(
       "var(--feature-card-surface)"
     );
-    expect(figmaDeclarations(".home-feature-card__media .cms-media img").get("object-fit")).toBe(
-      "contain"
-    );
+    expect(
+      figmaDeclarations(":where(.home-section) .home-feature-card__media .cms-media img").get(
+        "object-fit"
+      )
+    ).toBe("contain");
     expect(
       figmaDeclarations(".home-capability-columns .home-feature-card__media .cms-media img").get(
         "block-size"
@@ -568,7 +581,7 @@ describe("Home render containment", () => {
     );
     const desktopLabel = declarationsAtMedia(
       "(min-width: 1200px)",
-      '.home-capability-columns .home-feature-card[data-capability-state="condensed"] .home-feature-card__label--condensed'
+      '.home-capability-columns .home-feature-card[data-capability-state="condensed"] .home-feature-card__label'
     );
     const desktopTitle = declarationsAtMedia(
       "(min-width: 1200px)",
@@ -630,9 +643,9 @@ describe("Home render containment", () => {
     expect(desktopCopyText.get("transition-property")).toBe("filter, opacity, transform");
     expect(desktopExpandedCopyText.get("filter")).toBe("blur(0)");
     expect(desktopExpandedCopyText.get("opacity")).toBe("1");
-    expect(desktopExpandedCopyText.get("transition-delay")).toContain("650ms");
+    expect(desktopExpandedCopyText.get("transition-delay")).toContain("170ms");
     expect(desktopExpandedCopyText.get("transition-delay")).toContain("--capability-copy-delay");
-    expect(desktopExpandedCopyText.get("transition-duration")).toBe("480ms");
+    expect(desktopExpandedCopyText.get("transition-duration")).toBe("320ms");
     expect(desktopExpandedCopyText.get("transform")).toBe("translateY(0)");
     expect(media.get("background")).toBe("transparent");
     expect(media.get("block-size")).toBe("100%");
@@ -670,7 +683,10 @@ describe("Home render containment", () => {
   });
 
   it("turns compact through expanded capabilities into open sticky scroll-stack cards", () => {
-    const selector = declarationsAtMedia("(width < 1200px)", ".home-capability-selector");
+    const selector = declarationsAtMedia(
+      "(width < 1200px)",
+      ":where(.home-section) .home-capability-selector"
+    );
     const card = declarationsAtMedia(
       "(width < 1200px)",
       '.home-capability-columns .home-feature-card, .home-capability-columns .home-feature-card[data-capability-state="expanded"]'
@@ -737,13 +753,13 @@ describe("Home render containment", () => {
       ".section-shell.home-section.home-section--benefits--editorialFeature"
     );
     const composition = figmaDeclarations(".home-widget[data-swap-sides]");
-    const actions = figmaDeclarations(".home-widget__actions .cms-link");
+    const actions = figmaDeclarations(":where(.home-section) .home-widget__actions .cms-link");
 
     expect(section.get("background")).toBe("var(--color-surface-default)");
     expect(composition.get("align-content")).toBe("center");
     expect(composition.get("display")).toBe("grid");
     expect(composition.get("inline-size")).toBe("100%");
-    expect(composition.get("max-inline-size")).toBe("1240px");
+    expect(composition.get("max-inline-size")).toBe("var(--content-max-width)");
     expect(composition.get("margin-inline")).toBe("auto");
     expect(composition.has("min-block-size")).toBe(false);
     expect(actions.get("border-radius")).toBe("var(--radius-control)");
@@ -942,6 +958,9 @@ describe("Home render containment", () => {
     expect(footerUpper.get("padding-block")).toBe("70px 46px");
     expect(footerLayout.get("align-items")).toBe("start");
     expect(footerGroups.get("display")).toBe("grid");
+    expect(footerGroups.get("justify-items")).toBe("stretch");
+    expect(footerGroups.get("text-align")).toBe("start");
+    expect(footerGroups.get("gap")).toBe("32px clamp(20px, 2vw, 32px)");
     expect(footerLower.get("align-items")).toBe("center");
     expect(footerLower.get("display")).toBe("flex");
     expect(footerLower.get("min-block-size")).toBe("64px");
@@ -1055,7 +1074,7 @@ describe("Home render containment", () => {
     expect(section.get("overflow")).toBe("clip");
     expect(integrations.get("isolation")).toBe("isolate");
     expect(composition.get("inline-size")).toBe("100%");
-    expect(composition.get("max-inline-size")).toBe("1240px");
+    expect(composition.get("max-inline-size")).toBe("var(--content-max-width)");
     expect(composition.get("margin-inline")).toBe("auto");
     expect(resolveFigmaPaint(decoration.get("background"))).toBe("rgb(124 58 237 / 10%)");
     expect(decoration.get("block-size")).toBe("400px");
@@ -1086,46 +1105,37 @@ describe("Home render containment", () => {
     );
     const cardAccent = figmaDeclarations(".home-pricing__card::before");
     const priceWithBillingNote = figmaDeclarations(
-      '.home-pricing__price[data-has-billing-note="true"]'
+      ':where(.home-section) .home-pricing__price[data-has-billing-note="true"]'
     );
     const expandedCard = declarationsAtMedia("(840px <= width < 1200px)", ".home-pricing__card");
-    const expandedPrice = declarationsAtMedia("(840px <= width < 1200px)", ".home-pricing__price");
+    const expandedPrice = declarationsAtMedia(
+      "(840px <= width < 1200px)",
+      ":where(.home-section) .home-pricing__price"
+    );
     const expandedAmount = declarationsAtMedia(
       "(840px <= width < 1200px)",
-      ".home-pricing__price strong"
+      ":where(.home-section) .home-pricing__price strong"
     );
     const expandedPeriod = declarationsAtMedia(
       "(840px <= width < 1200px)",
-      ".home-pricing__price > span:not(.sr-only)"
+      ":where(.home-section) .home-pricing__price > span:not(.sr-only)"
     );
     const expandedPreviousPrice = declarationsAtMedia(
       "(840px <= width < 1200px)",
-      ".home-pricing__price del"
+      ":where(.home-section) .home-pricing__price del"
     );
-    const mediumGrid = declarationsAtMedia("(600px <= width < 840px)", ".home-pricing__grid");
-    const expandedGrid = declarationsAtMedia("(840px <= width < 1200px)", ".home-pricing__grid");
-    const largeGrid = declarationsAtMedia("(min-width: 1200px)", ".home-pricing__grid");
     const pricingGrid = figmaDeclarations(".home-pricing__grid");
     const pricingCard = figmaDeclarations(".home-pricing__card");
     const popularLabel = figmaDeclarations(".home-pricing__popular");
-    const previousPrice = figmaDeclarations(".home-pricing__price del");
+    const previousPrice = figmaDeclarations(":where(.home-section) .home-pricing__price del");
     expect(figmaDeclarations(".home-pricing .cms-section-heading").get("max-inline-size")).toBe(
       "940px"
     );
     expect(pricingGrid.get("align-items")).toBe("stretch");
     expect(pricingGrid.get("inline-size")).toBe("100%");
-    expect(pricingGrid.get("--home-pricing-card-stable-size")).toBe(
-      "clamp(578px, calc(824px - 40vw), 680px)"
-    );
-    expect(mediumGrid.get("--home-pricing-card-stable-size")).toBe("675px");
-    expect(expandedGrid.get("--home-pricing-card-stable-size")).toBe(
-      "clamp(694px, calc(1120px - 35.3vw), 821px)"
-    );
-    expect(largeGrid.get("--home-pricing-card-stable-size")).toBe(
-      "clamp(695px, calc(1199px - 35vw), 779px)"
-    );
+    expect(figmaCss).not.toContain("--home-pricing-card-stable-size");
     expect(pricingCard.get("block-size")).toBe("100%");
-    expect(pricingCard.get("min-block-size")).toBe("var(--home-pricing-card-stable-size)");
+    expect(pricingCard.get("min-block-size")).toBeUndefined();
     expect(pricingCard.get("--home-pricing-card-accent-background")).toContain("var(--figma-teal)");
     expect(pricingCard.get("--home-pricing-card-accent-background")).toContain(
       "var(--figma-purple)"
@@ -1140,30 +1150,48 @@ describe("Home render containment", () => {
     expect(previousPrice.get("flex-basis")).toBeUndefined();
     expect(previousPrice.get("font-size")).toBe("0.95rem");
     expect(previousPrice.get("white-space")).toBe("nowrap");
-    expect(figmaDeclarations(".home-pricing__price-pending").get("font-size")).toBe("1rem");
+    expect(
+      figmaDeclarations(":where(.home-section) .home-pricing__price-pending").get("font-size")
+    ).toBe("1rem");
     expect(popularLabel.get("position")).toBe("absolute");
     expect(popularLabel.get("inset-inline")).toBe("0");
     expect(popularLabel.get("inline-size")).toBe("max-content");
     expect(popularLabel.get("margin-inline")).toBe("auto");
     expect(popularLabel.get("transform")).toBe("translateY(-50%)");
-    expect(figmaDeclarations(".home-pricing__price").get("block-size")).toBe("auto");
-    expect(figmaDeclarations(".home-pricing__price").get("min-block-size")).toBe("64px");
-    expect(priceWithBillingNote.get("min-block-size")).toBe("108px");
+    expect(figmaDeclarations(":where(.home-section) .home-pricing__price").get("block-size")).toBe(
+      "auto"
+    );
+    expect(
+      figmaDeclarations(":where(.home-section) .home-pricing__price").get("min-block-size")
+    ).toBeUndefined();
+    expect(priceWithBillingNote.get("min-block-size")).toBeUndefined();
     expect(expandedCard.get("padding-inline")).toBe("20px");
     expect(expandedPrice.get("column-gap")).toBe("4px");
     expect(expandedAmount.get("font-size")).toBe("36px");
     expect(expandedPeriod.get("font-size")).toBe("0.875rem");
     expect(expandedPreviousPrice.get("font-size")).toBe("0.875rem");
-    expect(figmaDeclarations(".home-pricing__price").get("margin-block")).toBe("10px 12px");
+    expect(
+      figmaDeclarations(":where(.home-section) .home-pricing__price").get("margin-block")
+    ).toBe("10px 12px");
     expect(pricingCard.get("row-gap")).toBe("18px");
     expect(figmaDeclarations(".home-pricing__features").get("flex")).toBe("none");
     const featureList = figmaDeclarations(".home-pricing__features > ul");
     expect(featureList.get("align-content")).toBe("start");
     expect(featureList.get("gap")).toBe("13px");
     expect(featureList.get("margin")).toBe("0");
-    expect(figmaDeclarations(".home-pricing__card > [data-plan-modules]").get("margin-block")).toBe(
-      "0"
+    const modules = postcss.parse(
+      readFileSync(new URL("../../styles/home-plan-modules.css", import.meta.url), "utf8")
     );
+    expect(
+      figmaDeclarations(".home-pricing__card > .home-pricing__modules", modules).get("margin-block")
+    ).toBe("auto 10px");
+    const moduleRow = figmaDeclarations(".home-pricing__modules > div", modules);
+    expect(moduleRow.get("inline-size")).toBe("100%");
+    expect(moduleRow.get("flex-wrap")).toBe("wrap");
+    expect(moduleRow.get("justify-content")).toBe("flex-start");
+    modules.walkRules(".home-pricing__modules > div", (rule) => {
+      expect(rule.toString()).not.toMatch(/max-(inline-size|width):/);
+    });
     expect(figmaDeclarations(".home-pricing__billing button").get("min-block-size")).toBe("40px");
     expect(billingIndicator.get("border-radius")).toBe("var(--radius-control)");
     expect(billingIndicator.get("transition")).toContain("inset-inline-start 320ms");
@@ -1291,8 +1319,8 @@ describe("Home render containment", () => {
     const glow = figmaDeclarations(
       ".home-showcase-rail .home-card::after, .home-use-cases-rail .home-feature-card::after"
     );
-    const controls = figmaDeclarations(".home-carousel__controls");
-    const control = figmaDeclarations(".home-carousel__control");
+    const controls = figmaDeclarations(":where(.home-section) .home-carousel__controls");
+    const control = figmaDeclarations(":where(.home-section) .home-carousel__control");
 
     expect(rail.get("grid-auto-flow")).toBe("column");
     expect(rail.get("grid-template-columns")).toBe("none");
@@ -1310,7 +1338,11 @@ describe("Home render containment", () => {
     expect(rail.get("margin-inline-start")).toContain("- var(--carousel-alignment-inset)");
     expect(cardLink.get("text-decoration")).toBe("none");
     expect(cardLink.get("color")).toBe("inherit");
-    expect(card.get("min-block-size")).toBe("420px");
+    expect(card.get("min-block-size")).toBe("356px");
+    expect(rail.get("grid-auto-columns")).toContain("clamp(184px");
+    expect(figmaDeclarations(".home-showcase-rail .home-card__media").get("padding")).toBe(
+      "0 18px 14px"
+    );
     expect(card.get("overflow")).toBe("hidden");
     expect(glow.get("background")).toContain("--carousel-card-glow-x");
     expect(glow.get("mask-composite")).toBe("exclude");
@@ -1336,12 +1368,12 @@ describe("Home render containment", () => {
       declarationsAtMedia("(600px <= width < 840px)", ".home-showcase-rail .home-card-rail").get(
         "grid-auto-columns"
       )
-    ).toBe("minmax(250px, 40vw)");
+    ).toBe("clamp(224px, 35vw, 268px)");
     expect(
       declarationsAtMedia("(840px <= width < 1200px)", ".home-showcase-rail .home-card-rail").get(
         "grid-auto-columns"
       )
-    ).toBe("clamp(270px, 28vw, 320px)");
+    ).toBe("clamp(244px, 25vw, 280px)");
     expect(
       declarationsAtMedia("(min-width: 1200px)", ".home-showcase-rail .home-card-rail").get(
         "overflow-x"
@@ -1351,7 +1383,7 @@ describe("Home render containment", () => {
       declarationsAtMedia("(min-width: 1600px)", ".home-showcase-rail .home-card-rail").get(
         "grid-auto-columns"
       )
-    ).toBe("clamp(288px, 20vw, 340px)");
+    ).toBe("clamp(288px, 17vw, 296px)");
     expect(
       declarationsAtMedia("(max-width: 599px)", ".home-showcase-rail").get(
         "--home-section-title-size"
@@ -1361,12 +1393,12 @@ describe("Home render containment", () => {
       declarationsAtMedia("(width < 600px)", ".home-showcase-rail .home-card__badge").get(
         "font-size"
       )
-    ).toBe("14px");
+    ).toBe("13px");
     expect(
-      declarationsAtMedia("(width < 600px)", ".home-showcase-rail .home-card__body p").get(
-        "font-size"
+      declarationsAtMedia("(width < 600px)", ".home-showcase-rail .home-card__body").get(
+        "--compact-copy"
       )
-    ).toBe("15px");
+    ).toBe("0.875rem");
     expect(
       new Set(
         Array.from({ length: 8 }, (_, index) =>
@@ -1593,7 +1625,8 @@ describe("Home render containment", () => {
     expect(compact.body.get("display")).toBe("none");
     expect(compact.item.get("min-block-size")).toBe("clamp(400px, 118vw, 460px)");
     expect(compactStack.get("grid-auto-rows")).toBe("1fr");
-    expect(compactStack.get("gap")).toBe("clamp(36px, 5svh, 52px)");
+    expect(compactStack.get("gap")).toBe("clamp(72px, 12svh, 108px)");
+    expect(compactItem.get("top")).not.toContain("--features-wheel-stack-index");
     expect(compactItem.get("top")).toContain("--features-wheel-card-height");
     const backing = figmaDeclarations(".features-wheel-compact-stack__item .features-wheel-card");
     expect(backing.get("background")).toContain("var(--color-surface)");
@@ -1702,6 +1735,19 @@ describe("Home render containment", () => {
       "var(--color-secondary)"
     );
     expect(figmaDeclarations(".home-solution-panel").get("--solution-soft")).toBe("#dcedef");
+    expect(figmaDeclarations(".home-solution-panel").get("--solution-action")).toContain(
+      "var(--solution-accent)"
+    );
+    expect(figmaCss).toContain(
+      "--solution-action: oklch(from var(--solution-accent) min(l, 0.5) c h)"
+    );
+    for (const tone of ["teal", "purple", "blue", "rose", "green"]) {
+      expect(
+        figmaDeclarations(`.home-solution-panel[data-solution-tone="${tone}"]`).has(
+          "--solution-action"
+        )
+      ).toBe(false);
+    }
 
     for (const [tone, accent, soft] of [
       ["purple", "#7c3aed", "#dfd4f9"],
@@ -1714,7 +1760,7 @@ describe("Home render containment", () => {
       expect(palette.get("--solution-soft"), tone).toBe(soft);
     }
 
-    const orbs = figmaDeclarations(".home-solution-tabs::before, .home-solution-tabs::after");
+    const orbs = figmaDeclarations(".home-tabs::before, .home-tabs::after");
     expect(orbs.get("mask")).toContain("taskedin-solution-blur-orb.svg");
     expect(orbs.get("background")).toBe("var(--solution-section-orb)");
     expect(solutionOrbSvg).toContain('id="bg-blur-orb-new-1"');
@@ -1788,8 +1834,9 @@ describe("Home render containment", () => {
     expect(media.get("transform")).toBe("none");
 
     const action = figmaDeclarations(".home-solution-panel__copy > .cms-link");
-    expect(action.get("background")).toBe("var(--solution-accent)");
-    expect(action.get("border-color")).toBe("var(--solution-accent)");
+    expect(action.get("align-self")).toBe("flex-start");
+    expect(action.get("background")).toBe("var(--solution-action)");
+    expect(action.get("border-color")).toBe("var(--solution-action)");
     expect(action.get("color")).toBe("var(--color-on-dark)");
   });
 
@@ -1852,6 +1899,18 @@ describe("Home render containment", () => {
     expect(compactCard.get("flex-direction")).toBe("column");
     expect(compactCopy.get("text-align")).toBe("center");
     expect(compactAction.get("inline-size")).toBe("100%");
+  });
+
+  it("starts revealing the leading devices within 200ms of starting the staged reveal", () => {
+    const hero = declarations(
+      ".site-main > .home-section--hero--homeHeroV2:first-of-type .home-hero"
+    );
+    expect(hero.get("--hero-entry-step")).toBe("calc(40ms / var(--hero-time-divisor, 1))");
+    expect(hero.get("--hero-headline-delay")).toBe("var(--hero-entry-step)");
+    for (const [index, part] of ["subtitle", "cta", "media", "mobile"].entries()) {
+      expect(hero.get(`--hero-${part}-delay`)).toBe(`calc(${index + 2} * var(--hero-entry-step))`);
+    }
+    expect(hero.has("animation")).toBe(false);
   });
 
   it("skips offscreen section rendering while preserving an intrinsic scroll size", () => {
@@ -1921,6 +1980,9 @@ describe("Home render containment", () => {
     const device = figmaDeclarations(".home-hero__device");
     const deviceImage = figmaDeclarations(".home-hero__device .cms-media img");
     const deviceFallback = figmaDeclarations(".home-hero__device .empty-media");
+    const primaryDesktopDevice = figmaDeclarations(
+      ".home-hero__device--browser.home-hero__device--primary"
+    );
     const primaryMobileDevice = figmaDeclarations(
       ".home-hero__device--mobile.home-hero__device--primary"
     );
@@ -1999,6 +2061,8 @@ describe("Home render containment", () => {
     expect(deviceImage.get("object-position")).toBe("top left");
     expect(deviceFallback.get("block-size")).toBe("100%");
     expect(deviceFallback.get("min-block-size")).toBe("0");
+    expect(primaryDesktopDevice.get("inset-inline")).toBe("0");
+    expect(primaryDesktopDevice.get("margin-inline")).toBe("auto");
     expect(primaryMobileDevice.get("inline-size")).toBe("var(--hero-primary-device-inline-size)");
     expect(primaryMobileDevice.get("left")).toBe(
       "calc((100% - var(--hero-primary-device-inline-size)) / 2)"

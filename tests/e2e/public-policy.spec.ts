@@ -149,6 +149,10 @@ test("Delivery Policy receives a bilingual smoke check", async ({ page }) => {
   for (const language of publicPolicyLanguages) {
     await openPublicPolicy(page, language, "delivery-policy", 1024);
     await expectPublicPolicySectionOrder(page);
-    await expect(page.locator(".policy-toc a")).toHaveCount(8);
+    await expect(page.locator(".policy-toc a")).toHaveCount(2);
+    await expect(page.locator(".policy-document__article :is(h2,h3)")).toHaveCount(2);
+    await expect(page.locator(".policy-document__article")).toContainText(
+      language === "ar" ? "دعوة الانضمام" : "invitation"
+    );
   }
 });

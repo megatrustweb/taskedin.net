@@ -181,6 +181,7 @@ const widgets: Array<{
     preset: "pricingComparison",
     contentEn: {
       title: "Compare",
+      actionRowLabel: "Next step",
       featureColumnLabel: "Feature",
       missingValueLabel: "Not available",
       scrollInstruction: "Scroll to compare"

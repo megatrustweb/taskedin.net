@@ -33,13 +33,17 @@ Start in [the request proxy](src/proxy.ts) for unexpected redirects. For correct
 - Shared validation defines presentation, public media/collection, destination, and form contracts.
 - Page purpose selects business behavior; renderer registration selects section implementation. Templates supply copied content rather than live inheritance.
 
+The [text link preview](../../docs/technical/public-website.md#text-link-previews) uses one shared listener per published page and loads its card on hover or keyboard focus.
+
 ## Source map
+
+The [performance guide](../../docs/technical/public-website.md#fetching-and-performance) covers route loading, the style asset build and how to compare visits with the same promotion state. The [popup image helper](src/components/popup/popup-media.ts) keeps the warm-up and displayed artwork in sync.
 
 The [Blogs index](src/styles/blogs-index.css) groups card and discovery styles in the same route-specific stylesheet. The [blog layout guide](../../docs/technical/public-website.md#blog-layout) covers spacing and the shared CMS width setting.
 
-The [Blog Post V2 renderer](src/components/widgets/blog-detail) uses the existing hero and article sections. See [content ownership and fallback behavior](../../docs/technical/public-website.md#blog-post-v2). The common shell owns the complete footer presentation on every public route.
+The [Blog Post V2 renderer](src/components/widgets/blog-detail) uses the hero and article sections. The [Related Articles Block](src/components/widgets/blogs-index-widgets.tsx) renders up to three public cards below the article. See [content ownership and fallback behavior](../../docs/technical/public-website.md#blog-post-v2). The common shell owns the complete footer presentation on every public route.
 
-Home and Pricing use the [same plan projection](src/components/widgets/pricing-plan-view.ts) for fixed prices, starting prices and quote requests. The [pricing guide](../../docs/technical/public-website.md#pricing-and-quote-requests) covers module images, billing visibility, form validation and safe retries.
+Home and Pricing use the [same plan projection](src/components/widgets/pricing-plan-view.ts) for fixed prices, starting prices and quote requests. Both plan sections support independent selections. Comparison tables read the owning section’s groups, cells and column actions. The [pricing guide](../../docs/technical/public-website.md#pricing-and-quote-requests) covers module images, billing visibility, form validation and safe retries.
 
 | Path             | Responsibility                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------- |
@@ -67,6 +71,16 @@ corepack pnpm --filter @taskedin/public-website typecheck
 corepack pnpm --filter @taskedin/public-website test
 ```
 
-Development/start use port `3000`; build uses Next.js webpack mode. Predev/prebuild generate content-addressed public style assets. Edit their source inputs, not generated manifests. The root launcher resolves the repository environment.
+Development and start use port `3000`. Development uses Turbopack. The standard production build uses Webpack. Predev and prebuild generate content-addressed public style assets. Edit their source inputs and keep the generated manifests unchanged. The root launcher resolves the repository environment.
+
+For a separate loopback-only check, launch Next with `-H localhost` and use the same hostname in the browser. With Next 16.5.3, binding to `127.0.0.1` can turn the internal 404 rewrite into an absolute URL and lose the requested locale. Verify the status and localized Home link for missing paths in both languages.
+
+For a Turbopack production check, stop the public server and run the following commands from the root. Each production build replaces the previous production output. Verify the [font loading behavior](../../docs/technical/public-website.md#fetching-and-performance) on both locales after starting the resulting build.
+
+```sh
+corepack pnpm --filter @taskedin/public-website build:styles
+corepack pnpm --filter @taskedin/public-website exec node ../../infrastructure/scripts/run-next-with-root-env.mjs next build --turbopack
+corepack pnpm --filter @taskedin/public-website start
+```
 
 Read [public behavior and routing](../../docs/technical/public-website.md), [Page builder contracts](../../docs/technical/page-builder.md), [configuration](../../docs/technical/configuration.md), and [testing](../../docs/technical/testing.md). Check both locales across all supported widths, reduced motion, and initial server rendering after presentation changes.

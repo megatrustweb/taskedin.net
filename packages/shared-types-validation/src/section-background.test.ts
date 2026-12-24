@@ -30,12 +30,21 @@ const linear = { type: "linear", angle: 135, stops } as const;
 const radial = { type: "radial", x: 25, y: 70, stops } as const;
 
 describe("section background layers", () => {
-  it("uses a soft Checklist fill independently of the native particle effect and old shell preset", () => {
+  it("restricts reverse direction to the scroll mask and retains legacy values", () => {
+    const layer = { ...dots, kind: "scrollMask", animated: true };
+    const accepts = (value: object) =>
+      sectionBackgroundSchema.safeParse({ version: 1, decorations: [value] }).success;
+    expect(accepts(layer)).toBe(true);
+    expect(accepts({ ...layer, reverse: true })).toBe(true);
+    expect(accepts({ ...layer, reverse: "false" })).toBe(false);
+    expect(accepts({ ...dots, reverse: true })).toBe(false);
+  });
+  it("uses a soft Checklist fill independently of the particle layer and old shell preset", () => {
     expect(blockBackgroundDefault("home.benefits.mediaSplit", "gradientGlow")).toMatchObject({
       fill: { type: "solid", color: "#f7f5fa" },
       decorations: [
         { kind: "splitGlow", opacity: 11, scale: 100, animated: false },
-        { kind: "gravity", animated: true }
+        { kind: "gravity", opacity: 35, animated: true }
       ]
     });
   });

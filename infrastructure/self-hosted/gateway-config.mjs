@@ -265,7 +265,7 @@ ${dynamicHeaders}
 ${dynamicHeaders}
     proxy_pass http://127.0.0.1:4100;
   }
-  location ~* "^/uploads/(?:[a-z0-9_-]+/)*[a-f0-9]{64}\\.[a-z0-9]+$" {
+  location ~* "^/uploads/(?:public-design/[a-f0-9]{64}/[^/.]+|(?:[a-z0-9_-]+/)*[a-f0-9]{64})\\.[a-z0-9]+$" {
 ${immutableAssetHeaders}
     proxy_pass http://127.0.0.1:4100;
   }

@@ -1,0 +1,211 @@
+/* The rail still owns centering, snapping, and the active slide's scale.
+   Let the tallest translated card size the row, including at high zoom. */
+.home-use-cases-rail .home-feature-list {
+  align-items: stretch;
+}
+
+.home-use-cases-rail .home-feature-list .home-carousel__slide {
+  display: flex;
+}
+
+/* Keep the authored tone with its card after reordering or looping. */
+.home-use-cases-rail .home-carousel__slide .home-feature-card[data-tone="teal"] {
+  --feature-card-accent: var(--color-secondary);
+}
+
+.home-use-cases-rail .home-carousel__slide .home-feature-card[data-tone="purple"] {
+  --feature-card-accent: var(--color-primary);
+}
+
+.home-use-cases-rail .home-carousel__slide .home-feature-card[data-tone="green"] {
+  --feature-card-accent: var(--color-success);
+}
+
+.home-use-cases-rail .home-carousel__slide .home-feature-card[data-tone="orange"] {
+  --feature-card-accent: color-mix(in srgb, var(--color-warning) 62%, var(--color-on-dark));
+}
+
+.home-use-cases-rail .home-carousel__slide .home-feature-card[data-tone="pink"] {
+  --feature-card-accent: color-mix(in srgb, var(--color-danger) 50%, var(--color-primary));
+}
+
+.home-use-cases-rail .home-carousel__slide .home-feature-card[data-tone="lavender"] {
+  --feature-card-accent: color-mix(in srgb, var(--color-primary) 67%, var(--color-on-dark));
+}
+
+.home-use-cases-rail .home-feature-card[data-tone] {
+  --backdrop-ink: color-mix(in srgb, var(--color-inverse-surface) 83%, var(--feature-card-accent));
+  --backdrop-line: color-mix(in srgb, var(--color-on-dark) 32%, transparent);
+  --backdrop-pad: clamp(20px, 3vw, 36px);
+  background: var(--backdrop-ink);
+  block-size: auto;
+  border: 0;
+  border-radius: clamp(20px, 2.4vw, 30px);
+  flex: 1;
+  min-block-size: 480px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  will-change: auto;
+}
+
+.home-use-cases-rail .home-feature-card__expanded-panel {
+  block-size: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-block-size: auto;
+}
+
+.home-use-cases-rail .home-feature-card__media {
+  background: var(--backdrop-ink);
+  block-size: 100%;
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+.home-use-cases-rail .home-feature-card__media .cms-media img {
+  object-position: center 40%;
+}
+
+.home-use-cases-rail .home-feature-card .home-feature-card__label {
+  background: color-mix(in srgb, var(--backdrop-ink) 86%, transparent);
+  border: 1px solid var(--backdrop-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-dark);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 10px;
+  margin: calc(var(--backdrop-pad) * 0.8) var(--backdrop-pad) 0;
+  max-inline-size: calc(100% - 2 * var(--backdrop-pad));
+  padding: 7px 15px;
+}
+
+.home-use-cases-rail .home-feature-card__label::before {
+  content: none;
+}
+
+.home-use-cases-rail .home-feature-card__number {
+  color: color-mix(in srgb, var(--feature-card-accent) 28%, var(--color-on-dark));
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.home-use-cases-rail .home-feature-card__number + span {
+  border-inline-start: 1px solid var(--backdrop-line);
+  padding-inline-start: 10px;
+}
+
+/* Start the scrim above the first line, regardless of how much copy is enabled. */
+.home-use-cases-rail .home-feature-card__copy {
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--backdrop-ink) 84%, transparent) 108px,
+    var(--backdrop-ink)
+  );
+  block-size: auto;
+  color: var(--color-on-dark);
+  gap: 10px;
+  margin-block-start: auto;
+  min-block-size: auto;
+  padding: 108px var(--backdrop-pad) var(--backdrop-pad);
+}
+
+.home-use-cases-rail .home-feature-card h3,
+.home-use-cases-rail .home-feature-card h3 .cms-link {
+  color: var(--color-on-dark);
+  font-size: clamp(21px, 2.6vw, 28px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.home-use-cases-rail:lang(ar) .home-feature-card h3,
+.home-use-cases-rail:lang(ar) .home-feature-card h3 .cms-link {
+  line-height: 1.5;
+}
+
+.home-use-cases-rail .home-feature-card__description,
+.home-use-cases-rail .home-feature-card__description :is(p, li, a) {
+  color: color-mix(in srgb, var(--color-on-dark) 92%, var(--backdrop-ink));
+  font-size: clamp(14px, 1.3vw, 16px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.home-use-cases-rail .home-feature-card__description a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-use-cases-rail .home-feature-card__action {
+  margin-block-start: 9px;
+  max-inline-size: 100%;
+}
+
+.home-use-cases-rail .home-feature-card__action .cms-link:not(.block-button) {
+  background: var(--color-on-dark);
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  color: var(--backdrop-ink);
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 20px;
+  white-space: normal;
+}
+
+.home-use-cases-rail .home-feature-card a:focus-visible {
+  outline: 3px solid var(--color-on-dark);
+  outline-offset: 4px;
+}
+
+.home-use-cases-rail .feature-board-visual {
+  block-size: auto;
+  border-radius: var(--radius-control);
+  margin: var(--backdrop-pad) var(--backdrop-pad) 0;
+  order: 1;
+}
+
+.home-use-cases-rail .home-feature-card__copy:has(+ .feature-board-visual) {
+  order: 2;
+  padding-block-start: 24px;
+}
+
+.home-use-cases-rail .home-carousel__footer {
+  inline-size: 100%;
+  margin-inline: auto;
+  max-inline-size: calc(var(--content-max-width) + 2 * var(--layout-gutter));
+}
+
+.home-use-cases-rail .home-carousel__control {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  box-shadow: var(--shadow-card);
+  color: var(--color-primary);
+}
+
+.home-use-cases-rail .home-carousel__counter {
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-use-cases-rail .home-carousel__control:not(:disabled):hover {
+    background: var(--color-primary-strong);
+    color: var(--color-on-brand);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .site-shell:not([data-motion-profile="off"]) .home-use-cases-rail .home-feature-card__media img {
+    transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-shell:not([data-motion-profile="off"])
+    .home-use-cases-rail
+    .home-feature-card:is(:hover, :focus-within)
+    .home-feature-card__media
+    img {
+    transform: scale(1.045);
+  }
+}

@@ -13,6 +13,8 @@ import type { SectionEditorSubject } from "../../../features/page-builder/sectio
 import { AdminI18nTestProvider } from "../../../i18n/test-utils";
 import { DecorationChoices } from "./decorations-editor";
 import { BackgroundClipboard } from "./background-clipboard";
+import { inspectorPresets } from "./color-input";
+import { ColorControls } from "./color-controls";
 
 function makeSubject(blockKey: string): SectionEditorSubject {
   const [category, rendererKey, preset] = blockKey.split(".");
@@ -63,7 +65,11 @@ describe("Style tab backgrounds", () => {
     "supports separate fill and decorative layers for every registered Block in %s",
     (locale) => {
       const keys = Object.keys(blockMetadata);
-      expect(keys.length).toBeGreaterThanOrEqual(68);
+      expect(keys).toHaveLength(68);
+      expect(keys).toContain("blog_post.blog_listing.blogsRelated");
+      expect(keys).toContain("feature_detail.feature_guide.default");
+      expect(keys).not.toContain("about.media_gallery.aboutProductSpotlight");
+      expect(keys).not.toContain("faq.inner_hero.faqsHero");
       for (const key of keys) {
         const widget = makeSubject(key);
         const initial = getWidgetEditorTabs(widget);
@@ -78,7 +84,9 @@ describe("Style tab backgrounds", () => {
         expect(markup, key).toContain(locale === "ar" ? "لون الخلفية" : "Background fill");
         expect(markup, key).toContain(locale === "ar" ? "زخارف الخلفية" : "Decorations");
         expect(markup, key).toContain(locale === "ar" ? "مخصّص" : "Custom");
-        expect(markup, key).toContain('type="color"');
+        expect(markup, key).toContain('data-color-picker=""');
+        expect(markup, key).toContain('popover="auto"');
+        expect(markup, key).not.toContain('type="color"');
         expect(markup, key).toContain('data-background-action="copy-fill"');
         expect(markup, key).toContain('data-background-action="paste-decorations"');
         expect(markup, key).not.toContain('value="gridDots"');
@@ -109,7 +117,7 @@ describe("Style tab backgrounds", () => {
     }
   );
 
-  it.each(["linear", "radial"])("uses the same swatches in %s stop editing", (type) => {
+  it.each(["linear", "radial"])("keeps %s presets inside the closed color picker", (type) => {
     const widget = makeSubject("home.hero.homeHeroV2");
     const stops = [
       { color: sectionColorPresets[1], position: 0 },
@@ -122,8 +130,26 @@ describe("Style tab backgrounds", () => {
     const markup = render(widget);
     expect(markup).toContain(type === "linear" ? "Angle" : "Center X");
     expect(markup).toContain("Color stops");
-    expect(markup).toContain("Gradient presets");
+    expect(markup).not.toContain("Gradient presets");
+    expect(markup).toContain('data-color-picker=""');
     expect(markup).toContain('max="79"');
+    for (const color of sectionColorPresets)
+      expect(markup).not.toContain("Use " + color.toUpperCase());
+  });
+
+  it("combines block, saved brand and shared swatches without duplicates or unsafe values", () => {
+    const presets = inspectorPresets({ colorPresets: ["#CC88FF", "#001122", "bad"] }, [
+      "#cc88ff",
+      "url(test)"
+    ]);
+    expect(presets).toEqual(["#cc88ff", "#001122", ...sectionColorPresets]);
+    const markup = renderToStaticMarkup(
+      <AdminI18nTestProvider locale="en">
+        <ColorControls presets={presets} color="#001122" onChange={vi.fn()} />
+      </AdminI18nTestProvider>
+    );
+    expect(markup).toContain('type="color"');
+    expect(markup).toContain("Use #001122");
     for (const color of sectionColorPresets) expect(markup).toContain("Use " + color.toUpperCase());
   });
 

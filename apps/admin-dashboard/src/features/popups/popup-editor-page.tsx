@@ -9,11 +9,13 @@ import { ErrorState } from "../../components/ui";
 import { EditorTargetProvider } from "../editor-safety/editor-target-registry";
 import { UnsavedChangesDialog } from "../editor-safety/unsaved-changes-dialog";
 import { useEditorNavigationGuard } from "../editor-safety/use-editor-navigation-guard";
+import { useVisualHistory } from "../editor-safety/visual-history";
 import { localizeAdminError } from "../../i18n/admin-errors";
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useAuth } from "../../lib/auth-context";
 import { hasPermission } from "../../lib/rbac";
 import { popupCopyNames } from "./popup-copy-name";
+import { PopupDeleteDialog } from "./popup-delete-dialog";
 import { PopupEditorErrorSummary } from "./popup-editor-error-summary";
 import { mapPopupValidationIssues, type PopupEditorIssue } from "./popup-editor-errors";
 import type { PopupInspectorSection } from "./popup-editor-form";
@@ -42,11 +44,7 @@ import { usePopupTargetConflicts } from "./use-popup-target-conflicts";
 import { usePopupIssueNavigation } from "./use-popup-issue-navigation";
 import { usePopupStaticTargets } from "./popup-editor-targets";
 import styles from "./popup-editor.module.css";
-import {
-  localizedPopupName,
-  popupActionFeedbackKey,
-  type PopupLifecycleAction
-} from "./popup-localization";
+import { popupActionFeedbackKey, type PopupLifecycleAction } from "./popup-localization";
 
 type EditorProps = Readonly<
   | { popupId?: string; defaultKind?: never }
@@ -69,6 +67,7 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
   const { notify } = useSnackbar();
   const router = useRouter();
   const [popup, setPopup] = useState<PopupCampaignDetail | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [form, setForm] = useState<PopupFormState>(() => createEmptyPopupForm());
   const [saved, setSaved] = useState<PopupFormState>(() => createEmptyPopupForm());
   const [types, setTypes] = useState<PopupTypeDefaults[]>([]);
@@ -83,10 +82,30 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [inspectorSection, setInspectorSection] = useState<PopupInspectorSection>("content");
   const [language, setLanguage] = useState<LocalizedFieldLanguage>(locale);
+  const [previewLanguage, setPreviewLanguage] = useState<LocalizedFieldLanguage>(locale);
   const canWrite = !isLoading && hasPermission(staff, "popups.write");
   const canPublish = hasPermission(staff, "popups.publish");
   const canReadForms = hasPermission(staff, "popup_leads.read");
   const isDirty = isPopupFormDirty(form, saved);
+  const history = useVisualHistory<{
+    form: PopupFormState;
+    language: LocalizedFieldLanguage;
+    section: PopupInspectorSection;
+    global: boolean;
+  }>(
+    `popup:${staff?.id}:${popupId ?? defaultKind ?? popup?.id ?? "new"}:${canWrite}`,
+    (entry) => {
+      clearFailure();
+      setLanguage(entry.language);
+      setPreviewLanguage(entry.language);
+      setInspectorSection(entry.section);
+      if (entry.global) setGlobalOpen(true);
+      else setInspectorOpen(true);
+      setForm(entry.form);
+    },
+    !canWrite || isWorking
+  );
+  const clearHistory = history.clear;
   const navigationGuard = useEditorNavigationGuard(
     isDirty ? [{ dirty: true, id: "popup", label: t("popups.unsaved.dirtySource") }] : []
   );
@@ -125,6 +144,7 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
           ? popupDetailToForm(data.detail)
           : popupTypeSnapshot(data.types, defaultKind ?? "OFFER");
         setPopup(data.detail);
+        clearHistory();
         setTypes(data.types);
         setForm(next);
         setSaved(next);
@@ -147,7 +167,7 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
     return () => {
       active = false;
     };
-  }, [access, api, defaultKind, i18n, popupId]);
+  }, [access, api, clearHistory, defaultKind, i18n, popupId]);
 
   async function save() {
     if (!canWrite || isWorking) return;
@@ -195,10 +215,6 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
 
   async function lifecycle(action: PopupLifecycleAction) {
     if (!popup || isDirty) return;
-    const popupName = localizedPopupName(locale, popup, t("common.values.unavailable"));
-    if (action === "delete" && !window.confirm(t("popups.confirm.delete", { name: popupName }))) {
-      return;
-    }
     setIsWorking(true);
     clearFailure();
     try {
@@ -263,16 +279,24 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
     navigationGuard.requestNavigation(() => router.push(destination), destination);
   }
 
-  function changeForm(next: PopupFormState) {
+  function changeForm(next: PopupFormState, global = false) {
+    if (!canWrite || isWorking) return;
+    const switchKind = next.kind !== form.kind;
+    if (switchKind && (defaultKind || popupId || popup)) return;
+    const value = switchKind ? selectNewPopupType(types, next) : next;
+    if (!isPopupFormDirty(value, form)) return;
+    const before = { form, global, language, section: inspectorSection };
+    history.record(
+      before,
+      { ...before, form: value, section: switchKind ? "content" : inspectorSection },
+      { group: [global ? "global" : inspectorSection, language].join(":"), separate: switchKind }
+    );
     setServerConflicts([]);
-    if (next.kind !== form.kind) {
-      if (defaultKind || popupId) return;
+    if (switchKind) {
       clearFailure();
       setInspectorSection("content");
-      setForm(selectNewPopupType(types, next));
-      return;
     }
-    setForm(next);
+    setForm(value);
   }
 
   if (loadError) return <ErrorState message={loadError} />;
@@ -288,7 +312,9 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
         formName={form.name[locale]}
         isDirty={isDirty}
         isWorking={isWorking}
-        onAction={(action) => void lifecycle(action)}
+        onAction={(action) =>
+          action === "delete" ? setConfirmDelete(true) : void lifecycle(action)
+        }
         onDuplicate={() => void duplicate()}
         onPreview={preview}
         popup={popup}
@@ -301,6 +327,7 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
         />
       ) : null}
       <form
+        {...history.boundaryProps}
         className={styles.pageForm}
         id="popup-editor-form"
         noValidate
@@ -317,7 +344,7 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
           issues={failure?.issues}
           isWorking={isWorking}
           language={language}
-          onChange={changeForm}
+          onChange={(next) => changeForm(next, true)}
           onLanguageChange={setLanguage}
           onOpenChange={setGlobalOpen}
           open={globalOpen}
@@ -327,6 +354,9 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
         />
         <PopupVisualEditor
           campaign={popup}
+          historyControls={canWrite ? history.controls : undefined}
+          previewLanguage={previewLanguage}
+          onPreviewLanguageChange={setPreviewLanguage}
           disabled={!canWrite}
           form={form}
           inspectorOpen={inspectorOpen}
@@ -343,6 +373,13 @@ function PopupEditorPageContent({ popupId, defaultKind }: EditorProps) {
           resources={previewResources}
         />
       </form>
+      {confirmDelete && popup && (
+        <PopupDeleteDialog
+          popup={popup}
+          onClose={() => setConfirmDelete(false)}
+          onConfirm={() => void lifecycle("delete")}
+        />
+      )}
       {navigationGuard.dialogProps ? (
         <UnsavedChangesDialog {...navigationGuard.dialogProps} />
       ) : null}

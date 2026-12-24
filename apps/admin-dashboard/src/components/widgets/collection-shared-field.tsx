@@ -3,7 +3,9 @@ import { localizedWidgetFieldLabel } from "../../features/page-builder/section-e
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import type { JsonValue } from "../../lib/types";
 import { BlockIconPicker } from "./block-icon-picker";
-import { Field, SelectInput, TextInput } from "../ui";
+import { Button, Field, TextInput } from "../ui";
+import { ColorInput } from "./background/background-inputs";
+import { colorTone, logoColors, toneColor } from "./home-tone-presets";
 import type { AboutSharedFieldConfig } from "./about-widget-editor-config";
 
 const logoIcons = [
@@ -18,35 +20,29 @@ const logoIcons = [
   "sparkles",
   "waves"
 ] as const;
-const logoTones = [
-  "purple",
-  "teal",
-  "blue",
-  "rose",
-  "green",
-  "amber",
-  "cyan",
-  "navy",
-  "coral",
-  "violet"
-] as const;
 
 export function SharedEditorField({
   field,
+  mediaPath,
+  recommendedSize,
   value,
   onChange
 }: Readonly<{
   field: AboutSharedFieldConfig;
+  mediaPath: readonly string[];
+  recommendedSize?: string;
   value: JsonValue | undefined;
   onChange: (next: JsonValue) => void;
 }>) {
   const translator = useOptionalAdminI18n();
   const { t } = translator;
   const label = localizedWidgetFieldLabel(field.key, field.label, translator);
-  if (field.kind === "media") {
+  if (field.kind === "media" || field.kind === "speakerPhoto") {
     return (
       <CompositionImagePicker
-        label={label}
+        mediaPath={mediaPath}
+        label={field.kind === "speakerPhoto" ? t("widgets.display.speakerPhoto") : label}
+        recommendedSize={field.kind === "speakerPhoto" ? "320 × 320" : recommendedSize}
         onChange={onChange}
         value={typeof value === "string" ? value : ""}
       />
@@ -70,6 +66,15 @@ export function SharedEditorField({
       </Field>
     );
   }
+  if (field.kind === "icon")
+    return (
+      <BlockIconPicker
+        label={label}
+        value={typeof value === "string" ? value : ""}
+        onChange={onChange}
+        onReset={() => onChange("badge-check")}
+      />
+    );
   if (field.kind === "logoIcon")
     return (
       <BlockIconPicker
@@ -81,21 +86,18 @@ export function SharedEditorField({
         onReset={() => onChange("")}
       />
     );
-  const choices = logoTones.map((key) => [key, t(`widgets.home.tone.${key}`)] as const);
   const selected = typeof value === "string" ? value : "";
   return (
-    <Field label={label}>
-      <SelectInput value={selected} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{t("widgets.home.noSelection")}</option>
-        {selected && !choices.some(([key]) => key === selected) ? (
-          <option value={selected}>{selected}</option>
-        ) : null}
-        {choices.map(([key, title]) => (
-          <option key={key} value={key}>
-            {title}
-          </option>
-        ))}
-      </SelectInput>
-    </Field>
+    <div className="stack">
+      <ColorInput
+        color={toneColor(logoColors, selected)}
+        label={label}
+        presets={Object.values(logoColors)}
+        onChange={(hex) => onChange(colorTone(logoColors, hex))}
+      />
+      <Button type="button" variant="secondary" disabled={!selected} onClick={() => onChange("")}>
+        {t("widgets.home.noSelection")}
+      </Button>
+    </div>
   );
 }

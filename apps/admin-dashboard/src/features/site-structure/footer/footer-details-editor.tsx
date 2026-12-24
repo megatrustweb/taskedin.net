@@ -15,65 +15,6 @@ import {
 import { footerEditorRowKey, footerRows, moveFooterRow, newFooterId } from "./footer-state";
 import styles from "../structure.module.css";
 
-export function FooterContactsEditor({ context }: Readonly<{ context: FooterEditorContext }>) {
-  const { t } = useAdminI18n();
-  const rows = footerRows(context.documents[context.language].contactValues);
-  return (
-    <section className={`panel ${styles.contentPanel}`}>
-      <div className={styles.rowHeading}>
-        <h2>{t("structure.contacts")}</h2>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={rows.length >= 12}
-          onClick={() =>
-            footerUpdate(
-              context,
-              ["contactValues"],
-              [...rows, { id: newFooterId(), label: { ar: "", en: "" }, value: { ar: "", en: "" } }]
-            )
-          }
-        >
-          <Plus aria-hidden size={16} />
-          {t("structure.addContact")}
-        </Button>
-      </div>
-      {rows.map((row, index) => (
-        <div className={`card ${styles.collection}`} key={footerEditorRowKey(row)}>
-          <div className={styles.rowHeading}>
-            <strong>{footerRowName(row, context.language, t("structure.contactLabel"))}</strong>
-            <FooterRowActions
-              name={footerRowName(row, context.language, t("structure.contactLabel"))}
-              index={index}
-              count={rows.length}
-              onMove={(direction) =>
-                footerUpdate(context, ["contactValues"], moveFooterRow(rows, index, direction))
-              }
-              onRemove={() =>
-                footerUpdate(
-                  context,
-                  ["contactValues"],
-                  rows.filter((_, position) => position !== index)
-                )
-              }
-            />
-          </div>
-          <FooterText
-            context={context}
-            path={["contactValues", index, "label"]}
-            label={t("structure.contactLabel")}
-          />
-          <FooterText
-            context={context}
-            path={["contactValues", index, "value"]}
-            label={t("structure.contactValue")}
-          />
-        </div>
-      ))}
-    </section>
-  );
-}
-
 export function FooterExternalEditor({
   context,
   kind
@@ -102,7 +43,11 @@ export function FooterExternalEditor({
         </Button>
       </div>
       {rows.map((row, index) => (
-        <div className={`card ${styles.collection}`} key={footerEditorRowKey(row)}>
+        <div
+          className={`card ${styles.collection}`}
+          key={footerEditorRowKey(row)}
+          data-history-item={`${kind}:${footerEditorRowKey(row)}`}
+        >
           <div className={styles.rowHeading}>
             <strong>{footerRowName(row, context.language, t("structure.newLink"))}</strong>
             <FooterRowActions
@@ -163,52 +108,6 @@ export function FooterExternalEditor({
           ) : null}
         </div>
       ))}
-    </section>
-  );
-}
-
-export function FooterProfileEditor({ context }: Readonly<{ context: FooterEditorContext }>) {
-  const { t } = useAdminI18n();
-  const profile = context.documents[context.language].companyProfile;
-  const object = profile && typeof profile === "object" && !Array.isArray(profile) ? profile : null;
-  return (
-    <section className={`panel ${styles.contentPanel}`}>
-      <h2>{t("structure.profile")}</h2>
-      <label className={`row ${styles.checkboxLabel}`}>
-        <input
-          className="admin-table-checkbox"
-          type="checkbox"
-          checked={Boolean(object)}
-          onChange={(event) =>
-            footerUpdate(
-              context,
-              ["companyProfile"],
-              event.target.checked ? { label: { ar: "", en: "" }, mediaId: "" } : undefined
-            )
-          }
-        />
-        {t("structure.enableProfile")}
-      </label>
-      {object ? (
-        <>
-          <FooterText
-            context={context}
-            path={["companyProfile", "label"]}
-            label={t("structure.profileLabel")}
-          />
-          {context.canReadMedia ? (
-            <MediaPicker
-              label={t("structure.profileFile")}
-              onSelectMedia={context.onSelectMedia}
-              value={typeof object.mediaId === "string" ? object.mediaId : ""}
-              allowedCategories={["PDF", "COMPANY_PROFILE"]}
-              onChange={(id) => footerUpdate(context, ["companyProfile", "mediaId"], id)}
-            />
-          ) : (
-            <p className="notice">{t("structure.mediaRestricted")}</p>
-          )}
-        </>
-      ) : null}
     </section>
   );
 }

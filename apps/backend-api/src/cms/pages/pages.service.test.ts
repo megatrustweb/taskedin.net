@@ -47,17 +47,23 @@ function createHarness() {
       findMany: vi.fn().mockResolvedValue([{ id: "explicit-image" }])
     },
     page: {
+      findMany: vi.fn().mockResolvedValue([{ id: "index" }]),
       create: vi.fn().mockResolvedValue(page),
       update: vi.fn().mockResolvedValue(page),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       findUnique: vi.fn().mockResolvedValue(page),
       findUniqueOrThrow: vi.fn().mockResolvedValue(page)
     },
-    blogPost: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    featureCategory: { findUnique: vi.fn().mockResolvedValue({ id: "category" }) },
+    feature: { create: vi.fn() },
+    blogPost: { updateMany: vi.fn().mockResolvedValue({ count: 1 }), upsert: vi.fn() },
     pageWidget: { createMany: vi.fn().mockResolvedValue({ count: 1 }) }
   };
   const prisma = {
-    template: { findUnique: vi.fn().mockResolvedValue(template) },
+    template: {
+      findUnique: vi.fn().mockResolvedValue(template),
+      findMany: vi.fn().mockResolvedValue([])
+    },
     page: {
       count: vi.fn().mockResolvedValue(1),
       findMany: vi.fn().mockResolvedValue([page]),
@@ -102,6 +108,76 @@ const createDto = {
 };
 
 describe("PagesService", () => {
+  it("limits template options to the authorized collection without constraining other choices", async () => {
+    const { prisma, service } = createHarness();
+    const result = await service.list(
+      { scope: "blogs", templateId, tagId: "tag", page: 2, pageSize: 10 },
+      ["pages.read", "blog.read"]
+    );
+    expect(result.sourceTemplates).toEqual([]);
+    expect(prisma.template.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: { id: true, nameAr: true, nameEn: true },
+        where: {
+          sourcePages: {
+            some: {
+              purpose: "BLOG_POST",
+              AND: [{ purpose: { notIn: ["FEATURE_DETAIL"] } }],
+              blogPost: { is: { tags: { some: { tagId: "tag" } } } }
+            }
+          }
+        }
+      })
+    );
+    expect(prisma.page.count).toHaveBeenCalledWith({
+      where: expect.objectContaining({ sourceTemplateId: templateId })
+    });
+  });
+  it("requires template permissions outside the originals, retains the Feature route and copies only active snapshots", async () => {
+    const { service, transaction, template } = createHarness();
+    const request = { scope: "features" as const, input: { ...createDto, categoryId: "category" } };
+    await expect(service.createEditorial(request, actorId)).rejects.toThrow("Forbidden");
+    await service.createEditorial({ ...request, canApplyTemplates: true }, actorId);
+    expect(transaction.page.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        sourceTemplateId: templateId,
+        purpose: "FEATURE_DETAIL",
+        parentId: "index"
+      })
+    });
+    expect(transaction.feature.create).toHaveBeenCalledOnce();
+    template.status = "ARCHIVED";
+    await expect(
+      service.createEditorial({ ...request, canApplyTemplates: true }, actorId)
+    ).rejects.toThrow("active page template");
+    expect(transaction.page.create).toHaveBeenCalledOnce();
+  });
+  it("writes the listing in the Blog creation transaction and validates cover media", async () => {
+    const { service, transaction, template } = createHarness();
+    template.purpose = "BLOG_POST";
+    const listing = {
+      coverMediaId: "cover",
+      readingTimeMinutesEn: 3,
+      excerptAr: "مقدمة",
+      isFeatured: true
+    };
+    const input = {
+      titleAr: "العنوان",
+      titleEn: "Title",
+      slugAr: "عنوان",
+      slugEn: "title",
+      ...listing
+    };
+    await service.createEditorial({ scope: "blogs", input }, actorId);
+    expect(transaction.blogPost.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ create: expect.objectContaining(listing) })
+    );
+    transaction.mediaFile.findFirst.mockResolvedValue(null);
+    await expect(service.createEditorial({ scope: "blogs", input }, actorId)).rejects.toThrow(
+      "available cover image"
+    );
+    expect(transaction.blogPost.upsert).toHaveBeenCalledOnce();
+  });
   it("filters the general, features and blogs lists before counting and pagination", async () => {
     const { prisma, service } = createHarness();
     const scopes = [

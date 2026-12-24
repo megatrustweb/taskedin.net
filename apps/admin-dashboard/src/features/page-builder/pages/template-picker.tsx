@@ -19,6 +19,7 @@ export function TemplatePicker({
   id,
   trigger,
   busy,
+  canApply = true,
   currentId,
   purpose,
   hasDrafts,
@@ -29,6 +30,7 @@ export function TemplatePicker({
   id: string;
   trigger: RefObject<HTMLButtonElement | null>;
   busy: boolean;
+  canApply?: boolean;
   hasDrafts: boolean;
   currentId: string;
   purpose: PagePurpose;
@@ -136,22 +138,36 @@ export function TemplatePicker({
                 const Icon = append ? ListPlus : Replace;
                 const copy = templateApplicationCopy(mode, translator);
                 const empty = append && template.sectionCount === 0;
+                const reason = !canApply
+                  ? t("pages.source.unavailable")
+                  : hasDrafts
+                    ? t("pages.source.unsaved")
+                    : busy
+                      ? t("pages.source.busy")
+                      : empty
+                        ? t("pages.source.emptyAppend")
+                        : undefined;
+                const actionLabel = t(append ? "pages.source.append" : "pages.source.replace", {
+                  name
+                });
                 return (
-                  <GlobalTooltip
-                    key={mode}
-                    content={empty ? t("pages.source.emptyAppend") : copy.description}
-                  >
-                    <button
-                      className={`table-icon-action${append ? "" : " danger"}`}
-                      aria-label={t(append ? "pages.source.append" : "pages.source.replace", {
-                        name
-                      })}
-                      disabled={busy || hasDrafts || empty}
-                      type="button"
-                      onClick={() => onChoose({ template, mode })}
+                  <GlobalTooltip key={mode} content={reason ?? copy.description}>
+                    <span
+                      className={styles.action}
+                      tabIndex={reason ? 0 : undefined}
+                      role={reason ? "group" : undefined}
+                      aria-label={reason ? [actionLabel, reason].join(". ") : undefined}
                     >
-                      <Icon aria-hidden size={17} />
-                    </button>
+                      <button
+                        className={`table-icon-action${append ? "" : " danger"}`}
+                        aria-label={actionLabel}
+                        disabled={!!reason}
+                        type="button"
+                        onClick={() => onChoose({ template, mode })}
+                      >
+                        <Icon aria-hidden size={17} />
+                      </button>
+                    </span>
                   </GlobalTooltip>
                 );
               })}

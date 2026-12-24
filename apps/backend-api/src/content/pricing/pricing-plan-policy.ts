@@ -1,10 +1,12 @@
 import { BadRequestException } from "@nestjs/common";
 import { Prisma, type PricingPlan } from "@taskedin/database/client";
 import {
+  MAX_PUBLISHED_PRICING_PLANS,
   pricingCurrencyCodeSchema,
   pricingPlanDetailsV1Schema,
   type PricingType
 } from "@taskedin/shared-types-validation";
+import { mediaSelect, toPublicMedia } from "../../public/public-media.js";
 import type { PricingPlanDto } from "./pricing.dto.js";
 
 type PlanAmount = string | Prisma.Decimal | null | undefined;
@@ -76,11 +78,33 @@ export async function preparePlan(
   const featuresJson = resolveDetails(
     dto.featuresJson === undefined ? previous?.featuresJson : dto.featuresJson
   );
+  const iconIds = [
+    ...new Set(
+      featuresJson.features.flatMap((item) => (item.iconMediaId ? [item.iconMediaId] : []))
+    )
+  ];
+  if (iconIds.length) {
+    await tx.$queryRaw(
+      Prisma.sql`SELECT "id" FROM "MediaFile" WHERE "id" IN (${Prisma.join(iconIds)}) ORDER BY "id" FOR SHARE`
+    );
+    const files = await tx.mediaFile.findMany({
+      where: { id: { in: iconIds }, deletedAt: null },
+      select: mediaSelect()
+    });
+    if (
+      files.length !== iconIds.length ||
+      files.some((file) => !toPublicMedia(file)?.mimeType.startsWith("image/"))
+    ) {
+      throw new BadRequestException("Choose a valid plan feature image from the Media Library.");
+    }
+  }
   const amounts = priceFields(pricingType, published, dto, previous);
   if (published && previous?.status !== "PUBLISHED") {
     const count = await tx.pricingPlan.count({ where: { status: "PUBLISHED" } });
-    if (count >= 3) {
-      throw new BadRequestException("Pricing supports at most three published plans.");
+    if (count >= MAX_PUBLISHED_PRICING_PLANS) {
+      throw new BadRequestException(
+        `Pricing supports at most ${MAX_PUBLISHED_PRICING_PLANS} published plans.`
+      );
     }
   }
   const moduleIds = dto.moduleIds;
@@ -100,11 +124,33 @@ export async function preparePlan(
     });
     if (!active) throw new BadRequestException("Select an active quote request type.");
   }
-  const trial = isQuote && (dto.showTrialButton ?? previous?.showTrialButton ?? false);
+  const showTrialButton = dto.showTrialButton ?? previous?.showTrialButton ?? !previous;
+  const trial = isQuote && showTrialButton;
+  // Quote trials and priced subscriptions use the same columns, with different meanings.
+  const changedAction = previous && isQuote !== (previous.pricingType === "REQUEST_QUOTE");
+  let ctaExternalLinkKey = dto.ctaExternalLinkKey;
+  if (ctaExternalLinkKey === undefined) {
+    if (changedAction) ctaExternalLinkKey = null;
+    if (!previous && isQuote && dto.showTrialButton === undefined)
+      ctaExternalLinkKey = "free_trial";
+  }
   const destination =
-    dto.ctaExternalLinkKey === undefined ? previous?.ctaExternalLinkKey : dto.ctaExternalLinkKey;
+    ctaExternalLinkKey === undefined ? previous?.ctaExternalLinkKey : ctaExternalLinkKey;
+  if (!isQuote && featuresJson.ctaContactPage && destination) {
+    throw new BadRequestException("Choose either the Contact page or a managed external link.");
+  }
   if (trial && !destination) {
     throw new BadRequestException("The trial button needs a managed external link.");
+  }
+  const secondary = !isQuote && featuresJson.trialExternalLinkKey;
+  if (secondary && secondary !== destination) {
+    const link = await tx.externalLink.findUnique({
+      where: { key: secondary },
+      select: { status: true, url: true }
+    });
+    if (!link || (published && showTrialButton && (link.status !== "ACTIVE" || !link.url))) {
+      throw new BadRequestException("Select an available managed secondary link.");
+    }
   }
   const active = published && (!isQuote || trial);
   if (destination && (destination !== previous?.ctaExternalLinkKey || active)) {
@@ -131,12 +177,12 @@ export async function preparePlan(
     quoteButtonAr: dto.quoteButtonAr,
     quoteButtonEn: dto.quoteButtonEn,
     quoteRequestTypeId: dto.quoteRequestTypeId,
-    showTrialButton: dto.showTrialButton,
+    showTrialButton,
     isMostPopular: dto.isMostPopular,
     ordering: dto.ordering,
-    ctaLabelAr: dto.ctaLabelAr,
-    ctaLabelEn: dto.ctaLabelEn,
-    ctaExternalLinkKey: dto.ctaExternalLinkKey,
+    ctaLabelAr: changedAction ? (dto.ctaLabelAr ?? null) : dto.ctaLabelAr,
+    ctaLabelEn: changedAction ? (dto.ctaLabelEn ?? null) : dto.ctaLabelEn,
+    ctaExternalLinkKey,
     featuresJson,
     status: dto.status
   } satisfies Prisma.PricingPlanUncheckedCreateInput;

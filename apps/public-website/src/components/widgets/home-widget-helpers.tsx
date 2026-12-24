@@ -14,7 +14,7 @@ import { asArray, asObject, configText, localizedString, stringFrom } from "../.
 import { resolvePublicCtaDestination } from "../../lib/public-cta";
 import { selectPublicMedia } from "../../lib/public-media";
 import type { JsonObject, JsonValue, PublicExternalLink, SupportedLanguage } from "../../lib/types";
-import { AntigravityBackground } from "../interaction/antigravity-background.client";
+import { AntigravityBackground } from "../interaction/background-islands.client";
 import { MotionBoundary } from "../interaction/motion-boundary";
 import { ChecklistArtwork } from "./checklist-artwork";
 import { BackgroundDecoration } from "../ui/background-decoration";
@@ -24,6 +24,7 @@ import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { SectionHeading } from "../ui/section-heading";
 import { ManagedText } from "../ui/managed-text";
 import { ResilientCmsMedia } from "../ui/resilient-cms-media.client";
+import { ScrollMask } from "../ui/scroll-mask";
 import { SectionShell } from "../ui/section-shell";
 import type {
   HomeCapablePublicWidgetPresentation,
@@ -123,12 +124,14 @@ export function HomeWidgetFrame({
   children,
   className,
   headingId,
+  maskMark,
   widget,
   width = "content"
 }: Readonly<{
   children: ReactNode;
   className: string;
   headingId?: string;
+  maskMark?: ReactNode;
   widget: PublicWidgetViewModel;
   width?: "content" | "full" | "narrow";
 }>) {
@@ -166,9 +169,10 @@ export function HomeWidgetFrame({
       {children}
     </div>
   );
-  return (
+  const section = (
     <SectionShell
       surface={widget.sectionBackground}
+      maskMark={maskMark}
       artwork={
         stellarVisibilityBackground ? (
           <ChecklistArtwork
@@ -200,6 +204,10 @@ export function HomeWidgetFrame({
       {!widget.sectionBackground?.decorations && antigravityBackground ? (
         <AntigravityBackground intensity={presentation.intensity} />
       ) : null}
+      {presentation.preset === "storeDownload" &&
+        presentation.motion !== "none" &&
+        presentation.intensity > 0 &&
+        !widget.sectionBackground?.decorations && <ScrollMask native mark={maskMark} />}
       <div className="section-shell__container">
         {presentation.motion === "none" ? (
           content
@@ -218,6 +226,13 @@ export function HomeWidgetFrame({
         )}
       </div>
     </SectionShell>
+  );
+  return presentation.preset === "storeDownload" &&
+    presentation.motion !== "none" &&
+    presentation.intensity > 0 ? (
+    <div className="store-scroll-track">{section}</div>
+  ) : (
+    section
   );
 }
 
@@ -281,6 +296,7 @@ export function isSafeActionHref(href: string) {
 }
 
 export function ActionLink({
+  ariaDescribedBy,
   buttonStyle,
   content,
   eventName = "public_cta_click",
@@ -291,6 +307,7 @@ export function ActionLink({
   newTab,
   variant = "primary"
 }: Readonly<{
+  ariaDescribedBy?: string;
   buttonStyle?: BlockButtonStyle;
   content?: ReactNode;
   eventName?: string;
@@ -309,6 +326,7 @@ export function ActionLink({
   };
   return (
     <CmsLink
+      ariaDescribedBy={ariaDescribedBy}
       buttonStyle={buttonStyle}
       href={href}
       kind={kind}
@@ -317,7 +335,7 @@ export function ActionLink({
       tracking={tracking}
       variant={variant}
     >
-      {content ?? label}
+      {buttonStyle ? label : (content ?? label)}
     </CmsLink>
   );
 }
@@ -388,11 +406,18 @@ export function resolveExternalDestination(
     : null;
 }
 
-function resolvedWidgetAction(
+export function resolvedWidgetAction(
   { bootstrap, language, widget }: WidgetActionContext,
   position: "primary" | "secondary"
 ): ResolvedWidgetAction | null {
   const primary = position === "primary";
+  if (
+    widget.key === "cta_banner" &&
+    widget.presentation.dispatch === "home" &&
+    widget.config[primary ? "showPrimaryButton" : "showSecondaryButton"] === false
+  ) {
+    return null;
+  }
   const label = primary
     ? contentText(widget, "primaryCtaLabel", "buttonLabel", "ctaLabel")
     : contentText(widget, "secondaryCtaLabel");

@@ -24,6 +24,10 @@ function lead(overrides: Record<string, unknown> = {}) {
     companyName: "Analytical Engines",
     role: "Founder",
     status: "NEW",
+    odooSyncStatus: "SUCCESS",
+    repeatCount: 2,
+    lastRepeatAt: createdAt,
+    _count: { odooLogs: 1 },
     version: 1,
     createdAt,
     updatedAt: createdAt,
@@ -77,7 +81,16 @@ describe("PopupLeadsAdminService search and detail", () => {
       expect.objectContaining({ where: { kind: "CONTACT_FORM" } })
     );
     expect(result).toMatchObject({
-      items: [{ popupCampaignId: null, campaignNameEn: "Campaign snapshot" }],
+      items: [
+        {
+          popupCampaignId: null,
+          campaignNameEn: "Campaign snapshot",
+          repeatCount: 2,
+          lastRepeatAt: createdAt,
+          odooSyncStatus: "SUCCESS",
+          odooSimulation: true
+        }
+      ],
       pagination: { page: 3, pageSize: 10, totalItems: 21, totalPages: 3 },
       campaignOptions: [{ id: campaignId, nameEn: "Campaign" }]
     });
@@ -130,7 +143,7 @@ describe("PopupLeadsAdminService status workflow", () => {
 
     await expect(
       instance.updateStatus(leadId, { status: "IN_PROGRESS", expectedVersion: 4 }, "staff-1")
-    ).resolves.toEqual(current);
+    ).resolves.toEqual({ ...current, _count: undefined, odooSimulation: true });
     expect(transaction.popupLeadSubmission.updateMany).not.toHaveBeenCalled();
     expect(audit.write).not.toHaveBeenCalled();
   });
@@ -152,7 +165,7 @@ describe("PopupLeadsAdminService status workflow", () => {
 
       await expect(
         instance.updateStatus(leadId, { status, expectedVersion: 2 }, "staff-1")
-      ).resolves.toEqual(updated);
+      ).resolves.toEqual({ ...updated, _count: undefined, odooSimulation: true });
       expect(transaction.popupLeadSubmission.updateMany).toHaveBeenCalledWith({
         where: { id: leadId, version: 2 },
         data: { status, version: { increment: 1 } }

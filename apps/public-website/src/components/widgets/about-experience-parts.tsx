@@ -1,66 +1,9 @@
+import { BlockIcon } from "../ui/block-icon";
 import type { AboutTimelineItem } from "../interaction/about-origin-timeline.client";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { configText, itemObject, itemText, WidgetMedia } from "./home-widget-helpers";
 import type { contentItems } from "./home-widget-helpers";
 import type { WidgetBlockProps } from "./widget-types";
-
-const aboutCapabilityTones = ["purple", "teal", "orange", "green", "lavender"] as const;
-
-export function AboutCapabilityCard({
-  item,
-  index,
-  language,
-  mediaById
-}: Readonly<{
-  item: ReturnType<typeof contentItems>[number];
-  index: number;
-  language: WidgetBlockProps["language"];
-  mediaById: WidgetBlockProps["mediaById"];
-}>) {
-  const object = itemObject(item);
-  const label = itemText(item, "label", "title");
-  const heading = itemText(item, "heading", "title", "label");
-  const description = itemText(item, "description", "body");
-  const mediaId = configText(object, "mediaId", "imageMediaId");
-  return (
-    <article
-      className="home-feature-card about-capability-card"
-      data-tone={
-        configText(object, "tone") || aboutCapabilityTones[index % aboutCapabilityTones.length]
-      }
-      role="listitem"
-    >
-      <p className="home-feature-card__label home-feature-card__label--condensed">{label}</p>
-      <p aria-hidden className="home-feature-card__condensed-title">
-        {heading}
-      </p>
-      <div className="home-feature-card__expanded-panel">
-        <div className="home-feature-card__copy">
-          <p className="home-feature-card__label home-feature-card__label--expanded home-feature-card__copy-reveal">
-            {label}
-          </p>
-          {heading ? <h3 className="home-feature-card__copy-reveal">{heading}</h3> : null}
-          {description ? (
-            <FormattedManagedText
-              className="home-feature-card__description home-feature-card__copy-reveal"
-              text={description}
-            />
-          ) : null}
-        </div>
-        {mediaId ? (
-          <WidgetMedia
-            fallbackAlt={heading || label}
-            language={language}
-            mediaById={mediaById}
-            mediaId={mediaId}
-            sizes="(max-width: 839px) 100vw, (max-width: 1199px) 55vw, 620px"
-            wrapperClassName="home-feature-card__media"
-          />
-        ) : null}
-      </div>
-    </article>
-  );
-}
 
 export function buildAboutTimelineItems({
   language,
@@ -107,4 +50,28 @@ export function buildAboutTimelineItems({
       )
     };
   });
+}
+
+type AboutItem = ReturnType<typeof contentItems>[number];
+export function WorkspaceExamples({ items }: Readonly<{ items: AboutItem[] }>) {
+  if (!items.length) return null;
+  return (
+    <ul className="about-brands__examples">
+      {items.map((entry, index) => {
+        const item = itemObject(entry);
+        const label = itemText(item, "label");
+        const text = itemText(item, "description");
+        if (!label && !text) return null;
+        return (
+          <li key={configText(item, "id") || index}>
+            <BlockIcon iconKey={configText(item, "iconKey") || "layers"} size={22} />
+            <div>
+              {label ? <h3>{label}</h3> : null}
+              {text ? <FormattedManagedText text={text} /> : null}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }

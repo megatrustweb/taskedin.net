@@ -2,6 +2,8 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { PricingModuleDialog } from "./pricing-module-dialog";
 import { Badge, Button, ErrorState, LinkButton, PageHeading } from "../../components/ui";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { pricingReadinessIssues } from "../../lib/pricing-helpers";
@@ -11,14 +13,31 @@ import { PricingTable } from "./pricing-table";
 import { pricingRows, type PricingTableRow } from "./pricing-table-state";
 import { catalog, usePricingData, type PricingKind } from "./use-pricing-data";
 
-export function PricingList({ kind }: Readonly<{ kind: PricingKind }>) {
+export function PricingList({
+  kind,
+  initialEditId
+}: Readonly<{ kind: PricingKind; initialEditId?: string }>) {
   const i18n = useAdminI18n();
   const { t, number } = i18n;
-  const { canRead, canWrite, data, failed, retry, removeItem } = usePricingData(kind, false);
+  const { canRead, canWrite, canReadMedia, data, failed, retry, removeItem } = usePricingData(
+    kind,
+    false
+  );
   const [deleting, setDeleting] = useState<PricingTableRow | null>(null);
-  const [deleted, setDeleted] = useState(false);
+  const router = useRouter();
+  const [editing, setEditing] = useState<string | null>(initialEditId ?? null);
+  const [notice, setNotice] = useState<
+    | "pricing.delete.success"
+    | "pricing.modules.feedback.created"
+    | "pricing.modules.feedback.updated"
+    | null
+  >(null);
+  const moduleItem = editing ? data?.modules.find((item) => item.id === editing) : undefined;
+  function closeEditor() {
+    setEditing(null);
+    if (initialEditId) router.replace(catalog.modules.href, { scroll: false });
+  }
   const issues = kind === "plans" && data ? pricingReadinessIssues(data.plans, i18n) : [];
-  const needsPlans = kind === "comparison" && data?.plans.length === 0;
   if (!canRead) return <ErrorState message={t("pricing.errors.access")} />;
   return (
     <div className="pages-manager">
@@ -26,7 +45,19 @@ export function PricingList({ kind }: Readonly<{ kind: PricingKind }>) {
         title={t(`pricing.${kind}.title`)}
         description={t(`pricing.${kind}.description`)}
         actions={
-          canWrite && !needsPlans ? (
+          canWrite && kind === "modules" ? (
+            <Button
+              type="button"
+              disabled={!data}
+              onClick={() => {
+                setNotice(null);
+                setEditing("");
+              }}
+            >
+              <Plus aria-hidden size={18} />
+              {t("pricing.modules.actions.new")}
+            </Button>
+          ) : canWrite ? (
             <LinkButton href={`${catalog[kind].href}/new`}>
               <Plus aria-hidden size={18} />
               {t(`pricing.${kind}.actions.new`)}
@@ -34,9 +65,9 @@ export function PricingList({ kind }: Readonly<{ kind: PricingKind }>) {
           ) : undefined
         }
       />
-      {deleted ? (
+      {notice ? (
         <div className="notice success" role="status">
-          {t("pricing.delete.success")}
+          {t(notice)}
         </div>
       ) : null}
       {failed ? (
@@ -49,11 +80,32 @@ export function PricingList({ kind }: Readonly<{ kind: PricingKind }>) {
           </div>
         </div>
       ) : null}
-      {needsPlans ? <ErrorState message={t("pricing.comparison.emptyPlans.description")} /> : null}
+      {kind === "modules" && canWrite && editing !== null && data ? (
+        editing && !moduleItem ? (
+          <ErrorState message={t("common.errors.notFound")} />
+        ) : (
+          <PricingModuleDialog
+            item={moduleItem}
+            canReadMedia={canReadMedia}
+            nextOrder={data.modules.reduce((n, item) => Math.max(n, item.ordering + 1), 0)}
+            onClose={closeEditor}
+            onSaved={() => {
+              setNotice(
+                moduleItem ? "pricing.modules.feedback.updated" : "pricing.modules.feedback.created"
+              );
+              closeEditor();
+              retry();
+            }}
+          />
+        )
+      ) : null}
       <PricingTable
         kind={kind}
         items={data ? pricingRows(kind, data) : []}
-        columns={pricingColumns(kind, data, i18n, canWrite ? setDeleting : undefined)}
+        columns={pricingColumns(kind, data, i18n, canWrite ? setDeleting : undefined, (id) => {
+          setNotice(null);
+          setEditing(id);
+        })}
         isLoading={!failed && !data}
       />
       {issues.length ? (
@@ -71,7 +123,7 @@ export function PricingList({ kind }: Readonly<{ kind: PricingKind }>) {
           </ul>
         </section>
       ) : null}
-      {deleting && canWrite && kind !== "plans" ? (
+      {deleting && canWrite ? (
         <PricingDeleteDialog
           item={deleting}
           kind={kind}
@@ -79,7 +131,7 @@ export function PricingList({ kind }: Readonly<{ kind: PricingKind }>) {
           onDeleted={() => {
             removeItem(deleting.id);
             setDeleting(null);
-            setDeleted(true);
+            setNotice("pricing.delete.success");
           }}
         />
       ) : null}

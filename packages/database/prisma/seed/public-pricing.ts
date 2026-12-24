@@ -318,7 +318,14 @@ export function buildPublicPricingSeed(): PublicPricingWidgetSeed[] {
   ];
 }
 
+const trialAction = {
+  showTrialButton: true,
+  ctaLabelAr: "جرّب مجانًا لمدة 14 يومًا",
+  ctaLabelEn: "Try free for 14 days"
+};
+
 export const pricingPlanSeeds: Array<{
+  showTrialButton: boolean;
   ctaLabelAr: string;
   ctaLabelEn: string;
   currency: string;
@@ -337,8 +344,7 @@ export const pricingPlanSeeds: Array<{
   yearlyPriceBeforeDiscount: string;
 }> = [
   {
-    ctaLabelAr: "تجربة مجانية لمدة 30 يومًا",
-    ctaLabelEn: "30 Days Free Trial",
+    ...trialAction,
     currency: "EGP",
     key: "starter",
     monthlyPrice: "349",
@@ -368,8 +374,7 @@ export const pricingPlanSeeds: Array<{
     yearlyPriceBeforeDiscount: "4188"
   },
   {
-    ctaLabelAr: "تجربة مجانية لمدة 30 يومًا",
-    ctaLabelEn: "30 Days Free Trial",
+    ...trialAction,
     currency: "EGP",
     key: "growth",
     monthlyPrice: "749",
@@ -408,8 +413,7 @@ export const pricingPlanSeeds: Array<{
     yearlyPriceBeforeDiscount: "8988"
   },
   {
-    ctaLabelAr: "تجربة مجانية لمدة 30 يومًا",
-    ctaLabelEn: "30 Days Free Trial",
+    ...trialAction,
     currency: "EGP",
     key: "enterprise",
     monthlyPrice: "1399",

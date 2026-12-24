@@ -1,0 +1,169 @@
+/* The panes share one footprint and never displace the plan name. */
+.home-pricing__layers {
+  grid-area: 1 / 2;
+  place-self: center;
+  inline-size: clamp(50px, 5.5vw, 80px);
+  aspect-ratio: 1.32;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.home-pricing__layers::before,
+.home-pricing__layers::after,
+.home-pricing__layers > span {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: 73%;
+  aspect-ratio: 1;
+  border-radius: 23%;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-on-dark) 75%, var(--plan-tint)),
+    var(--plan-tint) 65%,
+    color-mix(in srgb, var(--plan-tint) 72%, var(--figma-purple-deep))
+  );
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 70%, transparent);
+  box-shadow:
+    3px 3px color-mix(in srgb, var(--plan-tint) 75%, var(--figma-purple-deep)),
+    8px 8px 14px var(--plan-line);
+  transform: translateY(var(--pane-y, 0%)) scaleY(0.56) rotate(45deg);
+}
+
+.home-pricing__layers::before {
+  --pane-y: 21%;
+  opacity: 0.48;
+}
+
+.home-pricing__layers::after {
+  --pane-y: -21%;
+  box-shadow:
+    inset 0 0 0 5px var(--plan-tint),
+    inset 0 0 0 6px color-mix(in srgb, var(--color-on-dark) 55%, transparent),
+    3px 3px color-mix(in srgb, var(--plan-tint) 75%, var(--figma-purple-deep));
+}
+
+:is(.home-pricing__card, .pricing-plan-card):first-child .home-pricing__layers > span {
+  display: none;
+}
+
+:is(.home-pricing__card, .pricing-plan-card):first-child .home-pricing__layers::after {
+  --pane-y: -8%;
+}
+
+:is(.home-pricing__card, .pricing-plan-card):nth-child(3) .home-pricing__layers > span {
+  --plan-tint: var(--color-secondary);
+}
+
+.home-pricing__card:nth-child(4) .home-pricing__layers::after {
+  --plan-tint: var(--color-secondary);
+}
+
+.home-pricing__card:nth-child(5) .home-pricing__layers {
+  --plan-tint: var(--color-secondary);
+}
+
+.home-pricing__card:nth-child(5) .home-pricing__layers::after {
+  --plan-tint: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-enhanced="true"] .home-pricing__layers,
+  [data-motion-enhanced="true"] .home-pricing__layers::after {
+    transition:
+      translate var(--motion-duration) cubic-bezier(0.22, 1, 0.36, 1),
+      transform var(--motion-duration) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Match the Explore Features panel and leave the badge and controls above the rim. */
+    @supports (mask-composite: exclude) {
+      [data-motion-enhanced="true"] :is(.home-pricing__card, .pricing-plan-card)::after {
+        --glow-core: var(--plan-tint);
+        --glow-outer: color-mix(in srgb, var(--plan-tint) 62%, var(--color-secondary));
+        content: "";
+        position: absolute;
+        inset: -1px;
+        padding: 2px;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          circle 176px at var(--plan-point, 50% 50%),
+          var(--color-on-dark),
+          var(--glow-core) 22%,
+          var(--glow-outer) 48%,
+          transparent 78%
+        );
+        mask:
+          linear-gradient(currentColor 0 0) content-box,
+          linear-gradient(currentColor 0 0);
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 140ms ease-out;
+      }
+
+      [data-motion-enhanced="true"]
+        :is(.home-pricing__card[data-highlighted], .pricing-plan-card--popular)::after {
+        --glow-core: color-mix(in srgb, var(--plan-tint) 48%, var(--color-on-dark));
+        --glow-outer: var(--plan-tint);
+      }
+
+      [data-motion-enhanced="true"]
+        :is(.home-pricing__card, .pricing-plan-card):hover:not(:has(dialog[open]))::after {
+        opacity: var(--plan-glow, 0);
+      }
+    }
+
+    [data-motion-enhanced="true"]
+      :is(.home-pricing__card, .pricing-plan-card):hover
+      .home-pricing__layers {
+      translate: var(--plan-offset, 0 0);
+    }
+
+    [data-motion-enhanced="true"]
+      :is(.home-pricing__card, .pricing-plan-card):hover
+      .home-pricing__layers::after {
+      translate: 0 -12%;
+    }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 45%) {
+    /* The clipped decoration is its own scroll container. Track the section instead. */
+    .home-section--pricing_teaser--default:has([data-motion-enhanced="true"]) {
+      view-timeline: --plan-offers block;
+    }
+
+    .home-section--pricing_teaser--default:has([data-motion-enhanced="true"])
+      > [data-decoration="gridDots"]::before,
+    .home-section--pricing_teaser--default:has([data-motion-enhanced="true"])
+      > [data-decoration="gridDots"]::after {
+      animation: offer-contour-drift linear both;
+      animation-timeline: --plan-offers;
+    }
+
+    @keyframes offer-contour-drift {
+      from {
+        translate: 0 16%;
+      }
+      to {
+        translate: 0 -12%;
+      }
+    }
+
+    [data-motion-enhanced="true"] .home-pricing__layers::before {
+      animation: offer-layer-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    @keyframes offer-layer-rise {
+      from {
+        translate: 0 42%;
+      }
+      to {
+        translate: 0 0;
+      }
+    }
+  }
+}

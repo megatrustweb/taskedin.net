@@ -1,5 +1,7 @@
+import { sliderFields } from "../slider-fields";
 import type { WidgetConfig } from "../types";
 import { bilingualText, media, sectionCta } from "./base-fields";
+import { pricingLabelFields } from "./pricing-label-fields";
 
 export { FaqNextStepsEditor } from "../../../../components/widgets/faq-next-steps-editor";
 export { HomeBlogSelectionEditor } from "../../../../components/widgets/home-blog-selection-editor";
@@ -48,8 +50,7 @@ export const collectionSectionConfigs: Record<string, WidgetConfig> = {
       bilingualText("missingPriceLabel", "Unavailable-price label"),
       bilingualText("monthlyPeriodLabel", "Monthly period label"),
       bilingualText("yearlyPeriodLabel", "Yearly period label"),
-      bilingualText("featuresLabel", "Features label"),
-      bilingualText("modulesLabel", "Modules label"),
+      ...pricingLabelFields("pricing"),
       {
         key: "defaultBillingPeriod",
         label: "Default billing period",
@@ -73,6 +74,7 @@ export const collectionSectionConfigs: Record<string, WidgetConfig> = {
       bilingualText("title", "Title", "textarea"),
       bilingualText("description", "Description", "formattedText"),
       bilingualText("featureColumnLabel", "Feature-column label"),
+      bilingualText("actionRowLabel", "Plan action row label"),
       bilingualText("scrollInstruction", "Horizontal-scroll instruction"),
       bilingualText("missingValueLabel", "Missing-value label")
     ]
@@ -143,16 +145,18 @@ export const collectionSectionConfigs: Record<string, WidgetConfig> = {
     title: "Blog Listing",
     fields: [
       bilingualText("eyebrow", "Eyebrow", "text", ["default"]),
-      bilingualText("title", "Section title", "textarea", ["default"]),
+      bilingualText("title", "Section title", "textarea", ["default", "blogsRelated"]),
       bilingualText("description", "Description", "formattedText", ["default"]),
-      bilingualText("readMoreLabel", "Fallback read-more label", "text", ["default"]),
+      bilingualText("readMoreLabel", "Fallback read-more label", "text", [
+        "default",
+        "blogsRelated"
+      ]),
       bilingualText("readingTimeLabel", "Reading-time format (use {minutes})", "text", ["default"]),
       sectionCta("primary", "View all Blogs action", ["default"]),
       bilingualText("featuredLabel", "Featured label", "text", ["blogsFeatured"]),
       bilingualText("searchPlaceholder", "Search placeholder", "text", ["blogsIndex"]),
       bilingualText("tagFilterLabel", "Tag filter label", "text", ["blogsIndex"]),
       bilingualText("allLabel", "All label", "text", ["blogsIndex"]),
-      bilingualText("applyLabel", "Apply label", "text", ["blogsIndex"]),
       bilingualText("readMoreLabel", "Read more label", "text", ["blogsIndex", "blogsFeatured"]),
       bilingualText("noPostsLabel", "No posts label", "text", ["blogsIndex"]),
       bilingualText("noResultsLabel", "No results label", "text", ["blogsIndex"]),
@@ -163,6 +167,7 @@ export const collectionSectionConfigs: Record<string, WidgetConfig> = {
         key: "searchEnabled",
         label: "Search enabled",
         kind: "boolean",
+        defaultValue: true,
         presets: ["blogsIndex"],
         target: "config"
       },
@@ -170,6 +175,15 @@ export const collectionSectionConfigs: Record<string, WidgetConfig> = {
         key: "tagFilterEnabled",
         label: "Tag filter enabled",
         kind: "boolean",
+        defaultValue: true,
+        presets: ["blogsIndex"],
+        target: "config"
+      },
+      {
+        key: "categoriesEnabled",
+        label: "Category filters enabled",
+        kind: "boolean",
+        defaultValue: true,
         presets: ["blogsIndex"],
         target: "config"
       },
@@ -192,9 +206,11 @@ export const collectionSectionConfigs: Record<string, WidgetConfig> = {
         max: 6,
         step: 1,
         defaultValue: 3,
+        tab: "content",
         presets: ["blogsFeatured"],
         target: "config"
-      }
+      },
+      ...sliderFields("blogsFeatured")
     ]
   },
   blog_post_content: {

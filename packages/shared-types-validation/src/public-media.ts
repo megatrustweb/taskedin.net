@@ -3,6 +3,10 @@ import { publicCanonicalUrlSchema } from "./public-url.ts";
 import { publicMediaMimeTypes, publicMediaVariantMimeTypes } from "./public-media-values.ts";
 
 export {
+  isSectionMediaText,
+  type SectionMediaText,
+  articleMediaLimit,
+  articleRowSize,
   isPublicMediaMimeType,
   isPublicMediaVariantMimeType,
   publicMediaMimeTypes,
@@ -21,6 +25,7 @@ const altTextSchema = z
 
 export const publicMediaMimeTypeSchema = z.enum(publicMediaMimeTypes);
 export const publicMediaVariantMimeTypeSchema = z.enum(publicMediaVariantMimeTypes);
+export const publicImageRevisionSchema = z.int().positive();
 
 const focalPointSchema = z
   .object({
@@ -43,10 +48,21 @@ export const publicMediaSchema = z
     id: publicMediaIdSchema,
     url: publicCanonicalUrlSchema,
     mimeType: publicMediaMimeTypeSchema,
+    imageRevision: publicImageRevisionSchema.optional(),
     width: z.number().int().min(1).max(16_384).optional(),
     height: z.number().int().min(1).max(16_384).optional(),
     altTextAr: altTextSchema,
     altTextEn: altTextSchema,
+    captionAr: z
+      .string()
+      .max(1000)
+      .regex(/^[^<>]*$/)
+      .optional(),
+    captionEn: z
+      .string()
+      .max(1000)
+      .regex(/^[^<>]*$/)
+      .optional(),
     focalPoint: focalPointSchema.optional(),
     variants: z.array(publicMediaVariantSchema).max(10).default([])
   })

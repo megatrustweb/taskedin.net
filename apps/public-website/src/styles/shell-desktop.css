@@ -374,7 +374,7 @@
     white-space: nowrap;
   }
 
-  .shell-actions--desktop .cms-link--secondary {
+  .shell-actions--desktop .cms-link--secondary:not(.block-button) {
     background: var(--color-surface);
     border-color: var(--color-primary);
     color: var(--color-primary);

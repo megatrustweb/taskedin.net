@@ -1,0 +1,223 @@
+:is(.home-pricing__card, .pricing-plan-card) > .home-pricing__modules {
+  container-type: inline-size;
+  position: relative;
+  padding-block-start: 40px;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.home-pricing__card > .home-pricing__modules {
+  margin-block: auto 10px;
+}
+
+.home-pricing__modules::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 20px;
+  block-size: 1px;
+  background: var(--plan-line);
+}
+
+.home-pricing__modules > h4 {
+  margin: 0 0 12px;
+  font: 700 1rem/1.5 var(--font-heading);
+  color: inherit;
+  white-space: pre-line;
+}
+
+.home-pricing__modules ~ .cms-link {
+  margin-block-start: 0;
+}
+
+.home-pricing__modules > div {
+  /* Use all available width before wrapping, including on narrow plan cards. */
+  --module-size: clamp(34px, calc((100cqi - 56px) / 8), 36px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(6px, calc((100cqi - 272px) / 7), 8px);
+  justify-content: flex-start;
+  inline-size: 100%;
+  position: relative;
+}
+
+.home-pricing__module {
+  position: relative;
+  display: flex;
+  --module-shadow: color-mix(in srgb, var(--figma-purple-deep) 15%, transparent);
+  --tip-fill: var(--color-text-primary);
+  --tip-ink: var(--color-surface-elevated);
+}
+
+.home-pricing__card[data-highlighted="true"] .home-pricing__module {
+  --module-shadow: color-mix(in srgb, var(--figma-purple-deep) 44%, transparent);
+  --tip-fill: var(--color-on-dark);
+  --tip-ink: var(--figma-purple-deep);
+}
+
+.home-pricing__module > :is(button, a) {
+  display: block;
+  inline-size: var(--module-size);
+  block-size: var(--module-size);
+  background: transparent;
+  color: var(--plan-ink);
+  border: 0;
+  padding: 0;
+  cursor: help;
+}
+
+.home-pricing__module > a {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.home-pricing__module > :is(button, a) :is(span, picture, img, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* Tint the silhouette from the card's foreground so it also reads on the highlighted plan. */
+.home-pricing__module :is(img, svg),
+.plan-feature-icon img {
+  filter: drop-shadow(
+    0 2px 2px color-mix(in srgb, var(--plan-icon-ink, var(--color-text-primary)) 22%, transparent)
+  );
+}
+
+.home-pricing__card[data-highlighted="true"] {
+  --plan-icon-ink: var(--color-on-dark);
+}
+
+.home-pricing__module > :is(button, a):focus-visible {
+  outline: 3px solid var(--plan-ink);
+  outline-offset: 2px;
+}
+
+.home-pricing__module [role="tooltip"] {
+  --tip-shift: 0px;
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + var(--tip-shift));
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%);
+  inline-size: max-content;
+  max-inline-size: min(14rem, 100cqi);
+  padding: 7px 12px;
+  background: var(--tip-fill);
+  color: var(--tip-ink);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  box-shadow: 0 5px 16px var(--module-shadow);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Keep the pointer path to the hint continuous, including along the edges. */
+.home-pricing__module [role="tooltip"]::before,
+.home-pricing__module [role="tooltip"]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  block-size: 10px;
+}
+
+.home-pricing__module [role="tooltip"]::after {
+  inset-inline: auto;
+  left: calc(50% - var(--tip-shift) - 6px);
+  inline-size: 12px;
+  block-size: 6px;
+  background: var(--tip-fill);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.home-pricing__module [data-below] {
+  top: calc(100% + 9px);
+  bottom: auto;
+}
+
+.home-pricing__module [data-below]::before,
+.home-pricing__module [data-below]::after {
+  top: auto;
+  bottom: 100%;
+  transform: rotate(180deg);
+}
+
+.home-pricing__module:is(:hover, :has(:focus-visible))
+  > :is(button, a):not([data-dismissed])
+  + [role="tooltip"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .home-pricing__module > :is(button, a):focus:not([data-dismissed]) + [role="tooltip"] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Set the resting position before transitions are enabled on hydration. */
+  .home-pricing__module [role="tooltip"] {
+    translate: 0 4px;
+  }
+
+  .home-pricing__module:is(:hover, :focus-within) [role="tooltip"] {
+    translate: 0 0;
+  }
+
+  [data-motion-enhanced="true"] .home-pricing__module [role="tooltip"] {
+    transition:
+      opacity calc(var(--motion-duration) * 0.45) ease,
+      translate calc(var(--motion-duration) * 0.45) ease-out;
+  }
+
+  [data-motion-enhanced="true"] .home-pricing__module :is(button, a) {
+    transition: transform calc(var(--motion-duration) * 0.45) ease-out;
+  }
+
+  [data-motion-enhanced="true"] .home-pricing__module:is(:hover, :focus-within) :is(button, a) {
+    transform: translateY(-2px);
+  }
+}
+
+@media (scripting: none) {
+  .home-pricing__module {
+    position: static;
+  }
+
+  .home-pricing__module [role="tooltip"]::after {
+    display: none;
+  }
+}
+
+:is(.home-pricing__features, .pricing-plan-card__features) {
+  & .plan-feature-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 20px;
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--checklist-ink, currentColor);
+    margin-block-start: 2px;
+  }
+
+  & .plan-feature-icon :is(img, picture) {
+    inline-size: 20px;
+    block-size: 20px;
+    object-fit: contain;
+  }
+
+  & ul + .plan-limits {
+    border-block-start: 1px solid var(--plan-line);
+    padding-block-start: 16px;
+    margin-block-start: 20px;
+  }
+}

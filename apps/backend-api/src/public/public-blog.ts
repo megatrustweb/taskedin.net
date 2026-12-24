@@ -1,34 +1,15 @@
+import { arabicArticlePage } from "./arabic-article-search.js";
 import type { Prisma } from "@taskedin/database/client";
 import type { PrismaService } from "../database/prisma.service.js";
 import { sanitizePublicCanonicalUrl } from "@taskedin/shared-types-validation";
 import type { PublicBlogQueryDto } from "./dto/public.dto.js";
-import { blogCardFields } from "./blog-card-fields.js";
-import { publicPageSummarySelect, projectPublicPageSummary } from "./public-page-projection.js";
+import { blogCardFields, blogCardSelect, blogDetailSelect } from "./blog-card-fields.js";
+import { projectPublicPageSummary } from "./public-page-projection.js";
+import { relatedArticles } from "./related-articles.js";
 import { loadPublishedPageReachabilityMap } from "./public-page-queries.js";
 import { collectPublicMediaIds } from "./public-media.js";
 import { loadPublicMedia } from "./public-media-loader.js";
 import { isRouteReachablePage } from "./public-route-reachability.js";
-
-// Listing queries must not fetch the article body or detailed SEO fields.
-function blogCardSelect() {
-  return {
-    ...blogCardFields,
-    page: { select: publicPageSummarySelect() }
-  } satisfies Prisma.BlogPostSelect;
-}
-
-function blogDetailSelect() {
-  return {
-    ...blogCardSelect(),
-    contentAr: true,
-    contentEn: true,
-    seoJson: true,
-    ogJson: true,
-    canonicalUrlAr: true,
-    canonicalUrlEn: true,
-    indexable: true
-  } satisfies Prisma.BlogPostSelect;
-}
 
 type SafeBlogCardRow = Prisma.BlogPostGetPayload<{ select: ReturnType<typeof blogCardSelect> }>;
 type SafeBlogDetailRow = Prisma.BlogPostGetPayload<{ select: ReturnType<typeof blogDetailSelect> }>;
@@ -100,6 +81,7 @@ const facetSelect = blogCardFields.category.select;
 function resolveBlogFilters(query: PublicBlogQueryDto) {
   const language = query.language ?? "en";
   const search = query.q?.trim();
+  const arabicSearch = language === "ar" && Boolean(search);
   const category = query.category?.trim();
   const tag = query.tag?.trim();
   const localizedTitle = language === "ar" ? "titleAr" : "titleEn";
@@ -113,7 +95,7 @@ function resolveBlogFilters(query: PublicBlogQueryDto) {
     ...(query.ids?.length ? { id: { in: query.ids } } : {}),
     ...(category ? { category: { is: { [localizedCategorySlug]: category } } } : {}),
     ...(tag ? { tags: { some: { tag: { [localizedCategorySlug]: tag } } } } : {}),
-    ...(search
+    ...(search && !arabicSearch
       ? {
           OR: [
             { [localizedTitle]: { contains: search, mode: "insensitive" } },
@@ -137,7 +119,7 @@ function resolveBlogFilters(query: PublicBlogQueryDto) {
         }
       : {})
   };
-  return { where, search, category, tag };
+  return { where, search, category, tag, arabicSearch };
 }
 
 export async function loadPublicBlog(
@@ -149,18 +131,8 @@ export async function loadPublicBlog(
     featuredLimit: 3
   }
 ) {
-  const { where, search, category, tag } = resolveBlogFilters(query);
-  const [pagesById, categories, tags] = await Promise.all([
-    loadPublishedPageReachabilityMap(prisma),
-    prisma.blogCategory.findMany({
-      select: facetSelect,
-      orderBy: [{ ordering: "asc" }, { nameEn: "asc" }]
-    }),
-    prisma.blogTag.findMany({
-      select: facetSelect,
-      orderBy: [{ ordering: "asc" }, { nameEn: "asc" }]
-    })
-  ]);
+  const { where, search, category, tag, arabicSearch } = resolveBlogFilters(query);
+  const pagesById = await loadPublishedPageReachabilityMap(prisma);
   // Keep standalone posts and posts reachable through a published page.
   const reachablePageIds = [...pagesById.values()]
     .filter((page) => page.purpose !== "NOT_FOUND" && isRouteReachablePage(page, pagesById))
@@ -191,22 +163,39 @@ export async function loadPublicBlog(
         take: query.featuredLimit
       })
     : Promise.resolve([] as SafeBlogPostRow[]);
-  const [totalItems, featuredRows] = await Promise.all([
-    prisma.blogPost.count({ where: reachableWhere }),
-    featuredPromise
+  // Keep filters stable across searches and pages, excluding draft-only or unreachable topics.
+  const published = {
+    status: "PUBLISHED",
+    ...reachabilityWhere
+  } satisfies Prisma.BlogPostWhereInput;
+  const facets = {
+    select: facetSelect,
+    orderBy: [{ ordering: "asc" }, { nameEn: "asc" }, { id: "asc" }]
+  } satisfies Prisma.BlogTagFindManyArgs;
+  const [result, featuredRows, categories, tags] = await Promise.all([
+    arabicSearch
+      ? arabicArticlePage(prisma, query, reachablePageIds)
+      : prisma.blogPost.count({ where: reachableWhere }),
+    featuredPromise,
+    prisma.blogCategory.findMany({ ...facets, where: { posts: { some: published } } }),
+    prisma.blogTag.findMany({
+      ...facets,
+      where: { posts: { some: { blogPost: { is: published } } } }
+    })
   ]);
+  const totalItems = typeof result === "number" ? result : result.total;
   const totalPages = Math.max(1, Math.ceil(totalItems / query.pageSize));
   const page = Math.min(query.page, totalPages);
   const offset = (page - 1) * query.pageSize;
-  const selectedIds = query.ids ?? [];
+  const selectedIds = typeof result === "number" ? (query.ids ?? []) : result.ids;
   const rows = await prisma.blogPost.findMany({
-    where: reachableWhere,
+    where:
+      typeof result === "number" ? reachableWhere : { ...reachableWhere, id: { in: result.ids } },
     select: query.pageId ? blogDetailSelect() : blogCardSelect(),
     orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }, { id: "asc" }],
     skip: selectedIds.length > 0 ? 0 : offset,
     take: selectedIds.length > 0 ? selectedIds.length : query.pageSize
   });
-  // Curated selections keep the editor's order before pagination.
   const selectedOrder = new Map(selectedIds.map((id, index) => [id, index]));
   const pageRows =
     selectedIds.length > 0
@@ -216,14 +205,20 @@ export async function loadPublicBlog(
               (selectedOrder.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
               (selectedOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER)
           )
-          .slice(offset, offset + query.pageSize)
+          .slice(arabicSearch ? 0 : offset, (arabicSearch ? 0 : offset) + query.pageSize)
       : rows;
   const items = pageRows.map((row) => projectPublicBlogPost(row, Boolean(query.pageId)));
   const featuredItems = featuredRows.map((row) => projectPublicBlogPost(row));
-  const mediaIds = collectPublicMediaIds([...items, ...featuredItems]);
+  const relatedRows =
+    query.relatedLimit && query.pageId && pageRows[0]?.pageId === query.pageId
+      ? await relatedArticles(prisma, pageRows[0], reachablePageIds)
+      : [];
+  const relatedItems = relatedRows.map((row) => projectPublicBlogPost(row));
+  const mediaIds = collectPublicMediaIds([...items, ...featuredItems, ...relatedItems]);
   return {
     items,
     featuredItems,
+    ...(query.relatedLimit ? { relatedItems } : {}),
     categories,
     tags,
     pagination: {

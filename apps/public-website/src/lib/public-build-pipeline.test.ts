@@ -104,6 +104,7 @@ describe("public production build pipeline", () => {
   it.each([
     ["hero-visual", "hero-decorations"],
     ["features-wheel-widget", "feature-option-wheel"],
+    ["pricing-widget", "pricing-cards"],
     ["solution-tabs-widget", "solution-tabs"]
   ])("keeps %s interaction code off unrelated CMS routes", (widget, interaction) => {
     const renderer = readFileSync(

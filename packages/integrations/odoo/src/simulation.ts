@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { OdooSyncService } from "./contract.ts";
 import { createOdooService } from "./service.ts";
-import { createPath, refreshPath, type OdooTransport, type OdooTokenStore } from "./transport.ts";
+import { createPath, refreshPath, readPath, pageSize, type OdooTokenStore } from "./transport.ts";
 
 export type OdooSimulationStep = "expired" | "rejected" | "rate-limited" | "lost-reply" | "success";
 
@@ -54,7 +54,11 @@ export function createSimulatedOdooService(
   const script = [...steps];
   const fingerprints = new Map<string, string>();
   let generation = 1;
-  const transport: OdooTransport = async (request, { localKey }) => {
+  const post = async (
+    request: Request,
+    localKey: string | undefined,
+    created: (row: object) => void
+  ) => {
     if (request.method !== "POST" || request.headers.get("X-Odoo-Database") !== database) {
       return new Response(null, { status: 422 });
     }
@@ -86,7 +90,8 @@ export function createSimulatedOdooService(
       return new Response(null, { status: 429, headers: { "Retry-After": "30" } });
     if (step === "rejected") return new Response(null, { status: 422 });
     const key = digest(localKey);
-    const fingerprint = digest(await request.text());
+    const body = await request.text();
+    const fingerprint = digest(body);
     if (fingerprints.has(key) && fingerprints.get(key) !== fingerprint)
       return new Response(null, { status: 409 });
     if (fingerprints.size >= 1000 && !fingerprints.has(key)) {
@@ -96,16 +101,41 @@ export function createSimulatedOdooService(
     fingerprints.set(key, fingerprint);
     if (step === "lost-reply") throw new Error("Simulated lost response");
     const id = Number.parseInt(key.slice(0, 12), 16) + 1;
+    created({ ...JSON.parse(body), id });
     return Response.json({ data: { id } }, { status: 201 });
   };
-  const client = createOdooService({
-    trustedOrigin: origin,
-    database,
-    transport,
-    tokens: createSimulationTokenStore()
-  });
+  const tokens = createSimulationTokenStore();
   return {
     async syncServiceRequest(payload) {
+      // Keep the row only for this call. The cross-call replay cache stores hashes alone.
+      let row: object | undefined;
+      const client = createOdooService({
+        trustedOrigin: origin,
+        database,
+        tokens,
+        transport: async (request, context) => {
+          if (
+            request.method === "GET" &&
+            request.url === origin + readPath + "?page=1&page_size=" + pageSize
+          ) {
+            if (
+              !row ||
+              request.headers.get("X-Odoo-Database") !== database ||
+              request.headers.get("Authorization") !== "Bearer simulation-access-" + generation
+            )
+              return new Response(null, { status: 401 });
+            return Response.json({
+              success: true,
+              database,
+              data: [row],
+              pagination: { page: 1, page_size: pageSize, total_pages: 1 }
+            });
+          }
+          return post(request, context.localKey, (created) => {
+            row = created;
+          });
+        }
+      });
       const result = await client.syncServiceRequest(payload);
       return result.externalRecordId
         ? { ...result, externalRecordId: "SIM-" + result.externalRecordId }

@@ -1,13 +1,21 @@
 /* File-local paint tokens preserve approved artwork while UI roles adapt by mode. */
 :where(.site-shell) {
   --about-brand-fill-u0kb5a: #241b2e;
-  --about-brand-text-7y8cr2: #69d1ca;
-  --about-brand-fill-1tg57rg: rgb(110 187 185 / 14%);
-  --about-brand-line-2c3mi6: rgb(110 187 185 / 42%);
-  --about-brand-text-9zfljg: #bceceb;
+  --about-brand-text-7y8cr2: var(--brand-art-secondary, #69d1ca);
+  --about-brand-fill-1tg57rg: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 14%,
+    transparent
+  );
+  --about-brand-line-2c3mi6: color-mix(
+    in srgb,
+    var(--brand-art-secondary, rgb(110 187 185)) 42%,
+    transparent
+  );
+  --about-brand-text-9zfljg: var(--brand-art-secondary, #bceceb);
   --about-brand-text-11da6jl: rgb(255 255 255 / 82%);
   --about-brand-fill-1vzul4c: rgb(255 255 255 / 14%);
-  --about-brand-fill-cb8zfk: #69d1ca;
+  --about-brand-fill-cb8zfk: var(--brand-art-secondary, #69d1ca);
   --about-brand-text-1epdizn: rgb(255 255 255 / 48%);
   --about-brand-text-1sc29i6: #fff;
   --about-brand-fill-myyk80: rgb(255 255 255 / 18%);
@@ -17,7 +25,7 @@
   --about-brand-line-2x8oi5: #fff;
   --about-brand-line-6gn7eh: rgb(255 255 255 / 14%);
   --about-brand-fill-14ved5k: rgb(255 255 255 / 5%);
-  --about-brand-line-12s78k3: #69d1ca;
+  --about-brand-line-12s78k3: var(--brand-art-secondary, #69d1ca);
   --about-brand-text-qzpykl: #19131f;
 }
 
@@ -35,6 +43,7 @@
 }
 
 .about-origin-timeline {
+  --about-view: var(--admin-preview-viewport-height, 100dvh);
   --about-timeline-scroll-progress: 0;
   --about-timeline-glass: color-mix(in srgb, var(--color-on-dark) 11%, transparent);
   color: var(--color-on-dark);
@@ -52,7 +61,7 @@
 .about-origin-timeline__intro {
   align-content: start;
   display: grid;
-  gap: clamp(14px, 2.6dvh, 24px);
+  gap: clamp(14px, calc(var(--about-view) * 0.026), 24px);
   min-inline-size: 0;
 }
 
@@ -97,7 +106,7 @@
 .about-origin-timeline__intro .cms-section-heading__description,
 .about-origin-timeline__intro .cms-section-heading__description p,
 .about-origin-timeline__rail .cms-formatted-text,
-.about-origin-timeline__rail .cms-formatted-text p {
+.about-origin-timeline__rail .cms-formatted-text :is(p, a) {
   color: var(--about-brand-text-11da6jl);
 }
 
@@ -260,9 +269,9 @@
 }
 
 .about-origin-timeline__rail li[data-about-timeline-active="true"] .about-origin-timeline__marker {
-  background: var(--about-brand-fill-cb8zfk);
-  border-color: var(--about-brand-line-12s78k3);
-  color: var(--about-brand-text-qzpykl);
+  background: var(--action-lilac);
+  border-color: var(--action-lilac);
+  color: var(--color-inverse-surface);
   transform: scale(1.08);
 }
 
@@ -286,10 +295,13 @@
   .about-origin-timeline[data-about-timeline-enhanced="true"] {
     block-size: var(--about-timeline-stage-height);
   }
+  .about-origin-timeline[data-about-timeline-enhanced="true"][data-about-timeline-preview] {
+    block-size: var(--about-view);
+  }
 
   .about-origin-timeline[data-about-timeline-enhanced="true"] .about-origin-timeline__viewport {
     align-items: center;
-    block-size: 100dvh;
+    block-size: var(--about-view);
     gap: clamp(16px, 3vw, 56px);
     grid-template-columns: minmax(0, 0.63fr) minmax(0, 1.37fr);
     inset-block-start: 0;
@@ -297,7 +309,7 @@
   }
 
   .about-origin-timeline[data-about-timeline-enhanced="true"] .about-origin-timeline__rail {
-    block-size: min(82dvh, 760px);
+    block-size: min(calc(var(--about-view) * 0.82), 760px);
     display: block;
     overflow: visible;
   }
@@ -329,35 +341,31 @@
     grid-column: 2;
     grid-row: 1;
     justify-self: center;
+    opacity: var(--about-marker-opacity, 1);
+    visibility: var(--about-marker-visibility, visible);
     pointer-events: auto;
   }
 
   .about-origin-timeline[data-about-timeline-enhanced="true"] .about-origin-timeline__rail article {
     grid-column: 3;
     grid-row: 1;
-    gap: clamp(10px, 1.8dvh, 20px);
+    gap: clamp(10px, calc(var(--about-view) * 0.018), 20px);
     grid-template-columns: minmax(0, 1fr);
-    opacity: 0;
+    opacity: var(--about-card-opacity, 0);
     padding: clamp(14px, 1.6vw, 26px);
     pointer-events: none;
     /* Keep the entire card on screen while its marker moves past the midpoint. */
-    --room: max(0px, 50dvh - 50% - 18px);
+    --room: max(0px, var(--about-view) * 0.5 - 50% - 18px);
     --shift: var(--about-timeline-card-shift);
     translate: 0 calc(clamp(-1 * var(--room), var(--shift), var(--room)) - var(--shift));
-    transition:
-      opacity var(--about-timeline-transition-duration) ease,
-      visibility 0s linear var(--about-timeline-transition-duration);
-    visibility: hidden;
+    visibility: var(--about-panel-visibility, hidden);
   }
 
   .about-origin-timeline[data-about-timeline-enhanced="true"]
     .about-origin-timeline__rail
     li[data-about-timeline-active="true"]
     article {
-    opacity: 1;
     pointer-events: auto;
-    transition-delay: 0s;
-    visibility: visible;
   }
 
   .about-origin-timeline[data-about-timeline-enhanced="true"]
@@ -368,7 +376,7 @@
   }
 
   .about-origin-timeline[data-about-timeline-enhanced="true"] .about-origin-timeline__media {
-    block-size: clamp(88px, min(16vw, 22dvh), 208px);
+    block-size: clamp(88px, min(16vw, calc(var(--about-view) * 0.22)), 208px);
   }
 
   .about-origin-timeline__rail .cms-formatted-text p {
@@ -376,7 +384,7 @@
     line-height: 1.6;
   }
   .about-origin-timeline[data-about-timeline-enhanced="true"] .about-origin-timeline__card-copy {
-    gap: clamp(6px, 1.15dvh, 12px);
+    gap: clamp(6px, calc(var(--about-view) * 0.0115), 12px);
   }
 }
 

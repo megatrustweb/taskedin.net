@@ -114,7 +114,11 @@ function serializedItems(
   return items.map((item) => {
     // Keep metadata such as tone, and keep the original shape of text-only badges.
     const previous = originals.get(item.id);
-    if (schema.stringField && (!previous || !Object.keys(previous).length)) {
+    if (
+      schema.stringField &&
+      !schema.sharedFields?.length &&
+      (!previous || !Object.keys(previous).length)
+    ) {
       return item.localized[schema.stringField]?.[language] ?? "";
     }
     const next: JsonObject = { ...previous, id: item.id };

@@ -1,25 +1,14 @@
 import type { SupportedLanguage } from "../lib/types";
 import { notoSansArabic } from "./fonts";
 
-// The Arabic Home uses Arabic text, Latin digits and symbols. Each Unicode
-// subset currently shares its file across the four registered weights. Keep
-// next/font's adjusted, visible fallback until those files can swap together.
+// Only used when there are no compiled font hints. With preload in place,
+// let the browser match the faces without a second FontFaceSet.load pass.
 const prepareArabicFont = `(function(){
-  var fonts=document.fonts,style=document.documentElement.style,key="--font-arabic";
-  if(!fonts||!fonts.load||style.getPropertyValue(key))return;
-  var data=document.currentScript.dataset,timer,pending;
-  function release(){
-    clearTimeout(timer);
-    if(pending&&style.getPropertyValue(key)===pending)style.removeProperty(key);
-    pending=null;
-  }
+  var fonts=document.fonts;
+  if(!fonts||!fonts.load||document.documentElement.style.getPropertyValue("--font-arabic"))return;
   try{
-    var ready=fonts.load("16px "+data.family,"ا1✓");
-    timer=setTimeout(release,4000);
-    style.setProperty(key,data.fallback);
-    pending=style.getPropertyValue(key);
-    ready.then(release,release);
-  }catch(e){release()}
+    fonts.load("16px "+document.currentScript.dataset.family,"ا1✓").catch(function(){});
+  }catch(e){}
 })();`;
 
 export function ArabicHomeFont({
@@ -29,12 +18,11 @@ export function ArabicHomeFont({
 }: Readonly<{ language: SupportedLanguage; nonce?: string; path: string | null }>) {
   if (language !== "ar" || (path !== "/" && path !== "/ar") || !nonce) return null;
 
-  const [family, ...fallbacks] = notoSansArabic.style.fontFamily.split(",");
-  const fallback = fallbacks.join(",").trim();
-  if (!family || !fallback) return null;
+  const family = notoSansArabic.style.fontFamily.split(",")[0]?.trim();
+  if (!family) return null;
 
   return (
-    <script data-family={family.trim()} data-fallback={fallback} nonce={nonce}>
+    <script data-family={family} nonce={nonce}>
       {prepareArabicFont}
     </script>
   );

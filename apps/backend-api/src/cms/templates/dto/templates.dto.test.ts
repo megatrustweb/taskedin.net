@@ -1,12 +1,18 @@
 import "reflect-metadata";
 
-import { RequestMethod } from "@nestjs/common";
+import { BadRequestException, RequestMethod } from "@nestjs/common";
 import { METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants.js";
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 import { describe, expect, it } from "vitest";
 
 import { PERMISSIONS_KEY } from "../../../common/decorators/permissions.decorator.js";
+import { strictValidationPipe } from "../../../common/validation/strict-validation-pipe.js";
+import {
+  RemoveTemplateSectionQueryDto,
+  SectionVersionPreconditionsDto,
+  SetSectionVisibilityDto
+} from "../../composition/dto/composition.dto.js";
 import { TemplatesController } from "../templates.controller.js";
 import {
   CreateTemplateDto,
@@ -77,6 +83,7 @@ describe("TemplatesController route surface", () => {
       "setStatus",
       "dependencies",
       "addSection",
+      "restoreSectionHistory",
       "reorderSections",
       "updateSection",
       "duplicateSection",
@@ -95,5 +102,41 @@ describe("TemplatesController route surface", () => {
     expect(Reflect.getMetadata(PERMISSIONS_KEY, TemplatesController.prototype.setStatus)).toEqual([
       "templates.write"
     ]);
+  });
+});
+
+describe("Template section version preconditions", () => {
+  const versions = { expectedOwnerVersion: "12", expectedSectionVersion: "3" };
+  const query = strictValidationPipe(RemoveTemplateSectionQueryDto);
+
+  it("converts both DELETE query parameters to positive integers", async () => {
+    const parsed = await query.transform(versions, { type: "query" });
+    expect(parsed).toMatchObject({ expectedOwnerVersion: 12, expectedSectionVersion: 3 });
+  });
+
+  it.each([
+    { expectedOwnerVersion: undefined },
+    { expectedSectionVersion: "0" },
+    { expectedOwnerVersion: "1.5" },
+    { expectedSectionVersion: "-1" },
+    { expectedOwnerVersion: "1e2" },
+    { expectedOwnerVersion: "2147483648" },
+    { expectedSectionVersion: ["3", "4"] },
+    { force: "true" }
+  ])("rejects invalid DELETE preconditions %#", async (overrides) => {
+    await expect(
+      query.transform({ ...versions, ...overrides }, { type: "query" })
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("still rejects numeric strings in duplicate and visibility request bodies", async () => {
+    const duplicate = strictValidationPipe(SectionVersionPreconditionsDto);
+    const visibility = strictValidationPipe(SetSectionVisibilityDto);
+    await expect(duplicate.transform(versions, { type: "body" })).rejects.toBeInstanceOf(
+      BadRequestException
+    );
+    await expect(
+      visibility.transform({ ...versions, visible: true }, { type: "body" })
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

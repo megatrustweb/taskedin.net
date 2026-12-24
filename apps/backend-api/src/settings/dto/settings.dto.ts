@@ -57,6 +57,29 @@ export class UpdateSiteSettingsDto extends VersionedSettingsDto {
   maintenanceMode?: boolean;
 
   @ValidateIf((_dto, value) => value !== undefined)
+  @IsObject()
+  @ApiPropertyOptional({
+    type: "object",
+    description: "Version 1 bilingual visitor notice and optional UTC countdown.",
+    additionalProperties: false,
+    properties: {
+      version: { type: "integer", enum: [1] },
+      titleAr: { type: "string", maxLength: 160 },
+      titleEn: { type: "string", maxLength: 160 },
+      descriptionAr: { type: "string", maxLength: 800 },
+      descriptionEn: { type: "string", maxLength: 800 },
+      eyebrowAr: { type: "string", maxLength: 64 },
+      eyebrowEn: { type: "string", maxLength: 64 },
+      retryLabelAr: { type: "string", maxLength: 64 },
+      retryLabelEn: { type: "string", maxLength: 64 },
+      showRetry: { type: "boolean" },
+      showCountdown: { type: "boolean" },
+      returnAt: { type: "string", format: "date-time", nullable: true }
+    }
+  })
+  maintenanceBlock?: Record<string, unknown>;
+
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsBoolean()
   publicPageLoaderEnabled?: boolean;
 

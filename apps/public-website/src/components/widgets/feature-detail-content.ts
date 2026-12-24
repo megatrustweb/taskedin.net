@@ -27,7 +27,9 @@ export type FeatureDetailContentByPreset = {
 export type FeatureDetailSettingsByPreset = {
   featureDetailBenefits: Record<string, never>;
   featureDetailCta: Record<string, never>;
-  featureDetailHero: { mediaId?: string };
+  featureDetailHero: ReturnType<
+    typeof publicFeatureDetailSettingsSchemaByPreset.featureDetailHero.parse
+  >;
   featureDetailMedia: Record<string, never>;
   featureDetailProblem: Record<string, never>;
   featureDetailProcess: Record<string, never>;

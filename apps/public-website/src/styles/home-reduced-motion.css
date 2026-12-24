@@ -111,8 +111,8 @@ html[data-motion-profile="off"] .home-use-cases-rail .home-carousel__page-label 
 html[data-motion-profile="off"] .home-solution-slider__slide,
 html[data-motion-profile="off"] .home-tabs__panel,
 html[data-motion-profile="off"] .home-tabs__indicator,
-html[data-motion-profile="off"] .home-solution-tabs::before,
-html[data-motion-profile="off"] .home-solution-tabs::after {
+html[data-motion-profile="off"] .home-tabs::before,
+html[data-motion-profile="off"] .home-tabs::after {
   animation: none;
   transition: none;
 }
@@ -128,8 +128,8 @@ html[data-motion-profile="off"]
   .home-solution-slider__slide,
   .home-tabs__panel,
   .home-tabs__indicator,
-  .home-solution-tabs::before,
-  .home-solution-tabs::after {
+  .home-tabs::before,
+  .home-tabs::after {
     animation: none;
     transition: none;
   }
@@ -167,7 +167,7 @@ html[data-motion-profile="off"]
 }
 
 @media (prefers-reduced-motion: reduce) and (width < 1200px) {
-  .home-capability-selector {
+  :where(.home-section) .home-capability-selector {
     padding-block-end: 0;
   }
 

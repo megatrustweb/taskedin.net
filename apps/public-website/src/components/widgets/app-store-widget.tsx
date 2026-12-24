@@ -4,6 +4,7 @@ import {
   hasHeading,
   HomeWidgetFrame,
   selectedExternalLinks,
+  WidgetActions,
   WidgetHeading,
   WidgetMedia
 } from "./home-widget-helpers";
@@ -11,7 +12,7 @@ import type { WidgetBlockProps } from "./widget-types";
 import { CmsLink } from "../ui/cms-link";
 import { DownloadQr } from "./download-qr";
 import { MobileShowcaseMedia } from "../interaction/mobile-showcase-media.client";
-import { StoreFallingRaysLoader } from "../interaction/store-falling-rays-loader.client";
+import { StoreFallingRaysLoader } from "../interaction/background-islands.client";
 import { OfficialStoreBadge } from "../ui/official-store-badge";
 import { appDownloadTrackingUrl } from "../../lib/app-download";
 
@@ -62,12 +63,31 @@ export function AppStoreWidget(props: Readonly<WidgetBlockProps>) {
   }
   const preset = widget.presentation.value.preset;
   const links = selectedExternalLinks(props);
+  const brand = props.bootstrap?.branding;
+  const logoId = [brand?.lightLogoMediaId, brand?.primaryLogoMediaId, brand?.darkLogoMediaId].find(
+    (id) => id && mediaById.has(id)
+  );
   const mediaId = configText(widget.config, "mediaId", "imageMediaId");
   if (!hasHeading(widget) && links.length === 0 && !mediaId) return null;
 
   return (
     <HomeWidgetFrame
       className={preset === "mobileShowcase" ? "home-mobile-showcase" : "home-store-download"}
+      maskMark={
+        preset === "storeDownload" ? (
+          logoId ? (
+            <WidgetMedia
+              decorative
+              language={language}
+              mediaById={mediaById}
+              mediaId={logoId}
+              sizes="(max-width: 599px) 142px, 170px"
+            />
+          ) : (
+            <span>Taskedin</span>
+          )
+        ) : null
+      }
       headingId={`${widget.id}-heading`}
       widget={widget}
       width="full"
@@ -103,6 +123,7 @@ export function AppStoreWidget(props: Readonly<WidgetBlockProps>) {
           <div className="home-app-layout home-app-layout--store-download">
             <div className="home-store-download__intro">
               <WidgetHeading widget={widget} />
+              <WidgetActions {...props} />
             </div>
             <div className="home-app-layout__media">
               <WidgetMedia

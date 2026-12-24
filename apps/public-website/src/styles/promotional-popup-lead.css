@@ -1,0 +1,112 @@
+.promotional-popup__contact-form {
+  container-name: popup-lead;
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.promotional-popup__lead-form {
+  display: grid;
+  gap: 16px;
+}
+
+.promotional-popup__lead-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.promotional-popup__lead-field {
+  color: var(--color-text-primary);
+  display: grid;
+  font-size: 14px;
+  font-weight: 650;
+  gap: 7px;
+  min-inline-size: 0;
+}
+
+.promotional-popup__lead-field input {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--contact-border);
+  border-radius: var(--radius-control, 12px);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 16px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  min-inline-size: 0;
+  padding-block: 10px;
+  padding-inline: 13px;
+}
+
+.promotional-popup__lead-field input:focus-visible {
+  border-color: var(--color-focus-ring);
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.promotional-popup__lead-field input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.promotional-popup__lead-field small {
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.promotional-popup__lead-form > button {
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius-control, 12px);
+  color: var(--color-on-brand);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  min-block-size: 52px;
+  padding-inline: 20px;
+}
+
+.promotional-popup__lead-form > button:disabled {
+  color: var(--color-text-disabled);
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.promotional-popup__lead-form > button:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--color-primary-strong);
+}
+
+.promotional-popup__lead-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1000px var(--color-surface-elevated) inset;
+  caret-color: var(--color-text-primary);
+}
+
+.promotional-popup__lead-field input:autofill {
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+}
+
+.promotional-popup__lead-status {
+  display: grid;
+  gap: 4px;
+  min-block-size: 1.5em;
+}
+
+.promotional-popup__lead-status span {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.promotional-popup__contact-form :is(label, legend, span, strong, small) {
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 1200px) {
+  @container popup-lead (min-width: 30rem) {
+    .promotional-popup__lead-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

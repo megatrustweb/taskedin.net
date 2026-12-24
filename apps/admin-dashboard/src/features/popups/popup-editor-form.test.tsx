@@ -1,5 +1,12 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../components/media/media-picker", () => ({
+  MediaPicker: ({ controls }: { controls: ReactNode }) => (
+    <div data-media-control="">{controls}</div>
+  )
+}));
 
 import { AdminI18nTestProvider } from "../../i18n/test-utils";
 import { PopupEditorForm } from "./popup-editor-form";
@@ -46,7 +53,9 @@ describe("PopupEditorForm", () => {
         />
       </AdminI18nTestProvider>
     );
-    const labels = ["Content", "Benefits", "Media", "Primary action"];
+    const labels = ["Content", "Benefits", "Primary action"];
+    expect(markup).not.toContain('id="popup-tab-media"');
+    expect(markup).toContain('id="popup-shared-media"');
     let cursor = -1;
     for (const label of labels) {
       const index = markup.indexOf(label);
@@ -103,6 +112,7 @@ describe("PopupEditorForm", () => {
 
     expect(markup).toContain("Add benefit");
     expect(markup).toContain('id="popup-benefit-0-en"');
+    expect(markup).toContain('data-history-item="popup-benefit:benefit-1"');
     expect(markup).not.toContain("Headline");
   });
 

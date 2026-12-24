@@ -27,9 +27,7 @@ const splitPresets = new Set([
   "mobileShowcase",
   "aboutHero",
   "aboutStory",
-  "aboutProductSpotlight",
   "contactHero",
-  "faqsHero",
   "onboardingHero",
   "blogsIndexHero"
 ]);

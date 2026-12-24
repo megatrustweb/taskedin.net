@@ -131,7 +131,7 @@ export function FeaturesWheelWidget(props: Readonly<WidgetBlockProps>) {
               mediaById={mediaById}
               mediaId={mediaId}
               resilient
-              sizes="(max-width: 839px) 90vw, (max-width: 1199px) 58vw, 48vw"
+              sizes="auto, (max-width: 599px) calc(100vw - 64px), (max-width: 839px) 45vw, min(32vw, 380px)"
               wrapperClassName="features-wheel-card__media"
             />
           ) : null}

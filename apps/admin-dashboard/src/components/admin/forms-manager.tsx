@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, RefreshCcw } from "lucide-react";
+import { RefreshCcw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { localizeAdminError } from "../../i18n/admin-errors";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
@@ -10,7 +10,7 @@ import type { FormSubmission } from "../../lib/types";
 import { AdminFilterBar, AdminFilterSearch } from "../admin-filter-bar";
 import { BidiIsolate } from "../bidi-isolate";
 import { AdminDataTable } from "../data-table/admin-data-table";
-import { Button, ErrorState, Field, FilterSelectInput, LinkButton, PageHeading } from "../ui";
+import { Button, ErrorState, Field, FilterSelectInput, PageHeading } from "../ui";
 import { requestTypeLabel, type RequestStatusFilter } from "./forms-manager-helpers";
 import { requestInboxColumns } from "./request-inbox-columns";
 import {
@@ -21,6 +21,7 @@ import {
   type InboxQuery
 } from "./request-inbox-query";
 import { RequestStatusDialog, RequestStatusOptions, syncLabel } from "./request-inbox-status";
+import { RequestExportAction } from "./request-export-action";
 import styles from "./request-inbox-layout.module.css";
 
 export {
@@ -29,7 +30,6 @@ export {
   requestTypeValidationKey
 } from "./forms-manager-helpers";
 export { RequestDetailManager } from "./request-detail-manager";
-export { RequestsExportPage } from "./requests-export-page";
 export { RequestTypesManager } from "./request-types-manager";
 
 export function RequestsManager() {
@@ -48,6 +48,7 @@ function RequestInbox({ canWrite }: Readonly<{ canWrite: boolean }>) {
   const [query, setQuery] = useState(initialQuery);
   const [editing, setEditing] = useState<FormSubmission>();
   const [savedId, setSavedId] = useState<string>();
+  const [exported, setExported] = useState(false);
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -112,14 +113,16 @@ function RequestInbox({ canWrite }: Readonly<{ canWrite: boolean }>) {
               {t("forms.inbox.refresh")}
             </Button>
             {hasPermission(staff, "forms.export") ? (
-              <LinkButton href="/forms/export">
-                <Download size={17} aria-hidden />
-                {t("forms.inbox.export")}
-              </LinkButton>
+              <RequestExportAction onExportChange={setExported} />
             ) : null}
           </>
         }
       />
+      {exported && (
+        <div className="notice success" role="status">
+          {t("forms.export.generated")}
+        </div>
+      )}
       {savedId && (
         <div className="notice success" role="status">
           {t("forms.requests.feedback.statusUpdated")}{" "}

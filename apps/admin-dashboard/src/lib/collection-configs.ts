@@ -431,7 +431,7 @@ export const onboardingCategoryConfig: CollectionConfig = contentConfig(
 
 export const pricingPlanConfig: CollectionConfig = {
   title: "Pricing Plans",
-  description: "Manage pricing plans. Phase 3B warns if active plan count is not exactly three.",
+  description: "Manage plans and publish up to five for use in pricing sections.",
   endpoint: "pricing-plans",
   listFields: [
     { key: "nameEn", label: "Plan EN" },
@@ -449,7 +449,7 @@ export const pricingPlanConfig: CollectionConfig = {
     { key: "yearlyPrice", label: "Yearly price" },
     { key: "monthlyPriceBeforeDiscount", label: "Monthly before discount" },
     { key: "yearlyPriceBeforeDiscount", label: "Yearly before discount" },
-    { key: "currency", label: "Currency/TBD" },
+    { key: "currency", label: "Currency code" },
     { key: "isMostPopular", label: "Most popular", kind: "boolean" },
     { key: "ordering", label: "Ordering", kind: "number" },
     { key: "ctaLabelAr", label: "CTA label AR" },
@@ -525,26 +525,5 @@ export const pricingModuleConfig: CollectionConfig = {
       labelKey: "pricing.modules.fields.ordering",
       kind: "number"
     }
-  ]
-};
-
-export const pricingComparisonConfig: CollectionConfig = {
-  title: "Pricing Comparison Table",
-  description:
-    "Manage comparison table rows. Values are stored as JSON keyed by plan ID or plan key.",
-  endpoint: "pricing-comparison-rows",
-  listFields: [
-    { key: "labelEn", label: "Row EN" },
-    { key: "values", label: "Values" },
-    { key: "ordering", label: "Order" }
-  ],
-  formFields: [
-    { key: "labelAr", label: "Label AR", required: true },
-    { key: "labelEn", label: "Label EN", required: true },
-    { key: "group", label: "Group/category" },
-    { key: "tooltipAr", label: "Tooltip AR", kind: "textarea" },
-    { key: "tooltipEn", label: "Tooltip EN", kind: "textarea" },
-    { key: "values", label: "Plan values JSON", kind: "json", required: true },
-    { key: "ordering", label: "Ordering", kind: "number" }
   ]
 };

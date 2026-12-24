@@ -2,10 +2,9 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import {
   BookOpen,
   ChevronDown,
-  Contact,
-  FileText,
   Layers,
   Link2,
+  MessageCircleMore,
   PanelBottom,
   Share2,
   Smartphone,
@@ -18,13 +17,10 @@ import type { FooterSection } from "../../../lib/types";
 import { sameEditorBaseline } from "../../editor-safety/editor-dirty-state";
 import { StructureVisibility } from "../structure-shared";
 import { FooterText, type FooterEditorContext } from "./footer-controls";
-import {
-  FooterContactsEditor,
-  FooterExternalEditor,
-  FooterProfileEditor
-} from "./footer-details-editor";
+import { FooterExternalEditor } from "./footer-details-editor";
 import { FooterGroupsEditor } from "./footer-groups-editor";
 import { FooterLegacyEditor } from "./footer-legacy-editor";
+import { FloatingContactEditor } from "./floating-contact-editor";
 import { footerFormat, footerRows } from "./footer-state";
 import {
   footerDocument,
@@ -37,10 +33,9 @@ import styles from "./footer-panels.module.css";
 const tools: Record<FooterPanelKey, { label: AdminMessageKey; Icon: LucideIcon }> = {
   overview: { label: "structure.footer.brand", Icon: PanelBottom },
   navigationGroups: { label: "structure.navigationGroups", Icon: Layers },
-  contactValues: { label: "structure.contacts", Icon: Contact },
   socialLinks: { label: "structure.socials", Icon: Share2 },
+  floatingContact: { label: "structure.dock.title", Icon: MessageCircleMore },
   platformLinks: { label: "structure.platforms", Icon: Smartphone },
-  companyProfile: { label: "structure.profile", Icon: FileText },
   policyGroups: { label: "structure.policyGroups", Icon: BookOpen },
   links: { label: "structure.links", Icon: Link2 }
 };
@@ -83,6 +78,7 @@ export function FooterPanels({
   const metadata = (
     <>
       <LocalizedField
+        id={`footer-${section.id}-title`}
         label={t(
           format === "structured" || policy ? "structure.footer.internalName" : "structure.name"
         )}
@@ -168,9 +164,8 @@ export function FooterPanels({
             <FooterGroupsEditor context={context} kind="navigationGroups" />
           )}
           {panel("socialLinks", <FooterExternalEditor context={context} kind="socialLinks" />)}
+          {panel("floatingContact", <FloatingContactEditor context={context} />)}
           {panel("platformLinks", <FooterExternalEditor context={context} kind="platformLinks" />)}
-          {panel("contactValues", <FooterContactsEditor context={context} />)}
-          {panel("companyProfile", <FooterProfileEditor context={context} />)}
           {(!hasPolicyBar || footerRows(original.policyGroups).length > 0) &&
             panel("policyGroups", <FooterGroupsEditor context={context} kind="policyGroups" />)}
         </>

@@ -1,8 +1,9 @@
 import { blogRichTextMaximumLength, sanitizeBlogRichText } from "@taskedin/cms-page-builder-engine";
+import { articleMediaLimit, articleRowSize } from "@taskedin/shared-types-validation";
 import { z } from "zod";
 
 import type { PrismaService } from "../../database/prisma.service.js";
-import { validateSectionImages } from "./section-image-validation.js";
+import { validateSectionImages, type SectionMediaReference } from "./section-image-validation.js";
 import { previewMediaIdPattern } from "./preview-media.service.js";
 import type { NormalizedSectionContent } from "./section-content-validation.js";
 
@@ -14,16 +15,27 @@ const featuredLimit = listingNumber.pipe(z.number().int().min(0).max(6));
 
 export const featuredArticleSettings = z.strictObject({
   featuredLimit: featuredLimit.default(3),
+  autoplay: z.boolean().optional(),
+  pauseOnHover: z.boolean().optional(),
+  pauseOnHold: z.boolean().optional(),
+  loop: z.boolean().optional(),
+  autoplayIntervalMs: listingNumber.pipe(z.number().int().min(3000).max(60000)).optional(),
   localPlaceholder: z.boolean().optional()
 });
 export const featuredArticleLabels = z.strictObject({
   featuredLabel: label,
   readMoreLabel: label
 });
+export const relatedArticleSettings = z.strictObject({});
+export const relatedArticleLabels = z.strictObject({
+  title: z.string().max(500).optional(),
+  readMoreLabel: label
+});
 export const articleGridSettings = z.strictObject({
   pageSize: listingNumber.pipe(z.number().int().min(1).max(24)).default(6),
   searchEnabled: z.boolean().optional(),
   tagFilterEnabled: z.boolean().optional(),
+  categoriesEnabled: z.boolean().optional(),
   localPlaceholder: z.boolean().optional(),
   // Preserve pre-split snapshots without adding rail fields to new grids.
   featuredLimit: featuredLimit.optional()
@@ -45,10 +57,16 @@ export const articleGridLabels = z.strictObject({
 const html = z.string().max(blogRichTextMaximumLength).optional();
 const mediaId = z.uuid().refine((id) => previewMediaIdPattern.test(id));
 const cover = z.union([mediaId, z.literal("")]).nullish();
-const figure = z.strictObject({
+const asset = z.strictObject({
   mediaId,
   alt: z.string().max(500).optional(),
-  caption: z.string().max(1_000).optional(),
+  caption: z.string().max(1_000).optional()
+});
+const figure = asset.extend({
+  companions: z
+    .array(asset)
+    .max(articleRowSize - 1)
+    .optional(),
   html
 });
 
@@ -59,7 +77,15 @@ const body = z.strictObject({
   copyLabel: label,
   copiedLabel: label,
   html,
-  figures: z.array(figure).max(20).optional()
+  figures: z
+    .array(figure)
+    .max(articleMediaLimit)
+    .refine(
+      (rows) =>
+        rows.reduce((count, row) => count + 1 + (row.companions?.length ?? 0), 0) <=
+        articleMediaLimit
+    )
+    .optional()
 });
 
 function withinBudget(value: z.infer<typeof body>) {
@@ -109,12 +135,12 @@ export const defaultHeroConfigSchema = z.object({
 });
 
 export async function validateBlogMedia(
-  prisma: PrismaService,
+  prisma: Pick<PrismaService, "mediaFile">,
   content: NormalizedSectionContent | null,
   coverMediaId: unknown,
   coverKey: "mediaId" | "coverMediaId"
 ) {
-  const refs: { id: string; path: string }[] = [];
+  const refs: SectionMediaReference[] = [];
   if (typeof coverMediaId === "string" && coverMediaId) {
     refs.push({ id: coverMediaId, path: `config.${coverKey}` });
   }
@@ -122,7 +148,11 @@ export async function validateBlogMedia(
     const figures = content?.[locale].figures;
     if (!Array.isArray(figures)) continue;
     figures.forEach((item: z.infer<typeof figure>, index) => {
-      refs.push({ id: item.mediaId, path: `${locale}.figures.${index}.mediaId` });
+      const path = `${locale}.figures.${index}`;
+      refs.push({ id: item.mediaId, path: `${path}.mediaId`, allowVideo: true });
+      item.companions?.forEach((asset, i) =>
+        refs.push({ id: asset.mediaId, path: `${path}.companions.${i}.mediaId`, allowVideo: true })
+      );
     });
   }
   await validateSectionImages(prisma, refs);

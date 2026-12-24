@@ -24,6 +24,20 @@ function declarations(selector: string) {
 }
 
 describe("PublicPageLoader", () => {
+  it("starts the same initial exit on a leading pricing or Home hero and skips hidden layout", () => {
+    const selectors: string[] = [];
+    loaderCssRoot.walkRules((rule) => {
+      if (rule.selector.includes('[data-loader-phase="exiting"]')) selectors.push(rule.selector);
+    });
+    expect(selectors).toHaveLength(1);
+    expect(selectors[0]).toContain(".home-section--hero--homeHeroV2");
+    expect(selectors[0]).toContain(".pricing-page-section--inner_hero--pricingHero");
+    expect(selectors[0]).toContain(":first-of-type");
+    expect(declarations('.page[data-loader-phase="hidden"]').get("content-visibility")).toBe(
+      "hidden"
+    );
+  });
+
   it("suppresses a disabled initial loader from the server-rendered preference", () => {
     const disabled = renderToStaticMarkup(
       <PublicPageLoaderPreferenceSync siteSettings={{ publicPageLoaderEnabled: false }} />
@@ -78,6 +92,9 @@ describe("PublicPageLoader", () => {
     expect(loaderCss).toContain("border: 3px solid var(--color-surface)");
     expect(loaderCss).toContain("var(--color-secondary)");
     expect(loaderCss).toContain("public-loader-stair-exit");
+    expect(loaderCss).toContain(
+      "public-loader-layer-exit 0s linear var(--loader-duration) forwards"
+    );
     expect(loaderCss).toContain("translate3d(0, -101%, 0)");
     expect(loaderCss).toContain("--loader-strip-order");
     expect(loaderCss).toContain("@media (prefers-reduced-motion: reduce)");

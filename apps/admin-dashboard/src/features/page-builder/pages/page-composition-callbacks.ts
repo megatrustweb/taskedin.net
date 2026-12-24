@@ -21,6 +21,11 @@ export function createPageCompositionCallbacks({
   translator: AdminTranslator;
 }): CompositionMutationCallbacks {
   return {
+    onRestoreStructure: async (input) => {
+      const request = api.pageBuilder.restorePageSections(pageId, input);
+      await mutateComposition(() => request);
+      return request;
+    },
     onAdd: (blockDefinitionId, layout) =>
       mutateComposition(() =>
         api.pageBuilder.addPageSection(

@@ -67,11 +67,19 @@
   margin-block-start: 4px;
 }
 
-.trial > a {
-  color: inherit;
+.trial > a:not(:global(.block-button)) {
+  color: color-mix(in srgb, var(--plan-muted, currentColor) 86%, transparent);
   min-block-size: 44px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  padding-block: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+
+.trial > a:not(:global(.block-button)):is(:hover, :focus-visible) {
+  color: var(--plan-ink, inherit);
 }
 
 .trigger {

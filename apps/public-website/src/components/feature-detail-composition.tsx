@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 
 import { asObject } from "../lib/i18n";
 import type { PublicPageWidget } from "../lib/types";
-import { SectionTableOfContents } from "./interaction/policy-toc.client";
+import { SectionTableOfContents } from "./interaction/policy-toc-island.client";
 import type { RendererProps } from "./widgets/widget-types";
 
 const guideLabels: Readonly<Record<string, { ar: string; en: string }>> = {

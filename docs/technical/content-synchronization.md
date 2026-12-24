@@ -1,5 +1,7 @@
 # Guarded CMS content synchronization
 
+For the 1.1.0 replacement of settings, authored content, roles and grants, use [Content release](content-release.md). The commands on this page support narrower composition transfers.
+
 The `cms-content:sync` CLI moves a defined CMS composition set between databases with matching applied migration fingerprints. It is an operational data tool, separate from application deployment. A code release applies migrations and preserves server content by default; it does not automatically import a developer database.
 
 The CLI lives in the backend workspace and connects directly with the selected `DATABASE_URL`. It is not an HTTP endpoint and does not use an Admin session/RBAC guard. Run it only from a controlled operator environment with the correct private database and storage configuration.

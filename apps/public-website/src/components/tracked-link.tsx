@@ -49,7 +49,8 @@ export function TrackedLink({
     rel,
     target
   };
-  return navigation === "internal" ? (
+  // Keep same-document anchors available to the delegated scroll handler and native navigation.
+  return navigation === "internal" && !href.startsWith("#") ? (
     <Link {...linkProps} prefetch={prefetch}>
       {children}
     </Link>

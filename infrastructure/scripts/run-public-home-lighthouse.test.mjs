@@ -26,6 +26,15 @@ test("uses browser-applied throttling for repeatable local paint measurements", 
 
   assert.ok(mobileArguments.includes("--throttling-method=devtools"));
   assert.ok(!mobileArguments.includes("--preset=desktop"));
+  assert.ok(mobileArguments.some((arg) => arg.endsWith("public-mobile-lighthouse.mjs")));
+  const desktop = publicHomeLighthouseArguments({
+    lighthouseCli: "lighthouse.js",
+    mode: "desktop",
+    reportBase: "home-desktop",
+    url: "http://localhost:3000/"
+  });
+  assert.ok(desktop.includes("--preset=desktop"));
+  assert.ok(!desktop.some((arg) => arg.startsWith("--config-path")));
 });
 
 function lighthouseReport({

@@ -68,18 +68,25 @@
 
 .home-solution-panel {
   --solution-accent: var(--color-secondary);
+  --solution-action: color-mix(in srgb, var(--solution-accent) 33%, var(--color-inverse-surface));
   --solution-ink: #173f43;
   --solution-soft: #dcedef;
-  direction: ltr;
   display: grid;
   gap: clamp(14px, 1.5vw, 22px);
   grid-template-columns: minmax(280px, 0.76fr) minmax(0, 1.64fr);
   min-block-size: 510px;
 }
 
-[dir="rtl"] .home-solution-panel__copy,
-[dir="rtl"] .home-solution-slider {
-  direction: rtl;
+.home-solution-panel[data-solution-tone^="#"] {
+  --solution-soft: color-mix(in srgb, var(--solution-accent) 16%, var(--color-surface));
+  --solution-ink: color-mix(in srgb, var(--solution-accent) 22%, var(--color-text-primary));
+}
+
+/* Match the active hue, including a changed brand teal, with a readable light label. */
+@supports (color: oklch(from red l c h)) {
+  .home-solution-panel {
+    --solution-action: oklch(from var(--solution-accent) min(l, 0.5) c h);
+  }
 }
 
 .home-solution-panel[data-solution-tone="purple"] {
@@ -154,8 +161,9 @@
 }
 
 .home-solution-panel__copy > .cms-link {
-  background: var(--solution-accent);
-  border-color: var(--solution-accent);
+  align-self: flex-start;
+  background: var(--solution-action);
+  border-color: var(--solution-action);
   color: var(--color-on-dark);
   max-inline-size: 100%;
   margin-block: auto 0;
@@ -168,8 +176,8 @@
 }
 
 .home-solution-panel__copy > .cms-link:hover {
-  background: color-mix(in srgb, var(--solution-accent) 88%, var(--home-ui-fill-19cx0is));
-  border-color: color-mix(in srgb, var(--solution-accent) 88%, var(--home-ui-line-ba64qf));
+  background: color-mix(in srgb, var(--solution-action) 88%, var(--color-inverse-surface));
+  border-color: color-mix(in srgb, var(--solution-action) 88%, var(--color-inverse-surface));
 }
 
 .home-solution-panel__copy > .cms-link:focus-visible {
@@ -177,16 +185,9 @@
   outline-offset: 3px;
 }
 
-.home-solution-panel:is([data-solution-tone="teal"], [data-solution-tone="blue"])
-  .home-solution-panel__copy
-  > .cms-link {
-  color: var(--home-art-fill-1qruucm);
-}
-
-.home-solution-panel:is([data-solution-tone="teal"], [data-solution-tone="blue"])
-  .home-solution-panel__copy
-  > .cms-link:hover {
-  background: color-mix(in srgb, var(--solution-accent) 88%, var(--color-on-dark));
+.home-solution-panel__copy > .block-button--solutionAction {
+  --button-fill: var(--solution-action);
+  --button-ink: var(--color-on-dark);
 }
 
 .home-solution-panel__tags {
@@ -203,6 +204,6 @@
   border: 1px solid color-mix(in srgb, var(--solution-accent) 34%, var(--home-ui-line-zip9vs));
   border-radius: 999px;
   color: var(--home-ui-text-bwu03f);
-  font-size: 12px;
-  padding: 7px 12px;
+  font-size: 11px;
+  padding: 5px 10px;
 }

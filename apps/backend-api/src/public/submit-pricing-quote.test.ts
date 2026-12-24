@@ -32,9 +32,13 @@ const plan = {
 
 function fixture() {
   const tx = {
+    $queryRaw: vi.fn().mockResolvedValue([{ now: new Date() }]),
+    intakeRepeat: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn() },
     pricingPlan: { findFirst: vi.fn().mockResolvedValue(plan) },
     requestType: { findFirst: vi.fn().mockResolvedValue({ id: "route" }) },
     formSubmission: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      update: vi.fn(),
       create: vi.fn().mockResolvedValue({ id: "created" }),
       findUnique: vi.fn().mockResolvedValue(null)
     },
@@ -42,6 +46,8 @@ function fixture() {
       findUniqueOrThrow: vi.fn().mockResolvedValue({
         version: 1,
         enabled: true,
+        dedupeMinutes: 5,
+        repeatHours: 24,
         routes: ["pricing_quote"],
         mapping: {
           phoneField: "phone",
@@ -207,6 +213,7 @@ describe("Public quote submissions", () => {
     const { quoteSnapshot } = db.formSubmission.create.mock.calls[0]![0].data;
     db.formSubmission.findUnique
       .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ id: "created", quoteSnapshot });
     db.formSubmission.create.mockRejectedValueOnce({ code: "P2002" });
     await expect(submit()).resolves.toEqual({ id: "created" });
@@ -228,5 +235,29 @@ describe("Public quote submissions", () => {
     db.odooSyncLog.create.mockRejectedValue(new Error("log failed"));
     await expect(submit()).rejects.toThrow(/log failed/);
     expect(queue.enqueueSyncJob).not.toHaveBeenCalled();
+  });
+  it("coalesces reordered modules under another key and distinguishes plan or selection changes", async () => {
+    const { db, submit, queue } = fixture();
+    await submit();
+    db.formSubmission.findFirst.mockResolvedValueOnce({ id: "created", createdAt: new Date() });
+    const other = "3f608834-f1b5-4cd4-8aff-189631a7f450";
+    await expect(
+      submit({ ...input, idempotencyKey: other, pricingModuleIds: ["time", "tasks"] })
+    ).resolves.toEqual({ id: "created" });
+    expect(db.formSubmission.create).toHaveBeenCalledOnce();
+    expect(db.odooSyncLog.create).toHaveBeenCalledOnce();
+    expect(queue.enqueueSyncJob).toHaveBeenCalledOnce();
+    expect(db.intakeRepeat.create.mock.calls[0]![0].data).toMatchObject({
+      mode: "SHORT",
+      formSubmissionId: "created",
+      idempotencyKey: `pricing-quote-${other}`
+    });
+    db.pricingPlan.findFirst.mockResolvedValueOnce({ ...plan, id: "plan-advanced" });
+    await submit({ ...input, pricingPlanId: "plan-advanced" });
+    db.pricingPlan.findFirst.mockResolvedValueOnce({ ...plan, modules: plan.modules.slice(0, 1) });
+    await submit({ ...input, pricingModuleIds: ["tasks"] });
+    const hashes = db.formSubmission.findFirst.mock.calls.map(([args]) => args.where.dedupeHash);
+    expect(hashes[0]).toBe(hashes[1]);
+    expect(new Set(hashes).size).toBe(3);
   });
 });

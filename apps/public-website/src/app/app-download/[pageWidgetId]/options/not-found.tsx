@@ -1,5 +1,5 @@
-import { AppDownloadChoice } from "../../../../components/app-download/app-download-choice";
+import { downloadSite, renderDownloadPage } from "../../download-site";
 
-export default function AppDownloadOptionsNotFound() {
-  return <AppDownloadChoice state="not-found" />;
+export default async function AppDownloadOptionsNotFound() {
+  return renderDownloadPage(await downloadSite(), { state: "not-found" });
 }

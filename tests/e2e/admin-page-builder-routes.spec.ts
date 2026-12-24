@@ -24,9 +24,16 @@ test("authenticated Block editor route resolves before the Admin fallback", asyn
   await expect(page.getByRole("heading", { name: block.nameEn })).toBeVisible();
   const defaultsNotice = page.getByRole("status", { name: "Defaults for future additions" });
   await expect(defaultsNotice).toBeVisible();
-  expect(await defaultsNotice.evaluate((notice) => getComputedStyle(notice).position)).toBe(
-    "fixed"
-  );
+  // The notice follows the resizable editor and must stay inside its content area.
+  await expect(defaultsNotice).toHaveCSS("position", "static");
+  await expect(defaultsNotice).toBeInViewport();
+  expect(
+    await defaultsNotice.evaluate((notice) => {
+      const editor = notice.closest(".page-visual-editor")?.getBoundingClientRect();
+      const bounds = notice.getBoundingClientRect();
+      return !!editor && bounds.left >= editor.left && bounds.right <= editor.right;
+    })
+  ).toBe(true);
   await defaultsNotice.getByRole("button", { name: "Dismiss notice" }).click();
   await expect(defaultsNotice).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Page Not Found/ })).toHaveCount(0);

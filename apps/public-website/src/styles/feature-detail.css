@@ -1,5 +1,6 @@
 @import "./feature-detail-sections.css";
 @import "./feature-detail-cta.css";
+@import "./feature-detail-steps.css";
 @import "./feature-detail-responsive.css";
 @import "./feature-detail-variants.css";
 
@@ -181,20 +182,27 @@
   border: 1px solid var(--feature-detail-border);
   box-shadow: var(--shadow-floating);
 }
-.feature-detail-hero__media:has(.feature-detail-hero__preview) {
-  padding-block: 5% 18%;
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell:not([data-motion-profile="off"]) .feature-detail-hero__visual {
+    translate: calc((var(--card-light-x, 50%) - 50%) * 0.04)
+      calc((var(--card-light-y, 50%) - 50%) * 0.055);
+    transition: translate 360ms ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .site-shell:not([data-motion-profile="off"]) .feature-detail-hero__media {
+      animation: detail-hero-drift auto linear both;
+      animation-timeline: view();
+      animation-range: contain 0% exit 100%;
+    }
+  }
 }
-.feature-detail-hero__preview {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: 14%;
-  inline-size: 50%;
-  filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--color-primary) 18%, transparent));
-}
-/* The product screen keeps its own navigation on the same side in both languages. */
-.feature-detail-hero[dir="rtl"] .feature-detail-hero__preview {
-  inset-inline-start: 14%;
-  inset-inline-end: auto;
+@keyframes detail-hero-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(6%);
+  }
 }
 .feature-detail-hero__tour-link {
   display: inline-flex;

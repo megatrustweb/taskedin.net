@@ -6,7 +6,8 @@ describe("PopupsPage localization orchestration", () => {
     const source = readFileSync(new URL("./popups-page.tsx", import.meta.url), "utf8");
 
     expect(source).toContain("localizeAdminError");
-    expect(source).toContain('t("popups.confirm.delete"');
+    expect(source).toContain("<PopupDeleteDialog");
+    expect(source).not.toContain("window.confirm(");
     expect(source).toContain('plural("popups.feedback.updatedCount"');
     expect(source).toContain('plural("popups.feedback.failedCount"');
     expect(source).not.toContain("reason.message");

@@ -16,7 +16,10 @@ export function previewCollections(block?: string | string[]): ReadonlySet<Publi
   const collections = new Set<PublicCollectionKey>();
   if (purpose === "blog_post") collections.add("blog");
   // Edits can introduce feature links after the initial render in either language.
-  if (renderer === "cards_grid" && (preset === "showcaseSlider" || preset === "featuresWheelV2")) {
+  if (
+    renderer === "cards_grid" &&
+    (preset === "showcaseSlider" || preset === "featuresWheelV2" || preset === "aboutCapabilities")
+  ) {
     collections.add("features");
   }
   const requirement = requirementForWidgetKey(renderer);

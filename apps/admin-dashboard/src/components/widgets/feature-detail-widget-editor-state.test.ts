@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
 import {
+  emptyFeatureDetailItem,
   moveFeatureDetailItem,
   readFeatureDetailEditorState,
   writeFeatureDetailEditorState
@@ -64,7 +65,7 @@ const mediaValue: WidgetEditorValue = {
 };
 
 describe("Feature Detail editor state", () => {
-  it("pairs fixed-count localized media items while sharing media and destinations", () => {
+  it("pairs localized media items while sharing media and destinations", () => {
     const state = readFeatureDetailEditorState(mediaValue, "featureDetailMedia");
 
     expect(state.items).toHaveLength(3);
@@ -167,6 +168,84 @@ describe("Feature Detail editor state", () => {
     expect(next.config.featureDetail).toEqual({
       relatedFeaturePageIds: ["four", "three", "two", "one"]
     });
+  });
+
+  it("preserves independent paired grid counts, IDs and gallery colors after removing, adding and reordering", () => {
+    const preset = "featureDetailBenefits";
+    const original = readFeatureDetailEditorState(mediaValue, preset);
+    const first = {
+      ...emptyFeatureDetailItem("new-point"),
+      iconColor: "#143FA1",
+      title: { ar: "ميزة", en: "Benefit" }
+    };
+    const changed = writeFeatureDetailEditorState(mediaValue, preset, {
+      ...original,
+      items: [first],
+      secondaryItems: [...original.secondaryItems, emptyFeatureDetailItem("new-team")]
+    });
+    const next = readFeatureDetailEditorState(changed, preset);
+    expect(next.items).toHaveLength(1);
+    expect(next.items[0]).toMatchObject({
+      id: "new-point",
+      iconColor: "#143FA1",
+      title: first.title
+    });
+    expect(next.secondaryItems).toHaveLength(7);
+    expect((changed.contentAr.benefits as Array<{ iconColor: string }>)[0]?.iconColor).toBe(
+      "#143FA1"
+    );
+    first.iconColor = "";
+    const reset = writeFeatureDetailEditorState(changed, preset, { ...next, items: [first] });
+    expect((reset.contentEn.benefits as Array<object>)[0]).not.toHaveProperty("iconColor");
+  });
+
+  it("preserves breadcrumb and tour choices when clearing the hero image", () => {
+    const saved = {
+      showTour: true,
+      showBreadcrumb: false,
+      tourDestination: { externalLinkKey: "free_trial" }
+    };
+    const value = {
+      ...mediaValue,
+      config: { featureDetail: { ...saved, mediaId: "manual-hero" } }
+    };
+    const preset = "featureDetailHero";
+    const next = writeFeatureDetailEditorState(value, preset, {
+      ...readFeatureDetailEditorState(value, preset),
+      heroMediaId: ""
+    });
+    expect(next.config.featureDetail).toEqual(saved);
+  });
+
+  it("keeps an individual trail switch across locales after reordering", () => {
+    const preset = "featureDetailProblem";
+    const state = readFeatureDetailEditorState(mediaValue, preset);
+    const changed = writeFeatureDetailEditorState(mediaValue, preset, {
+      ...state,
+      items: [
+        { ...emptyFeatureDetailItem("off"), showBorderGlow: false },
+        emptyFeatureDetailItem("on")
+      ]
+    });
+    const next = readFeatureDetailEditorState(changed, preset);
+    const reordered = writeFeatureDetailEditorState(changed, preset, {
+      ...next,
+      items: moveFeatureDetailItem(next.items, 0, 1)
+    });
+    for (const content of [reordered.contentEn, reordered.contentAr]) {
+      expect(content.problems).toMatchObject([{ id: "on" }, { id: "off", showBorderGlow: false }]);
+    }
+  });
+
+  it("keeps just one uncaptioned media card after removal", () => {
+    const preset = "featureDetailMedia";
+    const next = writeFeatureDetailEditorState(mediaValue, preset, {
+      ...readFeatureDetailEditorState(mediaValue, preset),
+      items: [{ ...emptyFeatureDetailItem("only"), mediaId: "current-file" }]
+    });
+    const { items } = readFeatureDetailEditorState(next, preset);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ mediaId: "current-file", title: { ar: "", en: "" } });
   });
 
   it("bounds fixed-item reordering without mutating the source", () => {

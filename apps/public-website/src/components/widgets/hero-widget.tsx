@@ -10,8 +10,10 @@ import {
 } from "./home-widget-helpers";
 import type { WidgetBlockProps } from "./widget-types";
 import { HeroHeading } from "./hero-heading";
+import { DeviceHeroExtras } from "./inline-benefits";
 import { HeroBackdrop, HeroDeviceStage, nativeHeroLayers } from "./hero-visual";
 import { HeroMotionScope } from "../interaction/hero-motion-scope.client";
+import { isLeadingPublicWidget } from "../ui/public-image-preload";
 
 export function HeroWidget(props: Readonly<WidgetBlockProps>) {
   const { bootstrap, language, mediaById, widget } = props;
@@ -59,12 +61,14 @@ export function HeroWidget(props: Readonly<WidgetBlockProps>) {
             title={title}
           />
           <WidgetActions bootstrap={bootstrap} language={language} widget={widget} />
+          <DeviceHeroExtras {...props} />
         </div>
         <div className="home-hero__media">
           <HeroDeviceStage
             alt={visualAlt}
             desktopMediaId={desktopMediaId}
             language={language}
+            lead={isLeadingPublicWidget(props)}
             mediaById={mediaById}
             mobileMediaId={mobileMediaId}
           />

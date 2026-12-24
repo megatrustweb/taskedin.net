@@ -1,3 +1,5 @@
+import { defaultServiceRequestGuidance } from "../../../shared-types-validation/src/service-request-form-values.ts";
+
 type JsonObject = Record<string, unknown>;
 
 export const publicContactWidgetKeys = [
@@ -165,42 +167,7 @@ export function buildPublicContactSeed(
         unavailableDescription: "Please try again later or use the contact details above.",
         requiredLabel: "Required",
         trustTitle: "What to include in your message",
-        cards: [
-          {
-            id: "stored-first",
-            title: "Your goal",
-            description:
-              "Tell us what you want to do, such as assigning tasks or tracking a project."
-          },
-          {
-            id: "bilingual",
-            title: "Team size",
-            description: "For a quote, tell us how many people will use Taskedin."
-          },
-          {
-            id: "validated",
-            title: "A demo for your team",
-            description:
-              "Which workflow would you like to see, from a meeting decision to a completed task?"
-          },
-          {
-            id: "staff-access",
-            title: "Where you need help",
-            description: "Name the screen or tool, such as the task list or project dashboard."
-          },
-          {
-            id: "accessible",
-            title: "What happened",
-            description: "Describe your last step and any error message you saw."
-          },
-          {
-            id: "queue-ready",
-            title: "How to reach you",
-            description: "Check your work email so we can follow up in Arabic or English."
-          }
-        ],
-        privacyNotice:
-          "Keep your account safe. Leave passwords, verification codes and private project details out of your message."
+        ...defaultServiceRequestGuidance("en")
       },
       contentAr: {
         eyebrow: "أرسل لنا رسالة",
@@ -235,41 +202,7 @@ export function buildPublicContactSeed(
         unavailableDescription: "يرجى المحاولة لاحقًا أو استخدام بيانات التواصل أعلاه.",
         requiredLabel: "مطلوب",
         trustTitle: "ما الذي نحتاج إلى معرفته؟",
-        cards: [
-          {
-            id: "stored-first",
-            title: "هدفك من استخدام تاسكدين",
-            description: "اشرح ما تريد إنجازه، مثل توزيع المهام أو متابعة تقدّم مشروع."
-          },
-          {
-            id: "bilingual",
-            title: "حجم الفريق",
-            description: "لطلب عرض سعر، حدّد عدد الأشخاص الذين سيستخدمون تاسكدين."
-          },
-          {
-            id: "validated",
-            title: "عرض عملي لفريقك",
-            description:
-              "ما الخطوات التي تودّ مشاهدتها؟ مثل تحويل قرارات اجتماع إلى مهام ومتابعة تنفيذها."
-          },
-          {
-            id: "staff-access",
-            title: "مكان المشكلة",
-            description: "اذكر اسم الشاشة أو الأداة، مثل قائمة المهام أو لوحة متابعة المشروع."
-          },
-          {
-            id: "accessible",
-            title: "ما الذي حدث؟",
-            description: "صف آخر خطوة نفّذتها وانقل رسالة الخطأ إن ظهرت."
-          },
-          {
-            id: "queue-ready",
-            title: "متابعة طلبك",
-            description: "راجع بريد العمل واذكر إن كنت تفضّل المتابعة بالعربية أو الإنجليزية."
-          }
-        ],
-        privacyNotice:
-          "لحماية حسابك، لا تكتب كلمة المرور أو رموز التحقق أو معلومات مشروعاتك السرية في الرسالة."
+        ...defaultServiceRequestGuidance("ar")
       },
       config: {
         attachmentsEnabled: false,

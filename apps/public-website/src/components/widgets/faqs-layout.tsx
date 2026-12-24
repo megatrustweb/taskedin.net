@@ -62,7 +62,6 @@ export function FaqsWidgetFrame({
         ) : (
           <MotionBoundary
             id={widget.id}
-            immediateEntrance={presentation.preset === "faqsHero"}
             intensity={presentation.intensity}
             sectionMotion={presentation.motion}
           >

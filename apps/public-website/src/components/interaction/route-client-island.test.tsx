@@ -42,6 +42,24 @@ describe("route interaction discovery", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps footer artwork deferred during both discovery and initial rendering on inner pages", () => {
+    vi.stubGlobal("window", { location: { hash: "" } });
+    vi.stubGlobal("IntersectionObserver", class {});
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) =>
+        selector === ".site-main" || selector === "[data-stellar-background]" ? {} : null
+    });
+    const load = vi.fn(async () => Section);
+    const { Component } = createRouteClientIsland(load, {
+      initialMarker: "[data-stellar-background]",
+      hydration: "on-approach",
+      approachScope: "public"
+    });
+    expect(load).not.toHaveBeenCalled();
+    renderToStaticMarkup(<Component label="Stars" />);
+    expect(load).not.toHaveBeenCalled();
+  });
+
   it("keeps the shared retry for an offscreen island without starting it on discovery", async () => {
     vi.stubGlobal("document", {
       querySelector: (selector: string) => (selector.includes("data-admin-preview") ? null : {})
@@ -76,15 +94,20 @@ describe("route interaction discovery", () => {
     expect(load).not.toHaveBeenCalled();
   });
 
-  it.each([false, true])(
-    "replays the same suspended import with initial markup = %s",
-    async (present) => {
+  it.each([
+    ["independent", false],
+    ["independent", true],
+    ["on-approach", false],
+    ["on-approach", true]
+  ] as const)(
+    "replays the same suspended %s import with initial markup = %s",
+    async (hydration, present) => {
       vi.stubGlobal("document", { querySelector: () => (present ? {} : null) });
       const read = vi.mocked(React.use);
       const load = vi.fn(async () => Section);
       const { Component } = createRouteClientIsland(load, {
         initialMarker: ".section",
-        hydration: "independent"
+        hydration
       });
       const stream = await renderToReadableStream(<Component label="Features" />);
       const html = await new Response(stream).text();

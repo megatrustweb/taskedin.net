@@ -1,6 +1,5 @@
-import { resolvePricingComparisonValues } from "@taskedin/shared-types-validation";
 import type { AdminTableSort } from "../../components/data-table/admin-data-table";
-import type { PricingComparisonRow, PricingModule, PricingPlan } from "../../lib/types";
+import type { PricingModule, PricingPlan } from "../../lib/types";
 import type { PricingData, PricingKind } from "./use-pricing-data";
 
 interface RowBase {
@@ -15,10 +14,9 @@ export interface PricingTableRow extends RowBase {
   plan?: PricingPlan;
   module?: PricingModule;
   usage: PricingPlan[];
-  comparison?: ReturnType<typeof resolvePricingComparisonValues>["data"];
 }
 
-function rowDates(item: PricingPlan | PricingModule | PricingComparisonRow) {
+function rowDates(item: PricingPlan | PricingModule) {
   const { id, createdAt, updatedAt, ordering } = item;
   return { id, createdAt, updatedAt, ordering };
 }
@@ -32,33 +30,24 @@ export function pricingRows(kind: PricingKind, data: PricingData): PricingTableR
       plan,
       usage: []
     }));
-  if (kind === "modules") {
-    const usage = new Map<string, PricingPlan[]>();
-    for (const plan of data.plans) {
-      for (const { pricingModule } of plan.modules ?? []) {
-        const linked = usage.get(pricingModule.id) ?? [];
-        linked.push(plan);
-        usage.set(pricingModule.id, linked);
-      }
+  const usage = new Map<string, PricingPlan[]>();
+  for (const plan of data.plans) {
+    for (const { pricingModule } of plan.modules ?? []) {
+      const linked = usage.get(pricingModule.id) ?? [];
+      linked.push(plan);
+      usage.set(pricingModule.id, linked);
     }
-    return data.modules.map((item) => ({
-      ...rowDates(item),
-      nameAr: item.nameAr,
-      nameEn: item.nameEn,
-      module: item,
-      usage: usage.get(item.id) ?? []
-    }));
   }
-  return data.comparisons.map((item) => ({
+  return data.modules.map((item) => ({
     ...rowDates(item),
-    nameAr: item.labelAr,
-    nameEn: item.labelEn,
-    usage: [],
-    comparison: resolvePricingComparisonValues(item.values).data
+    nameAr: item.nameAr,
+    nameEn: item.nameEn,
+    module: item,
+    usage: usage.get(item.id) ?? []
   }));
 }
 
-export const emptyFilters = { query: "", pricingType: "", status: "", usage: "", group: "" };
+export const emptyFilters = { query: "", pricingType: "", status: "", usage: "" };
 
 export function localizedName(
   item: Pick<PricingTableRow, "nameAr" | "nameEn">,
@@ -79,8 +68,6 @@ function sortValue(row: PricingTableRow, columnId: string, locale: "ar" | "en") 
       return row.plan?.modules?.length ?? 0;
     case "usage":
       return row.usage.length;
-    case "group":
-      return row.comparison?.group.ordering ?? 0;
     case "updated":
       return row.updatedAt;
     default:
@@ -97,23 +84,15 @@ export function visiblePricingRows(
   const query = filters.query.trim().toLowerCase();
   return items
     .filter((row) => {
-      const { plan, module, comparison } = row;
+      const { plan, module } = row;
       if (filters.pricingType && filters.pricingType !== plan?.pricingType) return false;
       if (filters.status && filters.status !== plan?.status) return false;
-      if (filters.group && filters.group !== comparison?.group.key) return false;
       if (filters.usage && (filters.usage === "used") !== Boolean(row.usage.length)) return false;
       return (
         !query ||
-        [
-          row.nameAr,
-          row.nameEn,
-          plan?.key,
-          module?.tooltipAr,
-          module?.tooltipEn,
-          comparison?.group.key,
-          comparison?.group.labelAr,
-          comparison?.group.labelEn
-        ].some((field) => field?.toLowerCase().includes(query))
+        [row.nameAr, row.nameEn, plan?.key, module?.tooltipAr, module?.tooltipEn].some((field) =>
+          field?.toLowerCase().includes(query)
+        )
       );
     })
     .sort((a, b) => {

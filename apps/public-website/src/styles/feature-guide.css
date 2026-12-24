@@ -9,7 +9,8 @@
   overflow-wrap: anywhere;
 }
 
-.feature-guide > .section-shell__container {
+/* Both blog bundles include the article gutter and can load after the guide. */
+.article-reading.feature-guide > .section-shell__container {
   --blog-gutter: var(--layout-gutter);
 }
 
@@ -157,7 +158,8 @@
   margin-block: clamp(28px, 3vw, 48px);
 }
 
-.feature-guide .article-flow [data-article-media] {
+/* The shared article media row can arrive after the guide on soft navigation. */
+.article-reading.feature-guide .article-flow [data-article-media] {
   box-shadow: var(--shadow-card);
   background: var(--color-surface-inset);
   border: 1px solid var(--color-line);

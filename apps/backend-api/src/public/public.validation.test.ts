@@ -110,10 +110,16 @@ describe("PublicServiceRequestDto", () => {
   });
 
   it("rejects inactive request types before persisting a service request", async () => {
-    const transaction = vi.fn();
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ now: new Date() }]),
+      intakeRepeat: { findUnique: vi.fn().mockResolvedValue(null) },
+      requestType: { findFirst: vi.fn().mockResolvedValue(null) },
+      formSubmission: { create: vi.fn() },
+      odooSyncLog: { create: vi.fn() }
+    };
+    const transaction = vi.fn((work: (client: typeof tx) => unknown) => work(tx));
     const service = new PublicService(
       {
-        requestType: { findFirst: vi.fn().mockResolvedValue(null) },
         $transaction: transaction
       } as unknown as ConstructorParameters<typeof PublicService>[0],
       { enqueueSyncJob: vi.fn() } as unknown as ConstructorParameters<typeof PublicService>[1],
@@ -133,7 +139,17 @@ describe("PublicServiceRequestDto", () => {
         requestTypeId: "550e8400-e29b-41d4-a716-446655440000"
       })
     ).rejects.toThrow(/active request type/i);
-    expect(transaction).not.toHaveBeenCalled();
+    expect(tx.requestType.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: "550e8400-e29b-41d4-a716-446655440000",
+          isActive: true,
+          key: { not: "pricing_quote" }
+        }
+      })
+    );
+    expect(tx.formSubmission.create).not.toHaveBeenCalled();
+    expect(tx.odooSyncLog.create).not.toHaveBeenCalled();
   });
 });
 

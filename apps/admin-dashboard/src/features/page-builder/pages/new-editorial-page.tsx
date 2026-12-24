@@ -2,8 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { featureDetailTemplates } from "@taskedin/shared-types-validation";
+import { Blocks } from "lucide-react";
+import { blogPostForm, publicationError } from "../../../components/admin/blog-post-form";
+import { EditorPanel } from "../../../components/editor-panel";
+import { hasPermission } from "../../../lib/rbac";
+import { useSnackbar } from "../../../components/snackbar-provider";
+import { BlogSettingsPanels } from "./blog-page-settings";
+import { blogListingPayload } from "./private-preview";
+import { loadAvailableTemplates, editorialTemplateOptions } from "./page-state";
 import {
   featureCardPayload,
   featureDraft,
@@ -26,16 +32,19 @@ import {
   scopePaths,
   type EditorialScope
 } from "./editorial-paths";
-import { EditorialCategoryField, EditorialTagFields } from "./editorial-taxonomy-fields";
 import { FeatureCardFields } from "./feature-card-fields";
 
+const initialBlogListing = blogPostForm();
 const initialFeatureDetails = featureDraft(undefined, []);
 
 export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>) {
-  const { api } = useAuth();
+  const { api, staff } = useAuth();
+  const canApplyTemplates =
+    hasPermission(staff, "page_builder.write") && hasPermission(staff, "templates.read");
   const i18n = useAdminI18n();
   const { t } = i18n;
   const router = useRouter();
+  const { notify } = useSnackbar();
   const feature = scope === "features";
   const defaults = editorialDefaults[scope];
   const [data, setData] = useState<{
@@ -47,8 +56,7 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
     siteUrl?: string;
   }>();
   const [error, setError] = useState<string>();
-  const [categoryId, setCategoryId] = useState("");
-  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [listing, setListing] = useState(initialBlogListing);
   const [metadataDirty, setMetadataDirty] = useState(false);
   const [featureDetails, setFeatureDetails] = useState(initialFeatureDetails);
   const [featureError, setFeatureError] = useState<string>();
@@ -56,8 +64,7 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
     {
       dirty:
         metadataDirty ||
-        Boolean(categoryId) ||
-        tagIds.length > 0 ||
+        JSON.stringify(listing) !== JSON.stringify(initialBlogListing) ||
         JSON.stringify(featureDetails) !== JSON.stringify(initialFeatureDetails),
       id: "new-editorial-page",
       label: t("pages.form.dirtySource")
@@ -68,9 +75,13 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
     let active = true;
     void Promise.all([
       api.pageOptions(),
-      api.pageBuilder.listTemplates(
-        `?status=ACTIVE&kind=SYSTEM&purpose=${defaults.purpose}&page=1&pageSize=100`
-      ),
+      feature && canApplyTemplates
+        ? loadAvailableTemplates(api.pageBuilder)
+        : api.pageBuilder
+            .listTemplates(
+              `?status=ACTIVE&kind=SYSTEM&purpose=${defaults.purpose}&page=1&pageSize=100`
+            )
+            .then(({ items }) => items),
       feature ? api.featureCategories() : api.blogCategories(),
       feature ? Promise.resolve([]) : api.blogTags(),
       api.siteSettings().catch(() => null)
@@ -80,15 +91,7 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
         const parents = pages.filter(
           (page) => page.purpose === defaults.parent && !page.parentId && page.status !== "ARCHIVED"
         );
-        const templateKeys = feature
-          ? featureDetailTemplates.map(({ key }) => key)
-          : [defaults.template];
-        const activeTemplates = templateKeys.flatMap((key) => {
-          const template = templates.items.find(
-            (candidate) => candidate.key === key && candidate.purpose === defaults.purpose
-          );
-          return template ? [template] : [];
-        });
+        const activeTemplates = editorialTemplateOptions(templates, scope, canApplyTemplates);
         if (parents.length !== 1 || activeTemplates.length === 0) {
           setError(t("content.editorial.defaultsUnavailable"));
           return;
@@ -108,9 +111,18 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
     return () => {
       active = false;
     };
-  }, [api, defaults, feature, i18n, t]);
+  }, [api, canApplyTemplates, defaults, feature, i18n, scope, t]);
 
-  async function create(value: PageFormValue) {
+  async function create(
+    value: PageFormValue,
+    _dirty: boolean,
+    intent?: "draft" | "publish"
+  ): Promise<void | false> {
+    const dateError = publicationError(feature ? null : listing);
+    if (dateError) {
+      notify({ title: t(dateError), tone: "error" });
+      return false;
+    }
     const metadata: Partial<ReturnType<typeof pageCreatePayload>> = pageCreatePayload(value);
     delete metadata.templateId;
     const { categoryId: featureCategoryId, ...details } = featureCardPayload(featureDetails);
@@ -128,13 +140,20 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
         ...metadata,
         ...(feature
           ? { categoryId: featureCategoryId, details, templateId: value.templateId }
-          : { categoryId: categoryId || undefined, tagIds })
+          : blogListingPayload(listing))
       })
       .catch((error: unknown) => {
         if (feature)
           setFeatureError(localizeAdminError(error, i18n, "content.features.errors.save"));
         throw error;
       });
+    if (intent === "publish") {
+      try {
+        await api.publishPage(page.id);
+      } catch {
+        notify({ title: t("pageBuilder.page.draftFallback"), tone: "error" });
+      }
+    }
     const href = pageEditorHref(page);
     navigation.permitNextNavigation();
     navigation.requestNavigation(() => router.replace(href), href);
@@ -163,6 +182,10 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
           defaultLanguage={data.defaultLanguage}
           siteUrl={data.siteUrl}
           showStatus={false}
+          canPublish={
+            hasPermission(staff, "pages.publish") &&
+            hasPermission(staff, feature ? "features.publish" : "blog.publish")
+          }
           onDirtyChange={setMetadataDirty}
           onSubmit={create}
           submitLabel={t("pages.actions.createAndOpen")}
@@ -170,39 +193,32 @@ export function NewEditorialPage({ scope }: Readonly<{ scope: EditorialScope }>)
           renderBesideBasic={
             feature
               ? (value) => (
-                  <details className="panel page-form-section" open>
-                    <summary className="page-form-section__heading">
-                      <div>
-                        <h2>{t("content.features.details.title")}</h2>
-                        <p>{t("content.features.details.description")}</p>
-                      </div>
-                      <ChevronDown aria-hidden size={19} />
-                    </summary>
-                    <div className="page-form-section__body">
-                      {featureError ? <ErrorState message={featureError} /> : null}
-                      <FeatureCardFields
-                        categories={data.categories}
-                        draft={featureDetails}
-                        onChange={(patch) =>
-                          setFeatureDetails((current) => ({ ...current, ...patch }))
-                        }
-                        titles={value}
-                      />
-                    </div>
-                  </details>
+                  <EditorPanel
+                    icon={Blocks}
+                    title={t("content.features.details.title")}
+                    description={t("content.features.details.description")}
+                  >
+                    {featureError ? <ErrorState message={featureError} /> : null}
+                    <FeatureCardFields
+                      categories={data.categories}
+                      draft={featureDetails}
+                      onChange={(patch) =>
+                        setFeatureDetails((current) => ({ ...current, ...patch }))
+                      }
+                      titles={value}
+                    />
+                  </EditorPanel>
                 )
               : undefined
           }
           additionalFields={
             feature ? undefined : (
-              <div className="panel">
-                <EditorialCategoryField
-                  categories={data.categories}
-                  categoryId={categoryId}
-                  onChange={setCategoryId}
-                />
-                <EditorialTagFields tags={data.tags} selected={tagIds} onChange={setTagIds} />
-              </div>
+              <BlogSettingsPanels
+                categories={data.categories}
+                tags={data.tags}
+                form={listing}
+                onChange={setListing}
+              />
             )
           }
         />

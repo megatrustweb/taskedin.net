@@ -4,6 +4,7 @@ import type { AuditService } from "../audit/audit.service.js";
 import type { PrismaService } from "../database/prisma.service.js";
 import { AuthService } from "./auth.service.js";
 import type { PasswordResetMailer } from "./password-reset-mailer.js";
+import type { SystemMailer } from "../system-mail/system-mailer.js";
 import type { LoginProtectionService } from "./login-protection.service.js";
 import type { PasswordResetProtectionService } from "./password-reset-protection.service.js";
 import type { SessionRevocationStore } from "./session-revocation.store.js";
@@ -15,6 +16,7 @@ function setup(options?: {
   auditFailure?: Error;
   deleteFailure?: Error;
   mailTransport?: string;
+  activeDelivery?: boolean;
   nodeEnv?: string;
   sendFailure?: Error;
   status?: string;
@@ -91,7 +93,13 @@ function setup(options?: {
       isRevoked: vi.fn(),
       revoke: vi.fn()
     } as unknown as SessionRevocationStore,
-    mailer as unknown as PasswordResetMailer
+    mailer as unknown as PasswordResetMailer,
+    undefined,
+    undefined,
+    undefined,
+    options?.activeDelivery === undefined
+      ? undefined
+      : ({ available: async () => options.activeDelivery } as SystemMailer)
   );
   return {
     audit,
@@ -108,6 +116,23 @@ function setup(options?: {
 
 describe("password reset delivery", () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    { mailTransport: "disabled", activeDelivery: true },
+    { mailTransport: "smtp", activeDelivery: false }
+  ])(
+    "uses the active dashboard delivery policy over server mode $mailTransport",
+    async (options) => {
+      const fixture = setup(options);
+      const response = await fixture.service.createPasswordReset("admin@example.test");
+      expect(response).toEqual({
+        message: "If the email exists, password reset instructions will be prepared."
+      });
+      const count = options.activeDelivery ? 1 : 0;
+      expect(fixture.mailer.sendReset).toHaveBeenCalledTimes(count);
+      expect(fixture.prisma.passwordResetToken.create).toHaveBeenCalledTimes(count);
+    }
+  );
 
   it("invalidates prior tokens and delivers one token stored as an exact HMAC digest", async () => {
     const fixture = setup();

@@ -8,12 +8,17 @@ import {
 } from "./popup-campaign-content.ts";
 import { publicCtaExternalLinkKeySchema, publicCtaPageIdSchema } from "./public-cta.ts";
 import {
+  isLibraryRasterUrl,
   publicCanonicalUrlSchema,
   publicCtaInternalUrlSchema,
   publicHttpUrlSchema,
   publicSamePageAnchorSchema
 } from "./public-url.ts";
-import { publicMediaVariantSchema } from "./public-media.ts";
+import {
+  publicImageRevisionSchema,
+  publicMediaVariantMimeTypeSchema,
+  publicMediaVariantSchema
+} from "./public-media.ts";
 
 const stableIdentifierSchema = z
   .string()
@@ -222,6 +227,7 @@ const publicPopupMediaSchema = z
     id: stableIdentifierSchema,
     url: publicCanonicalUrlSchema,
     mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"]),
+    imageRevision: publicImageRevisionSchema.optional(),
     width: z.number().int().min(1).max(16_384).optional(),
     height: z.number().int().min(1).max(16_384).optional(),
     altText: popupPlainLabelSchema(500).min(1),
@@ -246,11 +252,28 @@ const publicPopupCampaignBaseShape = {
   media: publicPopupMediaSchema
 };
 
+const publicBenefitImageSchema = z
+  .strictObject({
+    id: stableIdentifierSchema,
+    url: publicCanonicalUrlSchema,
+    variant: publicMediaVariantSchema.optional(),
+    mimeType: publicMediaVariantMimeTypeSchema.optional(),
+    imageRevision: publicImageRevisionSchema.optional()
+  })
+  .refine(
+    ({ url, mimeType, imageRevision, variant }) =>
+      mimeType === undefined
+        ? imageRevision === undefined
+        : !variant && imageRevision !== undefined && isLibraryRasterUrl(url, mimeType),
+    "Versioned benefit artwork requires a matching library image."
+  );
+
 const publicOfferPopupCampaignSchema = z
   .object({
     ...publicPopupCampaignBaseShape,
     kind: z.literal("OFFER"),
     content: popupOfferLocalizedContentSchema,
+    benefitImages: z.array(publicBenefitImageSchema).max(8).optional(),
     cta: publicPopupCtaSchema.nullable()
   })
   .strict();
@@ -267,6 +290,17 @@ const publicContactPopupCampaignSchema = z
 export const publicPopupCampaignSchema = z
   .discriminatedUnion("kind", [publicOfferPopupCampaignSchema, publicContactPopupCampaignSchema])
   .superRefine((campaign, context) => {
+    if (campaign.kind === "OFFER" && campaign.benefitImages) {
+      const selected = new Set(campaign.content.benefits.map((benefit) => benefit.iconMediaId));
+      for (const image of campaign.benefitImages) {
+        if (!selected.delete(image.id))
+          context.addIssue({
+            code: "custom",
+            path: ["benefitImages"],
+            message: "Only referenced benefit images are allowed."
+          });
+      }
+    }
     if (campaign.kind === "OFFER" && Boolean(campaign.cta) !== Boolean(campaign.content.ctaLabel)) {
       context.addIssue({
         code: "custom",

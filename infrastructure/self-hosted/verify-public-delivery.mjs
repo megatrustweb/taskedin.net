@@ -263,9 +263,10 @@ export async function verifyPublicDelivery({
   if (uploadUrl) {
     const upload = await request(uploadUrl, "HEAD", timeoutMs);
     requireStatus(upload, "upload");
-    const immutable = /^\/uploads\/(?:[a-z0-9_-]+\/)*[a-f0-9]{64}\.[a-z0-9]+$/iu.test(
-      uploadUrl.pathname
-    );
+    const immutable =
+      /^\/uploads\/(?:public-design\/[a-f0-9]{64}\/[^/.]+|(?:[a-z0-9_-]+\/)*[a-f0-9]{64})\.[a-z0-9]+$/iu.test(
+        uploadUrl.pathname
+      );
     requireDirectives(
       upload.headers["cache-control"],
       immutable ? IMMUTABLE_CACHE : ["public", "max-age=0", "must-revalidate"],

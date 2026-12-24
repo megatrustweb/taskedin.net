@@ -9,7 +9,7 @@ import { submitPricingQuote } from "../../lib/public-form-api-client";
 import type { SupportedLanguage } from "../../lib/types";
 import { runServiceRequestSubmission } from "../service-request-submission";
 import { TurnstileCaptchaIsland } from "../turnstile-captcha-island.client";
-import type { PricingPlanView, QuotePlan } from "../widgets/pricing-plan-view";
+import type { QuoteModule, QuotePlan } from "../widgets/pricing-plan-view";
 import { createQuoteSubmission } from "./pricing-quote-input";
 import { CountryPicker } from "./country-picker";
 import "../../styles/service-request-controls.css";
@@ -39,7 +39,7 @@ export default function PricingQuoteForm({
 }: Readonly<{
   language: SupportedLanguage;
   quote: QuotePlan;
-  modules: PricingPlanView["modules"];
+  modules: QuoteModule[];
 }>) {
   const ar = language === "ar";
   const labels = {

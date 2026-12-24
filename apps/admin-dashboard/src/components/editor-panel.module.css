@@ -1,0 +1,83 @@
+.panel:global(.panel) {
+  display: block;
+  min-inline-size: 0;
+  align-self: start;
+  padding: clamp(12px, 1.55vw, 20px);
+  margin: 0;
+  border-radius: 12px;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.panel > .heading {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  min-block-size: 44px;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.heading::-webkit-details-marker {
+  display: none;
+}
+
+.heading > div {
+  min-inline-size: 0;
+}
+
+.panel > .heading h2 {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.panel > .heading p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  margin: 3px 0 0;
+}
+
+.icon {
+  box-sizing: content-box;
+  flex: none;
+  color: var(--primary-strong);
+  background: var(--admin-color-active);
+  padding: 8px;
+  border-radius: 9px;
+}
+
+.chevron {
+  color: var(--muted);
+  margin-inline-start: auto;
+  flex: none;
+}
+
+.panel[open] > .heading .chevron {
+  transform: rotate(180deg);
+}
+
+.panel > .heading:hover .chevron {
+  color: var(--primary-strong);
+}
+
+.heading:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+
+.content {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 12px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+  min-inline-size: 0;
+}
+
+.content > * {
+  min-inline-size: 0;
+}

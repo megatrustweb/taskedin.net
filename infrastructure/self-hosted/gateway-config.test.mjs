@@ -176,7 +176,14 @@ test("TLS locations separate immutable assets from mutable documents, API, and m
     assert.match(staticAssets, new RegExp(`proxy_pass http://127\\.0\\.0\\.1:${3100 + index};`));
 
     const immutableUploads = locationBody(block, 'location ~* "^/uploads/', { prefix: true });
-    assert.match(block, /location ~\* "\^\/uploads\/[^\"]+\{64\}\\\.\[a-z0-9\]\+\$" \{/);
+    const pattern = block.match(/location ~\* "(\^\/uploads\/[^"]+)" \{/);
+    assert.ok(pattern);
+    const immutablePath = new RegExp(pattern[1], "i");
+    const checksum = "a".repeat(64);
+    assert.match("/uploads/public-design/" + checksum + ".webp", immutablePath);
+    assert.match("/uploads/public-design/" + checksum + "/شعار-320w.webp", immutablePath);
+    assert.doesNotMatch("/uploads/media/" + checksum + "/logo.webp", immutablePath);
+    assert.doesNotMatch("/uploads/public-design/short/logo.webp", immutablePath);
     assert.match(immutableUploads, /Cache-Control "public, max-age=31536000, immutable" always;/);
     assert.doesNotMatch(immutableUploads, /no-store/);
     assert.match(immutableUploads, /proxy_pass http:\/\/127\.0\.0\.1:4100;/);

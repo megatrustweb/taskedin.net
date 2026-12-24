@@ -5,12 +5,14 @@ import { AuthProvider } from "../../../../lib/auth-context";
 import type { MediaFile } from "../../../../lib/types";
 import {
   compositionPreviewImage,
+  compositionPreviewMedia,
   sectionImageCategories,
   CompositionMediaContext
 } from "../../composition-editor/composition-media";
 import { toPreviewPage } from "../../composition-editor/use-preview-bridge";
 import { pageSectionSaveInput } from "../../pages/page-editor-adapter";
 import { getSectionEditorTabs, WidgetEditorRegistry } from "../registry";
+import { ArticleSource } from "./article-source";
 import type { SectionEditorSubject } from "../types";
 
 const image = {
@@ -67,12 +69,30 @@ function render(
             previewImage: vi.fn()
           }}
         >
-          <WidgetEditorRegistry
-            activeTab={tab}
-            value={subject}
-            widget={{ ...subject, pagePurpose: blogPost ? "BLOG_POST" : "STANDARD" }}
-            onChange={vi.fn()}
-          />
+          <ArticleSource.Provider
+            value={
+              blogPost
+                ? {
+                    titleAr: "عنوان المقال",
+                    titleEn: "Inherited title",
+                    blogPost: {
+                      category: null,
+                      tags: [],
+                      excerptAr: "مقدمة المقال",
+                      excerptEn: "Inherited intro",
+                      coverMediaId: image.id
+                    }
+                  }
+                : null
+            }
+          >
+            <WidgetEditorRegistry
+              activeTab={tab}
+              value={subject}
+              widget={{ ...subject, pagePurpose: blogPost ? "BLOG_POST" : "STANDARD" }}
+              onChange={vi.fn()}
+            />
+          </ArticleSource.Provider>
         </CompositionMediaContext.Provider>
       </AuthProvider>
     </AdminI18nTestProvider>
@@ -85,6 +105,10 @@ describe("article inspector and preview", () => {
     (language) => {
       const guide = { ...widget, rendererKey: "feature_guide", config: { showToc: true } };
       const markup = render(language, guide, "content", false);
+      expect(markup).toMatch(/contentEditable="true"/i);
+      expect(markup).not.toContain("&lt;p&gt;");
+      expect(markup).toContain(language === "ar" ? "تحرير بملء الشاشة" : "Edit in full screen");
+      expect(markup).toContain(language === "ar" ? "صف جديد أسفله" : "New row below");
       expect(markup).toContain(language === "ar" ? "دليل الميزة" : "Feature Guide");
       expect(markup).toContain(language === "ar" ? "إدراج صورة" : "Insert image");
       expect(markup).toContain('src="/uploads/photo.png"');
@@ -98,6 +122,8 @@ describe("article inspector and preview", () => {
     (locale) => {
       const markup = render(locale);
       const ar = locale === "ar";
+      expect(markup).toMatch(/contentEditable="true"/i);
+      expect(markup).not.toContain("&lt;p&gt;");
       expect(markup).toContain(ar ? "إدراج صورة" : "Insert image");
       expect(markup).toContain(ar ? "التعليق" : "First");
       expect(markup).toContain(ar ? "فقرة" : "Second paragraph");
@@ -106,6 +132,27 @@ describe("article inspector and preview", () => {
       expect(markup).toContain('src="/uploads/photo.png"');
       expect(markup).toContain(ar ? "عنوان فهرس المقال" : "Table of contents heading");
       expect(markup).not.toContain("localPlaceholder");
+    }
+  );
+
+  it.each(["ar", "en"] as const)(
+    "shows inherited title, introduction and media without materializing a %s override",
+    (locale) => {
+      const hero = { ...widget, rendererKey: "inner_hero", contentAr: {}, contentEn: {} };
+      const markup = render(locale, hero);
+      expect(markup).toContain(locale === "ar" ? "عنوان المقال" : "Inherited title");
+      expect(markup).toContain(locale === "ar" ? "مقدمة المقال" : "Inherited intro");
+      expect(markup).toContain('src="/uploads/photo.png"');
+      expect(hero.contentEn).toEqual({});
+      expect(hero.contentAr).toEqual({});
+      const override = render("en", {
+        ...hero,
+        contentEn: { titleOverride: "Independent title", descriptionOverride: "Independent intro" }
+      });
+      expect(override).toContain("Independent title");
+      expect(override).toContain("Independent intro");
+      expect(override).not.toContain("Inherited title");
+      expect(override).not.toContain("Inherited intro");
     }
   );
 
@@ -161,6 +208,28 @@ describe("article inspector and preview", () => {
     });
   });
 
+  it("allows public library videos inline without allowing them for image fields", () => {
+    const video = {
+      ...image,
+      fileType: "VIDEO" as const,
+      category: "VIDEO",
+      mimeType: "video/mp4",
+      publicUrl: "/uploads/demo.mp4"
+    };
+    expect(compositionPreviewImage(video)).toBeNull();
+    expect(compositionPreviewMedia(image)).toEqual(compositionPreviewImage(image));
+    expect(compositionPreviewMedia(video)).toEqual({
+      id: image.id,
+      url: video.publicUrl,
+      mimeType: video.mimeType,
+      variants: [],
+      altTextEn: "",
+      altTextAr: ""
+    });
+    expect(compositionPreviewMedia({ ...video, category: "DOCUMENT" })).toBeNull();
+    expect(compositionPreviewMedia({ ...video, mimeType: "video/unsafe" })).toBeNull();
+    expect(compositionPreviewMedia({ ...video, publicUrl: "javascript:alert(1)" })).toBeNull();
+  });
   it("projects public image fields only and rejects a document or unsafe URL", () => {
     expect(compositionPreviewImage(image)).toEqual({
       id: image.id,

@@ -28,6 +28,7 @@ interface TooltipPosition {
 
 const viewportGap = 8;
 const triggerGap = 8;
+const tooltipOpened = "taskedin:tooltip-opened";
 
 export function reduceTooltipInteraction(_open: boolean, interaction: TooltipInteraction): boolean {
   return interaction === "focus" || interaction === "hover-enter";
@@ -105,10 +106,15 @@ export function GlobalTooltip({
       setPosition(null);
       return;
     }
+    // A hovered neighbour takes over from a keyboard-focused trigger.
+    const dismiss = () => setOpen(false);
+    window.dispatchEvent(new Event(tooltipOpened));
+    window.addEventListener(tooltipOpened, dismiss);
     updatePosition();
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     return () => {
+      window.removeEventListener(tooltipOpened, dismiss);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };

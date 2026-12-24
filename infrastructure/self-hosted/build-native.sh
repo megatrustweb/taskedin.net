@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly LIBVIPS_VERSION="8.18.7"
-readonly LIBVIPS_SHA256="5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94"
+readonly LIBVIPS_VERSION="8.18.8"
+readonly LIBVIPS_SHA256="7871fc98498d90879d866b7de46cb52209dc859de7662dd6f596e7b0ff95014b"
 readonly LIBVIPS_ARCHIVE="vips-${LIBVIPS_VERSION}.tar.xz"
 readonly LIBVIPS_URL="https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VERSION}/${LIBVIPS_ARCHIVE}"
 readonly LIBHEIF_VERSION="1.23.6"

@@ -1,5 +1,6 @@
 import { expect, request as playwrightRequest, test, type Page } from "@playwright/test";
 
+import { paintedButtonSurface } from "./helpers/painted-button-surface";
 import { createPopupCampaignFixture } from "./helpers/popup-campaign";
 import {
   ADMIN_COLOR_SCHEME_COOKIE,
@@ -24,7 +25,7 @@ import {
 import { blogsPath } from "./helpers/public-blogs";
 import { featuresPath } from "./helpers/public-features";
 import { defaultPublicHomeLanguage, homePath } from "./helpers/public-home";
-import { pricingPath } from "./helpers/public-pricing";
+import { pricingPath, publishedPlanCount } from "./helpers/public-pricing";
 
 test.describe.configure({ mode: "serial" });
 
@@ -100,11 +101,23 @@ async function homeBlockPaletteSnapshot(page: Page): Promise<HomeBlockPaletteSna
   ]) {
     await page.locator(selector).first().scrollIntoViewIfNeeded();
   }
+  const ctaActionBackground = await paintedButtonSurface(
+    page.locator(".home-cta__action-column .cms-link").first()
+  );
   // The canvas engine activates near the viewport; sample its palette after activation.
   const rays = page.locator(".home-store-download__backdrop .home-store-falling-rays");
   await rays.scrollIntoViewIfNeeded();
   await expect(rays).toHaveAttribute("data-falling-rays-ready", "true");
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // Returning from the banner reactivates the hero canvas. Sample the settled
+  // opacity in every scheme, including when the offscreen grid was suspended.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(page.locator(".home-hero__backdrop")).toHaveAttribute(
+    "data-hero-sine-enhanced",
+    "true"
+  );
+  await page.locator(".home-hero__sine-grid").evaluate(async (grid) => {
+    await Promise.all(grid.getAnimations().map((animation) => animation.finished));
+  });
   const snapshot = await page.evaluate(() => {
     const style = (selector: string) => {
       const element = document.querySelector<HTMLElement>(selector);
@@ -148,7 +161,6 @@ async function homeBlockPaletteSnapshot(page: Page): Promise<HomeBlockPaletteSna
     };
 
     return {
-      ctaActionBackground: style(".home-cta__action-column .cms-link").backgroundColor,
       ctaActionColor: style(".home-cta__action-column .cms-link").color,
       ctaDescriptionColor: color(".home-cta .cms-section-heading__description p"),
       ctaHeadingColor: color(".home-cta .cms-section-heading h2"),
@@ -220,6 +232,7 @@ async function homeBlockPaletteSnapshot(page: Page): Promise<HomeBlockPaletteSna
 
   return {
     ...snapshot,
+    ctaActionBackground,
     heroWavePalette: snapshot.heroWavePalette.map((value, index) =>
       index < 4 ? normalizeSerializedCssValue(value) : value
     ),
@@ -315,6 +328,8 @@ test("the requested Home blocks use complete Dark and System-dark palettes", asy
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ height: 900, width: 390 });
   await openThemeHome(page);
+  await expect(page.locator(".shell-menu-button")).toHaveAttribute("data-enhanced", "true");
+  const planCount = await publishedPlanCount(page, "pricing_teaser");
 
   await choosePublicColorScheme(page, "light");
   const light = await homeBlockPaletteSnapshot(page);
@@ -334,9 +349,10 @@ test("the requested Home blocks use complete Dark and System-dark palettes", asy
     `Expected light Dark-mode mobile-showcase copy, received ${dark.mobileShowcaseDescriptionColor}`
   ).toBeGreaterThan(0.5);
   expect(relativeLuminance(dark.mobileShowcaseQrColor)).toBeGreaterThan(0.8);
-  expect(dark.pricingCardBackgrounds).toHaveLength(3);
+  expect(light.pricingCardBackgrounds).toHaveLength(planCount);
+  expect(dark.pricingCardBackgrounds).toHaveLength(planCount);
   expect(dark.pricingCardBackgrounds).not.toEqual(light.pricingCardBackgrounds);
-  expect(new Set(dark.pricingCardBackgrounds).size).toBeGreaterThanOrEqual(2);
+  expect(new Set(dark.pricingCardBackgrounds).size).toBeGreaterThanOrEqual(Math.min(2, planCount));
   if (light.pricingToggleBackground)
     expect(dark.pricingToggleBackground).not.toBe(light.pricingToggleBackground);
   else expect(dark.pricingToggleBackground).toBeNull();
@@ -344,8 +360,8 @@ test("the requested Home blocks use complete Dark and System-dark palettes", asy
   expect(dark.pricingHighlightedCopyColors.every((value) => relativeLuminance(value) > 0.8)).toBe(
     true
   );
-  expect(dark.pricingActionBackgrounds).toHaveLength(3);
-  expect(dark.pricingActionColors).toHaveLength(3);
+  expect(dark.pricingActionBackgrounds).toHaveLength(planCount);
+  expect(dark.pricingActionColors).toHaveLength(planCount);
   dark.pricingActionColors.forEach((foreground, index) => {
     expect(
       contrastRatio(foreground, dark.pricingActionBackgrounds[index]!),
@@ -360,6 +376,10 @@ test("the requested Home blocks use complete Dark and System-dark palettes", asy
   expect(Number(dark.storeRayPalette.at(-1))).toBeGreaterThan(Number(light.storeRayPalette.at(-1)));
   expect(Number(dark.storeRayPalette.at(-1))).toBeLessThanOrEqual(0.9);
   expect(dark.ctaActionBackground).not.toBe(light.ctaActionBackground);
+  expect(relativeLuminance(light.ctaHeadingColor)).toBeGreaterThan(0.8);
+  expect(contrastRatio(light.ctaActionColor, light.ctaActionBackground)).toBeGreaterThanOrEqual(
+    4.5
+  );
   expect(relativeLuminance(dark.ctaHeadingColor)).toBeGreaterThan(0.8);
   expect(
     relativeLuminance(dark.ctaDescriptionColor),
@@ -574,15 +594,20 @@ async function expectDownloadChooserPainted(page: Page) {
   expect(href).toMatch(/^https?:\/\//);
   const path = new URL(href!).pathname;
   expect(path).toMatch(/^\/app-download\/[A-Za-z0-9_-]+$/);
-  await expectPublicRoutePainted(page, {
-    path: path + "/options",
-    width: 390,
-    surface: {
-      selector: 'section[aria-labelledby="app-download-title"]',
-      token: "--color-surface-elevated"
-    }
-  });
-  await expect(page.getByRole("heading", { name: "Choose your store" })).toBeVisible();
+  for (const language of ["ar", "en"] as const) {
+    await expectPublicRoutePainted(page, {
+      path: path + "/options?lang=" + language,
+      width: 390,
+      surface: {
+        selector: 'section[aria-labelledby="app-download-title"]',
+        token: "--color-surface-elevated"
+      }
+    });
+    const chooser = page.locator('main[lang="' + language + '"]');
+    await expect(chooser.getByRole("heading", { level: 1 })).toHaveText(
+      language === "ar" ? "اختر متجر التطبيقات" : "Choose your store"
+    );
+  }
 }
 
 test("Dark mode paints every public route family across locales and Material widths", async ({
@@ -593,6 +618,21 @@ test("Dark mode paints every public route family across locales and Material wid
   for (const route of publicColorSchemeRouteCases) {
     await expectPublicRoutePainted(page, route);
     if (route.label === "Home") await expectDownloadChooserPainted(page);
+    if (route.label === "About") {
+      // Reasons and Principles share the elevated surface. Reasons paints it in a gradient.
+      const surface = await page
+        .locator(route.surface.selector)
+        .first()
+        .evaluate((card) => getComputedStyle(card).backgroundColor);
+      await expect
+        .poll(() =>
+          page
+            .locator(".about-card--aboutReasons")
+            .first()
+            .evaluate((card) => getComputedStyle(card).backgroundImage)
+        )
+        .toContain(surface + " 56%");
+    }
   }
 
   const featureDetail = await firstDetailPath(page, featuresPath("en"), ".features-card__action a");

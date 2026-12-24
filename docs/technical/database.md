@@ -1,25 +1,27 @@
 # Database
 
+See [Upgrade from 1.0.0](upgrade-1.1.md) for the migration sequence and [Content release](content-release.md) for the separate editorial dataset.
+
 PostgreSQL is the source of truth for CMS content, staff access, submissions, integration outcomes, and audit events. The [Prisma schema](../../packages/database/prisma/schema.prisma) generates the private workspace client at `packages/database/generated/prisma-client`, imported through `@taskedin/database/client`.
 
 ## Model map
 
-| Domain                    | Models                                                                                     | Important relationships                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Staff access              | `StaffUser`, `Role`, `Permission`, `RolePermission`, `PasswordResetToken`                  | One Role per staff account; explicit Role/permission join; hashed reset tokens       |
-| Audit                     | `AuditLog`                                                                                 | Optional actor/entity identity, bounded metadata, timestamps                         |
-| Site configuration        | `SiteSettings`, `BrandingSettings`, `ExternalLink`, `PublicRedirect`                       | Singleton settings/Branding keys; independently managed active destinations          |
-| Composition               | `WidgetDefinition`, `BlockDefinition`, `Template`, `TemplateSection`, `Page`, `PageWidget` | Registered renderers; ordered snapshots; explicit source lineage and versions        |
-| Media                     | `MediaFile`, `MediaFolder`                                                                 | Unique storage key, soft deletion, localized metadata, folder tree                   |
-| Public navigation         | `NavigationItem`, `FooterSection`                                                          | Ordered tree/footer, locale visibility, managed destination references               |
-| Blog                      | `BlogPost`, `BlogCategory`, `BlogTag`, `BlogPostTag`                                       | Optional unique Page relation, taxonomy, publication/scheduling metadata             |
-| Features                  | `Feature`, `FeatureCategory`                                                               | Unique required Page, optional category, shared category images and icons            |
-| Pricing                   | `PricingPlan`, `PricingModule`, `PricingPlanModule`, `PricingComparisonRow`                | Nullable decimal prices, managed CTA key, module joins, structured comparison values |
-| FAQ                       | `FAQItem`, `FAQCategory`                                                                   | Publication, ordering, optional related Page/external destination                    |
-| Onboarding                | `OnboardingVideo`, `OnboardingCategory`                                                    | External/uploaded video, thumbnail, category, publication                            |
-| Campaigns                 | `PopupCampaign`, `PopupCampaignTargetPage`, `PopupTypeDefaults`, `PopupLeadSubmission`     | Targeting relations, public revision, separate lead workflow                         |
-| Requests and integrations | `RequestType`, `FormSubmission`, `OdooSettings`, `OdooSyncLog`                             | Request identity, simulation policy, eligibility, leases and outcomes                |
-| App downloads             | `AppDownloadQrMetric`                                                                      | One metric record per Page section, platform counters                                |
+| Domain                    | Models                                                                                                       | Important relationships                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Staff access              | `StaffUser`, `Role`, `Permission`, `RolePermission`, `PasswordResetToken`                                    | One Role per staff account; explicit Role/permission join; hashed reset tokens       |
+| Audit                     | `AuditLog`                                                                                                   | Optional actor/entity identity, bounded metadata, timestamps                         |
+| Site configuration        | `SiteSettings`, `BrandingSettings`, `ExternalLink`, `PublicRedirect`                                         | Singleton settings/Branding keys; independently managed active destinations          |
+| Composition               | `WidgetDefinition`, `BlockDefinition`, `Template`, `TemplateSection`, `Page`, `PageWidget`, `EditorialDraft` | Registered renderers; ordered snapshots; explicit source lineage and versions        |
+| Media                     | `MediaFile`, `MediaFolder`                                                                                   | Unique storage key, soft deletion, localized metadata, folder tree                   |
+| Public navigation         | `NavigationItem`, `FooterSection`                                                                            | Ordered tree/footer, locale visibility, managed destination references               |
+| Blog                      | `BlogPost`, `BlogCategory`, `BlogTag`, `BlogPostTag`                                                         | Optional unique Page relation, taxonomy, publication/scheduling metadata             |
+| Features                  | `Feature`, `FeatureCategory`                                                                                 | Unique required Page, optional category, shared category images and icons            |
+| Pricing                   | `PricingPlan`, `PricingModule`, `PricingPlanModule`, `PricingComparisonRow`                                  | Nullable decimal prices, managed CTA key, module joins, structured comparison values |
+| FAQ                       | `FAQItem`, `FAQCategory`                                                                                     | Publication, ordering, optional related Page/external destination                    |
+| Onboarding                | `OnboardingVideo`, `OnboardingCategory`                                                                      | External/uploaded video, thumbnail, category, publication                            |
+| Campaigns                 | `PopupCampaign`, `PopupCampaignTargetPage`, `PopupTypeDefaults`, `PopupLeadSubmission`                       | Targeting relations, public revision, separate lead workflow                         |
+| Requests and integrations | `RequestType`, `FormSubmission`, `OdooSettings`, `OdooSyncLog`, `IntegrationProfile`                         | Request identity, routing, encrypted providers, eligibility, leases and outcomes     |
+| App downloads             | `AppDownloadQrMetric`                                                                                        | One metric record per Page section, platform counters                                |
 
 ```mermaid
 erDiagram
@@ -37,7 +39,10 @@ erDiagram
     RequestType ||--o{ FormSubmission : categorizes
     PricingPlan o|--o{ FormSubmission : requested
     RequestType o|--o{ PricingPlan : overrides
-    FormSubmission ||--o{ OdooSyncLog : delivery
+    FormSubmission o|--o{ OdooSyncLog : delivery
+    PopupLeadSubmission o|--o{ OdooSyncLog : delivery
+    FormSubmission o|--o{ IntakeRepeat : repeats
+    PopupLeadSubmission o|--o{ IntakeRepeat : repeats
     PopupCampaign ||--o{ PopupLeadSubmission : captures
 ```
 
@@ -69,17 +74,27 @@ Foreign keys use a mix of cascade, restrict, and set-null behavior. Source Templ
 
 ## Plans and quotes
 
-`PricingPlan.pricingType` defaults to `REQUEST_QUOTE` for existing and new records. The migration retains all decimal amounts. Only `FIXED` and `STARTING_FROM` expose those values publicly. The public renderer fetches the current pricing collection without reusing a cached price. Each module can reference an image in the Media Library. The library blocks removal of a linked file.
+The section JSON owns plan order and comparison content. The presence of `comparisonGroups`, even an empty array, supersedes the read-only `PricingComparisonRow` catalogue for that section. Local cells and column settings use immutable plan IDs. A deleted module suppresses its linked groups while preserving editorial content for reassignment.
 
-A quote uses the active `pricing_quote` request type unless the plan specifies another active type. The server stores the selected plan, bilingual plan and module names, team size and message at submission time. A check constraint keeps the plan reference, snapshot and stage together. The idempotency key and a server-side fingerprint prevent duplicate submissions. Quote stage changes compare the expected version, increment it and write an audit entry in one transaction. Odoo delivery status remains independent.
+`PricingPlan.pricingType` defaults to `REQUEST_QUOTE` for existing and new records. The migration retains all decimal amounts. Only `FIXED` and `STARTING_FROM` expose those values publicly. The public renderer fetches the current pricing collection without reusing a cached price. Each module can reference an image in the Media Library, select a gallery icon and point to an internal page or an external URL. The library blocks removal of a linked file.
 
-## Odoo simulation records
+A quote uses the active `pricing_quote` request type unless the plan specifies another active type. The server stores the selected plan, bilingual plan and module names, team size and message at submission time. A check constraint pairs the snapshot and stage. Permanent plan deletion sets the optional plan reference to null, keeps the quote history and clears legacy cells keyed to that plan. The idempotency key and a server-side fingerprint prevent duplicate submissions. Quote stage changes compare the expected version, increment it and write an audit entry in one transaction. Odoo delivery status remains independent.
 
-The [simulation migration](../../packages/database/prisma/migrations/20261215000200_odoo_simulation/migration.sql) creates a disabled singleton `OdooSettings` row with a positive version, selected routes and an allowlisted field mapping. It stores no credentials. Existing logs receive `simulation=false` and remain excluded. No backfill or seed is required.
+## Integration profiles
+
+The [provider migration](../../packages/database/prisma/migrations/20261217170500_provider_profiles/migration.sql) creates inactive `IntegrationProfile` rows for `odoo` and `smtp`. Each versioned row holds an optional authenticated ciphertext. The [encryption helper](../../packages/database/scripts/profile-encryption.ts) binds it to the environment, provider ID and version. SMTP uses a saved profile when present and retains its separate delivery policy. Odoo uses `binding` for the selected connection, `active` for external activation, `rotating` for exclusive renewal, and `checkedAt`, `checkCode` and `fields` for a bounded check result. Decryption requires the matching server key.
+
+The migration adds nullable `liveBinding` and a dispatch index to `OdooSyncLog`. A live binding requires a CRM lead, a route and a mapping with simulation off. Existing rows receive no binding. Manual connection saves assign a new binding. Token renewal preserves the binding. Older requests cannot be retargeted by a profile change.
+
+## Odoo delivery records
+
+The [routing migration](../../packages/database/prisma/migrations/20261215000200_odoo_simulation/migration.sql) creates a disabled singleton `OdooSettings` row with a positive version, selected routes and an allowlisted field mapping. Its `enabled` flag controls simulation. Credentials are stored separately. No backfill or seed is required.
 
 A new Contact or Pricing request commits its log with the same unique reference. For Contact retries, `payloadSnapshot` contains a fingerprint instead of a second copy of customer details. Quotes keep their fingerprint in `quoteSnapshot`. The Admin test action creates a separate `FormSubmission` with `odooTest=true`, excluded from standard Forms and request statistics.
 
-Eligible simulated CRM logs capture `routeKey` and `mapping`. Indexes support due-time and lease scans. The worker claims and finishes attempts with versioned conditional updates. `retryAt` schedules pending work, `leaseUntil` bounds a claim and `needsReview` blocks automatic and staff replay of uncertain results. Each completed attempt updates both statuses and writes an audit event in the same transaction. See [Odoo delivery](integrations-and-jobs.md#odoo-delivery).
+The [intake migration](../../packages/database/prisma/migrations/20261218183000_odoo_intake_repeats/migration.sql) adds configurable duplicate windows, optional retry overrides and campaign IDs to the policy. Both sources have an indexed content hash, repeat counter and last repeat time. Historical hashes remain null. Each additional request key in a matching window creates an `IntakeRepeat` alias with its own fingerprint. A check constraint binds each alias and each delivery log to exactly one source. A popup delivery uses a namespaced log key. Live verification records `verifiedAt` only after a matching read.
+
+Eligible CRM logs capture `routeKey` and `mapping`. A simulation marker or live binding identifies the delivery mode. Indexes support due-time and lease scans. The worker claims and finishes attempts with versioned conditional updates. `retryAt` schedules pending work, `leaseUntil` bounds a claim and `needsReview` blocks automatic and staff replay of uncertain results. Each completed attempt updates both statuses and writes an audit event in the same transaction. See [Odoo delivery](integrations-and-jobs.md#odoo-delivery).
 
 ## Development workflow
 
@@ -95,6 +110,8 @@ Create migrations in a dedicated development database. Inspect the generated SQL
 `composition:verify` checks composition data against the selected database. It is an inspection step, not a substitute for migrations or content review.
 
 ## Deployment workflow
+
+The [Related Articles migration](../../packages/database/prisma/migrations/20261224123000_related_articles/migration.sql) registers the missing Block on installations with the existing `blog_listing` renderer. It preserves any existing defaults, archive status, Templates and Pages. New development databases receive the Block and starter composition through the seed. For existing content, follow the [Blog Post authoring workflow](page-builder.md#blog-post-sections).
 
 ```sh
 corepack pnpm prisma:migrate:deploy
@@ -115,3 +132,7 @@ The seed initializes permission/system-role catalogues, renderer/Block/Template 
 Staff accounts are created only when their seed email/password variables are supplied. Existing accounts are not assigned a password by a missing configuration value. Starter media and company/legal/pricing placeholders are development content and require independent review before public use. A successful seed does not establish approved official content.
 
 For controlled movement of existing Page/Block/Template content, use [Content synchronization](content-synchronization.md). It has a narrower explicit scope and hash/drift guards. For recovery, restore matched database and media backups as described in [Operations](operations.md).
+
+## Editorial working copies
+
+The [editorial migration](../../packages/database/prisma/migrations/20261224030000_editorial_draft/migration.sql) adds a private working copy for an active Page or Template. Two unique foreign keys and an exclusive-owner check enforce one copy per owner. The stored JSON uses the editorial write contract, with owner and draft versions and a staff ID for concurrency and auditing. Public reads never join this table. Deleting an owner cascades to its draft. Applying the migration leaves all existing owners untouched.

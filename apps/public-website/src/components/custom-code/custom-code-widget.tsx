@@ -18,7 +18,7 @@ import type {
   SupportedLanguage
 } from "../../lib/types";
 import { BackgroundBoundary } from "../ui/section-background";
-import { CustomCodeFrame } from "./custom-code-frame.client";
+import { CustomCodeFrame } from "./custom-code-frame-island.client";
 import type { CustomCodeDiagnostic } from "./custom-code-messages";
 import styles from "./custom-code.module.css";
 

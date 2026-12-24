@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type FocusEvent,
   type KeyboardEvent
 } from "react";
 
@@ -24,6 +23,7 @@ import {
   type SolutionTabItem
 } from "./solution-tabs-state";
 import { SolutionTabsSlider } from "./solution-tabs-slider.client";
+import { useSliderClock, useSliderHold, type SliderPauses } from "./use-slider-playback.client";
 import { useLoopVisibility } from "./use-loop-visibility.client";
 import { useMotionEnvironment } from "./use-motion-environment.client";
 import { useSolutionTabIndicator } from "./use-solution-tab-indicator.client";
@@ -41,6 +41,9 @@ export {
 
 export function SolutionTabs({
   autoplay = true,
+  loop = true,
+  pauseOnHover = false,
+  pauseOnHold = true,
   autoplayIntervalMs = 5_000,
   direction,
   intensity,
@@ -49,18 +52,26 @@ export function SolutionTabs({
   sectionMotion,
   sliderLabels,
   widgetId
-}: Readonly<{
-  autoplay?: boolean;
-  autoplayIntervalMs?: number;
-  direction: "ltr" | "rtl";
-  intensity: number;
-  items: SolutionTabItem[];
-  label: string;
-  sectionMotion: MotionSectionPreset;
-  sliderLabels: SolutionSliderLabels;
-  widgetId: string;
-}>) {
-  const [activeIndex, setActiveIndex] = useState(0);
+}: Readonly<
+  SliderPauses & {
+    loop?: boolean;
+    autoplay?: boolean;
+    autoplayIntervalMs?: number;
+    direction: "ltr" | "rtl";
+    intensity: number;
+    items: SolutionTabItem[];
+    label: string;
+    sectionMotion: MotionSectionPreset;
+    sliderLabels: SolutionSliderLabels;
+    widgetId: string;
+  }
+>) {
+  const [activeId, setActiveId] = useState(items[0]?.id);
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((item) => item.id === activeId)
+  );
+  const activeTone = items[activeIndex]?.tone ?? "teal";
   const [previousIndex, setPreviousIndex] = useState<number | null>(null);
   const [slideMotion, setSlideMotion] = useState<SolutionSlideMotionDirection>("next");
   const [slideIndexes, setSlideIndexes] = useState(() => items.map(() => 0));
@@ -71,16 +82,19 @@ export function SolutionTabs({
   const [enhanced, setEnhanced] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [touching, setTouching] = useState(false);
+  const hold = useSliderHold(pauseOnHold);
   const tabsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const rootRef = useRef<HTMLDivElement>(null);
   const { inViewport } = useLoopVisibility(rootRef);
   const sliderVisible = useSolutionSliderVisibility(rootRef, enhanced, activeIndex);
   const { policy, ready } = useMotionEnvironment({
     allowCompactAutoplay: true,
-    autoplay: autoplay && (items[activeIndex]?.slides.length ?? 0) > 1,
-    focusWithin: focusWithin || touching,
-    hovered,
+    autoplay:
+      autoplay &&
+      (items[activeIndex]?.slides.length ?? 0) > 1 &&
+      (loop || (slideIndexes[activeIndex] ?? 0) < (items[activeIndex]?.slides.length ?? 0) - 1),
+    focusWithin: focusWithin || hold.held,
+    hovered: pauseOnHover && hovered,
     inViewport: sliderVisible,
     intensity,
     sectionMotion
@@ -118,48 +132,37 @@ export function SolutionTabs({
       requestedMotion?: SolutionSlideMotionDirection
     ) => {
       const slides = items[tabIndex]?.slides ?? [];
-      if (slides.length <= 1) return;
+      if (slides.length <= 1 || (!loop && (requested < 0 || requested >= slides.length))) return;
       const next = solutionSlideIndex(requested, 0, slides.length);
       const previous = slideIndexes[tabIndex] ?? 0;
       if (next === previous) return;
       setSlideMotion(requestedMotion ?? (requested >= previous ? "next" : "previous"));
-      setPreviousSlides((values) =>
-        values.map((_, index) => (policy.motionEnabled && index === tabIndex ? previous : null))
+      setPreviousSlides(
+        items.map((_, index) => (policy.motionEnabled && index === tabIndex ? previous : null))
       );
       setSlideIndexes((current) =>
-        current.map((value, index) => (index === tabIndex ? next : value))
+        items.map((_, index) => (index === tabIndex ? next : (current[index] ?? 0)))
       );
       if (announce) setAnnouncement(`${sliderLabels.slide} ${next + 1}`);
     },
-    [items, policy.motionEnabled, slideIndexes, sliderLabels.slide]
+    [items, loop, policy.motionEnabled, slideIndexes, sliderLabels.slide]
   );
 
-  useEffect(() => {
-    const slides = items[activeIndex]?.slides ?? [];
-    if (!enhanced || !ready || policy.autoplayState !== "playing" || slides.length <= 1) {
-      return;
-    }
-    const intervalId = window.setInterval(() => {
-      const current = slideIndexes[activeIndex] ?? 0;
-      selectSlide(activeIndex, current + 1, false, "next");
-    }, intervalMs);
-    return () => window.clearInterval(intervalId);
-  }, [
-    activeIndex,
-    enhanced,
+  const current = slideIndexes[activeIndex] ?? 0;
+  useSliderClock(
+    `${widgetId}:${activeIndex}:${current}`,
     intervalMs,
-    items,
-    policy.autoplayState,
-    ready,
-    selectSlide,
-    slideIndexes
-  ]);
+    enhanced && ready && policy.autoplayState === "playing",
+    () => selectSlide(activeIndex, current + 1, false, "next")
+  );
 
   const selectTab = (index: number) => {
     if (index === activeIndex) return;
     setPreviousIndex(policy.motionEnabled ? activeIndex : null);
     setPreviousSlides(items.map(() => null));
-    setActiveIndex(index);
+    setActiveId(items[index]?.id);
+    setHovered(false);
+    setFocusWithin(false);
     setAnnouncement("");
   };
 
@@ -177,6 +180,10 @@ export function SolutionTabs({
     const next = solutionSlideIndexForKey(current, event.key, slides.length, direction);
     if (next === current && !["Home", "End"].includes(event.key)) return;
     event.preventDefault();
+    if (!loop && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      const forward = (event.key === "ArrowRight") === (direction === "ltr");
+      if (forward ? current === slides.length - 1 : current === 0) return;
+    }
     selectSlide(
       tabIndex,
       next,
@@ -185,27 +192,20 @@ export function SolutionTabs({
     );
   };
 
-  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
-  };
-
   return (
     <div
       className="home-tabs"
-      data-active-tone={items[activeIndex]?.tone ?? items[0]?.tone ?? "teal"}
+      data-active-tone={activeTone}
       data-autoplay-state={policy.autoplayState}
+      data-pause-on-hover={pauseOnHover}
+      data-pause-on-hold={pauseOnHold}
+      data-loop={loop}
       data-tab-transition={enhanced && previousIndex !== null ? "running" : "idle"}
       data-tabs-enhanced={enhanced ? "true" : "false"}
-      onBlur={onBlur}
-      onFocus={() => setFocusWithin(true)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onTouchStart={() => setTouching(true)}
-      onTouchCancel={() => setTouching(false)}
-      onTouchEnd={(event) => setTouching(event.touches.length > 0)}
       ref={rootRef}
       style={
         {
+          "--solution-section-orb": activeTone.startsWith("#") ? activeTone : undefined,
           "--solution-slide-interval": `${intervalMs}ms`,
           "--solution-tabs-duration": `${transitionMs}ms`
         } as CSSProperties
@@ -253,8 +253,12 @@ export function SolutionTabs({
           const ids = stableTabIds(widgetId, tabIndex);
           const state = tabPanelState({ activeIndex, enhanced, index: tabIndex, previousIndex });
           const accessibility = tabPanelAccessibility(enhanced, state);
-          const activeSlide = slideIndexes[tabIndex] ?? 0;
-          const previousSlide = previousSlides[tabIndex];
+          const activeSlide = solutionSlideIndex(
+            slideIndexes[tabIndex] ?? 0,
+            0,
+            item.slides.length
+          );
+          const previousSlide = previousSlides[tabIndex] ?? null;
           return (
             <div
               aria-hidden={accessibility.ariaHidden}
@@ -267,13 +271,25 @@ export function SolutionTabs({
               role="tabpanel"
               tabIndex={accessibility.tabIndex}
             >
-              <article className="home-solution-panel" data-solution-tone={item.tone}>
+              <article
+                className="home-solution-panel"
+                data-solution-tone={item.tone}
+                style={
+                  item.tone.startsWith("#")
+                    ? ({ "--solution-accent": item.tone } as CSSProperties)
+                    : undefined
+                }
+              >
                 <div className="home-solution-panel__copy">{item.content}</div>
                 <SolutionTabsSlider
                   activeSlide={activeSlide}
                   direction={direction}
                   enhanced={enhanced}
                   item={item}
+                  onFocusChange={setFocusWithin}
+                  onHoverChange={setHovered}
+                  loop={loop}
+                  onHold={hold.onPointerDownCapture}
                   onKeyDown={onSliderKeyDown}
                   previousSlide={previousSlide}
                   selectSlide={selectSlide}

@@ -14,6 +14,7 @@ import type {
 import type { BlockSummary, TemplateDetail, TemplateSection } from "../types";
 
 export function TemplateCompositionEditor({
+  draftsRef,
   callbacks,
   issues,
   issueRequest,
@@ -23,7 +24,8 @@ export function TemplateCompositionEditor({
   template,
   blocks
 }: Readonly<{
-  callbacks: CompositionMutationCallbacks;
+  draftsRef?: NonNullable<CompositionEditorProps["pageSave"]>["draftsRef"];
+  callbacks?: CompositionMutationCallbacks;
   issues?: CompositionEditorProps["issues"];
   issueRequest?: CompositionEditorProps["issueRequest"];
   blockSource: PickerBlockSource;
@@ -36,6 +38,29 @@ export function TemplateCompositionEditor({
   return (
     <CompositionEditor
       {...callbacks}
+      pageSave={
+        draftsRef
+          ? {
+              draftsRef,
+              kind: "template",
+              footer: (
+                <div className="visual-section-inspector__footer page-save-footer">
+                  <button
+                    type="submit"
+                    form="template-details"
+                    value="draft"
+                    className="button secondary"
+                  >
+                    {t("pageBuilder.actions.draft")}
+                  </button>
+                  <button type="submit" form="template-details" value="publish" className="button">
+                    {t("pageBuilder.actions.publishChanges")}
+                  </button>
+                </div>
+              )
+            }
+          : undefined
+      }
       blockOptions={blocks.map(blockToOption)}
       capabilities={templateCapabilities}
       emptyMessage={t("pageBuilder.templates.composition.empty")}

@@ -1,11 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Inject,
-  Injectable,
-  Optional
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
 import type { Prisma, StaffStatus } from "@taskedin/database/client";
 import argon2 from "argon2";
 import { AuditService } from "../audit/audit.service.js";
@@ -52,7 +45,6 @@ export class StaffService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
-    @Optional() @Inject(ConfigService) private readonly config?: ConfigService,
     @Inject(StaffInvitations) private readonly invites?: StaffInvitations,
     @Inject(SecurityPolicy) private readonly security?: SecurityPolicy
   ) {}
@@ -130,10 +122,7 @@ export class StaffService {
   }
 
   async create(dto: CreateStaffDto, actorId?: string) {
-    const canDeliverSetup =
-      !dto.temporaryPassword &&
-      this.config?.get<string>("MAIL_TRANSPORT") === "smtp" &&
-      (await this.invites?.available());
+    const canDeliverSetup = !dto.temporaryPassword && (await this.invites?.available());
     if (!dto.temporaryPassword && !canDeliverSetup) {
       throw new BadRequestException({
         code: "STAFF_CREDENTIAL_SETUP_REQUIRED",

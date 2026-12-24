@@ -60,7 +60,7 @@ function describeIssue(path: string): IssueDescriptor {
       language
     );
   }
-  const benefit = /^benefits\.(\d+)(?:\.text)?$/.exec(field);
+  const benefit = /^benefits\.(\d+)(?:\.(?:text|iconColor|iconKey|iconMediaId))?$/.exec(field);
   if (benefit) {
     const index = Number(benefit[1]);
     return issue(

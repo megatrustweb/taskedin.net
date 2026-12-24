@@ -42,6 +42,7 @@ describe("Home Blog visual contract", () => {
   it("uses one stable media height and compact card content spacing", () => {
     expect(declarations(".home-blog__media").get("flex")).toBe("0 0 220px");
     expect(declarations(".home-blog__body").get("gap")).toBe("9px");
+    expect(declarations(".home-blog__body > .cms-link").get("align-self")).toBe("flex-end");
     expect(declarations(".home-blog__body").get("padding")).toBe("20px 22px 22px");
   });
 

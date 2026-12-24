@@ -1,7 +1,9 @@
 "use client";
 
 import { SortableItemCards } from "./sortable-item-cards";
-import { X } from "lucide-react";
+import { featureHighlightColors } from "@taskedin/shared-types-validation/section-background";
+import { ColorInput } from "./background/background-inputs";
+import { colorTone, toneColor } from "./home-tone-presets";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { useAuth } from "../../lib/auth-context";
@@ -14,7 +16,7 @@ import {
 import { useCmsDestinationOptions } from "../cta/use-cms-destination-options";
 import { LocalizedField } from "../localized-field";
 import { CompositionImagePicker } from "../../features/page-builder/composition-editor/composition-image-picker";
-import { Button, Field, SelectInput } from "../ui";
+import { Field, SelectInput } from "../ui";
 import { managedTextInputHintForField } from "../../features/page-builder/section-editors/registry-core";
 import type { WidgetEditorValue } from "../../features/page-builder/section-editors/registry";
 import { localizedWidgetOption } from "../../features/page-builder/section-editors/widget-localization";
@@ -103,7 +105,11 @@ export function FeatureHighlightsEditor({
             <div className="grid cols-2 showcase-card-editor__fields">
               <LocalizedField
                 hint={managedTextInputHintForField("title", "text", translator)}
-                label={t("widgets.feature.title")}
+                label={t(
+                  preset === "useCasesSlider"
+                    ? "widgets.display.slideTitle"
+                    : "widgets.feature.title"
+                )}
                 onChange={(language, next) =>
                   update(index, (current) => ({
                     ...current,
@@ -114,7 +120,11 @@ export function FeatureHighlightsEditor({
               />
               <LocalizedField
                 hint={managedTextInputHintForField("heading", "text", translator)}
-                label={t("widgets.feature.heading")}
+                label={t(
+                  preset === "useCasesSlider"
+                    ? "widgets.display.slideHeading"
+                    : "widgets.feature.heading"
+                )}
                 onChange={(language, next) =>
                   update(index, (current) => ({
                     ...current,
@@ -160,7 +170,11 @@ export function FeatureHighlightsEditor({
               />
               <LocalizedField
                 hint={managedTextInputHintForField("boardTitle", "text", translator)}
-                label={t("widgets.feature.boardTitle")}
+                label={t(
+                  preset === "useCasesSlider"
+                    ? "widgets.display.artworkTitle"
+                    : "widgets.feature.boardTitle"
+                )}
                 onChange={(language, next) =>
                   update(index, (current) => ({
                     ...current,
@@ -174,43 +188,51 @@ export function FeatureHighlightsEditor({
           {!highlight.featurePageId ? (
             <div className="showcase-card-editor__media-field">
               <CompositionImagePicker
+                mediaPath={["featureHighlights", highlight.id, "mediaId"]}
                 recommendedSize={recommendedSize}
                 label={t(
                   highlight.featureCategoryId
                     ? "widgets.feature.categoryMedia"
-                    : "widgets.feature.image"
+                    : preset === "useCasesSlider"
+                      ? "widgets.display.slideImage"
+                      : "widgets.feature.image"
                 )}
                 onChange={(mediaId) => update(index, (current) => ({ ...current, mediaId }))}
                 value={highlight.mediaId}
               />
-              {highlight.mediaId ? (
-                <Button
-                  onClick={() => update(index, (current) => ({ ...current, mediaId: "" }))}
-                  type="button"
-                  variant="secondary"
-                >
-                  <X aria-hidden size={14} /> {t("common.actions.clear")}
-                </Button>
-              ) : null}
             </div>
           ) : null}
-          <Field label={t("widgets.feature.colorTone")}>
-            <SelectInput
-              onChange={(event) =>
+          {preset === "capabilityColumns" ? (
+            <ColorInput
+              label={t("widgets.feature.colorTone")}
+              color={toneColor(featureHighlightColors, highlight.tone)}
+              presets={Object.values(featureHighlightColors)}
+              onChange={(hex) =>
                 update(index, (current) => ({
                   ...current,
-                  tone: event.target.value as FeatureHighlightTone
+                  tone: colorTone(featureHighlightColors, hex)
                 }))
               }
-              value={highlight.tone}
-            >
-              {featureHighlightTones.map((tone) => (
-                <option key={tone} value={tone}>
-                  {localizedWidgetOption(tone, translator)}
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
+            />
+          ) : (
+            <Field label={t("widgets.feature.colorTone")}>
+              <SelectInput
+                onChange={(event) =>
+                  update(index, (current) => ({
+                    ...current,
+                    tone: event.target.value as FeatureHighlightTone
+                  }))
+                }
+                value={highlight.tone}
+              >
+                {featureHighlightTones.map((tone) => (
+                  <option key={tone} value={tone}>
+                    {localizedWidgetOption(tone, translator)}
+                  </option>
+                ))}
+              </SelectInput>
+            </Field>
+          )}
         </>
       )}
     </SortableItemCards>

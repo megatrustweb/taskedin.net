@@ -18,9 +18,11 @@ import {
 } from "../../common/decorators/current-staff.decorator.js";
 import { RequirePermissions } from "../../common/decorators/permissions.decorator.js";
 import { strictValidationPipe } from "../../common/validation/strict-validation-pipe.js";
+import { SectionHistoryDto } from "../composition/dto/section-history.dto.js";
 import { TemplateCompositionService } from "../composition/template-composition.service.js";
 import {
   AddTemplateSectionDto,
+  RemoveTemplateSectionQueryDto,
   ReorderSectionsDto,
   SectionVersionPreconditionsDto,
   SetSectionVisibilityDto,
@@ -151,6 +153,17 @@ export class TemplatesController {
     return this.composition.add(params.id, dto, actor?.id);
   }
 
+  @Post(":id/sections/history")
+  @ApiBody({ type: SectionHistoryDto })
+  @RequirePermissions("templates.write")
+  restoreSectionHistory(
+    @Param(templateIdPipe) params: TemplateIdParamDto,
+    @Body(strictValidationPipe(SectionHistoryDto)) dto: SectionHistoryDto,
+    @CurrentStaff() actor?: AuthenticatedStaff
+  ) {
+    return this.composition.history(params.id, dto, actor?.id);
+  }
+
   @Patch(":id/sections/reorder")
   @ApiBody({ type: ReorderSectionsDto })
   @RequirePermissions("templates.write")
@@ -199,15 +212,8 @@ export class TemplatesController {
   @RequirePermissions("templates.write")
   removeSection(
     @Param(templateSectionParamsPipe) params: TemplateSectionParamsDto,
-    @Query(
-      new ValidationPipe({
-        expectedType: SectionVersionPreconditionsDto,
-        forbidNonWhitelisted: true,
-        transform: true,
-        whitelist: true
-      })
-    )
-    query: SectionVersionPreconditionsDto,
+    @Query(strictValidationPipe(RemoveTemplateSectionQueryDto))
+    query: RemoveTemplateSectionQueryDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
     return this.composition.remove(params.id, params.sectionId, query, actor?.id);

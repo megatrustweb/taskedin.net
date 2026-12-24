@@ -59,3 +59,10 @@ export class ReorderNavigationDto {
   @Type(() => ReorderNavigationItemDto)
   items!: ReorderNavigationItemDto[];
 }
+
+export class DeleteNavigationItemDto {
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  expectedVersion!: number;
+}

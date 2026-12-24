@@ -7,6 +7,7 @@ import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { Button, LoadingState } from "../../components/ui";
 import { AdminDialog } from "../../components/admin-dialog";
 import { useSiteSaved } from "../../components/shell/site-context";
+import { useBrandingSaved } from "../../components/shell/branding-context";
 import { ApiClientError } from "../../lib/api-client";
 import { sameEditorBaseline } from "../editor-safety/editor-dirty-state";
 import { useEditorNavigationGuard } from "../editor-safety/use-editor-navigation-guard";
@@ -112,6 +113,7 @@ function Editor({
   const { api } = useAuth();
   const { t } = useAdminI18n();
   const siteSaved = useSiteSaved();
+  const brandingSaved = useBrandingSaved();
   const [base, setBase] = useState(initial);
   const [draft, setDraft] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -148,6 +150,7 @@ function Editor({
           ? { kind: draft.kind, value: await api.updateBranding(patch) }
           : { kind: draft.kind, value: await api.updateSiteSettings(patch) };
       if (saved.kind === "site") siteSaved?.(saved.value);
+      else if (saved.kind === "branding") brandingSaved?.(saved.value);
       const latest = prepare(saved);
       setBase(latest);
       setDraft(latest);
@@ -200,11 +203,13 @@ function Editor({
       <fieldset disabled={!canWrite || busy} aria-label={title} className={styles.layout}>
         {draft.kind === "branding" ? (
           <BrandingPanel
+            saved={base.kind === "branding" ? base.value : draft.value}
             value={draft.value}
             change={(value) => update({ kind: "branding", value })}
           />
         ) : (
           <SitePanel
+            disabled={!canWrite || busy}
             tab={draft.kind}
             value={draft.value}
             change={(value) => update({ kind: draft.kind, value })}

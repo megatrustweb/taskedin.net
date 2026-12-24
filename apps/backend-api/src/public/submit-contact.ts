@@ -1,19 +1,23 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
+import type { Prisma } from "@taskedin/database/client";
 import type { PrismaService } from "../database/prisma.service.js";
 import type { SystemMailer } from "../system-mail/system-mailer.js";
 import { captureDelivery } from "../odoo/odoo-policy.js";
 import type { OdooQueueService } from "../odoo/odoo-queue.service.js";
 import type { PublicServiceRequestDto } from "./dto/public.dto.js";
+import { formReceipt, intakeHash, lockIntake, repeatedForm } from "./intake-repeats.js";
 
-const receiptFields = { id: true, status: true, odooSyncStatus: true } as const;
-
-async function replay(db: PrismaService, idempotencyKey: string, fingerprint: string) {
+async function replay(
+  db: Pick<Prisma.TransactionClient, "formSubmission">,
+  idempotencyKey: string,
+  fingerprint: string
+) {
   const previous = await db.formSubmission.findUnique({
     where: { idempotencyKey },
     select: {
-      ...receiptFields,
+      ...formReceipt,
       odooLogs: { where: { idempotencyKey }, select: { payloadSnapshot: true }, take: 1 }
     }
   });
@@ -64,44 +68,66 @@ export async function submitContact(
     const prior = await replay(db, key, fingerprint);
     if (prior) return prior;
   }
-  const requestType = await db.requestType.findFirst({
-    where: { id: dto.requestTypeId, isActive: true, key: { not: "pricing_quote" } },
-    select: { id: true, key: true }
-  });
-  if (!requestType) throw new BadRequestException("Select an active request type.");
-  if (mediaIds.length) {
-    const media = await db.mediaFile.count({
-      where: {
-        id: { in: mediaIds },
-        deletedAt: null,
-        category: { in: ["DOCUMENT", "PDF", "IMAGE", "OTHER"] }
-      }
-    });
-    if (media !== mediaIds.length)
-      throw new BadRequestException("One or more attachments are invalid.");
-  }
+  const dedupeHash = intakeHash("contact", fields, [
+    fields.requestTypeId,
+    fields.fullName,
+    fields.companyName,
+    fields.country,
+    fields.city,
+    fields.message,
+    [...mediaIds].sort()
+  ]);
+  const intent = { idempotencyKey: key, fingerprint, dedupeHash };
   const save = () =>
-    db.$transaction(async (tx) => {
-      const delivery = await captureDelivery(tx, requestType.key);
-      const receipt = await tx.formSubmission.create({
-        data: {
-          ...fields,
-          idempotencyKey: key,
-          attachmentsJson: mediaIds.length ? { mediaIds } : undefined
-        },
-        select: receiptFields
-      });
-      const log = await tx.odooSyncLog.create({
-        data: {
-          ...delivery,
-          formSubmissionId: receipt.id,
-          idempotencyKey: key,
-          payloadSnapshot: { fingerprint }
-        },
-        select: { id: true, version: true }
-      });
-      return { receipt, log, delivery };
-    });
+    db.$transaction(
+      async (tx) => {
+        const alias = await lockIntake(tx, intent);
+        if (alias?.formSubmission) return { repeat: alias.formSubmission };
+        if (dto.idempotencyKey) {
+          const prior = await replay(tx, key, fingerprint);
+          if (prior) return { repeat: prior };
+        }
+        const requestType = await tx.requestType.findFirst({
+          where: { id: dto.requestTypeId, isActive: true, key: { not: "pricing_quote" } },
+          select: { id: true, key: true }
+        });
+        if (!requestType) throw new BadRequestException("Select an active request type.");
+        if (mediaIds.length) {
+          const media = await tx.mediaFile.count({
+            where: {
+              id: { in: mediaIds },
+              deletedAt: null,
+              category: { in: ["DOCUMENT", "PDF", "IMAGE", "OTHER"] }
+            }
+          });
+          if (media !== mediaIds.length)
+            throw new BadRequestException("One or more attachments are invalid.");
+        }
+        const repeat = await repeatedForm(tx, intent);
+        if (repeat) return { repeat };
+        const delivery = await captureDelivery(tx, requestType.key);
+        const receipt = await tx.formSubmission.create({
+          data: {
+            ...fields,
+            dedupeHash,
+            idempotencyKey: key,
+            attachmentsJson: mediaIds.length ? { mediaIds } : undefined
+          },
+          select: formReceipt
+        });
+        const log = await tx.odooSyncLog.create({
+          data: {
+            ...delivery,
+            formSubmissionId: receipt.id,
+            idempotencyKey: key,
+            payloadSnapshot: { fingerprint }
+          },
+          select: { id: true, version: true }
+        });
+        return { receipt, log, delivery };
+      },
+      { isolationLevel: "ReadCommitted" }
+    );
   let saved;
   try {
     saved = await save();
@@ -118,17 +144,19 @@ export async function submitContact(
     }
     throw error;
   }
+  if (saved.repeat) return { ...saved.repeat, enqueue: { queued: false } };
   const { receipt, log, delivery } = saved;
   mail?.notify("CONTACT");
-  const enqueue = delivery.simulation
-    ? await queue.enqueueSyncJob({
-        formSubmissionId: receipt.id,
-        idempotencyKey: key,
-        syncLogId: log.id,
-        targetObject: delivery.targetObject,
-        version: log.version
-      })
-    : { queued: false };
-  if (delivery.simulation && !enqueue.queued) mail?.notify("INTEGRATION");
+  const enqueue =
+    delivery.simulation || delivery.liveBinding
+      ? await queue.enqueueSyncJob({
+          formSubmissionId: receipt.id,
+          idempotencyKey: key,
+          syncLogId: log.id,
+          targetObject: delivery.targetObject,
+          version: log.version
+        })
+      : { queued: false };
+  if ((delivery.simulation || delivery.liveBinding) && !enqueue.queued) mail?.notify("INTEGRATION");
   return { ...receipt, enqueue: { queued: enqueue.queued } };
 }

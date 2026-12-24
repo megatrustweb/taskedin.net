@@ -58,6 +58,38 @@ function source(plans: unknown[]) {
 }
 
 describe("Public pricing", () => {
+  it("exposes only gallery icons and safe published module destinations everywhere", async () => {
+    const linkUrl = "https://example.test/pricing?topic=tools";
+    const entries = [
+      { ...module, iconKey: "clock", linkPage: { id: "published", status: "PUBLISHED" } },
+      { ...module, id: "external", iconKey: null, linkUrl },
+      {
+        ...module,
+        id: "draft",
+        iconKey: "invalid",
+        linkPage: { id: "private-page", status: "DRAFT" }
+      },
+      { ...module, id: "bad-link", linkUrl: "https://user@example.test/path" }
+    ];
+    const { prisma, read } = source([
+      { ...plan, modules: entries.map((pricingModule) => ({ pricingModule })) }
+    ]);
+    prisma.pricingModule.findMany.mockResolvedValue(entries);
+    const result = await read();
+    expect(resolvePublicPricing(result).issues).toEqual([]);
+    expect(result.plans[0]?.modules).toEqual(result.modules);
+    expect(result.modules[0]).toMatchObject({ iconKey: "clock", linkPageId: "published" });
+    expect(result.modules[0]).not.toHaveProperty("linkUrl");
+    expect(result.modules[1]).toMatchObject({ linkUrl });
+    expect(result.modules[1]).not.toHaveProperty("linkPageId");
+    for (const item of result.modules.slice(2)) {
+      expect(item).not.toHaveProperty("iconKey");
+      expect(item).not.toHaveProperty("linkPageId");
+      expect(item).not.toHaveProperty("linkUrl");
+    }
+    expect(JSON.stringify(result)).not.toContain("private-page");
+  });
+
   it("omits comparison cells for unpublished plans", async () => {
     const { prisma, read } = source([plan]);
     prisma.pricingComparisonRow.findMany.mockResolvedValue([
@@ -88,7 +120,7 @@ describe("Public pricing", () => {
       const result = await read();
       expect(resolvePublicPricing(result).issues).toEqual([]);
       expect(prisma.pricingPlan.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { status: "PUBLISHED" }, take: 3 })
+        expect.objectContaining({ where: { status: "PUBLISHED" }, take: 5 })
       );
       const item = result.plans[0];
       expect(item).toMatchObject({
@@ -113,14 +145,74 @@ describe("Public pricing", () => {
     }
   );
 
-  it("projects mixed quote, fixed and starting plans independently", async () => {
+  it("loads chosen feature artwork in the same batch as module icons", async () => {
+    const features = [{ ar: "مهام", en: "Tasks", iconKey: "clock", iconMediaId: "feature-art" }];
+    const { media, read } = source([{ ...plan, featuresJson: { ...plan.featuresJson, features } }]);
+    const result = await read();
+    expect(media).toHaveBeenCalledTimes(1);
+    expect(media.mock.calls[0]![0]).toContain("feature-art");
+    expect(result.plans[0]?.details.features).toEqual(features);
+  });
+
+  it("publishes only the active trial text and destination for each pricing mode", async () => {
+    const trialLabel = { ar: "جرّب", en: "Start your trial" };
+    const featuresJson = {
+      ...plan.featuresJson,
+      trialLabel,
+      trialExternalLinkKey: "other_trial",
+      ctaContactPage: true
+    };
+    const contact = { ...plan, pricingType: "FIXED", featuresJson, ctaExternalLinkKey: null };
     const { read } = source([
-      { ...plan, showTrialButton: true },
-      { ...plan, pricingType: "FIXED", id: "fixed" },
-      { ...plan, pricingType: "STARTING_FROM", id: "starting" }
+      { ...contact, showTrialButton: true },
+      { ...contact, id: "hidden", pricingType: "STARTING_FROM" },
+      { ...plan, id: "quote", featuresJson, showTrialButton: true },
+      { ...plan, id: "hidden-quote", featuresJson },
+      { ...contact, id: "ambiguous", ctaExternalLinkKey: "subscribe" }
     ]);
     const result = await read();
     expect(resolvePublicPricing(result).issues).toEqual([]);
+    expect(result.plans.map((item) => item.details)).toEqual([
+      featuresJson,
+      { ...plan.featuresJson, ctaContactPage: true },
+      plan.featuresJson,
+      plan.featuresJson
+    ]);
+    expect(result.plans[2]).toMatchObject({ ctaLabelEn: "Try", ctaExternalLinkKey: "free_trial" });
+    expect(result.plans[3]).toMatchObject({ ctaLabelEn: null, ctaExternalLinkKey: null });
+  });
+
+  it("projects mixed quote, fixed and starting plans independently", async () => {
+    const { read } = source([
+      { ...plan, showTrialButton: true },
+      {
+        ...plan,
+        pricingType: "FIXED",
+        id: "fixed",
+        showTrialButton: true,
+        ctaExternalLinkKey: "subscription"
+      },
+      { ...plan, pricingType: "STARTING_FROM", id: "starting" },
+      { ...plan, id: "custom", showTrialButton: false },
+      {
+        ...plan,
+        pricingType: "FIXED",
+        id: "free",
+        monthlyPrice: 0,
+        yearlyPrice: 0,
+        monthlyPriceBeforeDiscount: null,
+        yearlyPriceBeforeDiscount: null
+      }
+    ]);
+    const result = await read();
+    expect(resolvePublicPricing(result).issues).toEqual([]);
+    expect(result.plans[4]).toMatchObject({
+      id: "free",
+      monthlyPrice: "0",
+      yearlyPrice: "0",
+      monthlyPriceBeforeDiscount: null,
+      yearlyPriceBeforeDiscount: null
+    });
     expect(result.plans[0]).toMatchObject({
       pricingType: "REQUEST_QUOTE",
       showTrialButton: true,
@@ -136,7 +228,8 @@ describe("Public pricing", () => {
         monthlyPriceBeforeDiscount: "69",
         yearlyPriceBeforeDiscount: "679",
         currency: "EGP",
-        showTrialButton: false,
+        showTrialButton: pricingType === "FIXED",
+        ctaExternalLinkKey: pricingType === "FIXED" ? "subscription" : "free_trial",
         quoteTitleAr: null,
         quoteTitleEn: null
       });

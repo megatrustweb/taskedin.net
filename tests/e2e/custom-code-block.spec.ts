@@ -149,7 +149,7 @@ test("discovers the global Block and authors bilingual source with manual JavaSc
   await codeEditor(page, "Shared CSS source").fill(css);
   await page.getByRole("tab", { name: "JavaScript" }).click();
   await codeEditor(page, "Shared JavaScript source").fill(javascript);
-  await page.locator(".page-editor-header").getByRole("button", { name: "Save Page" }).click();
+  await page.locator(".page-editor-header").getByRole("button", { name: "Save as draft" }).click();
   await expect(page.getByText("Unsaved", { exact: true })).toHaveCount(0);
 
   const persisted = await fixture.refresh();
@@ -161,7 +161,10 @@ test("discovers the global Block and authors bilingual source with manual JavaSc
   expect(fixture.section.config.javascript).toBe(javascript);
   expect(persisted.id).toBe(fixture.page.id);
 
-  await page.getByRole("button", { name: "Publish Page" }).click();
+  await page
+    .locator(".page-editor-header")
+    .getByRole("button", { name: "Save and publish" })
+    .click();
   await expect(page.getByText("PUBLISHED", { exact: true })).toBeVisible();
   await fixture.refresh();
   expect(fixture.page.status).toBe("PUBLISHED");

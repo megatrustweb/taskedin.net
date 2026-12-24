@@ -42,6 +42,14 @@ describe("ServiceRequestForm", () => {
     ]) {
       expect(markup).toContain(label);
     }
+    const requestType = markup.indexOf('name="requestTypeId"');
+    for (const field of ["fullName", "companyName", "email", "phone", "country", "city"]) {
+      const position = markup.indexOf(`name="${field}"`);
+      expect(position).toBeGreaterThan(-1);
+      expect(position).toBeLessThan(requestType);
+    }
+    expect(requestType).toBeLessThan(markup.indexOf('name="message"'));
+    expect(markup).toContain('maxLength="4000"');
     expect(markup).toContain("Saudi Arabia");
     expect(markup).toContain("Sales");
     expect(markup).toContain('name="requestTypeId"');
@@ -83,8 +91,9 @@ describe("ServiceRequestForm", () => {
 
   it("validates through the browser-safe public contract before applying the submission policy", () => {
     const source = readFileSync(new URL("./service-request-form.tsx", import.meta.url), "utf8");
+    const fields = readFileSync(new URL("./ui/contact-input.tsx", import.meta.url), "utf8");
     for (const key of Object.keys(sharedDefaultServiceRequestFormLabels("en"))) {
-      expect(source).toContain(`labels.${key}`);
+      expect(source + fields).toContain(`labels.${key}`);
     }
     expect(source).toContain("parsePublicServiceRequest");
     expect(source).toContain("public-form-runtime");

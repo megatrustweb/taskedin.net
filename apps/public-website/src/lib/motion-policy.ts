@@ -40,6 +40,7 @@ export const HOME_MOTION_TIMINGS = {
 
 export type MotionPolicyInput = {
   allowCompactAutoplay?: unknown;
+  allowCompactContinuous?: boolean;
   documentVisible: unknown;
   focusWithin: unknown;
   hovered: unknown;
@@ -129,7 +130,7 @@ export function resolveMotionPolicy(input: MotionPolicyInput): ResolvedMotionPol
   const continuousEligible =
     motionEnabled &&
     (sectionMotion === "float" || sectionMotion === "reveal") &&
-    windowClass !== "compact";
+    (windowClass !== "compact" || input.allowCompactContinuous === true);
   const continuousState: MotionPlaybackState = !continuousEligible
     ? "disabled"
     : userStopped || !documentVisible

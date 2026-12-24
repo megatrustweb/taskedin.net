@@ -48,12 +48,42 @@ function render(
 }
 
 describe("domain-specific block controls", () => {
+  it.each(["aboutHero", "contactHero"])("shares the bilingual icon collection on %s", (preset) => {
+    expect(render("inner_hero", preset, "en")).toContain("Floating icons (up to 5)");
+    expect(render("inner_hero", preset, "ar")).toContain("الرموز المتحركة (حتى ٥)");
+  });
+  it.each([
+    ["cards_grid", "showcaseSlider"],
+    ["cards_grid", "testimonialCarousel"],
+    ["cards_grid", "solutionTabs"],
+    ["cards_grid", "aboutCapabilities"],
+    ["feature_listing", "useCasesSlider"],
+    ["blog_listing", "blogsFeatured"]
+  ])("shares independent hover and hold controls in %s/%s", (renderer, preset) => {
+    expect(getWidgetEditorTabs(subject(renderer, preset))).toContain("advanced");
+    for (const locale of ["ar", "en"] as const) {
+      const html = render(renderer, preset, locale, "advanced");
+      const check = (key: string) =>
+        html.match(new RegExp('<input[^>]*id="widget-' + key + '"[^>]*>', "g"));
+      for (const flag of ["autoplay", "loop", "pauseOnHover", "pauseOnHold"]) {
+        expect(check(flag)).toHaveLength(1);
+        expect(check(flag)?.[0]).toContain('type="checkbox"');
+        expect(check(flag)?.[0]?.includes('checked=""')).toBe(flag !== "pauseOnHover");
+      }
+      expect(check("autoplayIntervalMs")?.[0]).toContain('step="1"');
+    }
+  });
+
   it.each(["ar", "en"] as const)(
     "shows localized pricing steps and billing options in %s",
     (locale) => {
       const steps = render("how_it_works", "pricingExplainer", locale);
       expect(steps).toContain(locale === "ar" ? "اختر باقتك" : "Choose your plan");
       expect(steps).not.toContain("json-editor");
+      expect(steps).toContain(locale === "ar" ? "اختيار أيقونة" : "Choose icon");
+      expect(getWidgetEditorFields("cta_banner", "pricingCta").map((field) => field.key)).toContain(
+        "supportNote"
+      );
       const plans = render("pricing_plans", "pricingPlans", locale, "advanced");
       expect(plans).toContain('value="monthly"');
       expect(plans).toContain('value="yearly"');
@@ -130,7 +160,6 @@ describe("domain-specific block controls", () => {
     ["comparison_table", "pricingComparison"],
     ["inner_hero", "contactHero"],
     ["service_request_form", "contactServiceRequest"],
-    ["inner_hero", "faqsHero"],
     ["cards_grid", "faqsNextSteps"],
     ["inner_hero", "onboardingHero"],
     ["cards_grid", "onboardingLearningPath"],

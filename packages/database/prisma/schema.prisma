@@ -389,7 +389,21 @@ model MediaFolder {
   @@index([parentId])
 }
 
+model EditorialDraft {
+  id           String    @id @default(uuid())
+  pageId       String?   @unique
+  templateId   String?   @unique
+  page         Page?     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  template     Template? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  payload      Json
+  ownerVersion Int
+  version      Int       @default(1)
+  updatedById  String
+  updatedAt    DateTime  @updatedAt
+}
+
 model Template {
+  editorialDraft    EditorialDraft?
   id                String            @id @default(uuid())
   key               String            @unique
   nameAr            String
@@ -486,6 +500,7 @@ model TemplateSection {
 }
 
 model Page {
+  editorialDraft           EditorialDraft?
   id                       String                    @id @default(uuid())
   titleAr                  String
   titleEn                  String
@@ -516,6 +531,7 @@ model Page {
   blogPost                 BlogPost?
   feature                  Feature?
   relatedFaqItems          FAQItem[]                 @relation("FaqRelatedPage")
+  linkedPricingModules     PricingModule[]
   slugAliases              PublicRedirect[]
   targetedByPopupCampaigns PopupCampaignTargetPage[]
   popupLeadSubmissions     PopupLeadSubmission[]
@@ -609,6 +625,12 @@ model PopupLeadSubmission {
   role                   String
   status                 RequestStatus  @default(NEW)
   idempotencyKey         String         @unique
+  dedupeHash             String?
+  repeatCount            Int            @default(0)
+  lastRepeatAt           DateTime?
+  repeatEvents           IntakeRepeat[]
+  odooSyncStatus         OdooSyncStatus?
+  odooLogs               OdooSyncLog[]
   version                Int            @default(1)
   popupCampaign          PopupCampaign? @relation(fields: [popupCampaignId], references: [id], onDelete: SetNull)
   page                   Page?          @relation(fields: [pageId], references: [id], onDelete: SetNull)
@@ -616,6 +638,7 @@ model PopupLeadSubmission {
   updatedAt              DateTime       @updatedAt
 
   @@index([status, createdAt])
+  @@index([dedupeHash, createdAt])
   @@index([popupCampaignId, createdAt])
   @@index([pageId])
   @@index([email])
@@ -893,12 +916,18 @@ model PricingModule {
   nameAr      String
   nameEn      String
   iconMediaId String?
+  iconKey     String?
+  linkPageId  String?
+  linkPage    Page?               @relation(fields: [linkPageId], references: [id], onDelete: SetNull)
+  linkUrl     String?
   tooltipAr   String?
   tooltipEn   String?
   ordering    Int                 @default(0)
   plans       PricingPlanModule[]
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
+
+  @@index([linkPageId])
 }
 
 model PricingPlanModule {
@@ -1020,7 +1049,7 @@ model RequestType {
 model FormSubmission {
   odooTest        Boolean         @default(false)
   pricingPlanId   String?
-  pricingPlan     PricingPlan?   @relation(fields: [pricingPlanId], references: [id], onDelete: Restrict)
+  pricingPlan     PricingPlan?   @relation(fields: [pricingPlanId], references: [id], onDelete: SetNull)
   quoteSnapshot   Json?
   quoteStatus     QuoteStatus?
   quoteVersion    Int            @default(1)
@@ -1037,6 +1066,10 @@ model FormSubmission {
   status          RequestStatus  @default(NEW)
   odooSyncStatus  OdooSyncStatus @default(PENDING)
   idempotencyKey  String         @unique
+  dedupeHash      String?
+  repeatCount     Int            @default(0)
+  lastRepeatAt    DateTime?
+  repeatEvents    IntakeRepeat[]
   requestType     RequestType?   @relation(fields: [requestTypeId], references: [id], onDelete: SetNull)
   odooLogs        OdooSyncLog[]
   createdAt       DateTime       @default(now())
@@ -1047,6 +1080,35 @@ model FormSubmission {
   @@index([requestTypeId])
   @@index([pricingPlanId])
   @@index([quoteStatus, createdAt])
+  @@index([dedupeHash, createdAt])
+}
+
+// A duplicate key remains bound to its original receipt after the repeat window.
+model IntakeRepeat {
+  idempotencyKey        String               @id
+  fingerprint           String
+  mode                  String
+  formSubmissionId      String?
+  popupLeadSubmissionId String?
+  formSubmission        FormSubmission?      @relation(fields: [formSubmissionId], references: [id], onDelete: Cascade)
+  popupLeadSubmission   PopupLeadSubmission? @relation(fields: [popupLeadSubmissionId], references: [id], onDelete: Cascade)
+  createdAt             DateTime             @default(now())
+
+  @@index([formSubmissionId, createdAt])
+  @@index([popupLeadSubmissionId, createdAt])
+}
+
+model IntegrationProfile {
+  id String @id
+  version Int @default(1)
+  sealed String?
+  binding String?
+  active Boolean @default(false)
+  checkedAt DateTime?
+  checkCode String?
+  fields String[] @default([])
+  rotating Boolean @default(false)
+  updatedAt DateTime @updatedAt
 }
 
 model OdooSettings {
@@ -1055,10 +1117,16 @@ model OdooSettings {
   enabled   Boolean  @default(false)
   routes    String[]
   mapping   Json
+  dedupeMinutes    Int      @default(5)
+  repeatHours      Int      @default(24)
+  popupCampaignIds String[] @default([])
+  maxAttempts      Int?
+  backoffMs        Int?
   updatedAt DateTime @updatedAt
 }
 
 model OdooSyncLog {
+  liveBinding String?
   version          Int              @default(1)
   simulation       Boolean          @default(false)
   routeKey         String?
@@ -1066,7 +1134,9 @@ model OdooSyncLog {
   needsReview      Boolean          @default(false)
   leaseUntil       DateTime?
   id               String           @id @default(uuid())
-  formSubmissionId String
+  formSubmissionId String?
+  popupLeadSubmissionId String?
+  verifiedAt DateTime?
   targetObject     OdooTargetObject
   status           OdooSyncStatus   @default(PENDING)
   attemptCount     Int              @default(0)
@@ -1075,15 +1145,18 @@ model OdooSyncLog {
   payloadSnapshot  Json?
   externalRecordId String?
   retryAt          DateTime?
-  formSubmission   FormSubmission   @relation(fields: [formSubmissionId], references: [id], onDelete: Cascade)
+  formSubmission   FormSubmission?  @relation(fields: [formSubmissionId], references: [id], onDelete: Cascade)
+  popupLeadSubmission PopupLeadSubmission? @relation(fields: [popupLeadSubmissionId], references: [id], onDelete: Cascade)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
   @@index([formSubmissionId])
+  @@index([popupLeadSubmissionId])
   @@index([status])
   @@index([targetObject])
   @@index([simulation, status, retryAt])
   @@index([simulation, leaseUntil])
+  @@index([liveBinding, status, retryAt])
 }
 
 model SystemSecurityPolicy {

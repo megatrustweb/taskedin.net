@@ -1,8 +1,7 @@
 "use client";
 
-import { Building2, Mail, MapPin, Paperclip, Phone, Send, UserRound } from "lucide-react";
-import { CountryPicker } from "./interaction/country-picker";
-import { ContactInput } from "./ui/contact-input";
+import { Paperclip, Send } from "lucide-react";
+import { ContactIdentityFields } from "./ui/contact-input";
 import { useRef, useState } from "react";
 import { publicRequestId } from "./interaction/pricing-quote-input";
 import type { BlockButtonStyle, ServiceRequestFormLabels } from "@taskedin/shared-types-validation";
@@ -90,6 +89,7 @@ export function ServiceRequestForm({
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitDisabled) return;
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const parsed = parsePublicServiceRequest({
@@ -114,6 +114,13 @@ export function ServiceRequestForm({
         requestTypeId: invalidFields.has("requestTypeId") ? labels.required : undefined
       });
       setStatus("error");
+      requestAnimationFrame(() => {
+        formElement
+          .querySelector<HTMLElement>(
+            'input[aria-invalid="true"]:not([type="hidden"]), select[aria-invalid="true"]:not([hidden]), textarea[aria-invalid="true"]'
+          )
+          ?.focus();
+      });
       return;
     }
 
@@ -143,6 +150,13 @@ export function ServiceRequestForm({
       className="contact-form"
       aria-busy={status === "submitting"}
       noValidate
+      onInput={(event) => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+        const key = field.name as FieldName;
+        if (key && fieldErrors[key]) setFieldErrors((errors) => ({ ...errors, [key]: undefined }));
+        if (status === "success" || status === "error") setStatus("idle");
+      }}
       onSubmit={onSubmit}
     >
       {unavailable ? (
@@ -152,74 +166,23 @@ export function ServiceRequestForm({
         </div>
       ) : null}
 
-      <div className="contact-form__grid">
-        <ContactInput
-          idPrefix={idPrefix}
-          name="fullName"
-          icon={UserRound}
-          autoComplete="name"
-          disabled={controlsDisabled}
-          label={labels.fullName}
-          placeholder={labels.fullNamePlaceholder}
-          requiredLabel={labels.required}
-          error={fieldErrors.fullName}
-        />
-        <ContactInput
-          idPrefix={idPrefix}
-          name="companyName"
-          icon={Building2}
-          autoComplete="organization"
-          disabled={controlsDisabled}
-          label={labels.companyName}
-          placeholder={labels.companyNamePlaceholder}
-        />
-        <ContactInput
-          idPrefix={idPrefix}
-          name="email"
-          icon={Mail}
-          autoComplete="email"
-          type="email"
-          disabled={controlsDisabled}
-          label={labels.email}
-          placeholder={labels.emailPlaceholder}
-          requiredLabel={labels.required}
-          error={fieldErrors.email}
-        />
-        <ContactInput
-          idPrefix={idPrefix}
-          name="phone"
-          icon={Phone}
-          autoComplete="tel"
-          type="tel"
-          disabled={controlsDisabled}
-          label={labels.phone}
-          placeholder={labels.phonePlaceholder}
-        />
-        <CountryPicker
-          id={`${idPrefix}-country`}
-          language={language}
-          countries={countries}
-          disabled={controlsDisabled}
-          label={labels.country}
-          requiredLabel={labels.required}
-          error={fieldErrors.country}
-          placeholder={labels.countryPlaceholder}
-          onChoose={() => setFieldErrors((current) => ({ ...current, country: undefined }))}
-        />
-        <ContactInput
-          idPrefix={idPrefix}
-          name="city"
-          icon={MapPin}
-          autoComplete="address-level2"
-          disabled={controlsDisabled}
-          label={labels.city}
-          placeholder={labels.cityPlaceholder}
-        />
-      </div>
+      <ContactIdentityFields
+        idPrefix={idPrefix}
+        labels={labels}
+        language={language}
+        countries={countries}
+        controlsDisabled={controlsDisabled}
+        fieldErrors={fieldErrors}
+        onChooseCountry={() => {
+          setFieldErrors((current) => ({ ...current, country: undefined }));
+          if (status !== "submitting") setStatus("idle");
+        }}
+      />
 
       <fieldset
         aria-describedby={fieldErrors.requestTypeId ? `${idPrefix}-requestType-error` : undefined}
         className="contact-form__request-types"
+        aria-invalid={Boolean(fieldErrors.requestTypeId)}
         disabled={controlsDisabled}
       >
         <legend>
@@ -229,7 +192,13 @@ export function ServiceRequestForm({
         <div className="contact-form__request-options">
           {requestTypes.map((requestType) => (
             <label className="contact-form__request-chip" key={requestType.id}>
-              <input name="requestTypeId" required type="radio" value={requestType.id} />
+              <input
+                aria-invalid={Boolean(fieldErrors.requestTypeId)}
+                name="requestTypeId"
+                required
+                type="radio"
+                value={requestType.id}
+              />
               <span>
                 {localizedString(language, { ar: requestType.labelAr, en: requestType.labelEn })}
               </span>
@@ -253,6 +222,7 @@ export function ServiceRequestForm({
           disabled={controlsDisabled}
           id={`${idPrefix}-message`}
           minLength={20}
+          maxLength={4000}
           name="message"
           placeholder={labels.messagePlaceholder}
           required

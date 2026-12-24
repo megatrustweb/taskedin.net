@@ -80,6 +80,10 @@ export function splitGlowDecoration(): SectionDecoration {
   return decoration("splitGlow", 11);
 }
 
+export function scrollMaskDecoration(): SectionDecoration {
+  return decoration("scrollMask", 100, "#241936", true);
+}
+
 export const heroGridStroke = "#f7f3fe";
 
 export function deviceHeroDecorations(): SectionDecoration[] {
@@ -166,13 +170,11 @@ function defaultPreset(key: string): string {
     case "home.pricing_teaser.default":
       return "gridDots";
     case "about.logo_grid.aboutBrands":
-    case "about.media_gallery.aboutProductSpotlight":
     case "about.rich_text.aboutStory":
     case "blog_index.cta_banner.blogsIndexCta":
     case "contact.inner_hero.contactHero":
     case "contact.service_request_form.contactServiceRequest":
     case "faq.cards_grid.faqsNextSteps":
-    case "faq.inner_hero.faqsHero":
     case "home.app_store_links.mobileShowcase":
     case "home.benefits.editorialFeature":
     case "home.benefits.mediaSplit":
@@ -213,8 +215,6 @@ function blockFill(key: string, preset: string): SectionFill {
     case "feature_detail.feature_guide.default":
     case "policy.policy_rich_text.policyDocument":
       return solid(cloud);
-    case "feature_detail.cta_banner.featureDetailCta":
-      return linear(125, "#493269", violet);
     case "home.app_store_links.mobileShowcase":
     case "home.benefits.mediaSplit":
     case "about.cards_grid.aboutResults":
@@ -223,11 +223,11 @@ function blockFill(key: string, preset: string): SectionFill {
       return solid("#25212a");
     case "about.cards_grid.aboutCapabilities":
       return solid("#211b27");
+    case "feature_detail.cta_banner.featureDetailCta":
     case "home.cta_banner.default":
       return brand();
     case "about.inner_hero.aboutHero":
     case "contact.inner_hero.contactHero":
-    case "faq.inner_hero.faqsHero":
     case "policy.inner_hero.policyHero":
     case "feature_detail.feature_detail_hero.featureDetailHero":
     case "onboarding.inner_hero.onboardingHero":
@@ -256,7 +256,6 @@ function blockFill(key: string, preset: string): SectionFill {
     case "faq.cards_grid.faqsNextSteps":
     case "policy.cards_grid.policyRelated":
       return linear(125, lavender, white);
-    case "about.media_gallery.aboutProductSpotlight":
     case "about.logo_grid.aboutBrands":
       return solid(cloud);
     case "about.cta_banner.aboutCta":
@@ -293,7 +292,12 @@ function blockDecorations(key: string, preset: string): SectionDecoration[] {
     case "home.faq_accordion.default":
       return [decoration("halo", 100, lavender)];
     case "home.app_store_links.storeDownload":
-      return [decoration("mesh", 18), decoration("fallingRays", 32, violet, true)];
+      return [
+        decoration("mesh", 18),
+        decoration("fallingRays", 32, violet, true),
+        scrollMaskDecoration()
+      ];
+    case "feature_detail.cta_banner.featureDetailCta":
     case "home.cta_banner.default":
       return [decoration("halo", 8, white)];
     case "about.inner_hero.aboutHero":
@@ -306,18 +310,16 @@ function blockDecorations(key: string, preset: string): SectionDecoration[] {
       return [decoration("halo", 9, turquoise)];
     case "about.rich_text.aboutStory":
       return [decoration("gradientGlow", 11, violet)];
-    case "about.media_gallery.aboutProductSpotlight":
-      return [decoration("gradientGlow", 14, turquoise), decoration("gridDots", 9, violet)];
     case "about.cards_grid.aboutPrinciples":
       return [decoration("halo", 10, violet)];
     case "about.cards_grid.aboutCapabilities":
       return [decoration("gradientGlow", 18, violet), decoration("mesh", 8, turquoise)];
     case "about.cards_grid.aboutResults":
-      return [decoration("halo", 12, turquoise)];
+      return [];
     case "about.logo_grid.aboutBrands":
-      return [decoration("gridDots", 9, violet)];
+      return [];
     case "about.cta_banner.aboutCta":
-      return [decoration("mesh", 12, white), decoration("rightOrb", 17, turquoise)];
+      return [];
     case "about.how_it_works.aboutOriginTimeline":
       return [decoration("floatingShapes", 24, turquoise, true)];
     case "pricing.inner_hero.pricingHero":
@@ -334,7 +336,6 @@ function blockDecorations(key: string, preset: string): SectionDecoration[] {
     case "contact.cards_grid.contactHelpPaths":
       return [decoration("gradientGlow", 9, turquoise)];
     case "contact.inner_hero.contactHero":
-    case "faq.inner_hero.faqsHero":
       return [
         decoration("gradientGlow", 23, turquoise),
         decoration("gridDots", 12, violet),
@@ -381,8 +382,6 @@ function blockDecorations(key: string, preset: string): SectionDecoration[] {
     case "feature_detail.benefits.featureDetailBenefits":
     case "feature_detail.feature_listing.featureDetailRelated":
       return [decoration("gradientGlow", 9, violet)];
-    case "feature_detail.cta_banner.featureDetailCta":
-      return [decoration("mesh", 13, white), decoration("rightOrb", 17, turquoise)];
     case "policy.cta_banner.policyCta":
       return [decoration("mesh", 13, white), decoration("halo", 24, turquoise)];
     default:

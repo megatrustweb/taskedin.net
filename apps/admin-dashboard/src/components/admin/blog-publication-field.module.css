@@ -1,0 +1,22 @@
+.publication {
+  min-inline-size: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.controls input {
+  flex: 1 1 15rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.publication small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

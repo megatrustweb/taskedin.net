@@ -1,7 +1,8 @@
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 15px;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text) 4%, transparent);
   color: var(--text);
   display: flex;
   flex-direction: column;
@@ -18,7 +19,11 @@
   inline-size: 100%;
 }
 
-.card:hover,
+.card:hover {
+  border-color: color-mix(in srgb, var(--primary) 58%, var(--line));
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--primary) 11%, transparent);
+}
+
 .card:has(button[aria-pressed="true"]) {
   border-color: var(--primary);
   box-shadow: 0 0 0 1px var(--primary);
@@ -38,10 +43,10 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  padding: 14px 16px 12px;
+  padding: 12px 14px;
 }
 
 .identity,
@@ -53,7 +58,8 @@
 }
 
 .identity strong {
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 1.35;
 }
 
 .identity bdi {

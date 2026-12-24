@@ -1,3 +1,5 @@
+import { blockButtonStyles } from "@taskedin/shared-types-validation/button-styles";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { JsonObject, SupportedLanguage } from "../../lib/types";
@@ -7,6 +9,7 @@ import {
 } from "../interaction/collection-islands.client";
 import { preloadHeroDecorations } from "../interaction/home-interaction-islands.client";
 import { PublicPageRenderer } from "../public-page-renderer";
+import { CmsLink } from "../ui/cms-link";
 import { bootstrap, collections } from "./pricing-page-test-fixtures";
 
 beforeAll(async () => {
@@ -59,6 +62,49 @@ function markup(
 }
 
 describe("button styles in page markup", () => {
+  it("ships a global preset for every selectable style, even on pages without Home blocks", () => {
+    const styles = ["block-buttons", "block-button-presets"]
+      .map((name) => readFileSync(new URL(`../../styles/${name}.css`, import.meta.url), "utf8"))
+      .join("\n");
+    for (const style of blockButtonStyles) {
+      expect(styles).toContain(`.block-button--${style}`);
+      expect(markup("en", "hero", "homeHeroV2", { primary: style })).toContain(
+        style === "heroPrimary" ? "cms-link--primary" : `block-button--${style}`
+      );
+    }
+  });
+
+  it("keeps the original responsive action when its own design is selected", () => {
+    expect(
+      markup("en", "feature_listing", "capabilityColumns", {
+        primary: "orbitArrow",
+        cards: "accentLink"
+      })
+    ).toBe(markup("en", "feature_listing", "capabilityColumns"));
+    const header = markup("en", "hero", "homeHeroV2", {
+      primary: "headerPrimary",
+      secondary: "headerOutline"
+    });
+    expect(header).toContain("block-button--headerPrimary");
+    expect(header).toContain("block-button--headerOutline");
+  });
+
+  it.each(["عرض ←", "Read →"])("avoids a duplicate ornamental arrow for %s", (label) => {
+    const html = renderToStaticMarkup(
+      <CmsLink
+        buttonStyle="orbitArrow"
+        href="/pricing"
+        kind="internal"
+        state="enabled"
+        variant="primary"
+      >
+        {label}
+      </CmsLink>
+    );
+    expect(html).not.toContain(label);
+    expect(html).toContain(label.slice(0, -2));
+  });
+
   it.each(["ar", "en"] as const)("keeps labels and routes with separate styles in %s", (locale) => {
     const html = markup(locale, "hero", "homeHeroV2", {
       primary: "main1",

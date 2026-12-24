@@ -113,7 +113,8 @@ describe("PageTemplateActions", () => {
     expect(markup).toContain("٤ أقسام");
     expect(markup).toContain("إضافة أقسام من قياسي");
     expect(markup).toContain("استبدال الأقسام بقالب خاصية");
-    expect(markup).toContain("احفظ التعديلات");
+    expect(markup.match(/احفظ التعديلات/gu)).toHaveLength(5);
+    expect(markup.match(/tabindex="0"/gu)).toHaveLength(4);
     expect(markup.match(/<button[^>]*disabled/g)).toHaveLength(4);
   });
 });

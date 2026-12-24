@@ -1,0 +1,74 @@
+.sections,
+.content:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-inline-size: 0;
+}
+.sections {
+  container-type: inline-size;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tabs svg {
+  flex: none;
+}
+
+.tabs button:not([aria-selected="true"]):hover {
+  color: var(--primary-strong);
+  background: var(--admin-surface-soft);
+}
+
+.tabs [aria-selected="true"] {
+  color: var(--primary-strong);
+  background: var(--admin-active);
+  font-weight: 700;
+}
+
+.tabs button:focus-visible,
+.content:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@container (max-width: 599px) {
+  .tabs button {
+    flex-basis: 42%;
+    padding-inline: 6px;
+  }
+}
+
+@container (max-width: 359px) {
+  .tabs svg {
+    display: none;
+  }
+}

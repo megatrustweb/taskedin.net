@@ -1,11 +1,74 @@
 import { defaultPublicTheme, type PublicThemeConfig } from "@taskedin/shared-types-validation";
 import { describe, expect, it } from "vitest";
-import { publicThemeStyle } from "./public-theme";
+import { brandTypeOverrides, publicThemeStyle } from "./public-theme";
 
 describe("publicThemeStyle", () => {
+  it("isolates Arabic and English font weights, sizes and active role markers", () => {
+    const theme = {
+      ...defaultPublicTheme,
+      fontRoles: {
+        ...defaultPublicTheme.fontRoles,
+        ar: { body: "deviceArabic" as const, display: "systemArabic" as const }
+      },
+      typeScaleAr: {
+        ...defaultPublicTheme.typeScale,
+        body: { fontSize: 19, fontWeight: 500 as const, lineHeight: 31 }
+      }
+    };
+    expect(brandTypeOverrides(theme, "en")).toBeUndefined();
+    expect(brandTypeOverrides(theme, "ar")).toBe("arabic-fonts body-size body-weight");
+    expect(publicThemeStyle(theme, "en")).toMatchObject({
+      "--type-body-size": "16px",
+      "--type-body-weight": "400"
+    });
+    expect(publicThemeStyle(theme, "ar")).toMatchObject({
+      "--type-body-size": "19px",
+      "--type-body-weight": "500",
+      "--font-body": "Tahoma, system-ui, Arial, sans-serif",
+      "--font-heading": "var(--font-arabic)"
+    });
+  });
+  it("maps explicit dark colors and per-property typography without activating default overrides", () => {
+    const theme = {
+      ...defaultPublicTheme,
+      darkColors: { primary: "#ffeeaa", canvas: "#141516", decorationPrimary: "#ccaabb" },
+      lightEffects: { surfaceInset: "#f3f3ff", ratingStar: "#ff8800" },
+      typeScale: {
+        ...defaultPublicTheme.typeScale,
+        headline: { ...defaultPublicTheme.typeScale.headline, fontWeight: 500 as const },
+        body: { ...defaultPublicTheme.typeScale.body, fontSize: 18 }
+      }
+    };
+    expect(brandTypeOverrides(defaultPublicTheme)).toBeUndefined();
+    expect(brandTypeOverrides(theme)).toBe("headline-weight body-size");
+    expect(publicThemeStyle(theme, "ar")).toMatchObject({
+      "--public-theme-light-primary": "#71509c",
+      "--public-theme-dark-primary": "#ffeeaa",
+      "--public-theme-dark-canvas": "#141516",
+      "--public-theme-dark-decoration-primary": "#ccaabb",
+      "--public-theme-light-surface-inset": "#f3f3ff",
+      "--public-theme-dark-rating-star": "#ff8800",
+      "--type-body-size": "18px",
+      "--type-headline-weight": "500"
+    });
+  });
+
   it("maps the complete validated theme to a fixed semantic CSS variable contract", () => {
     expect(publicThemeStyle(defaultPublicTheme, "en")).toEqual({
       "--background-page-preset": "none",
+      "--public-theme-light-decoration-primary": "#71509c",
+      "--public-theme-light-rating-star": "#ff9900",
+      "--public-theme-light-trustpilot": "#00b67a",
+      "--public-theme-dark-rating-star": "#ff9900",
+      "--public-theme-dark-trustpilot": "#00b67a",
+      "--public-theme-light-decoration-secondary": "#6ebbb9",
+      "--public-theme-light-on-brand": "#ffffff",
+      "--public-theme-light-text-subtle": "#756d7f",
+      "--public-theme-light-surface-inset": "#f2eff5",
+      "--public-theme-light-footer-surface": "#000000",
+      "--public-theme-dark-decoration-primary": "#9c85ba",
+      "--public-theme-dark-decoration-secondary": "#82c5c3",
+      "--public-theme-dark-footer-surface": "#0e0c12",
       "--background-section-preset": "soft",
       "--breakpoint-expanded": "840px",
       "--breakpoint-extra-large": "1600px",

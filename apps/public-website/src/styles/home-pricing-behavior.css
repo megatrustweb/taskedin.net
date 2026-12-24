@@ -173,15 +173,6 @@
 
   .home-pricing__card {
     block-size: auto;
-    min-block-size: var(--home-pricing-card-stable-size);
     padding: 28px 22px;
-  }
-
-  .home-pricing__price {
-    min-block-size: 0;
-  }
-
-  .home-pricing__price[data-has-billing-note="true"] {
-    min-block-size: 0;
   }
 }

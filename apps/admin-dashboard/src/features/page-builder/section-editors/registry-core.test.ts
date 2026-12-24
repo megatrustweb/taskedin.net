@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
-import { getConfiguredFieldValue } from "./field-helpers";
+import { getConfiguredFieldValue, sectionTextRows } from "./field-helpers";
 import {
   getWidgetEditorFields,
   getWidgetEditorTabs,
@@ -29,17 +29,33 @@ const customCodeWidget = {
 };
 
 describe("widget editor registry core", () => {
+  it("keeps related articles editable without grid filters, selection or carousel settings", () => {
+    expect(getWidgetEditorFields("blog_listing", "blogsRelated").map(({ key }) => key)).toEqual([
+      "title",
+      "readMoreLabel"
+    ]);
+  });
+
   it("keeps the featured rail controls separate from article grid filters and paging", () => {
     const featured = getWidgetEditorFields("blog_listing", "blogsFeatured");
     expect(featured.map(({ key }) => key)).toEqual([
       "featuredLabel",
       "readMoreLabel",
-      "featuredLimit"
+      "featuredLimit",
+      "autoplay",
+      "loop",
+      "pauseOnHover",
+      "pauseOnHold",
+      "autoplayIntervalMs"
     ]);
+    expect(featured.find(({ key }) => key === "autoplayIntervalMs")?.defaultValue).toBe(3500);
+    for (const name of ["autoplay", "loop"])
+      expect(featured.find(({ key }) => key === name)?.defaultValue).toBe(true);
     expect(featured.find(({ key }) => key === "featuredLimit")).toMatchObject({
       kind: "number",
       min: 0,
       max: 6,
+      tab: "content",
       target: "config"
     });
     const limit = featured.find(({ key }) => key === "featuredLimit")!;
@@ -47,7 +63,12 @@ describe("widget editor registry core", () => {
     expect(getConfiguredFieldValue(limit, undefined)).toBe(3);
     const grid = getWidgetEditorFields("blog_listing", "blogsIndex");
     expect(grid.map(({ key }) => key)).toEqual(
-      expect.arrayContaining(["searchPlaceholder", "readMoreLabel", "tagFilterEnabled"])
+      expect.arrayContaining([
+        "searchPlaceholder",
+        "readMoreLabel",
+        "tagFilterEnabled",
+        "categoriesEnabled"
+      ])
     );
     expect(grid.some(({ key }) => key.startsWith("featured"))).toBe(false);
     expect(grid.find(({ key }) => key === "pageSize")).toMatchObject({
@@ -175,10 +196,13 @@ describe("widget editor registry core", () => {
     expect(managedTextInputHintForField("autoplay", "boolean")).toBeUndefined();
   });
 
-  it("uses three lines for titles and five for other multiline fields", () => {
+  it("uses three lines for titles and headings and five for other multiline fields", () => {
+    expect(sectionTextRows("title")).toBe(3);
+    expect(sectionTextRows("heading")).toBe(3);
+    expect(sectionTextRows("description")).toBe(5);
+    expect(sectionTextRows("supportNote")).toBe(5);
     const registry = readFileSync(new URL("./families/base-fields.tsx", import.meta.url), "utf8");
-
-    expect(registry).toContain('rows={field.key === "title" ? 3 : 5}');
+    expect(registry).toContain("rows={sectionTextRows(field.key)}");
   });
 
   it("renders known section actions through the reusable CTA editor", () => {

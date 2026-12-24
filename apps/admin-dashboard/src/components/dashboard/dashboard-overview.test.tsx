@@ -54,10 +54,10 @@ const populatedOverview: DashboardOverview = {
     { key: "page-drafts", count: 2, href: "/pages", severity: "warning" },
     {
       key: "pricing-readiness",
-      count: 2,
-      target: 3,
+      count: 0,
+      target: 5,
       href: "/pricing/plans",
-      severity: "info"
+      severity: "warning"
     }
   ],
   recentActivity: [
@@ -129,6 +129,7 @@ describe("DashboardOverviewView", () => {
     expect(markup).toContain("٣٠ يومًا");
     expect(markup).toContain("٩٠ يومًا");
     expect(markup).toContain("صفحتان لم تُنشرا بعد.");
+    expect(markup).toContain("انشر من باقة واحدة إلى ٥ باقات.");
     expect(markup).toContain("نشر صفحة");
     expect(markup).toContain("navigation.item_updated");
     expect(markup).not.toContain("Navigation item updated");

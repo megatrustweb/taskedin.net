@@ -2,6 +2,7 @@ import { blockMetadata } from "@taskedin/shared-types-validation";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { aboutWidgetEditorConfigs } from "../../../../components/widgets/about-widget-editor-config";
+import { reorderedGroups } from "../../../../components/widgets/hero-details-editor";
 import {
   readAboutCollection,
   writeAboutCollection
@@ -51,6 +52,57 @@ function subject(key: string): SectionEditorSubject {
 }
 
 describe("Home and About block defaults", () => {
+  it("keeps a hidden hero group in place while moving visible groups", () => {
+    expect(
+      reorderedGroups(["benefits", "trustpilot", "evidence"], ["evidence", "benefits"])
+    ).toEqual(["evidence", "trustpilot", "benefits"]);
+  });
+  it.each(["ar", "en"] as const)(
+    "exposes bilingual Hero and banner benefits, icons and profile controls in %s",
+    (locale) => {
+      const render = (key: string) => {
+        const widget = subject(key);
+        const shared = { id: "tasks", iconKey: "calendar", iconColor: "#71509c" };
+        return renderToStaticMarkup(
+          <AdminI18nTestProvider locale={locale}>
+            <AuthProvider>
+              <WidgetEditorRegistry
+                activeTab="content"
+                widget={widget}
+                value={{
+                  ...widget,
+                  config: { ...widget.config, showTrustpilot: true, showEvidence: true },
+                  contentAr: { ...widget.contentAr, benefits: [{ ...shared, label: "المهام" }] },
+                  contentEn: { ...widget.contentEn, benefits: [{ ...shared, label: "Tasks" }] }
+                }}
+                onChange={vi.fn()}
+              />
+            </AuthProvider>
+          </AdminI18nTestProvider>
+        );
+      };
+      const hero = render("home.hero.homeHeroV2");
+      expect(hero).toContain('name="trustpilotUrl"');
+      expect(hero).toContain('name="showBenefits"');
+      expect(hero).not.toContain('name="trustpilotDemo"');
+      expect(hero).not.toContain('name="trustpilotFirst"');
+      expect(hero).toContain(locale === "ar" ? "ترتيب العرض" : "Display order");
+      expect(hero).toContain(`id="widget-heroNote-${locale}"`);
+      expect(hero.indexOf("widget-description")).toBeGreaterThan(-1);
+      expect(hero.indexOf("widget-description")).toBeLessThan(hero.indexOf("widget-heroNote"));
+      expect(hero.indexOf("widget-heroNote")).toBeLessThan(hero.indexOf("widget-primaryCta"));
+      expect(hero.match(/lucide-grip-vertical/g)?.length).toBeGreaterThanOrEqual(3);
+      for (const html of [hero, render("home.cta_banner.default")]) {
+        expect(html).toContain(
+          locale === "ar" ? "المزايا أسفل الأزرار" : "Benefits below the buttons"
+        );
+        expect(html).toContain("lucide-calendar");
+        expect(html).toContain('data-color-picker=""');
+        expect(html).toContain('popover="auto"');
+        expect(html).toContain("96 × 96");
+      }
+    }
+  );
   it.each(["ar", "en"] as const)(
     "keeps split controls and localized card editors aligned in %s",
     (locale) => {
@@ -96,6 +148,10 @@ describe("Home and About block defaults", () => {
         }
         expect(content).toContain("lucide-grip-vertical");
         expect(content).toContain(locale === "ar" ? "اختيار أيقونة" : "Choose icon");
+        if (key.endsWith("mediaSplit")) {
+          expect(content).toContain(locale === "ar" ? "رابط عنوان الميزة" : "Benefit title link");
+          expect(content).not.toContain("benefit-first-label");
+        }
         if (key.endsWith("integrationsOrbit")) {
           expect(content).toContain("widget-hubMediaId");
           expect(content).toContain("Tasked&lt;highlight&gt;in&lt;/highlight&gt;");
@@ -104,9 +160,9 @@ describe("Home and About block defaults", () => {
     }
   );
 
-  it("includes all 28 block identities", () => {
+  it("includes all 27 block identities", () => {
     expect(keys.filter((key) => key.startsWith("home."))).toHaveLength(18);
-    expect(keys.filter((key) => key.startsWith("about."))).toHaveLength(10);
+    expect(keys.filter((key) => key.startsWith("about."))).toHaveLength(9);
   });
   it.each(keys)(
     "renders content and populated settings without a raw JSON fallback in both languages for %s",
@@ -114,7 +170,12 @@ describe("Home and About block defaults", () => {
       const widget = subject(key);
       const tabs = getWidgetEditorTabs(widget);
       expect(tabs).toContain("content");
-      if (widget.category === "about") expect(tabs).toEqual(["content", "style"]);
+      if (widget.category === "about")
+        expect(tabs).toEqual(
+          widget.blockKey === "about.cards_grid.aboutCapabilities"
+            ? ["content", "style", "advanced"]
+            : ["content", "style"]
+        );
       for (const locale of ["ar", "en"] as const) {
         for (const activeTab of tabs.filter((tab) => tab !== "style")) {
           const markup = renderToStaticMarkup(

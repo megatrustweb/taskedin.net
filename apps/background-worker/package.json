@@ -1,11 +1,11 @@
 {
   "name": "@taskedin/background-worker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Background worker for Taskedin queues and scheduled jobs.",
   "type": "module",
   "scripts": {
-    "dev": "tsx --env-file=../../.env src/index.ts",
+    "dev": "tsx --env-file=../../.env --import=../../infrastructure/scripts/local-provider-environment.mjs src/index.ts",
     "build": "tsc --noEmit -p tsconfig.json",
     "start": "tsx src/index.ts",
     "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
@@ -21,6 +21,6 @@
     "tsx": "^4.20.0"
   },
   "devDependencies": {
-    "vitest": "4.1.9"
+    "vitest": "4.1.12"
   }
 }

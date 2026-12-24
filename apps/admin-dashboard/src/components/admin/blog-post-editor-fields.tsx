@@ -8,6 +8,7 @@ import { LocalizedField, type LocalizedFieldLanguage } from "../localized-field"
 import { MediaPicker } from "../media/media-picker";
 import { Field, SelectInput, TextInput } from "../ui";
 import type { BlogPostForm } from "./blog-post-form";
+import { BlogPublicationField } from "./blog-publication-field";
 
 export function BlogPostEditorFields({
   categories,
@@ -147,26 +148,10 @@ export function BlogPostEditorFields({
             <option value="ARCHIVED">{formatAdminDomainLabel("status.ARCHIVED", i18n)}</option>
           </SelectInput>
         </Field>
-        <Field label={t("content.blog.fields.publishedAt")}>
-          <TextInput
-            dir="ltr"
-            onChange={(event) =>
-              setForm((current) => ({ ...current, publishedAt: event.target.value }))
-            }
-            type="datetime-local"
-            value={form.publishedAt}
-          />
-        </Field>
-        <Field label={t("content.blog.fields.scheduledAt")}>
-          <TextInput
-            dir="ltr"
-            onChange={(event) =>
-              setForm((current) => ({ ...current, scheduledAt: event.target.value }))
-            }
-            type="datetime-local"
-            value={form.scheduledAt}
-          />
-        </Field>
+        <BlogPublicationField
+          form={form}
+          onChange={(publishedAt) => setForm((current) => ({ ...current, publishedAt }))}
+        />
         <Field label={t("content.blog.fields.featured")}>
           <SelectInput
             onChange={(event) =>

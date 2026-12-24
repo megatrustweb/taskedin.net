@@ -1,0 +1,21 @@
+.panel {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  padding: 10px 12px;
+}
+.panel summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+.panel[open] > :not(summary) {
+  margin-block-start: 10px;
+}
+.panel small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.55;
+}

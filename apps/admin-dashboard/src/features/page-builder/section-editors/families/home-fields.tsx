@@ -1,6 +1,8 @@
 import { featureDirectoryFields } from "@taskedin/shared-types-validation";
+import { sliderFields } from "../slider-fields";
 import type { WidgetConfig } from "../types";
 import { bilingualText, media, sectionCta } from "./base-fields";
+import { pricingLabelFields } from "./pricing-label-fields";
 
 export { BenefitItemsEditor } from "../../../../components/widgets/benefit-items-editor";
 export { FeatureHighlightsEditor } from "../../../../components/widgets/feature-highlights-editor";
@@ -46,79 +48,10 @@ export const homeSectionConfigs: Record<string, WidgetConfig> = {
       ]),
       bilingualText("autoplayStartLabel", "Resume animation label", "text", ["showcaseSlider"]),
       bilingualText("autoplayStopLabel", "Pause animation label", "text", ["showcaseSlider"]),
-      {
-        defaultValue: true,
-        key: "autoplay",
-        label: "Autoplay",
-        kind: "boolean",
-        presets: ["showcaseSlider"],
-        target: "config"
-      },
-      {
-        defaultValue: false,
-        key: "autoplay",
-        label: "Autoplay testimonials",
-        kind: "boolean",
-        presets: ["testimonialCarousel"],
-        target: "config"
-      },
-      {
-        defaultValue: true,
-        key: "autoplay",
-        label: "Tab media autoplay",
-        kind: "boolean",
-        presets: ["solutionTabs"],
-        target: "config"
-      },
-      {
-        defaultValue: 3_500,
-        key: "autoplayIntervalMs",
-        label: "Autoplay interval (milliseconds)",
-        kind: "number",
-        min: 3_000,
-        max: 60_000,
-        presets: ["showcaseSlider"],
-        step: 500,
-        target: "config"
-      },
-      {
-        defaultValue: 5_000,
-        key: "autoplayIntervalMs",
-        label: "Tab media interval (milliseconds)",
-        kind: "number",
-        min: 3_000,
-        max: 60_000,
-        presets: ["solutionTabs"],
-        step: 500,
-        target: "config"
-      },
-      {
-        defaultValue: 6_000,
-        key: "autoplayIntervalMs",
-        label: "Testimonial interval (milliseconds)",
-        kind: "number",
-        min: 3_000,
-        max: 60_000,
-        presets: ["testimonialCarousel"],
-        step: 500,
-        target: "config"
-      },
-      {
-        defaultValue: true,
-        key: "loop",
-        label: "Loop slides",
-        kind: "boolean",
-        presets: ["showcaseSlider"],
-        target: "config"
-      },
-      {
-        defaultValue: true,
-        key: "loop",
-        label: "Loop testimonials",
-        kind: "boolean",
-        presets: ["testimonialCarousel"],
-        target: "config"
-      },
+      ...sliderFields("showcaseSlider"),
+      ...sliderFields("aboutCapabilities"),
+      ...sliderFields("testimonialCarousel"),
+      ...sliderFields("solutionTabs"),
       {
         defaultValue: true,
         key: "showTerminalCard",
@@ -147,6 +80,27 @@ export const homeSectionConfigs: Record<string, WidgetConfig> = {
       bilingualText("title", "Title"),
       bilingualText("description", "Description", "formattedText"),
       bilingualText("metricsLabel", "Metrics accessible label", "text", ["default"]),
+      {
+        defaultValue: true,
+        key: "showLogoLabels",
+        label: "Show labels beside logos",
+        kind: "boolean",
+        presets: ["default"],
+        target: "config",
+        tab: "content"
+      },
+      {
+        defaultValue: 56,
+        key: "logoGap",
+        label: "Space between logos (px)",
+        kind: "number",
+        min: 12,
+        max: 160,
+        step: 1,
+        presets: ["default"],
+        target: "config",
+        tab: "content"
+      },
       bilingualText("mapLabel", "Integration map accessible label", "text", ["integrationsOrbit"]),
       media("hubMediaId", "Center logo", ["integrationsOrbit"]),
       {
@@ -200,33 +154,7 @@ export const homeSectionConfigs: Record<string, WidgetConfig> = {
         "default",
         "featuresIndexGrid"
       ]),
-      {
-        defaultValue: true,
-        key: "autoplay",
-        label: "Autoplay",
-        kind: "boolean",
-        presets: ["useCasesSlider"],
-        target: "config"
-      },
-      {
-        defaultValue: 3_000,
-        key: "autoplayIntervalMs",
-        label: "Autoplay interval (milliseconds)",
-        kind: "number",
-        max: 60_000,
-        min: 3_000,
-        presets: ["useCasesSlider"],
-        step: 500,
-        target: "config"
-      },
-      {
-        defaultValue: true,
-        key: "loop",
-        label: "Loop slides",
-        kind: "boolean",
-        presets: ["useCasesSlider"],
-        target: "config"
-      },
+      ...sliderFields("useCasesSlider"),
       {
         key: "sourceMode",
         label: "Source mode",
@@ -288,7 +216,7 @@ export const homeSectionConfigs: Record<string, WidgetConfig> = {
       bilingualText("missingPriceLabel", "Unavailable-price label"),
       bilingualText("monthlyPeriodLabel", "Monthly period label"),
       bilingualText("yearlyPeriodLabel", "Yearly period label"),
-      bilingualText("featuresLabel", "Included-features label"),
+      ...pricingLabelFields("home"),
       sectionCta("primary", "Comparison action"),
       bilingualText("pricingNote", "Pricing note", "formattedText"),
       {
@@ -308,12 +236,15 @@ export const homeSectionConfigs: Record<string, WidgetConfig> = {
       media("mediaId", "Mobile app artwork", ["mobileShowcase"]),
       media("mediaId", "Multi-device artwork", ["storeDownload"]),
       bilingualText("mediaAlt", "Image description"),
+      sectionCta("primary", "Primary CTA", ["storeDownload"]),
+      sectionCta("secondary", "Secondary CTA", ["storeDownload"]),
       bilingualText("qrLabel", "QR code label", "text", ["mobileShowcase"]),
       bilingualText("qrDescription", "Scan instructions", "textarea", ["mobileShowcase"]),
       {
         defaultValue: "app_store",
         externalLinkTypes: ["APP_STORE"],
         key: "appStoreExternalLinkKey",
+        presets: ["mobileShowcase"],
         label: "iOS App Store link",
         kind: "externalLink",
         target: "config"
@@ -322,6 +253,7 @@ export const homeSectionConfigs: Record<string, WidgetConfig> = {
         defaultValue: "google_play",
         externalLinkTypes: ["GOOGLE_PLAY"],
         key: "googlePlayExternalLinkKey",
+        presets: ["mobileShowcase"],
         label: "Android Google Play link",
         kind: "externalLink",
         target: "config"

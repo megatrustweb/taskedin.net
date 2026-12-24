@@ -92,6 +92,7 @@ export function BlogWidget({
   const hasAction = hasSafeWidgetAction({ bootstrap, language, widget });
   const readingTimeTemplate = contentText(widget, "readingTimeLabel");
   const fallbackReadMoreLabel = contentText(widget, "readMoreLabel");
+  const cardStyle = blockButtonStyle(widget.config, "cards");
   if (!hasHeading(widget) && posts.length === 0 && !hasAction) return null;
 
   return (
@@ -177,16 +178,22 @@ export function BlogWidget({
                     ) : null}
                     {readMoreLabel && href ? (
                       <CmsLink
-                        buttonStyle={blockButtonStyle(widget.config, "cards")}
+                        buttonStyle={cardStyle}
                         href={href}
                         kind="internal"
                         state="enabled"
                         variant="text"
                       >
-                        <span>{readMoreLabel}</span>
-                        <span aria-hidden="true" className="home-blog__link-arrow">
-                          →
-                        </span>
+                        {cardStyle ? (
+                          readMoreLabel
+                        ) : (
+                          <>
+                            <span>{readMoreLabel}</span>
+                            <span aria-hidden="true" className="home-blog__link-arrow">
+                              →
+                            </span>
+                          </>
+                        )}
                       </CmsLink>
                     ) : null}
                   </div>

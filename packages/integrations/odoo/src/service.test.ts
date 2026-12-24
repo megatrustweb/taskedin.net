@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   createOdooService,
+  mapServiceRequestToOdooFields,
+  odooSubmissionReference,
   type OdooSyncPayload,
   type OdooTokenStore,
   type OdooTransport
@@ -24,7 +26,14 @@ const payload: OdooSyncPayload = {
 function service(transport: OdooTransport, tokens: OdooTokenStore = createSimulationTokenStore()) {
   return createOdooService({ trustedOrigin, database: "fixture", transport, tokens });
 }
-function success() {
+function success(request: Request) {
+  if (request.method === "GET")
+    return Response.json({
+      success: true,
+      database: "fixture",
+      data: [{ id: 42, ...mapServiceRequestToOdooFields(payload) }],
+      pagination: { page: 1, page_size: 20, total_pages: 1 }
+    });
   return Response.json({ data: { id: 42 } }, { status: 201 });
 }
 const uncertain = {
@@ -37,7 +46,7 @@ const uncertain = {
 
 describe("CRM creation contract", () => {
   it("posts only mapped fields to one origin with database and bearer headers", async () => {
-    const transport = vi.fn<OdooTransport>(async () => success());
+    const transport = vi.fn<OdooTransport>(async (request) => success(request));
     const result = await service(transport).syncServiceRequest(payload);
     expect(result).toEqual({
       status: "success",
@@ -45,7 +54,7 @@ describe("CRM creation contract", () => {
       externalRecordId: "42",
       retryable: false
     });
-    expect(transport).toHaveBeenCalledTimes(1);
+    expect(transport).toHaveBeenCalledTimes(2);
     const [request, context] = transport.mock.calls[0]!;
     expect(context.localKey).toBe(payload.submission.idempotencyKey);
     expect(request.url).toBe(trustedOrigin + "/mega/v1/leads_create");
@@ -62,7 +71,9 @@ describe("CRM creation contract", () => {
       type: "lead",
       contact_name: "Example Customer",
       email_from: "customer@example.invalid",
-      description: "Request a product tour.\nCountry: EG\nSource: Taskedin Marketing Website"
+      description:
+        "Request a product tour.\nCountry: EG\nSource: Taskedin Marketing Website\nTaskedin reference: " +
+        odooSubmissionReference(payload.submission.id)
     });
   });
 
@@ -230,7 +241,7 @@ describe("token renewal", () => {
         });
       }
       return request.headers.get("Authorization") === "Bearer simulation-access-2"
-        ? success()
+        ? success(request)
         : new Response(null, { status: 401 });
     });
     const results = await Promise.all(

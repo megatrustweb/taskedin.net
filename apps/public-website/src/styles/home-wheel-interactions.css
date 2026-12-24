@@ -70,8 +70,6 @@
 
 .features-wheel-layout--immersive .features-wheel-card h3 {
   font-size: clamp(1.6rem, 2vw, 2rem);
-  max-inline-size: 18ch;
-  overflow-wrap: normal;
 }
 
 .features-wheel-layout--immersive .features-wheel-card--terminal {
@@ -96,11 +94,6 @@
   justify-content: center;
   padding: clamp(38px, 6vw, 84px);
   text-align: center;
-}
-
-.features-wheel-layout--immersive .features-wheel-card--terminal h3 {
-  max-inline-size: 22ch;
-  text-wrap: balance;
 }
 
 .features-wheel-card--terminal .features-wheel-card__magnetic-action {

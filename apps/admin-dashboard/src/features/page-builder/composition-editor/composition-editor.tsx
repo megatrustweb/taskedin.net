@@ -1,38 +1,39 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCompositionDraftHandle } from "./use-composition-draft-handle";
+import { sectionActions } from "./local-section-actions";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { ConfirmationDialog } from "../../../components/confirmation-dialog";
+import { PreviewFieldLanguage } from "../../../components/preview-field-language";
 import { BackgroundClipboard } from "../../../components/widgets/background/background-clipboard";
-import { LocalizedAdminMessage } from "../../../components/ui";
+import { CompositionNotices, SectionDeleteDialog } from "./composition-notices";
 import { useOptionalAdminI18n } from "../../../i18n/admin-i18n-provider";
 import { localizeAdminError } from "../../../i18n/admin-errors";
 import type { EditorDirtySource } from "../../editor-safety/editor-dirty-state";
 import { EditorTargetProvider } from "../../editor-safety/editor-target-registry";
-import { localizedBlockName, localizedOwnerName } from "../page-builder-localization";
+import { VisualHistoryContext } from "../../editor-safety/visual-history";
+import { localizedOwnerName } from "../page-builder-localization";
 import { BlockPickerDialog, type BlockPickerTarget } from "./block-picker-dialog";
-import { addSelection, hasMixedFeatureLayouts } from "./section-addition";
+import { hasMixedFeatureLayouts } from "./section-addition";
 import { CompositionCollectionContext } from "./composition-collection-context";
 import { CompositionMediaContext, useCompositionMedia } from "./composition-media";
 import { normalizeSections, reconcileCompositionState } from "./composition-state";
 import { PreviewCanvas } from "./preview-canvas";
 import {
-  acknowledgeSectionDrafts,
   editorValueFor,
-  pendingSectionDrafts,
   toggleVisibilityDraft,
   withSectionDraft,
   withoutSectionDraft
 } from "./composition-drafts";
 import { countCompositionIssuesBySection } from "./composition-issues";
 import { SectionInspector } from "./section-inspector";
-import { EditorIconButton, SectionList } from "./section-list";
+import { SectionList } from "./section-list";
 import { CompositionWorkspace } from "./composition-workspace";
 import { useCustomCodePreview } from "./use-custom-code-preview";
 import { useCompositionDirtyReporting } from "./use-composition-dirty-reporting";
 import { useSectionDrag } from "./use-section-drag";
 import { useCompositionSelection } from "./use-composition-selection";
+import { useCompositionHistory } from "./use-composition-history";
 import type { CompositionEditorProps, CompositionState, SectionEditorSubject } from "./types";
 
 export function CompositionEditor(props: Readonly<CompositionEditorProps>) {
@@ -41,7 +42,7 @@ export function CompositionEditor(props: Readonly<CompositionEditorProps>) {
     <EditorTargetProvider>
       <CompositionMediaContext.Provider value={media}>
         <BackgroundClipboard key={props.owner.id}>
-          <CompositionEditorContent {...props} previewMedia={media.media} />
+          <CompositionEditorContent key={props.owner.id} {...props} previewMedia={media.media} />
         </BackgroundClipboard>
       </CompositionMediaContext.Provider>
     </EditorTargetProvider>
@@ -64,6 +65,7 @@ function CompositionEditorContent({
   onDelete,
   onDuplicate,
   onReorder,
+  onRestoreStructure,
   onSave,
   onDirtySectionsChange,
   onVisibilityChange,
@@ -83,7 +85,7 @@ function CompositionEditorContent({
     sections: normalized,
     selectedId: normalized[0]?.id ?? ""
   }));
-  const customCode = useCustomCodePreview(normalized);
+  const customCode = useCustomCodePreview(state.sections);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [collectionDirtySource, setCollectionDirtySource] = useState<EditorDirtySource | null>(
@@ -97,11 +99,17 @@ function CompositionEditorContent({
     }),
     []
   );
-  const [noticeVisible, setNoticeVisible] = useState(Boolean(defaultNotice));
   const [deleteTarget, setDeleteTarget] = useState<SectionEditorSubject | null>(null);
   const [blockPicker, setBlockPicker] = useState<BlockPickerTarget | null>(null);
   const additions = { onAdd, onAddBefore, onAddMany };
+  const { previewImage } = useContext(CompositionMediaContext);
   const boundaryRef = useRef<HTMLElement>(null);
+  const selection = useCompositionSelection({
+    initialSidebarMode,
+    issueRequest,
+    sections: state.sections,
+    setState
+  });
   const {
     activeTab,
     focusRequest,
@@ -111,11 +119,18 @@ function CompositionEditorContent({
     setSidebarOpen,
     sidebarMode,
     sidebarOpen
-  } = useCompositionSelection({
-    initialSidebarMode,
-    issueRequest,
-    sections: state.sections,
-    setState
+  } = selection;
+  const history = useCompositionHistory({
+    owner,
+    selection,
+    state,
+    setState,
+    run,
+    onRestoreStructure,
+    onVisibilityChange,
+    incoming: normalized,
+    disabled: Boolean(busyId || deleteTarget || blockPicker || collectionDirtySource?.dirty),
+    invalidate: customCode.invalidate
   });
   useEffect(() => {
     setState((current) => reconcileCompositionState(current, normalized));
@@ -124,29 +139,33 @@ function CompositionEditorContent({
   useCompositionDirtyReporting({
     collectionDirtySource,
     drafts: state.drafts,
+    structureLabel: state.structureBase ? t("common.history.structure") : undefined,
     locale,
     onDirtySectionsChange,
     sections: state.sections
   });
 
-  const previewLanguage = useRef<"ar" | "en">("en");
-  useImperativeHandle(pageSave?.draftsRef, () => ({
-    get language() {
-      return previewLanguage.current;
-    },
-    pending: pendingSectionDrafts(state),
-    acknowledge(saved) {
-      setState((current) => acknowledgeSectionDrafts(current, saved));
-      for (const { section } of saved) {
-        if (section.rendererKey === "custom_code") customCode.command(section.id, "reset_to_saved");
-      }
-    }
-  }));
-
+  const [previewLanguage, setPreviewLanguage] = useState({ language: locale });
+  useEffect(() => {
+    if (history.languageRequest) setPreviewLanguage(history.languageRequest);
+  }, [history.languageRequest]);
+  useCompositionDraftHandle({ pageSave, previewLanguage, state, setState, history, customCode });
+  const actions = sectionActions({
+    pageSave,
+    owner,
+    onDuplicate,
+    onReorder,
+    blockSource,
+    state,
+    run,
+    additions,
+    history,
+    previewImage
+  });
   const drag = useSectionDrag(
     state.sections,
-    Boolean(capabilities.reorder && onReorder && !busyId),
-    (order) => run("reorder", () => onReorder!(order))
+    Boolean(capabilities.reorder && (pageSave || onReorder) && !busyId),
+    actions.reorder
   );
   const renderedSections = useMemo(
     () =>
@@ -186,9 +205,21 @@ function CompositionEditorContent({
   function toggleVisibility(section: SectionEditorSubject) {
     if (!capabilities.visibility) return;
     if (pageSave) {
+      const toggled = toggleVisibilityDraft(state, section.id);
+      const next =
+        toggled.drafts[section.id] ??
+        editorValueFor(state.sections.find((s) => s.id === section.id) ?? section);
+      history.track(section, next, "visibility");
       setState((current) => toggleVisibilityDraft(current, section.id));
     } else if (onVisibilityChange) {
-      void run(section.id, () => onVisibilityChange(section, section.status !== "ACTIVE"));
+      const visible = section.status !== "ACTIVE";
+      const original = editorValueFor(section);
+      void run(section.id, () => onVisibilityChange(section, visible)).then((ok) => {
+        if (ok) {
+          const status = visible ? "ACTIVE" : "DRAFT";
+          history.track(section, { ...original, status }, "savedVisibility");
+        }
+      });
     }
   }
 
@@ -199,48 +230,33 @@ function CompositionEditorContent({
 
   return (
     <section
+      {...history.boundaryProps}
       aria-labelledby="visual-editor-title"
       className="page-visual-editor"
       data-direction={direction}
       ref={boundaryRef}
     >
-      {defaultNotice && noticeVisible ? (
-        <div
-          aria-label={t("pageBuilder.composition.defaultNoticeLabel")}
-          className="notice composition-default-notice"
-          role="status"
-        >
-          <span>{defaultNotice}</span>
-          {dismissibleNotice ? (
-            <EditorIconButton
-              icon={<X aria-hidden size={17} />}
-              label={t("pageBuilder.actions.dismissNotice")}
-              onClick={() => setNoticeVisible(false)}
-            />
-          ) : null}
-        </div>
-      ) : null}
-      {error ? (
-        <div className="notice">
-          <LocalizedAdminMessage message={error} />
-        </div>
-      ) : null}
+      <CompositionNotices
+        defaultNotice={defaultNotice}
+        dismissibleNotice={dismissibleNotice}
+        error={error}
+      />
       <CompositionWorkspace
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         preview={(openSidebar) => (
           <PreviewCanvas
+            historyControls={history.controls}
+            languageRequest={history.languageRequest}
             boundaryRef={boundaryRef}
-            initialLanguage={locale}
+            initialLanguage={previewLanguage.language}
             onOpenSidebar={openSidebar}
             capabilities={capabilities}
             collectionRevision={collectionRevision}
             customCodePreview={customCode.states}
             focusRequest={focusRequest}
             media={previewMedia}
-            onLanguageChange={(language) => {
-              previewLanguage.current = language;
-            }}
+            onLanguageChange={(language) => setPreviewLanguage({ language })}
             onAction={(sectionId, action) => {
               const section = state.sections.find((candidate) => candidate.id === sectionId);
               if (!section) return;
@@ -251,11 +267,12 @@ function CompositionEditorContent({
               if (action === "add-before" && capabilities.add) {
                 setBlockPicker({ beforeId: section.id, mode: "single" });
               }
-              if (action === "duplicate" && capabilities.duplicate && onDuplicate) {
-                void run(section.id, () => onDuplicate(section));
+              if (action === "duplicate" && capabilities.duplicate && (pageSave || onDuplicate)) {
+                actions.duplicate(section);
               }
               if (action === "visibility") toggleVisibility(section);
-              if (action === "delete" && capabilities.delete && onDelete) setDeleteTarget(section);
+              if (action === "delete" && capabilities.delete && (pageSave || onDelete))
+                setDeleteTarget(section);
             }}
             onCustomCodeDiagnostics={customCode.acceptDiagnostics}
             listMove={drag.listMove}
@@ -284,10 +301,10 @@ function CompositionEditorContent({
             issueCounts={countCompositionIssuesBySection(issues)}
             emptyMessage={emptyMessage}
             onDelete={(section) => {
-              if (onDelete) setDeleteTarget(section);
+              if (pageSave || onDelete) setDeleteTarget(section);
             }}
             onDuplicate={(section) => {
-              if (onDuplicate) void run(section.id, () => onDuplicate(section));
+              if (pageSave || onDuplicate) actions.duplicate(section);
             }}
             onOpen={(section) => openInspector(section, true)}
             onOpenBlockPicker={() => setBlockPicker({ mode: "multiple" })}
@@ -303,59 +320,63 @@ function CompositionEditorContent({
           />
         ) : (
           <CompositionCollectionContext.Provider value={collectionContext}>
-            <SectionInspector
-              activeTab={activeTab}
-              busy={busyId === selectedSection?.id}
-              customCodeDiagnostics={
-                selectedSection ? customCode.diagnosticsFor(selectedSection.id) : undefined
-              }
-              customCodePreview={
-                selectedSection ? customCode.states[selectedSection.id] : undefined
-              }
-              dirty={Boolean(selectedSection && state.drafts[selectedSection.id])}
-              issues={issues.filter(
-                (issue) => !issue.sectionId || issue.sectionId === selectedSection?.id
-              )}
-              onBack={() => setSidebarMode("sections")}
-              onChange={(value) => {
-                if (!selectedSection) return;
-                setState((current) => withSectionDraft(current, selectedSection, value));
-                if (selectedSection.rendererKey === "custom_code") {
-                  customCode.invalidate(selectedSection.id);
-                }
-              }}
-              onCustomCodePreviewCommand={(command) => {
-                if (selectedSection) customCode.command(selectedSection.id, command);
-              }}
-              onResetToSaved={() => {
-                if (!selectedSection) return;
-                setState((current) => withoutSectionDraft(current, selectedSection.id));
-                customCode.command(selectedSection.id, "reset_to_saved");
-              }}
-              onSave={onSave && !pageSave ? () => void saveSelected() : undefined}
-              section={selectedSection}
-              showBack={showInspectorBack}
-              setActiveTab={setActiveTab}
-              value={selectedValue}
-            />
+            <VisualHistoryContext.Provider value={history}>
+              <PreviewFieldLanguage.Provider value={previewLanguage}>
+                <SectionInspector
+                  activeTab={activeTab}
+                  busy={busyId === selectedSection?.id}
+                  customCodeDiagnostics={
+                    selectedSection ? customCode.diagnosticsFor(selectedSection.id) : undefined
+                  }
+                  customCodePreview={
+                    selectedSection ? customCode.states[selectedSection.id] : undefined
+                  }
+                  dirty={Boolean(selectedSection && state.drafts[selectedSection.id])}
+                  issues={issues.filter(
+                    (issue) => !issue.sectionId || issue.sectionId === selectedSection?.id
+                  )}
+                  onBack={() => setSidebarMode("sections")}
+                  onChange={(value) => {
+                    if (!selectedSection) return;
+                    history.track(selectedSection, value);
+                    setState((current) => withSectionDraft(current, selectedSection, value));
+                    if (selectedSection.rendererKey === "custom_code") {
+                      customCode.invalidate(selectedSection.id);
+                    }
+                  }}
+                  onCustomCodePreviewCommand={(command) => {
+                    if (selectedSection) customCode.command(selectedSection.id, command);
+                  }}
+                  onResetToSaved={() => {
+                    if (!selectedSection) return;
+                    history.track(selectedSection, editorValueFor(selectedSection), "reset", true);
+                    setState((current) => withoutSectionDraft(current, selectedSection.id));
+                    customCode.command(selectedSection.id, "reset_to_saved");
+                  }}
+                  onSave={onSave && !pageSave ? () => void saveSelected() : undefined}
+                  section={selectedSection}
+                  showBack={showInspectorBack}
+                  setActiveTab={setActiveTab}
+                  value={selectedValue}
+                />
+              </PreviewFieldLanguage.Provider>
+            </VisualHistoryContext.Provider>
           </CompositionCollectionContext.Provider>
         )}
         {pageSave?.footer}
       </CompositionWorkspace>
-      {deleteTarget && onDelete ? (
-        <ConfirmationDialog
-          confirmLabel={t("pageBuilder.actions.deleteSection")}
-          description={t("pageBuilder.composition.delete.description")}
+      {deleteTarget && (pageSave || onDelete) ? (
+        <SectionDeleteDialog
+          section={deleteTarget}
+          staged={Boolean(pageSave)}
           isBusy={busyId === deleteTarget.id}
           onCancel={() => setDeleteTarget(null)}
           onConfirm={() => {
             const target = deleteTarget;
             setDeleteTarget(null);
-            void run(target.id, () => onDelete(target));
+            if (pageSave) history.stageRemoval(target);
+            else void history.structure(target.id, () => onDelete!(target));
           }}
-          title={t("pageBuilder.composition.delete.title", {
-            name: localizedBlockName(deleteTarget, locale)
-          })}
         />
       ) : null}
       {blockPicker && blockSource ? (
@@ -365,9 +386,7 @@ function CompositionEditorContent({
           mutationError={error}
           mode={blockPicker.mode}
           mixedFeatureLayouts={hasMixedFeatureLayouts(owner.purpose, state.sections)}
-          onAdd={(ids, layouts) =>
-            run("new", () => addSelection(additions, ids, blockPicker.beforeId, layouts))
-          }
+          onAdd={(ids, layouts) => actions.add(ids, layouts, blockPicker.beforeId)}
           onClose={() => setBlockPicker(null)}
           previewBaseUrl={previewBaseUrl}
         />

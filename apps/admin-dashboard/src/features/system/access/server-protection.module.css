@@ -1,0 +1,45 @@
+.heading {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  min-inline-size: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.controls div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.controls div + div {
+  border-block-start: 1px solid var(--admin-border);
+  padding-block-start: 12px;
+}
+
+.controls dt {
+  flex: 1 1 13rem;
+  font-weight: 550;
+}
+
+.controls dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls .note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 400;
+}

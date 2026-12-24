@@ -68,13 +68,18 @@ describe("HeaderActionsEditor", () => {
       </AdminI18nTestProvider>
     );
 
-    expect(markup).toContain('aria-label="header-login emphasis"');
-    expect(markup).toContain('aria-label="header-login visible in Arabic"');
-    expect(markup).toContain('aria-label="header-login visible in English"');
-    expect(markup).toContain('aria-label="Move header-login up"');
-    expect(markup).toContain('aria-label="Move header-login down"');
-    expect(markup).toContain('aria-label="Delete header-login"');
-    expect(markup).toContain('aria-label="Add header action"');
+    expect(markup).toContain('aria-label="Action 1 emphasis"');
+    expect(markup).toContain('aria-label="Action 1 visible in Arabic"');
+    expect(markup).toContain('aria-label="Action 1 visible in English"');
+    expect(markup).toContain('aria-label="Move Action 1 up"');
+    expect(markup).toContain('aria-label="Move Action 1 down"');
+    expect(markup).toContain('aria-label="Delete Action 1"');
+    expect(markup).toContain("Add header action");
+    expect(markup).toContain('aria-label="Button style"');
+    expect(markup).toContain('aria-label="Drag to reorder Action 1"');
+    expect(markup).toContain('aria-label="Expand or collapse Action 2"');
+    expect(markup).toContain('data-style="headerOutline"');
+    expect(markup).toContain('data-style="headerPrimary"');
     expect(markup).toContain('data-destination-state="external"');
     expect(markup).toContain('data-destination-state="page"');
   });

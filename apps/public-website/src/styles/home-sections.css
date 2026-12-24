@@ -1,14 +1,5 @@
-.site-main {
+.site-main:where(:has(.home-section)) {
   overflow: clip;
-}
-
-.shell-header {
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.shell-header-row {
-  min-block-size: 72px;
 }
 
 html[data-public-color-scheme="dark"] .home-section {
@@ -99,7 +90,7 @@ html[data-public-color-scheme="dark"] .home-section {
   line-height: 1.55;
 }
 
-.home-widget__actions .cms-link {
+:where(.home-section) .home-widget__actions .cms-link {
   border-radius: var(--radius-control);
   min-block-size: 48px;
   padding-inline: 28px;

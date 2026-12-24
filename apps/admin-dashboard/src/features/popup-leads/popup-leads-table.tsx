@@ -2,9 +2,11 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
+import { PopupDelivery } from "./popup-delivery";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { BidiUrl } from "../../components/bidi-isolate";
 import {
   AdminDataTable,
   TableDateTime,
@@ -86,9 +88,11 @@ export function PopupLeadsTable({
         cell: ({ row }) => (
           <div className={styles.stack}>
             {row.original.pageId ? (
-              <Link href={`/pages/${row.original.pageId}`}>{row.original.pagePath}</Link>
+              <Link href={`/pages/${row.original.pageId}`}>
+                <BidiUrl>{row.original.pagePath}</BidiUrl>
+              </Link>
             ) : (
-              <span>{row.original.pagePath}</span>
+              <BidiUrl>{row.original.pagePath}</BidiUrl>
             )}
             <span className={styles.locale}>{row.original.language.toUpperCase()}</span>
           </div>
@@ -98,9 +102,12 @@ export function PopupLeadsTable({
         id: "status",
         header: t("popupLeads.table.status"),
         cell: ({ row }) => (
-          <Badge tone={statusTone(row.original.status)}>
-            {formatAdminDomainLabel(`status.${row.original.status}` as AdminDomainLabel, i18n)}
-          </Badge>
+          <div className={styles.stack}>
+            <Badge tone={statusTone(row.original.status)}>
+              {formatAdminDomainLabel(`status.${row.original.status}` as AdminDomainLabel, i18n)}
+            </Badge>
+            <PopupDelivery lead={row.original} />
+          </div>
         )
       },
       {

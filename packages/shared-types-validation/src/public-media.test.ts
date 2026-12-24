@@ -66,6 +66,23 @@ const unsafeCanonicalMediaUrls = [
 ] as const;
 
 describe("publicMediaSchema", () => {
+  it("accepts an optional positive safe integer as the image revision", () => {
+    const schema = requiredExport(publicContracts.publicMediaSchema, "publicMediaSchema");
+    const media = {
+      ...validMedia(),
+      url: "/uploads/media/11111111-1111-4111-8111-111111111111.webp",
+      variants: []
+    };
+    expect(schema.safeParse(media).success).toBe(true);
+    for (const imageRevision of [1, Number.MAX_SAFE_INTEGER]) {
+      expect(schema.safeParse({ ...media, imageRevision }).success).toBe(true);
+    }
+    for (const imageRevision of [null, "1", 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(schema.safeParse({ ...media, imageRevision }).success).toBe(false);
+    }
+    expect(schema.safeParse({ ...media, updatedAt: new Date(0) }).success).toBe(false);
+  });
+
   it.each(safeCanonicalMediaUrls)("accepts the canonical public media URL %j", (url) => {
     const schema = requiredExport(publicContracts.publicMediaSchema, "publicMediaSchema");
     const media = validMedia();

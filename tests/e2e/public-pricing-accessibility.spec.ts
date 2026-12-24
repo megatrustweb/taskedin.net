@@ -37,9 +37,11 @@ for (const language of publicPricingLanguages) {
       await expect(page.getByRole("contentinfo")).toHaveCount(1);
       await expectPublicPricingSectionOrder(page);
       await expectHeadingHierarchy(page);
-      const { quotes } = await expectPlanModes(page.locator(".pricing-plans-ui"));
+      const { cards, quotes } = await expectPlanModes(page.locator(".pricing-plans-ui"));
       await expect(page.locator(".pricing-comparison__scroller")).toHaveAttribute("tabindex", "0");
-      await expect(page.locator(".pricing-comparison__table thead th[scope='col']")).toHaveCount(4);
+      await expect(page.locator(".pricing-comparison__table thead th[scope='col']")).toHaveCount(
+        (await cards.count()) + 1
+      );
       await expect(page.locator(".pricing-comparison__group th[scope='colgroup']")).toHaveCount(3);
       await expectNoHorizontalOverflow(page);
 

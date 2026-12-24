@@ -16,7 +16,7 @@ export const previewMessageTypes = {
 } as const;
 
 type PreviewIncoming =
-  | { type: "ready" }
+  | { type: "ready"; documentTime?: number }
   | { type: "error" }
   | { type: "select"; sectionId: string }
   | { type: "action"; action: PreviewSectionAction; sectionId: string }
@@ -61,7 +61,12 @@ export function parsePreviewMessage(
   if (message.type === "taskedin:custom-code-diagnostics") {
     return parseCustomCodeDiagnostic(message, expected.customCode);
   }
-  if (message.type === previewMessageTypes.ready) return { type: "ready" };
+  if (message.type === previewMessageTypes.ready) {
+    const time = message.documentTime;
+    return typeof time === "number" && Number.isFinite(time)
+      ? { type: "ready", documentTime: time }
+      : { type: "ready" };
+  }
   if (message.type === previewMessageTypes.error) return { type: "error" };
   if (message.type === previewMessageTypes.select && typeof message.widgetId === "string") {
     return { sectionId: message.widgetId, type: "select" };

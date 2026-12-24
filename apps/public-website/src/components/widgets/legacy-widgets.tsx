@@ -16,8 +16,6 @@ import type {
   PublicPage,
   SupportedLanguage
 } from "../../lib/types";
-import { pricingPlanView } from "./pricing-plan-view";
-import { QuoteSummary, PlanActions, PlanModules } from "../interaction/pricing-offer";
 import { TrackedLink } from "../tracked-link";
 import { withButtonStyle } from "../ui/cms-link";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
@@ -94,17 +92,6 @@ export function LegacyWidget(props: Readonly<WidgetBlockProps>) {
           title={title}
         />
       );
-    case "pricing_teaser":
-    case "pricing_plans":
-      return (
-        <PricingSection
-          language={language}
-          plans={collections.pricing.plans.map((plan) => pricingPlanView(plan, props))}
-          title={title || (language === "ar" ? "الباقات" : "Plans")}
-        />
-      );
-    case "comparison_table":
-      return <ComparisonTable language={language} rows={collections.pricing.comparisonRows} />;
     case "faq_accordion":
       return <FaqSection faqs={collections.faqs} language={language} title={title} />;
     case "blog_listing":
@@ -166,6 +153,11 @@ export function LegacyWidget(props: Readonly<WidgetBlockProps>) {
           videos={collections.onboarding.items}
         />
       );
+    case "pricing_plans":
+    case "pricing_teaser":
+    case "comparison_table":
+      // The view model normalizes even the original unnamed pricing presets.
+      return null;
     case "status_message":
       return <StatusMessageWidget bootstrap={bootstrap} language={language} widget={widget} />;
     default:
@@ -334,75 +326,6 @@ function PageListing({
             </a>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-function PricingSection({
-  language,
-  plans,
-  title
-}: Readonly<{
-  language: SupportedLanguage;
-  plans: ReturnType<typeof pricingPlanView>[];
-  title: string;
-}>) {
-  return (
-    <section className="section">
-      <div className="container">
-        <SectionHeading title={title} />
-        <div className="pricing-grid">
-          {plans.map((plan) => (
-            <article className="item-card pricing-card" key={plan.key}>
-              {plan.highlighted ? (
-                <span className="badge">{language === "ar" ? "الأكثر طلبا" : "Popular"}</span>
-              ) : null}
-              <h3>{plan.name}</h3>
-              <FormattedManagedText text={plan.description} />
-              {plan.quote ? (
-                <QuoteSummary quote={plan.quote} />
-              ) : (
-                <strong>
-                  {plan.startingFrom} {plan.monthly.amount ?? plan.yearly.billedAmount ?? "-"}{" "}
-                  {plan.currency ?? ""}
-                </strong>
-              )}
-              <PlanModules modules={plan.modules} />
-              <PlanActions
-                plan={plan}
-                language={language}
-                period={plan.monthly.amount !== null ? "monthly" : "yearly"}
-              />
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ComparisonTable({
-  language,
-  rows
-}: Readonly<{
-  language: SupportedLanguage;
-  rows: PublicCollections["pricing"]["comparisonRows"];
-}>) {
-  if (rows.length === 0) return null;
-  return (
-    <section className="section">
-      <div className="container table-wrap">
-        <table>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <th>{localizedString(language, { ar: row.labelAr, en: row.labelEn })}</th>
-                <td>{JSON.stringify(row.values)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </section>
   );

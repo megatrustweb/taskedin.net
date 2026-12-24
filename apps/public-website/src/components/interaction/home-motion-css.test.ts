@@ -3,7 +3,12 @@ import { readStylesheet } from "../../styles/read-stylesheet";
 import postcss, { type Declaration, type Root } from "postcss";
 import { describe, expect, it } from "vitest";
 
-const css = readStylesheet(new URL("../../styles/motion.css", import.meta.url));
+const globalMotion = readStylesheet(new URL("../../styles/motion.css", import.meta.url));
+const css = [
+  globalMotion,
+  readStylesheet(new URL("../../styles/home-stagger.css", import.meta.url)),
+  readStylesheet(new URL("../../styles/home-stagger-delays.css", import.meta.url))
+].join("\n");
 const root = postcss.parse(css);
 
 function declarations(selector: string, tree: Root = root) {
@@ -30,6 +35,15 @@ function selectorsDeclaring(property: string, value: string) {
 }
 
 describe("Home adaptive motion CSS", () => {
+  it("keeps stagger invalidations local to the Home family and checks the current hero's shell", () => {
+    const entry = readStylesheet(new URL("../../styles/home-widgets.css", import.meta.url));
+    expect(entry).toContain('@import "./home-stagger.css"');
+    expect(entry).toContain('@import "./home-stagger-delays.css"');
+    expect(globalMotion).not.toContain("--home-stagger-delay");
+    expect(globalMotion).not.toMatch(/html:is\(\[data-motion-bootstrap[^{}]+?:has\(/);
+    expect(globalMotion).toContain('html:has(> body > .site-shell[data-motion-profile="off"])');
+  });
+
   it("uses browser-compatible resolved custom properties instead of typed multiplication", () => {
     expect(css).not.toMatch(/calc\([^)]*\*/);
   });
@@ -312,8 +326,10 @@ describe("Home adaptive motion CSS", () => {
     }
   });
 
-  it("gives the showcase autoplay control a visible 44px icon-button contract", () => {
-    const autoplay = declarations(".home-showcase-rail .home-carousel__autoplay");
+  it("gives the showcase and quote autoplay controls a visible 44px icon-button contract", () => {
+    const autoplay = declarations(
+      ":is(.home-showcase-rail, .home-testimonials) .home-carousel__autoplay"
+    );
 
     expect(autoplay.get("display")).toBe("inline-flex");
     expect(autoplay.get("min-block-size")).toBe("44px");

@@ -177,7 +177,7 @@
   object-fit: contain;
 }
 
-.home-store-badge-artwork--google-play {
+:where(.home-section) .home-store-badge-artwork--google-play {
   clip-path: inset(16.4% 6.35%);
   transform: scale(1.326);
   transform-origin: center;

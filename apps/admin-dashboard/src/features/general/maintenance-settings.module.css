@@ -1,0 +1,55 @@
+.block {
+  container: maintenance-settings / inline-size;
+  grid-column: 1 / -1;
+}
+.group,
+.columns,
+.controls,
+.option {
+  display: grid;
+  min-inline-size: 0;
+  gap: 16px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.columns {
+  gap: clamp(16px, 3cqi, 40px);
+}
+.switches,
+.zone {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.switches {
+  justify-content: space-between;
+}
+.option {
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  border-radius: 12px;
+}
+.option:has(input[type="checkbox"]:checked) {
+  background: var(--surface-soft);
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--line));
+}
+.zone {
+  color: var(--primary-strong);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.option small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.block input,
+.block textarea {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.block :global(.visual-section-inspector__body) {
+  container-type: inline-size;
+}

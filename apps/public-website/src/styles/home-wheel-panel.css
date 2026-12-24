@@ -90,9 +90,10 @@
 .features-wheel-card h3 {
   color: var(--figma-ink);
   font-size: clamp(1.85rem, 2.8vw, 2.6rem);
+  inline-size: 100%;
   line-height: 1.12;
   margin: 0;
-  max-inline-size: 16ch;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -139,7 +140,7 @@
   justify-content: center;
   min-block-size: 0;
   overflow: hidden;
-  padding: clamp(24px, 4vw, 54px);
+  padding: clamp(6px, 0.8vw, 12px);
   position: relative;
 }
 
@@ -171,7 +172,9 @@
 }
 
 .features-wheel-card__media {
+  block-size: 100%;
   inline-size: min(100%, 720px);
+  min-inline-size: 0;
   position: relative;
   transform: translateZ(0);
   z-index: 2;
@@ -179,13 +182,13 @@
 
 .features-wheel-card__media .cms-media,
 .features-wheel-card__media img {
+  block-size: 100%;
   display: block;
   inline-size: 100%;
 }
 
 .features-wheel-card__media img {
   filter: drop-shadow(0 24px 30px var(--home-features-media-shadow, var(--home-art-art-1x0hram)));
-  max-block-size: 540px;
   object-fit: contain;
 }
 
@@ -201,7 +204,7 @@
 
 .features-wheel-compact-stack {
   display: none;
-  gap: clamp(36px, 5svh, 52px);
+  gap: clamp(72px, 12svh, 108px);
   grid-auto-rows: 1fr;
   grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
@@ -215,15 +218,20 @@
   filter: none;
   min-inline-size: 0;
   position: sticky;
-  top: min(
-    calc(88px + var(--features-wheel-stack-index, 0) * 10px),
-    calc(100svh - var(--features-wheel-card-height) - 12px)
-  );
-  transform: translate3d(0, var(--features-wheel-stack-lift, 0px), 0)
+  /* One resting line for every card. A card taller than the visible space
+     sticks only after its bottom edge has scrolled into view. */
+  top: min(88px, calc(100svh - var(--features-wheel-card-height, 520px) - 16px));
+  transform: translateY(var(--features-wheel-stack-lift, 0px))
     scale(var(--features-wheel-stack-scale, 1));
   transform-origin: center top;
   transition: none;
   z-index: calc(var(--features-wheel-stack-index, 0) + 1);
+}
+
+.features-wheel-compact-stack__item[data-stack-past] {
+  position: relative;
+  top: auto;
+  transform: none;
 }
 
 /* A solid backing keeps each moving card independent of the sticky layers below it. */

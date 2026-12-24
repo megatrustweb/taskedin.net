@@ -45,6 +45,12 @@ export class PricingVersionDto {
   updatedAt!: string;
 }
 
+export class PricingModuleDeleteDto extends PricingVersionDto {
+  @supplied()
+  @Matches(/^[a-f0-9]{64}$/)
+  usageVersion?: string;
+}
+
 class PricingRecordDto {
   @supplied()
   @IsDateString({ strict: true })
@@ -171,42 +177,17 @@ export class PricingModuleDto extends NamedRecordDto {
   iconMediaId?: string | null;
 
   @IsOptional()
-  @text()
-  tooltipAr?: string | null;
-
-  @IsOptional()
-  @text()
-  tooltipEn?: string | null;
-}
-
-export class PricingComparisonRowDto extends PricingRecordDto {
-  @text()
-  @MinLength(1)
-  labelAr!: string;
-
-  @text()
-  @MinLength(1)
-  labelEn!: string;
-
-  @supplied()
   @Matches(keyPattern)
-  group?: string;
+  iconKey?: string | null;
 
-  @supplied()
-  @text()
-  @MinLength(1)
-  groupLabelAr?: string;
+  @IsOptional()
+  @Matches(idPattern)
+  linkPageId?: string | null;
 
-  @supplied()
-  @text()
-  @MinLength(1)
-  groupLabelEn?: string;
-
-  @supplied()
-  @IsInt()
-  @Min(0)
-  @Max(10_000)
-  groupOrdering?: number;
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  linkUrl?: string | null;
 
   @IsOptional()
   @text()
@@ -215,7 +196,4 @@ export class PricingComparisonRowDto extends PricingRecordDto {
   @IsOptional()
   @text()
   tooltipEn?: string | null;
-
-  @IsObject()
-  values!: unknown;
 }

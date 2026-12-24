@@ -1,4 +1,15 @@
 export const enRbacMessages = {
+  "common.domain.permission.odoo_credentials_manage": "Manage Odoo credentials",
+  "common.domain.permission.odoo_connection_test": "Test the Odoo connection",
+  "common.domain.permission.odoo_activate": "Activate or pause Odoo",
+  "common.domain.permission.system_email_configure": "Configure the email provider",
+  "provider.audit.profile": "Provider connection",
+  "provider.audit.update": "Updated Odoo connection",
+  "provider.audit.test": "Checked Odoo connection",
+  "provider.audit.toggle": "Changed Odoo activation",
+  "provider.audit.rotate": "Renewed Odoo tokens",
+  "provider.audit.delivery": "Recorded Odoo delivery",
+  "provider.audit.smtp": "Updated mail provider",
   "administration.staff.pendingSetup": "Awaiting activation",
   "administration.staff.setupRequired":
     "This staff member must accept the invitation to activate their account.",

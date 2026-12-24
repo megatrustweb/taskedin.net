@@ -14,6 +14,7 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { namedUploadUrl } from "@taskedin/shared-types-validation";
 import {
   CurrentStaff,
   type AuthenticatedStaff
@@ -56,6 +57,13 @@ const updateMediaFolderPipe = mediaValidationPipe(UpdateMediaFolderDto);
 const deleteMediaFolderPipe = mediaValidationPipe(DeleteMediaFolderDto);
 const editMediaImagePipe = mediaValidationPipe(EditMediaImageDto);
 
+// Project aliases at the HTTP boundary. Storage, editing and audit records keep stable URLs.
+function presentMedia<T extends { publicUrl: string | null; fileName: string }>(item: T) {
+  return item.publicUrl
+    ? { ...item, publicUrl: namedUploadUrl(item.publicUrl, item.fileName) }
+    : item;
+}
+
 @ApiTags("media")
 @ApiBearerAuth()
 @Controller("media")
@@ -64,14 +72,15 @@ export class MediaController {
 
   @Get()
   @RequirePermissions("media.read")
-  list(@Query(listMediaQueryPipe) query: ListMediaQueryDto) {
-    return this.media.list(query);
+  async list(@Query(listMediaQueryPipe) query: ListMediaQueryDto) {
+    const page = await this.media.list(query);
+    return { ...page, items: page.items.map(presentMedia) };
   }
 
   @Get("options")
   @RequirePermissions("media.read")
-  options() {
-    return this.media.options();
+  async options() {
+    return (await this.media.options()).map(presentMedia);
   }
 
   @Get("folders")
@@ -124,7 +133,7 @@ export class MediaController {
     @Body(createMediaMetadataPipe) dto: CreateMediaMetadataDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
-    return this.media.create(dto, actor?.id);
+    return this.media.create(dto, actor?.id).then(presentMedia);
   }
 
   @Post("upload")
@@ -141,7 +150,7 @@ export class MediaController {
     @Body(uploadMediaPipe) dto: UploadMediaDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
-    return this.media.upload(file, dto, actor?.id);
+    return this.media.upload(file, dto, actor?.id).then(presentMedia);
   }
 
   @Get(":id/location")
@@ -153,7 +162,7 @@ export class MediaController {
   @Get(":id")
   @RequirePermissions("media.read")
   get(@Param("id") id: string) {
-    return this.media.get(id);
+    return this.media.get(id).then(presentMedia);
   }
 
   @Get(":id/usages")
@@ -169,7 +178,7 @@ export class MediaController {
     @Body(editMediaImagePipe) dto: EditMediaImageDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
-    return this.media.editImage(id, dto, actor?.id);
+    return this.media.editImage(id, dto, actor?.id).then(presentMedia);
   }
 
   @Patch(":id")
@@ -179,7 +188,7 @@ export class MediaController {
     @Body(updateMediaMetadataPipe) dto: UpdateMediaMetadataDto,
     @CurrentStaff() actor?: AuthenticatedStaff
   ) {
-    return this.media.update(id, dto, actor?.id);
+    return this.media.update(id, dto, actor?.id).then(presentMedia);
   }
 
   @Delete(":id/permanent")

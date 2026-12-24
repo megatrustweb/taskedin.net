@@ -17,6 +17,11 @@ export function createTemplateCompositionCallbacks({
   template: TemplateDetail;
 }): CompositionMutationCallbacks {
   return {
+    onRestoreStructure: async (input) => {
+      const request = api.pageBuilder.restoreTemplateSections(template.id, input);
+      await mutate(() => request);
+      return request;
+    },
     onAdd: (blockDefinitionId, layout) =>
       mutate(() =>
         api.pageBuilder.addTemplateSection(

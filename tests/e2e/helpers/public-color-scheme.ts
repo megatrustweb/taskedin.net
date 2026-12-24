@@ -30,7 +30,7 @@ export const publicColorSchemeRouteCases = [
     label: "About",
     language: "en",
     path: aboutPath("en"),
-    surface: { selector: ".about-card", token: "--color-surface" },
+    surface: { selector: ".about-card--aboutPrinciples", token: "--color-surface-elevated" },
     width: 768
   },
   {

@@ -1,7 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { getPublicCollections, getPublicPageByPath, getPublicRedirect } from "../lib/api-client";
+import { getPublicCollections, getPublicRedirect } from "../lib/api-client";
+import { publicRouteData } from "./public-route-data";
 import { shouldShowLocalApiSetupFallback } from "../lib/public-route-errors";
 import {
   breadcrumbJsonLd,
@@ -20,10 +21,12 @@ import { decodeCmsPathname } from "../lib/public-route-proxy";
 import { LivePublicPageRenderer } from "../components/live-public-page-renderer";
 import { PublicShell } from "../components/public-shell";
 import { PublicPageLoaderPreferenceSync } from "../components/feedback/public-page-loader-preference";
-import { blogListingConfig } from "../lib/blog-listing-config";
+import { blogListingConfig, blogPostRequest, enabledBlogQuery } from "../lib/blog-listing-config";
 import { asObject } from "../lib/i18n";
 import { resolvePublicCollectionRequirements } from "../lib/public-collection-requirements";
 import type { PublicPageResponse } from "../lib/types";
+import { pageFontHints } from "./home-font-hints.server";
+import { PageFontLinks } from "./page-font-links.client";
 
 interface PublicRouteProps {
   params?: Promise<{ segments?: string[] }>;
@@ -82,7 +85,7 @@ export async function generateMetadata({
   searchParams
 }: PublicRouteProps): Promise<Metadata> {
   try {
-    const response = await getPublicPageByPath(requestPath(await resolveSegments(params)));
+    const response = await publicRouteData(requestPath(await resolveSegments(params)));
     if (response.siteSettings?.visitorNotice === "maintenance")
       return {
         title: response.language === "ar" ? "الموقع قيد الصيانة" : "Scheduled maintenance",
@@ -142,7 +145,7 @@ export default async function PublicRoutePage({ params, searchParams }: PublicRo
   let pageError: unknown;
   try {
     resolvedPath = requestPath(segments);
-    response = await getPublicPageByPath(resolvedPath);
+    response = await publicRouteData(resolvedPath);
   } catch (error) {
     pageError = error;
     try {
@@ -161,27 +164,8 @@ export default async function PublicRoutePage({ params, searchParams }: PublicRo
   if (redirectTarget) redirect(redirectTarget);
   if (!response) notFound();
   if (response.siteSettings?.visitorNotice === "maintenance") {
-    const arabic = response.language === "ar";
-    return (
-      <main
-        className="shell-container"
-        lang={response.language}
-        dir={arabic ? "rtl" : "ltr"}
-        style={{
-          minHeight: "100svh",
-          display: "grid",
-          alignContent: "center",
-          textAlign: "center"
-        }}
-      >
-        <h1>{arabic ? "الموقع قيد الصيانة" : "We’ll be back soon"}</h1>
-        <p>
-          {arabic
-            ? "نجري تحديثات على الموقع. يُرجى العودة لاحقًا."
-            : "We’re updating the website. Please visit again later."}
-        </p>
-      </main>
-    );
+    const { MaintenanceBlock } = await import("../components/maintenance/maintenance-block");
+    return <MaintenanceBlock data={response} serverTime={Date.now()} />;
   }
 
   const requirements = resolvePublicCollectionRequirements(response.page, response.language);
@@ -194,18 +178,13 @@ export default async function PublicRoutePage({ params, searchParams }: PublicRo
         hasPagePurpose(response.page, "BLOG_INDEX") ||
         (listingConfig.hasGrid && !hasPagePurpose(response.page, "BLOG_POST"))
           ? {
-              ...blogQuery,
+              ...enabledBlogQuery(blogQuery, listingConfig),
               featuredLimit: listingConfig.featuredLimit,
               language: response.language,
               pageSize: listingConfig.pageSize
             }
           : hasPagePurpose(response.page, "BLOG_POST")
-            ? {
-                featuredLimit: listingConfig.featuredLimit,
-                language: response.language,
-                pageId: response.page.id,
-                pageSize: 1
-              }
+            ? blogPostRequest(response.page.id, response.language, listingConfig)
             : {
                 featuredLimit: listingConfig.featuredLimit,
                 ids:
@@ -217,7 +196,10 @@ export default async function PublicRoutePage({ params, searchParams }: PublicRo
               }
     };
   }
-  const loaded = await getPublicCollections(requirements, blogOptions);
+  const [loaded, fontHints] = await Promise.all([
+    getPublicCollections(requirements, blogOptions),
+    pageFontHints(response)
+  ]);
   const category = hasPagePurpose(response.page, "FEATURES_INDEX")
     ? firstSearchValue((await searchParams)?.category)?.trim()
     : undefined;
@@ -269,6 +251,7 @@ export default async function PublicRoutePage({ params, searchParams }: PublicRo
 
   return (
     <>
+      {fontHints.length > 0 && <PageFontLinks hints={fontHints} />}
       <PublicPageLoaderPreferenceSync
         siteSettings={{
           publicPageLoaderEnabled: response.siteSettings?.publicPageLoaderEnabled ?? true

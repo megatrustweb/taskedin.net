@@ -4,6 +4,23 @@ import { describe, expect, it } from "vitest";
 import { customCodeDiagnosticsMessage } from "./admin-custom-code-preview";
 import { isPreviewState } from "./admin-live-preview.client";
 
+describe("Responsive composition preview", () => {
+  it("accepts landscape phones and portrait monitors within safe viewport limits", () => {
+    const accepts = (viewportHeight: number) =>
+      isPreviewState({
+        adminLocale: "en",
+        colorScheme: "system",
+        language: "ar",
+        media: [],
+        mode: "composition",
+        page: { id: "home", widgets: [] },
+        viewportHeight
+      });
+    for (const height of [240, 390, 900, 1366, 3840]) expect(accepts(height)).toBe(true);
+    for (const height of [239, 900.5, 3841, Infinity, NaN]) expect(accepts(height)).toBe(false);
+  });
+});
+
 describe("Article preview messages", () => {
   it("binds article details to the current page and rejects malformed collection fields", () => {
     const accepts = (blogPost: unknown) =>

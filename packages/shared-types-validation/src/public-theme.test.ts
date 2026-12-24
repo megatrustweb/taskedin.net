@@ -72,6 +72,10 @@ describe("publicThemeConfigSchema", () => {
       systemArabic: {
         family: "system-ui",
         fallback: ["Tahoma", "Arial", "sans-serif"]
+      },
+      deviceArabic: {
+        family: "Tahoma",
+        fallback: ["system-ui", "Arial", "sans-serif"]
       }
     });
   });
@@ -83,6 +87,14 @@ describe("publicThemeConfigSchema", () => {
     );
 
     expect(schema.safeParse({ rawCss: ":root { --brand: red; }" }).success).toBe(false);
+    expect(schema.safeParse({ colorPresets: ["#112233", "#112233"] }).success).toBe(false);
+    expect(schema.safeParse({ colorPresets: ["red"] }).success).toBe(false);
+    expect(schema.safeParse({ colorPresets: ["#112233", "#ababab"] }).success).toBe(true);
+    expect(
+      schema.safeParse({
+        colorPresets: Array.from({ length: 25 }, (_, i) => "#" + String(i).padStart(6, "0"))
+      }).success
+    ).toBe(false);
     expect(
       schema.safeParse({
         fontRoles: {

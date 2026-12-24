@@ -1,4 +1,5 @@
 import type {
+  MaintenanceBlockConfig,
   SiteSeo,
   SiteAnalyticsMode,
   AnalyticsEventGroup,
@@ -101,6 +102,9 @@ export interface CmsPage {
   parent?: CmsPage | null;
   feature?: { category: EditorialTaxonomyName } | null;
   blogPost?: {
+    excerptAr?: string | null;
+    excerptEn?: string | null;
+    coverMediaId?: string | null;
     category: EditorialTaxonomyName | null;
     tags: { tag: EditorialTaxonomyName }[];
   } | null;
@@ -220,6 +224,7 @@ export interface SiteSettings {
   adminUrl?: string | null;
   apiUrl?: string | null;
   maintenanceMode: boolean;
+  maintenanceBlock?: MaintenanceBlockConfig;
   publicPageLoaderEnabled?: boolean;
   sitemapEnabled?: boolean;
 }
@@ -325,7 +330,12 @@ export interface MediaUsage {
   type: string;
 }
 
-export interface FormSubmission {
+export interface RepeatMetadata {
+  repeatCount?: number;
+  lastRepeatAt?: string | null;
+}
+
+export interface FormSubmission extends RepeatMetadata {
   id: string;
   fullName: string;
   companyName?: string | null;
@@ -537,9 +547,23 @@ export interface PricingModule {
   nameAr: string;
   nameEn: string;
   iconMediaId?: string | null;
+  iconKey?: string | null;
+  linkPageId?: string | null;
+  linkUrl?: string | null;
   tooltipAr?: string | null;
   tooltipEn?: string | null;
   ordering: number;
+}
+
+export interface PricingModuleUsage {
+  plans: Array<Pick<PricingPlan, "id" | "nameAr" | "nameEn">>;
+  blocks: Array<{
+    id: string;
+    nameAr: string;
+    nameEn: string;
+    kind: "page" | "template" | "block";
+  }>;
+  usageVersion: string;
 }
 
 export interface PricingComparisonRow {

@@ -116,6 +116,10 @@ export const arPopupsMessages = {
   "popups.form.delay": "التأخير بعد اكتمال التحميل (بالثواني)",
   "popups.form.priority": "الأولوية",
   "popups.form.targeting": "استهداف الصفحات",
+  "popups.benefits.copy": "نص الميزة",
+  "popups.benefits.drag": "اسحب لتغيير الترتيب",
+  "popups.benefits.empty":
+    "أضف ميزة لتوضيح ما يحصل عليه الزائر، أو اترك القائمة فارغة لتوسيط الرسالة.",
   "popups.benefits.add": "إضافة ميزة",
   "popups.benefits.label": "الميزة {number}",
   "popups.benefits.moveDown": "تحريك لأسفل",

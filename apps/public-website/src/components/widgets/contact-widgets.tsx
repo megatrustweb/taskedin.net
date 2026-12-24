@@ -1,25 +1,23 @@
 import { blockButtonStyle, cardButtonSlot } from "@taskedin/shared-types-validation/button-styles";
 import {
-  ListChecks,
-  CircleHelp,
-  LayoutGrid,
-  Mail,
-  MessagesSquare,
-  Play,
-  ShieldCheck,
-  Tag
-} from "lucide-react";
+  serviceRequestTip,
+  serviceRequestPrivacy
+} from "@taskedin/shared-types-validation/service-request-form-values";
+import { ListChecks, CircleHelp, LayoutGrid, Play, ShieldCheck, Tag } from "lucide-react";
 import type { ComponentType } from "react";
 import { countryOptions } from "../../lib/countries";
+import { PointerGlowGrid } from "../interaction/pointer-glow-grid.client";
 import { ChecklistMark } from "../ui/checklist-mark";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { ContactHeading, ContactWidgetFrame } from "./contact-layout";
+import { HeroAccents } from "./hero-accents";
 import { ContactDetails } from "./contact-details";
 import {
   ActionLink,
   configText,
   contentItems,
   contentText,
+  hasRenderableWidgetMedia,
   itemText,
   resolveRepeatedItemDestination,
   WidgetActions,
@@ -38,28 +36,28 @@ import type {
 function ContactHero(props: Readonly<WidgetBlockProps>) {
   const { language, mediaById, widget } = props;
   if (!contentText(widget, "title")) return null;
+  const image = {
+    fallbackAlt: contentText(widget, "mediaAlt", "title"),
+    language,
+    mediaById,
+    mediaId: configText(widget.config, "mediaId", "backgroundMediaId")
+  };
   return (
     <ContactWidgetFrame className="contact-hero" headingId={`${widget.id}-heading`} widget={widget}>
       <div className="contact-hero__copy">
         <ContactHeading level={1} widget={widget} />
         <WidgetActions {...props} showUnavailable />
       </div>
-      <div className="contact-hero__media">
-        <span aria-hidden="true">
-          <MessagesSquare size={30} />
-        </span>
-        <WidgetMedia
-          fallbackAlt={contentText(widget, "mediaAlt", "title")}
-          language={language}
-          mediaById={mediaById}
-          mediaId={configText(widget.config, "mediaId", "backgroundMediaId")}
-          priority
-          sizes="(max-width: 839px) 94vw, (max-width: 1500px) 44vw, 660px"
-        />
-        <span aria-hidden="true">
-          <Mail size={26} />
-        </span>
-      </div>
+      {hasRenderableWidgetMedia(image) ? (
+        <div className="contact-hero__media">
+          <WidgetMedia
+            {...image}
+            priority
+            sizes="(max-width: 839px) 94vw, (max-width: 1500px) 44vw, 660px"
+          />
+          <HeroAccents {...props} preset="contactHero" />
+        </div>
+      ) : null}
     </ContactWidgetFrame>
   );
 }
@@ -99,9 +97,11 @@ function formLabels(widget: PublicWidgetViewModel): ServiceRequestFormLabels {
 
 function ContactServiceRequest(props: Readonly<WidgetBlockProps>) {
   const { bootstrap, collections, language, widget } = props;
-  const trustItems = contentItems(widget, "cards").filter(
-    (item) => itemText(item, "title") || itemText(item, "description")
-  );
+  const trustTitle = contentText(widget, "trustTitle");
+  const privacy = serviceRequestPrivacy(language, contentText(widget, "privacyNotice"));
+  const trustItems = contentItems(widget, "cards")
+    .filter((item) => itemText(item, "title") || itemText(item, "description"))
+    .slice(0, 6);
   if (!contentText(widget, "title")) return null;
   return (
     <ContactWidgetFrame
@@ -112,7 +112,7 @@ function ContactServiceRequest(props: Readonly<WidgetBlockProps>) {
     >
       <ContactHeading widget={widget} />
       <div className="contact-service__layout">
-        <div className="contact-service__form-panel">
+        <PointerGlowGrid selector=":scope" className="contact-service__form-panel">
           <ContactServiceRequestIsland
             buttonStyle={blockButtonStyle(widget.config, "primary")}
             captcha={bootstrap.captcha}
@@ -123,32 +123,48 @@ function ContactServiceRequest(props: Readonly<WidgetBlockProps>) {
             requestTypes={collections.requestTypes}
             submissionMode={props.editorPreview ? "preview" : "live"}
           />
-        </div>
-        <aside className="contact-service__trust" aria-label={contentText(widget, "trustTitle")}>
-          <h3>
-            <span aria-hidden="true">
-              <ListChecks size={23} />
-            </span>
-            {contentText(widget, "trustTitle")}
-          </h3>
-          <div className="contact-service__trust-list">
-            {trustItems.slice(0, 6).map((item, index) => (
-              <article key={itemText(item, "id") || `${widget.id}-trust-${index}`}>
-                <ChecklistMark size={23} />
-                <div>
-                  <h4>{itemText(item, "title")}</h4>
-                  <FormattedManagedText text={itemText(item, "description")} />
-                </div>
-              </article>
-            ))}
-          </div>
-          {contentText(widget, "privacyNotice") ? (
-            <div className="contact-service__privacy">
-              <ShieldCheck aria-hidden size={22} />
-              <FormattedManagedText text={contentText(widget, "privacyNotice")} />
-            </div>
-          ) : null}
-        </aside>
+        </PointerGlowGrid>
+        {trustItems.length || privacy ? (
+          <aside className="contact-service__trust" aria-label={trustTitle || undefined}>
+            {trustTitle ? (
+              <h3>
+                <span aria-hidden="true">
+                  <ListChecks size={24} />
+                </span>
+                {trustTitle}
+              </h3>
+            ) : null}
+            {trustItems.length ? (
+              <ul className="contact-service__trust-list" role="list">
+                {trustItems.map((item, index) => {
+                  const id = itemText(item, "id");
+                  const title = itemText(item, "title");
+                  const description = serviceRequestTip(
+                    language,
+                    id,
+                    title,
+                    itemText(item, "description")
+                  );
+                  return (
+                    <li key={id || `${widget.id}-trust-${index}`}>
+                      <ChecklistMark size={21} />
+                      <div>
+                        {title ? <strong>{title}</strong> : null}
+                        <FormattedManagedText text={description} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            {privacy ? (
+              <div className="contact-service__privacy">
+                <ShieldCheck aria-hidden size={20} />
+                <FormattedManagedText text={privacy} />
+              </div>
+            ) : null}
+          </aside>
+        ) : null}
       </div>
     </ContactWidgetFrame>
   );

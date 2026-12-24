@@ -1,4 +1,6 @@
 import { blockButtonStyle, cardButtonSlot } from "@taskedin/shared-types-validation/button-styles";
+import { featureHighlightColors } from "@taskedin/shared-types-validation/section-background";
+import type { CSSProperties } from "react";
 import { pagePath } from "../../lib/i18n";
 import { capabilityArtwork } from "../../lib/capability-artwork";
 import { featureCardTitle, resolveFeatureCard } from "../../lib/feature-card";
@@ -6,6 +8,7 @@ import { FormattedManagedText } from "../ui/formatted-managed-text";
 import { CapabilitySelector, CardCarousel } from "../interaction/collection-islands.client";
 import { carouselLabels } from "../interaction/interaction-labels";
 import { CmsLink } from "../ui/cms-link";
+import { LocalizedNumber } from "../ui/localized-number";
 import {
   ActionLink,
   configNumber,
@@ -24,12 +27,6 @@ import { FeatureBoardVisual } from "./home-product-visuals";
 import { FeatureCategoryIcon } from "./feature-category-icon";
 import type { WidgetBlockProps } from "./widget-types";
 
-const featureHighlightTones = new Set(["teal", "purple", "orange", "green", "pink", "lavender"]);
-
-function featureHighlightTone(value: string) {
-  return featureHighlightTones.has(value) ? value : "teal";
-}
-
 export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
   const { bootstrap, collections, language, mediaById, widget } = props;
   if (
@@ -40,6 +37,10 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
   }
   const preset = widget.presentation.value.preset;
   const presentation = widget.presentation.value;
+  const isBackdrop = preset === "useCasesSlider";
+  const showNumber = isBackdrop && widget.config.showCardNumber !== false;
+  const showDescription = !isBackdrop || widget.config.showCardDescription !== false;
+  const showButton = !isBackdrop || widget.config.showCardButton !== false;
   const features = collections.features.filter((feature) => featureCardTitle(feature, language));
   const featuresByPageId = new Map(features.map((feature) => [feature.pageId, feature]));
   const highlights = contentItems(widget, "featureHighlights");
@@ -54,6 +55,7 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
     : preset === "capabilityColumns"
       ? features.slice(0, 5).map((_, index) => index)
       : features.map((_, index) => index);
+  let visibleCount = 0;
   const renderedFeatures = sourceIndexes.flatMap((sourceIndex, index) => {
     const rawHighlight = highlights[index] ?? highlights[sourceIndex] ?? {};
     const reference = itemObject(rawHighlight);
@@ -90,8 +92,11 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
       artwork?.get(configText(reference, "featurePresentationId")) ??
       details?.imageMediaId ??
       configText(highlightObject, "mediaId", "imageMediaId");
-    const tone = featureHighlightTone(configText(reference, "tone"));
-    if (!title && !heading && !description) return [];
+    const value = configText(reference, "tone");
+    const custom = !isBackdrop && /^#[\da-f]{6}$/i.test(value);
+    const tone = custom || Object.hasOwn(featureHighlightColors, value) ? value : "teal";
+    if (!title && !heading && !(showDescription && description)) return [];
+    visibleCount += 1;
     const routeable = Boolean(
       feature && (feature.page.slugAr.trim() || feature.page.slugEn.trim())
     );
@@ -100,14 +105,25 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
         className="home-feature-card"
         data-category-card={details?.categoryIconKey ? true : undefined}
         data-tone={tone}
+        style={custom ? ({ "--feature-card-accent": tone } as CSSProperties) : undefined}
         key={configText(reference, "id") || feature?.id || `${widget.id}-${index}`}
         role={preset === "capabilityColumns" ? "listitem" : undefined}
       >
-        {preset === "capabilityColumns" ? (
-          <p className="home-feature-card__label home-feature-card__label--condensed">{title}</p>
-        ) : null}
         <div className="home-feature-card__expanded-panel">
-          {details?.categoryIconKey && action ? (
+          {isBackdrop && (showNumber || (title && title !== heading)) ? (
+            <p className="home-feature-card__label">
+              {showNumber ? (
+                <span aria-hidden="true" className="home-feature-card__number">
+                  <LocalizedNumber
+                    language={language}
+                    value={String(visibleCount).padStart(2, "0")}
+                  />
+                </span>
+              ) : null}
+              {title && title !== heading ? <span>{title}</span> : null}
+            </p>
+          ) : null}
+          {showButton && details?.categoryIconKey && action ? (
             <a
               className="feature-category-card-link"
               aria-hidden="true"
@@ -117,12 +133,8 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
           ) : null}
           <div className="home-feature-card__copy">
             {preset === "capabilityColumns" ? (
-              <p className="home-feature-card__label home-feature-card__label--expanded home-feature-card__copy-reveal">
-                {title}
-              </p>
-            ) : (
               <p className="home-feature-card__label">{title}</p>
-            )}
+            ) : null}
             <h3 className={preset === "capabilityColumns" ? "home-feature-card__title" : undefined}>
               {details?.categoryIconKey ? (
                 <FeatureCategoryIcon
@@ -145,7 +157,7 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
                 heading
               )}
             </h3>
-            {description ? (
+            {showDescription && description ? (
               <FormattedManagedText
                 className={
                   preset === "capabilityColumns"
@@ -155,7 +167,7 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
                 text={description}
               />
             ) : null}
-            {actionLabel && action ? (
+            {showButton && actionLabel && action ? (
               <div
                 className={
                   preset === "capabilityColumns"
@@ -183,7 +195,7 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
               sizes={
                 preset === "capabilityColumns"
                   ? "(max-width: 839px) 100vw, (max-width: 1199px) 55vw, 620px"
-                  : "(max-width: 599px) 88vw, (max-width: 1199px) 56vw, 680px"
+                  : "(max-width: 599px) 88vw, (max-width: 839px) 72vw, min(68vw, 680px)"
               }
               wrapperClassName="home-feature-card__media"
             />
@@ -222,19 +234,22 @@ export function FeatureListingWidget(props: Readonly<WidgetBlockProps>) {
       ) : (
         <CardCarousel
           autoplay={widget.config.autoplay !== false}
+          pauseOnHover={widget.config.pauseOnHover === true}
+          pauseOnHold={widget.config.pauseOnHold !== false}
           autoplayAtCompact
           autoplayIntervalMs={configNumber(widget.config, "autoplayIntervalMs", 3000)}
           className="home-feature-list"
+          initialIndex={1}
           direction={direction}
           draggable
           footerAction={<WidgetActions bootstrap={bootstrap} language={language} widget={widget} />}
           intensity={presentation.intensity}
-          labels={carouselLabels(language, widget.config)}
+          labels={carouselLabels(language, widget.config, widget.content)}
           loop={widget.config.loop !== false}
           pointerGlow
           sectionMotion={presentation.motion}
           showAutoplayControl={false}
-          showCounter
+          showCounter={widget.config.showCounter !== false}
           showPagination={false}
           stopAutoplayOnInteraction={false}
           variant="motion"

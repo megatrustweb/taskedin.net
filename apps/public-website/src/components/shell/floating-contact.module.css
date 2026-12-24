@@ -1,0 +1,274 @@
+.dock {
+  --gap-end: max(18px, env(safe-area-inset-right));
+  --gap-bottom: max(22px, env(safe-area-inset-bottom));
+  --size: 60px;
+  --ball: 50px;
+  --unit: 1px;
+  --sign: 1;
+  position: fixed;
+  z-index: 25;
+  inset-inline-end: var(--gap-end);
+  inset-block-end: var(--gap-bottom);
+}
+.dock:dir(rtl) {
+  --gap-end: max(18px, env(safe-area-inset-left));
+  --sign: -1;
+}
+.dock:dir(rtl)[data-dev] {
+  --gap-bottom: max(72px, env(safe-area-inset-bottom));
+}
+.toggle {
+  inline-size: var(--size);
+  block-size: var(--size);
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 70%, var(--color-on-brand));
+  color: var(--color-on-brand);
+  background: radial-gradient(
+    110% 105% at 22% 0%,
+    color-mix(in srgb, var(--color-primary) 77%, var(--color-on-brand)),
+    var(--color-primary) 48%,
+    var(--color-primary-strong)
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-brand) 32%, transparent),
+    0 7px 20px color-mix(in srgb, var(--color-primary-strong) 30%, transparent);
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+.toggle svg {
+  grid-area: 1/1;
+}
+.toggle svg:last-child,
+.dock:has(:popover-open) .toggle svg:first-child {
+  opacity: 0;
+  transform: scale(0.5) rotate(-38deg);
+}
+.dock:has(:popover-open) .toggle svg:last-child {
+  opacity: 1;
+  transform: none;
+}
+.menu {
+  position: fixed;
+  inset: auto;
+  inset-inline-end: var(--gap-end);
+  inset-block-end: var(--gap-bottom);
+  inline-size: min(286px, 100vi - 2 * var(--gap-end));
+  block-size: min(288px, 100dvh - var(--gap-bottom));
+  pointer-events: none;
+  overflow: visible;
+  background: transparent;
+  color: var(--color-text-primary);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+}
+.menu::before {
+  --center: calc(24px + var(--size) / 2);
+  --from-end: calc(100% - var(--center));
+  --origin-x: var(--from-end);
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background: color-mix(in srgb, var(--color-surface) 65%, transparent);
+  backdrop-filter: blur(5px);
+  /* The native popover paints above its trigger. Leave the close control sharp. */
+  mask-image: radial-gradient(
+    circle at var(--origin-x) var(--from-end),
+    transparent 38px,
+    var(--color-text-primary) 66px 152px,
+    transparent 255px
+  );
+}
+.menu:dir(rtl)::before {
+  --origin-x: var(--center);
+}
+.channel {
+  --x: calc(var(--dx) * var(--unit));
+  --y: calc(var(--dy) * var(--unit));
+  --pad: calc((var(--size) - var(--ball)) / 2);
+  position: absolute;
+  inset-inline-end: calc(var(--x) + var(--pad));
+  inset-block-end: calc(var(--y) + var(--pad));
+  inline-size: var(--ball);
+  block-size: var(--ball);
+  border-radius: 50%;
+}
+.menu:popover-open .channel {
+  pointer-events: auto;
+}
+.channel:has(:hover, :focus-visible) {
+  z-index: 2;
+}
+.channel a[class] {
+  display: grid;
+  place-items: center;
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--ink, var(--color-primary)) 16%, transparent);
+  background: var(--color-surface);
+  color: var(--ink, var(--color-primary));
+  box-shadow:
+    0 3px 8px color-mix(in srgb, var(--color-text-primary) 10%, transparent),
+    0 10px 25px color-mix(in srgb, var(--ink, var(--color-primary)) 16%, transparent);
+  text-decoration: none;
+}
+.channel[data-contact-brand] a[class] {
+  background: var(--public-theme-light-surface, var(--color-surface));
+}
+.channel a[class]:is(:hover, :focus-visible) {
+  transform: translateY(-3px) scale(1.08);
+  color: var(--ink, var(--color-primary));
+}
+.channel a[class]:focus-visible,
+.toggle:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+}
+.icon :is(img, svg),
+.mask {
+  inline-size: calc(var(--ball) * 0.5);
+  block-size: calc(var(--ball) * 0.5);
+  object-fit: contain;
+}
+.icon svg:global(.shell-social-brand-icon) {
+  fill: currentColor;
+}
+.channel[data-contact-brand="tiktok"] svg {
+  filter: drop-shadow(-1px -1px var(--cyan)) drop-shadow(1px 1px var(--red));
+}
+.channel[data-contact-brand="instagram"] svg:global(.shell-social-brand-icon) {
+  fill: url(#contact-instagram);
+}
+.mask {
+  background: currentColor;
+  mask: center / contain no-repeat url("/brand/social-icons/youtube.svg");
+}
+.channel[data-contact-brand="twitter"] .mask {
+  mask-image: url("/brand/social-icons/twitter.svg");
+}
+.tip {
+  position: absolute;
+  inset-block-end: calc(100% + 9px);
+  inset-inline-end: clamp(-140px, 53px - var(--x), 0px);
+  inline-size: max-content;
+  max-inline-size: min(164px, 100vi - 76px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: center;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+}
+.channel a:is(:hover, :focus-visible) .tip {
+  opacity: 1;
+  transform: none;
+}
+@media (width >= 300px) and (height >= 410px) {
+  .channel:nth-of-type(3) .tip,
+  .channel:nth-of-type(5):last-of-type .tip {
+    inset-inline-end: calc(100% + 9px);
+    inset-block-end: auto;
+    max-inline-size: min(164px, 100vi - var(--x) - 115px);
+  }
+}
+@supports (translate: random(-2px, 2px)) {
+  .channel {
+    translate: random(-2px, 2px) random(-2px, 2px);
+  }
+}
+@media (width < 600px), (height < 500px) {
+  .dock {
+    --size: 54px;
+    --ball: 44px;
+    --unit: 0.925px;
+  }
+}
+@media (height < 410px), (width < 300px) {
+  .channel {
+    --x: calc(var(--column) * min(18vi, 50px));
+    --y: calc((var(--row) + 1) * 50px + 8px);
+  }
+  .tip {
+    inset-block-end: auto;
+    inset-block-start: calc(100% + 6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.site-shell:not([data-motion-profile="off"])) .dock {
+    .toggle,
+    .toggle svg,
+    .channel a,
+    .tip {
+      transition:
+        transform 190ms ease,
+        opacity 150ms ease;
+    }
+    .toggle:hover {
+      transform: translateY(-2px);
+    }
+    .toggle:active {
+      transform: scale(0.93);
+    }
+    .menu {
+      transition:
+        opacity 235ms ease,
+        display 265ms allow-discrete,
+        overlay 265ms allow-discrete;
+    }
+    .menu:not(:popover-open) {
+      opacity: 0;
+    }
+    .channel {
+      --folded: translate(calc(var(--sign) * var(--x)), var(--y)) scale(0.16);
+      opacity: 0;
+      transform: var(--folded);
+      transition:
+        transform 235ms cubic-bezier(0.55, -0.17, 0.84, 0.43),
+        opacity 165ms 60ms;
+    }
+    .menu:popover-open .channel {
+      opacity: 1;
+      transform: none;
+      transition:
+        transform 450ms cubic-bezier(0.2, 1.45, 0.38, 1),
+        opacity 145ms;
+      transition-delay: calc(var(--i) * 22ms);
+    }
+    @starting-style {
+      .menu:popover-open .channel {
+        opacity: 0;
+        transform: var(--folded);
+      }
+    }
+  }
+}
+@supports not selector(:popover-open) {
+  .dock {
+    display: none;
+  }
+}

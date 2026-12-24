@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { isFooterOnlyNavigationItem } from "@taskedin/shared-types-validation";
 import type { Prisma } from "@taskedin/database/client";
 import type { AuditService } from "../audit/audit.service.js";
 import type { PrismaService } from "../database/prisma.service.js";
@@ -20,6 +21,15 @@ import type {
 import { normalizeNavigationMetadata } from "./navigation-metadata.js";
 import { assertNavigationDestination, assertNavigationParent } from "./navigation-policy.js";
 
+// Covers legacy footer links and both current navigation and policy groups.
+function referencesNavigation(value: unknown, id: string): boolean {
+  if (!value || typeof value !== "object") return false;
+  return (
+    ("navigationItemId" in value && value.navigationItemId === id) ||
+    Object.values(value).some((child) => referencesNavigation(child, id))
+  );
+}
+
 export class NavigationService {
   constructor(
     private readonly prisma: PrismaService,
@@ -39,7 +49,9 @@ export class NavigationService {
 
   async create(dto: CreateNavigationItemDto, actorId?: string) {
     const result = await structureTransaction(this.prisma, async (tx) => {
-      const rows = await tx.navigationItem.findMany();
+      const rows = (await tx.navigationItem.findMany()).filter(
+        (row) => !isFooterOnlyNavigationItem(row)
+      );
       assertNavigationParent(rows, null, dto.parentId ?? null);
       await this.validateDestination(tx, dto);
       const siblings = rows.filter((row) => row.parentId === (dto.parentId ?? null));
@@ -79,7 +91,10 @@ export class NavigationService {
         await tx.navigationItem.findUnique({ where: { id } }),
         dto.expectedVersion
       );
-      const rows = await tx.navigationItem.findMany();
+      const rows = (await tx.navigationItem.findMany()).filter(
+        (row) => !isFooterOnlyNavigationItem(row)
+      );
+      if (isFooterOnlyNavigationItem(current)) structureConflict();
       const next = { ...current, ...provided };
       assertNavigationParent(rows, id, next.parentId ?? null);
       await this.validateDestination(tx, next);
@@ -112,9 +127,57 @@ export class NavigationService {
     return result;
   }
 
+  async remove(id: string, expectedVersion: number, actorId?: string) {
+    const result = await structureTransaction(this.prisma, async (tx) => {
+      const current = requireStructureVersion(
+        await tx.navigationItem.findUnique({ where: { id } }),
+        expectedVersion
+      );
+      // Children are explicitly reparented by the editor with their own version checks.
+      // Never let a concurrent child be silently detached by ON DELETE SET NULL.
+      if (
+        isFooterOnlyNavigationItem(current) ||
+        (await tx.navigationItem.findFirst({ where: { parentId: id }, select: { id: true } }))
+      )
+        structureConflict();
+      const sections = await tx.footerSection.findMany({
+        select: { contentAr: true, contentEn: true }
+      });
+      const retainedForFooter = sections.some((section) => referencesNavigation(section, id));
+      const where = { id, version: expectedVersion };
+      const mutation = retainedForFooter
+        ? await tx.navigationItem.updateMany({
+            where,
+            data: {
+              parentId: null,
+              metadata: { version: 1, presentation: "default", footerOnly: true },
+              version: { increment: 1 },
+              updatedById: actorId
+            }
+          })
+        : await tx.navigationItem.deleteMany({ where });
+      if (!mutation.count) structureConflict();
+      await this.audit.write(
+        {
+          actorId,
+          action: "navigation.delete",
+          entityType: "NavigationItem",
+          entityId: id,
+          metadata: { retainedForFooter }
+        },
+        tx
+      );
+      return { id, retainedForFooter };
+    });
+    this.cache.invalidate(PUBLIC_BOOTSTRAP_CACHE_KEY);
+    return result;
+  }
+
   async reorder(dto: ReorderNavigationDto, actorId?: string) {
     const result = await structureTransaction(this.prisma, async (tx) => {
-      const rows = await tx.navigationItem.findMany();
+      const rows = (await tx.navigationItem.findMany()).filter(
+        (row) => !isFooterOnlyNavigationItem(row)
+      );
       const first = rows.find((row) => row.id === dto.items[0]?.id);
       if (!first) throw new BadRequestException("Navigation item not found.");
       const siblings = rows.filter((row) => row.parentId === first.parentId);
@@ -130,7 +193,9 @@ export class NavigationService {
         { actorId, action: "navigation.reorder", entityType: "NavigationItem" },
         tx
       );
-      return tx.navigationItem.findMany({ orderBy: [{ ordering: "asc" }, { id: "asc" }] });
+      return (
+        await tx.navigationItem.findMany({ orderBy: [{ ordering: "asc" }, { id: "asc" }] })
+      ).filter((row) => !isFooterOnlyNavigationItem(row));
     });
     this.cache.invalidate(PUBLIC_BOOTSTRAP_CACHE_KEY);
     return result;

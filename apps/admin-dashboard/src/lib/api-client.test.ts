@@ -3,6 +3,22 @@ import { AdminApiClient } from "./api-client";
 import type { ApiClientError } from "./api-client";
 
 describe("AdminApiClient", () => {
+  it("keeps staff Odoo reads on the Admin proxy even with a separate public API host", async () => {
+    const fetch = vi.fn(async () => Response.json({ items: [] }));
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://public-api.example.test/api/v1");
+    vi.stubGlobal("fetch", fetch);
+    try {
+      await expect(new AdminApiClient().odoo.campaigns()).resolves.toEqual({ items: [] });
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        "/api/v1/odoo/campaigns",
+        expect.objectContaining({ credentials: "include" })
+      );
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("uses the current Admin host and preserves an HTML gateway rejection without exposing its body", async () => {
     const fetch = vi.fn(async () => new Response("<html>Internal details</html>", { status: 405 }));
     vi.stubGlobal("fetch", fetch);

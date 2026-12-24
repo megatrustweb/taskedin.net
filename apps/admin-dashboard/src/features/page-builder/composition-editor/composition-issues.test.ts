@@ -29,6 +29,15 @@ function issue(fieldPath: string): AdminEditorIssue {
 }
 
 describe("resolveCompositionIssueTarget", () => {
+  it.each(["trustpilotUrl", "trustpilotExternalLinkKey"])(
+    "focuses %s on the Hero content tab",
+    (field) => {
+      expect(resolveCompositionIssueTarget(issue(`config.${field}`), section)).toEqual({
+        tab: "content",
+        targetId: `widget-${field}`
+      });
+    }
+  );
   it("opens the advanced tab for translated Image Carousel accessibility controls", () => {
     const slider = {
       ...section,

@@ -1,6 +1,7 @@
 import {
   defaultPopupLeadFormLabels,
-  defaultServiceRequestFormLabels
+  defaultServiceRequestFormLabels,
+  publicPopupCampaignSchema
 } from "@taskedin/shared-types-validation";
 import { describe, expect, it, vi } from "vitest";
 
@@ -103,7 +104,8 @@ function input(overrides: Record<string, unknown> = {}) {
 
 function harness(rows: unknown[] = [campaign()]) {
   const prisma = {
-    popupCampaign: { findMany: vi.fn().mockResolvedValue(rows) }
+    popupCampaign: { findMany: vi.fn().mockResolvedValue(rows) },
+    mediaFile: { findMany: vi.fn().mockResolvedValue([]) }
   };
   return {
     prisma,
@@ -114,6 +116,81 @@ function harness(rows: unknown[] = [campaign()]) {
 }
 
 describe("PublicPopupService", () => {
+  it("loads only the active language's benefit artwork in one query and retains an icon fallback", async () => {
+    const source = campaign();
+    const rows = [
+      campaign({
+        contentEn: {
+          ...source.contentEn,
+          benefits: [
+            {
+              id: "a",
+              text: "Managed",
+              iconKey: "cloud",
+              iconColor: "#6751af",
+              iconMediaId: "public-icon"
+            },
+            { id: "b", text: "Another", iconMediaId: "public-icon" },
+            { id: "c", text: "Unavailable", iconKey: "layers", iconMediaId: "deleted" },
+            { id: "d", text: "Small image", iconMediaId: enMediaId }
+          ]
+        }
+      })
+    ];
+    const { prisma, service } = harness(rows);
+    const publicUrl = `/uploads/media/${enMediaId}/icon.webp`;
+    const updatedAt = new Date("2026-12-24T00:00:00.123Z");
+    prisma.mediaFile.findMany.mockResolvedValue([
+      media("public-icon"),
+      { ...media("deleted"), deletedAt: new Date() },
+      { ...media(enMediaId), publicUrl, updatedAt }
+    ]);
+    const [offer] = await service.resolveForPage(input());
+    expect(prisma.mediaFile.findMany).toHaveBeenCalledOnce();
+    expect(prisma.mediaFile.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { in: ["public-icon", "deleted", enMediaId] }, deletedAt: null }
+      })
+    );
+    const icon = {
+      id: enMediaId,
+      url: publicUrl,
+      mimeType: "image/webp",
+      imageRevision: updatedAt.getTime()
+    };
+    expect(offer?.kind === "OFFER" && offer.benefitImages).toEqual([
+      { id: "public-icon", url: "/uploads/public-icon.webp" },
+      icon
+    ]);
+    expect(offer?.kind === "OFFER" && offer.content.benefits[2]?.iconKey).toBe("layers");
+    for (const invalid of [
+      { mimeType: "image/png" },
+      { mimeType: undefined },
+      { imageRevision: 0 }
+    ]) {
+      expect(
+        publicPopupCampaignSchema.safeParse({ ...offer, benefitImages: [{ ...icon, ...invalid }] })
+          .success
+      ).toBe(false);
+    }
+    await service.resolveForPage(input({ language: "ar" }));
+    expect(prisma.mediaFile.findMany).toHaveBeenCalledOnce();
+  });
+  it("selects the smallest managed icon variant for a fixed 26px slot", async () => {
+    const contentEn = {
+      ...campaign().contentEn,
+      benefits: [{ id: "a", text: "Icon", iconMediaId: enMediaId }]
+    };
+    const { prisma, service } = harness([campaign({ contentEn })]);
+    const variant = { url: "/uploads/small.webp", width: 64, height: 64, mimeType: "image/webp" };
+    const variants = [{ ...variant, url: "/uploads/large.webp", width: 640, height: 640 }, variant];
+    prisma.mediaFile.findMany.mockResolvedValue([{ ...media(enMediaId), metadata: { variants } }]);
+    const [offer] = await service.resolveForPage(input());
+    expect(offer?.kind === "OFFER" && offer.benefitImages).toEqual([
+      { id: enMediaId, url: media(enMediaId).publicUrl, variant }
+    ]);
+  });
+
   it("queries all matching active campaigns in deterministic tie-break order", async () => {
     const { prisma, service } = harness();
     await service.resolveForPage(input());
@@ -134,7 +211,12 @@ describe("PublicPopupService", () => {
   });
 
   it("returns only localized public-safe fields and shared image fallback", async () => {
-    const [result] = await harness().service.resolveForPage(input());
+    const sharedMedia = {
+      ...media(sharedMediaId),
+      publicUrl: `/uploads/media/${sharedMediaId}.webp`,
+      updatedAt: new Date("2026-12-24T00:00:00.123Z")
+    };
+    const [result] = await harness([campaign({ sharedMedia })]).service.resolveForPage(input());
     expect(result).toEqual({
       id: popupId,
       kind: "OFFER",
@@ -144,7 +226,8 @@ describe("PublicPopupService", () => {
       cta: { href: "/pricing", openInNewTab: false },
       media: {
         id: sharedMediaId,
-        url: `/uploads/${sharedMediaId}.webp`,
+        url: sharedMedia.publicUrl,
+        imageRevision: sharedMedia.updatedAt.getTime(),
         mimeType: "image/webp",
         width: 1200,
         height: 900,

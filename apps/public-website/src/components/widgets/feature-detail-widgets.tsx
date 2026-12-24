@@ -46,14 +46,18 @@ function FeatureDetailWidgetFrame({
   );
   return (
     <SectionShell
-      surface={{
-        decorations: blockBackgroundDefault(
-          `feature_detail.${presentation.widgetKey}.${presentation.preset}`,
-          presentation.background,
-          layout
-        ).decorations,
-        ...widget.sectionBackground
-      }}
+      surface={
+        presentation.preset === "featureDetailCta"
+          ? widget.sectionBackground
+          : {
+              decorations: blockBackgroundDefault(
+                `feature_detail.${presentation.widgetKey}.${presentation.preset}`,
+                presentation.background,
+                layout
+              ).decorations,
+              ...widget.sectionBackground
+            }
+      }
       alignment={presentation.alignment}
       background={presentation.background}
       className={`feature-detail-section feature-detail-section--${presentation.preset}${layout ? ` feature-detail-section--${layout}` : ""}`}
@@ -102,7 +106,7 @@ export function FeatureDetailWidget({
           className="feature-detail-hero"
           presentation={presentation}
         >
-          <FeatureDetailHero {...props} content={content} mediaId={settings.mediaId} />
+          <FeatureDetailHero {...props} content={content} settings={settings} />
         </FeatureDetailWidgetFrame>
       );
     }
@@ -174,6 +178,7 @@ export function FeatureDetailWidget({
             widget={widget}
             bootstrap={props.bootstrap}
             content={content}
+            page={props.page}
             features={features}
             headingId={headingId}
             language={props.language}

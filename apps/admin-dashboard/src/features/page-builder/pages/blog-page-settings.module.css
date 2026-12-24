@@ -1,0 +1,256 @@
+.settings {
+  min-inline-size: 0;
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+
+.panels {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 720px) {
+  .panels {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  }
+}
+
+.panel {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.fields,
+.intro,
+.paired,
+.tags {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.intro > *,
+.paired > * {
+  grid-column: auto;
+  min-inline-size: 0;
+}
+
+.intro :global(.field) textarea {
+  min-block-size: 120px;
+  padding: 12px;
+  line-height: 1.55;
+}
+
+.intro :global(.formatted-text-toolbar__tools) {
+  padding: 4px;
+}
+
+.intro :global(.formatted-text-toolbar__tools) button {
+  min-inline-size: 34px;
+  min-block-size: 36px;
+  padding: 6px;
+}
+
+.featured,
+.actions,
+.chips,
+.tagHeading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.actions {
+  justify-content: end;
+}
+
+.featured {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 12px;
+  justify-content: space-between;
+}
+
+.featured label {
+  min-block-size: 36px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.featured :global(.field) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.featured :global(.field) input {
+  inline-size: 98px;
+}
+
+.tags {
+  gap: 10px;
+  font-size: 0.875rem;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+}
+
+.tagHeading {
+  justify-content: space-between;
+}
+
+.tagHeading span,
+.tags p,
+.tags small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.tags p {
+  margin: 0;
+  padding-block: 18px;
+  text-align: center;
+}
+
+.chips,
+.list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.chips {
+  padding: 3px;
+  margin: -3px;
+  max-block-size: 118px;
+  gap: 6px;
+}
+
+.chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  min-block-size: 32px;
+  border-radius: 16px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--admin-color-active);
+  border: 1px solid transparent;
+  color: var(--primary-strong);
+}
+
+.chips svg {
+  flex: none;
+}
+
+.chips button:enabled:hover {
+  border-color: currentColor;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  gap: 8px;
+  background: var(--admin-color-surface-raised);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 8px;
+}
+
+.search input {
+  min-block-size: 42px;
+  min-inline-size: 0;
+  flex: 1;
+  padding: 0;
+  outline: none;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+}
+
+.search:focus-within,
+.chips button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.tags bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  max-block-size: 272px;
+  display: grid;
+  align-content: start;
+}
+
+.list label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  min-block-size: 44px;
+  line-height: 1.5;
+  border-radius: 8px;
+}
+
+.list label > span {
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: end;
+}
+
+.list label:has(:checked) {
+  color: var(--primary-strong);
+  font-weight: 600;
+  background: var(--admin-color-active);
+}
+
+.list label:has(:enabled):hover {
+  background: var(--admin-color-hover);
+}
+
+.list label:has(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.list label:has(:enabled),
+.chips button:enabled,
+.featured label:has(:enabled) {
+  cursor: pointer;
+}
+
+.fields input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+  inline-size: 17px;
+  block-size: 17px;
+  accent-color: var(--primary);
+}
+
+@container (min-width: 420px) {
+  .paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 564px) {
+  .intro {
+    grid-template-columns: minmax(0, 1.5fr) minmax(215px, 1fr);
+  }
+}

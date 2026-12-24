@@ -21,7 +21,7 @@ export function usePageIssueNavigation(
     if (!request || consumedTokenRef.current === request.token) return;
     consumedTokenRef.current = request.token;
     const panel = request.issue.panel;
-    if (panel === "basic" || panel === "search" || panel === "social") {
+    if (panel === "basic" || panel === "search" || panel === "social" || panel === "blog") {
       const disclosure = document.getElementById(`${formId}-${panel}-panel`);
       if (disclosure instanceof HTMLDetailsElement) {
         disclosure.open = true;

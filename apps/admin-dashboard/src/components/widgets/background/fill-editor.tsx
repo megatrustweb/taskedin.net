@@ -105,27 +105,6 @@ function GradientEditor({
   const css = sectionFillCss(gradient);
   return (
     <>
-      <div className={fillStyles.presets} role="group" aria-label={t("background.gradients")}>
-        {sectionGradientPresets
-          .filter((item) => item.fill.type === gradient.type)
-          .map((item) => {
-            const preview = sectionFillCss(item.fill);
-            return (
-              <button
-                type="button"
-                key={item.nameEn}
-                aria-pressed={css === preview}
-                onClick={() => {
-                  setSelection(0);
-                  onChange(item.fill);
-                }}
-              >
-                <span style={{ background: preview }} />
-                {locale === "ar" ? item.nameAr : item.nameEn}
-              </button>
-            );
-          })}
-      </div>
       <div className={fillStyles.gradient} style={{ background: css }} />
       {gradient.type === "linear" ? (
         <RangeInput
@@ -181,7 +160,33 @@ function GradientEditor({
           </button>
         ))}
       </div>
-      <ColorInput color={stop.color} onChange={(color) => edit({ color })} />
+      <ColorInput
+        label={t("background.stop", { number: number(index + 1) })}
+        color={stop.color}
+        onChange={(color) => edit({ color })}
+      >
+        <div className={fillStyles.presets} role="group" aria-label={t("background.gradients")}>
+          {sectionGradientPresets
+            .filter((item) => item.fill.type === gradient.type)
+            .map((item) => {
+              const preview = sectionFillCss(item.fill);
+              return (
+                <button
+                  type="button"
+                  key={item.nameEn}
+                  aria-pressed={css === preview}
+                  onClick={() => {
+                    setSelection(0);
+                    onChange(item.fill);
+                  }}
+                >
+                  <span style={{ background: preview }} />
+                  {locale === "ar" ? item.nameAr : item.nameEn}
+                </button>
+              );
+            })}
+        </div>
+      </ColorInput>
       <RangeInput
         label={t("background.position")}
         min={index === 0 ? 0 : stops[index - 1]!.position + 1}

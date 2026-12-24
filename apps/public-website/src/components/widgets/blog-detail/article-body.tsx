@@ -1,45 +1,18 @@
 import { prepareBlogDocument } from "@taskedin/cms-page-builder-engine";
+import { articleMediaLimit } from "@taskedin/shared-types-validation/public-media-values";
 import { blockBackgroundDefault } from "@taskedin/shared-types-validation/section-background";
 import Link from "next/link";
 import { Fragment } from "react";
 
 import { asArray, asObject, stringFrom } from "../../../lib/i18n";
-import { selectPublicMedia } from "../../../lib/public-media";
-import type { JsonObject } from "../../../lib/types";
 import { MotionBoundary } from "../../interaction/motion-boundary";
-import { SectionTableOfContents } from "../../interaction/policy-toc.client";
+import { SectionTableOfContents } from "../../interaction/policy-toc-island.client";
 import { ManagedText } from "../../ui/managed-text";
 import { SectionShell } from "../../ui/section-shell";
 import type { WidgetBlockProps } from "../widget-types";
 import { articleContext, articleFacet } from "./article-model";
-import { ArticleMedia } from "./article-media";
-import { ArticleMotion } from "./article-motion.client";
-import { CopyArticleLink } from "./copy-article-link.client";
-
-function ArticleFigure({
-  item,
-  language,
-  mediaById
-}: Readonly<Pick<WidgetBlockProps, "language" | "mediaById"> & { item: JsonObject }>) {
-  const caption = stringFrom(item.caption).trim();
-  const media = selectPublicMedia(mediaById, {
-    language,
-    mediaId: stringFrom(item.mediaId),
-    required: false,
-    usage: "meaningful",
-    fallbackAlt: caption
-  });
-  if (media?.status !== "ready") return null;
-  const alt = stringFrom(item.alt).trim() || media.alt;
-  return (
-    <figure data-article-reveal="">
-      <div data-article-media="">
-        <ArticleMedia media={{ ...media, alt }} />
-      </div>
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
-  );
-}
+import { ArticleMediaRow } from "./article-media-row";
+import { ArticleMotion, CopyArticleLink } from "./article-islands.client";
 
 export function ArticleBody(props: Readonly<WidgetBlockProps>) {
   const { language, widget, editorPreview, mediaById } = props;
@@ -47,12 +20,13 @@ export function ArticleBody(props: Readonly<WidgetBlockProps>) {
   const guide = widget.key === "feature_guide";
   const { post, index } = guide ? { post: undefined, index: "" } : articleContext(props);
   const ar = language === "ar";
-  const parts = [content, ...asArray(content.figures).slice(0, 20).map(asObject)].map(
-    (item, position) => ({
-      item,
-      ...prepareBlogDocument(item.html, `article-${position}-${widget.id}`)
-    })
-  );
+  const parts = [
+    content,
+    ...asArray(content.figures).slice(0, articleMediaLimit).map(asObject)
+  ].map((item, position) => ({
+    item,
+    ...prepareBlogDocument(item.html, `article-${position}-${widget.id}`)
+  }));
   const headings =
     config.showToc === false ? [] : parts.flatMap((part) => part.headings).slice(0, 40);
   const title = stringFrom(content.heading) || stringFrom(content.title);
@@ -114,7 +88,7 @@ export function ArticleBody(props: Readonly<WidgetBlockProps>) {
               {parts.map(({ html, item }, position) => (
                 <Fragment key={position}>
                   {position > 0 && (
-                    <ArticleFigure item={item} language={language} mediaById={mediaById} />
+                    <ArticleMediaRow item={item} language={language} mediaById={mediaById} />
                   )}
                   {html && (
                     <div className="article-prose" dangerouslySetInnerHTML={{ __html: html }} />

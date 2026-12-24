@@ -17,22 +17,152 @@
 }
 
 .panels,
-.choices,
-.counts {
+.summary {
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   align-items: start;
 }
 
+.column,
+.section,
+.summary > div,
+.filters,
+.optional,
 .choices,
 .counts {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
+.section,
+.column {
+  gap: 16px;
+}
+
+.connection section {
+  container-type: inline-size;
+}
+
+.connection dl dt {
+  flex-shrink: 0;
+  max-inline-size: 42%;
+}
+
+@container (width < 24rem) {
+  .connection dl > div {
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+  }
+
+  .connection dl dt,
+  .connection dl dd {
+    max-inline-size: 100%;
+    text-align: start;
+  }
+
+  .connection :global(.button) {
+    flex: 1 1 100%;
+    white-space: normal;
+    min-block-size: 44px;
+    block-size: auto;
+  }
+}
+
+.summary > div {
+  justify-items: start;
+  line-height: 1.55;
+  font-size: 0.875rem;
+}
+
+.choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+}
+
+.campaigns {
+  display: grid;
+  gap: 8px;
+  max-block-size: 19rem;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.campaigns .check {
+  flex-wrap: nowrap;
+  align-items: start;
+}
+
+.campaigns .check bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: inherit;
+}
+
+.section :global(.muted) {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.section :global(.field) {
+  min-inline-size: 0;
+}
+
+.filters {
+  container-type: inline-size;
+  font-size: 0.875rem;
+}
+
+.counts {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.counts button[aria-pressed] {
+  padding: 12px 14px;
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  min-inline-size: 0;
+  text-align: start;
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .counts strong {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.counts button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--admin-active);
+  color: var(--primary-strong);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.counts button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@container (width < 40rem) {
+  .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .counts button:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
 }
 
 .group {
@@ -56,6 +186,8 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   flex-wrap: wrap;
+  line-height: 1.5;
+  font-size: 0.9rem;
 }
 
 .check:has(input:checked) {
@@ -81,6 +213,10 @@
   accent-color: var(--primary);
 }
 
+.choices .check {
+  flex-wrap: nowrap;
+}
+
 .check bdi {
   margin-inline-start: auto;
 }
@@ -96,45 +232,34 @@
 }
 
 .mapping bdi,
-.check bdi,
-.cell bdi {
+.check bdi {
   font-family: monospace;
   font-size: 0.825rem;
 }
 
-.cell {
-  display: grid;
-  gap: 6px;
-  white-space: normal;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
+@media (width < 840px) {
+  .page :global(.admin-page-heading) {
+    flex-wrap: wrap;
+    block-size: auto;
+    gap: 12px;
+  }
 
-.table {
-  min-inline-size: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.table :global(.admin-data-table) {
-  min-inline-size: 900px;
-}
-
-.table :global(.admin-data-table th[data-column="status"]) {
-  inline-size: 148px;
-}
-
-.table :global(.admin-data-table th[data-column="attempts"]) {
-  inline-size: 100px;
-}
-
-.table :global(.admin-data-table th[data-column="updated"]) {
-  inline-size: 158px;
+  .page :global(.admin-page-heading__actions) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
 }
 
 @media (width < 600px) {
-  .table :global(.admin-data-table :is(th, td)[data-column="actions"]) {
-    position: static;
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section,
+  .summary {
+    padding: 14px;
+  }
+  .section :global(.button) {
+    inline-size: 100%;
   }
 }

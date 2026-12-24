@@ -23,8 +23,14 @@
   text-align: start;
 }
 
-.home-integrations__copy .cms-section-heading__title {
-  text-wrap: balance;
+.home-integrations__copy .cms-section-heading h2 {
+  max-inline-size: none;
+  text-wrap: wrap;
+}
+@media (min-width: 840px) {
+  .home-section .home-integrations[data-swap-sides] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .home-integrations__copy .home-widget__actions {
@@ -53,7 +59,11 @@
 
 .home-integrations__map {
   aspect-ratio: 1;
-  background: color-mix(in srgb, var(--color-secondary) 4%, transparent);
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--color-secondary) 4%, transparent) 70%,
+    transparent 100%
+  );
   border-radius: 50%;
   direction: ltr;
   inline-size: 100%;

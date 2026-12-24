@@ -234,6 +234,25 @@ export interface SectionOrderInput extends OwnerVersionInput {
   sections: Array<{ id: string; ordering: number }>;
 }
 
+export interface SectionHistoryInput extends OwnerVersionInput {
+  removed: Array<{ id: string; expectedSectionVersion: number }>;
+  sections: Array<
+    | { id: string }
+    | {
+        blockDefinitionId: string;
+        contentAr: PageBuilderJsonObject;
+        contentEn: PageBuilderJsonObject;
+        config: PageBuilderJsonObject | null;
+        status: PageBuilderStatus;
+        isRequired?: boolean;
+      }
+  >;
+}
+
+export interface SectionHistoryResult {
+  sections: Array<{ id: string; ordering: number; version: number }>;
+}
+
 export interface SectionMutationResponse<Section = TemplateSection> {
   ownerVersion: number;
   ownerRevision?: number;

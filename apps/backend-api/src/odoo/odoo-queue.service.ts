@@ -3,7 +3,8 @@ import {
   odooJobId,
   odooQueuePrefix,
   odooSimulationEnabled,
-  odooSimulationQueue,
+  odooQueueName,
+  odooLiveEnabled,
   odooSyncJobPayloadSchema,
   type OdooSyncJobPayload
 } from "@taskedin/shared-types-validation";
@@ -16,7 +17,7 @@ export class OdooQueueService {
     const url = process.env.REDIS_URL;
     const parsed = odooSyncJobPayloadSchema.safeParse(payload);
     if (
-      !odooSimulationEnabled(process.env) ||
+      !(odooSimulationEnabled(process.env) || odooLiveEnabled(process.env)) ||
       !url ||
       !parsed.success ||
       parsed.data.targetObject !== "CRM_LEAD"
@@ -41,7 +42,7 @@ export class OdooQueueService {
       const enqueue = async () => {
         await redis.connect();
         if (redis !== connection) return false;
-        queue = new Queue<OdooSyncJobPayload>(odooSimulationQueue, {
+        queue = new Queue<OdooSyncJobPayload>(odooQueueName(process.env), {
           connection: redis,
           prefix: odooQueuePrefix(process.env)
         });

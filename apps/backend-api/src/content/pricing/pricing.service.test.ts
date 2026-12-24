@@ -9,12 +9,17 @@ const updatedAt = "2026-10-01T10:00:00.001Z";
 function pricingService() {
   const prisma = {
     $queryRaw: vi.fn(),
+    $executeRaw: vi.fn(),
+    pageWidget: { findMany: vi.fn().mockResolvedValue([]) },
+    templateSection: { findMany: vi.fn().mockResolvedValue([]) },
+    blockDefinition: { findMany: vi.fn().mockResolvedValue([]) },
     requestType: { findFirst: vi.fn().mockResolvedValue({ id: "type" }) },
     externalLink: { findUnique: vi.fn() },
-    mediaFile: { findFirst: vi.fn() },
+    mediaFile: { findFirst: vi.fn(), findMany: vi.fn() },
     pricingPlan: {
       count: vi.fn().mockResolvedValue(1),
       create: vi.fn().mockResolvedValue({ id: "plan-1" }),
+      delete: vi.fn().mockResolvedValue({ id: "plan-1", key: "starter" }),
       findUnique: vi
         .fn()
         .mockResolvedValue({ key: "starter", status: "DRAFT", featuresJson: validPlanDetails }),
@@ -27,18 +32,16 @@ function pricingService() {
       create: vi.fn().mockResolvedValue({ id: "module" }),
       update: vi.fn().mockResolvedValue({ id: "module" }),
       delete: vi.fn()
-    },
-    pricingComparisonRow: {
-      count: vi.fn().mockResolvedValue(0),
-      create: vi.fn().mockResolvedValue({ id: "row-1" }),
-      findUnique: vi.fn(),
-      update: vi.fn().mockResolvedValue({ id: "row-1" }),
-      delete: vi.fn()
     }
   };
   const audit = { write: vi.fn() };
   const database = { $transaction: vi.fn((callback) => callback(prisma)) };
-  return { prisma, audit, service: new PricingService(database as never, audit as never) };
+  return {
+    database,
+    prisma,
+    audit,
+    service: new PricingService(database as never, audit as never)
+  };
 }
 
 const validPlanDetails = {
@@ -61,19 +64,97 @@ describe("PricingService", () => {
     expect(prisma.pricingPlan.create).not.toHaveBeenCalled();
   });
 
-  it("prevents publishing a fourth plan", async () => {
-    const { prisma, service } = pricingService();
-    prisma.pricingPlan.count.mockResolvedValue(3);
+  const base = {
+    ...names,
+    key: "starter",
+    featuresJson: validPlanDetails,
+    status: "PUBLISHED" as const
+  };
+  const numeric = { ...base, monthlyPrice: "40.25", yearlyPrice: "399", currency: "EGP" };
+
+  it("rejects missing feature media and inactive custom secondary links before saving", async () => {
+    const { service, prisma } = pricingService();
+    const offer = { ...numeric, pricingType: "FIXED" as const, showTrialButton: true };
+    prisma.mediaFile.findMany.mockResolvedValue([]);
     await expect(
       service.createPricingPlan({
-        key: "fourth",
-        nameAr: "رابعة",
-        nameEn: "Fourth",
-        featuresJson: validPlanDetails,
-        status: "PUBLISHED"
+        ...offer,
+        featuresJson: {
+          ...validPlanDetails,
+          features: [{ ar: "ميزة", en: "Feature", iconMediaId: "missing" }]
+        }
       })
-    ).rejects.toThrow(/at most three published plans/i);
+    ).rejects.toThrow(/feature image/);
+    expect(prisma.$queryRaw).toHaveBeenCalled();
+    const featuresJson = { ...validPlanDetails, trialExternalLinkKey: "other_trial" };
+    prisma.externalLink.findUnique.mockResolvedValue({
+      status: "INACTIVE",
+      url: "https://example.test/trial"
+    });
+    await expect(service.createPricingPlan({ ...offer, featuresJson })).rejects.toThrow(
+      /secondary link/
+    );
     expect(prisma.pricingPlan.create).not.toHaveBeenCalled();
+    prisma.externalLink.findUnique.mockResolvedValue({
+      status: "ACTIVE",
+      url: "https://example.test/trial"
+    });
+    await service.createPricingPlan({ ...offer, featuresJson });
+    expect(prisma.pricingPlan.create.mock.calls[0]![0].data.featuresJson).toEqual(featuresJson);
+  });
+
+  it("publishes a fifth plan in a serializable transaction counting published plans only", async () => {
+    const { database, prisma, service } = pricingService();
+    prisma.pricingPlan.count.mockResolvedValue(4);
+    await service.createPricingPlan({ ...base, showTrialButton: false });
+    expect(database.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: "Serializable"
+    });
+    expect(prisma.pricingPlan.count).toHaveBeenCalledWith({ where: { status: "PUBLISHED" } });
+    expect(prisma.pricingPlan.create).toHaveBeenCalledOnce();
+  });
+
+  it("prevents publishing a sixth plan on create and on draft promotion", async () => {
+    const { prisma, audit, service } = pricingService();
+    prisma.pricingPlan.count.mockResolvedValue(5);
+    await expect(service.createPricingPlan(base)).rejects.toThrow(/at most 5 published plans/i);
+    await expect(service.updatePricingPlan("plan-1", { ...base, updatedAt })).rejects.toThrow(
+      /at most 5 published plans/i
+    );
+    expect(prisma.pricingPlan.create).not.toHaveBeenCalled();
+    expect(prisma.pricingPlan.update).not.toHaveBeenCalled();
+    expect(audit.write).not.toHaveBeenCalled();
+  });
+
+  it("allows draft creation and edits to published plans at capacity", async () => {
+    const { prisma, service } = pricingService();
+    prisma.pricingPlan.count.mockResolvedValue(5);
+    await service.createPricingPlan({
+      ...base,
+      key: "draft",
+      status: "DRAFT",
+      showTrialButton: false
+    });
+    prisma.pricingPlan.findUnique.mockResolvedValue({ ...base, showTrialButton: false });
+    await service.updatePricingPlan("plan-1", { ...base, updatedAt });
+    expect(prisma.pricingPlan.count).not.toHaveBeenCalled();
+    expect(prisma.pricingPlan.create).toHaveBeenCalledOnce();
+    expect(prisma.pricingPlan.update).toHaveBeenCalledOnce();
+  });
+
+  it("reports a concurrent publication conflict without logging success", async () => {
+    const { prisma, audit, service } = pricingService();
+    prisma.pricingPlan.count.mockResolvedValue(4);
+    prisma.pricingPlan.create.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError("write conflict", {
+        code: "P2034",
+        clientVersion: "6.11.1"
+      })
+    );
+    await expect(
+      service.createPricingPlan({ ...base, showTrialButton: false })
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(audit.write).not.toHaveBeenCalled();
   });
 
   it("keeps stable plan keys immutable", async () => {
@@ -84,40 +165,45 @@ describe("PricingService", () => {
     expect(prisma.pricingPlan.update).not.toHaveBeenCalled();
   });
 
-  it("persists comparison cells in the strict v1 shape", async () => {
-    const { prisma, service } = pricingService();
-    await service.createPricingComparisonRow({
-      labelAr: "المهام",
-      labelEn: "Tasks",
-      group: "core",
-      groupLabelAr: "أساسي",
-      groupLabelEn: "Core",
-      groupOrdering: 0,
-      values: { starter: { kind: "included" } },
-      ordering: 0
+  it("deletes the requested plan version and clears its legacy comparison cells atomically", async () => {
+    const { prisma, service, audit } = pricingService();
+    await expect(service.deletePricingPlan("plan-1", updatedAt, "staff")).resolves.toEqual({
+      id: "plan-1",
+      deleted: true
     });
-    expect(prisma.pricingComparisonRow.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        values: expect.objectContaining({
-          version: 1,
-          cells: { starter: { kind: "included" } }
-        })
-      })
+    expect(prisma.pricingPlan.delete).toHaveBeenCalledWith({
+      where: { id: "plan-1", updatedAt: new Date(updatedAt) },
+      select: { key: true }
     });
+    expect(prisma.$executeRaw).toHaveBeenCalledWith(expect.anything(), "starter", "starter");
+    expect(audit.write).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "pricing_plan.delete",
+        actorId: "staff",
+        entityId: "plan-1"
+      }),
+      prisma
+    );
   });
-
-  const base = {
-    ...names,
-    key: "starter",
-    featuresJson: validPlanDetails,
-    status: "PUBLISHED" as const
-  };
 
   it("defaults to a quote, validates its route and audits with the mutation", async () => {
     const { prisma, service, audit } = pricingService();
+    prisma.externalLink.findUnique.mockResolvedValue({
+      status: "ACTIVE",
+      url: "https://example.org/trial"
+    });
     await service.createPricingPlan(base, "staff");
+    expect(prisma.externalLink.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { key: "free_trial" } })
+    );
     expect(prisma.pricingPlan.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ pricingType: "REQUEST_QUOTE" }) })
+      expect.objectContaining({
+        data: expect.objectContaining({
+          pricingType: "REQUEST_QUOTE",
+          showTrialButton: true,
+          ctaExternalLinkKey: "free_trial"
+        })
+      })
     );
     expect(prisma.requestType.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: { key: "pricing_quote", isActive: true } })
@@ -138,6 +224,9 @@ describe("PricingService", () => {
     prisma.pricingPlan.findUnique.mockResolvedValue({
       ...base,
       pricingType: "FIXED",
+      ctaExternalLinkKey: "subscription",
+      ctaLabelEn: "Subscribe",
+      showTrialButton: false,
       monthlyPrice: "40",
       yearlyPrice: "400",
       currency: "EGP"
@@ -156,6 +245,11 @@ describe("PricingService", () => {
     });
     const { where, data } = prisma.pricingPlan.update.mock.calls[0]![0];
     expect(where).toEqual({ id: "plan-1", updatedAt: new Date(updatedAt) });
+    expect(data).toMatchObject({
+      showTrialButton: false,
+      ctaExternalLinkKey: null,
+      ctaLabelEn: null
+    });
     expect(data.modules).toEqual({
       deleteMany: { pricingModuleId: { notIn: ["module"] } },
       createMany: { data: [{ pricingModuleId: "module" }], skipDuplicates: true }
@@ -174,13 +268,7 @@ describe("PricingService", () => {
     "validates published prices for %s",
     async (pricingType) => {
       const { prisma, service } = pricingService();
-      const priced = {
-        ...base,
-        pricingType,
-        monthlyPrice: "40.25",
-        yearlyPrice: "399",
-        currency: "EGP"
-      };
+      const priced = { ...numeric, pricingType };
       await expect(service.createPricingPlan({ ...priced, yearlyPrice: null })).rejects.toThrow(
         /period/
       );
@@ -193,11 +281,53 @@ describe("PricingService", () => {
       expect(prisma.pricingPlan.create).not.toHaveBeenCalled();
       await service.createPricingPlan(priced);
       expect(prisma.pricingPlan.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining(priced) })
+        expect.objectContaining({
+          data: expect.objectContaining({ ...priced, showTrialButton: true })
+        })
       );
       expect(prisma.requestType.findFirst).not.toHaveBeenCalled();
     }
   );
+
+  it.each(["FIXED", "STARTING_FROM"] as const)(
+    "requires a single primary destination and keeps independent trial text for %s",
+    async (pricingType) => {
+      const { prisma, service, audit } = pricingService();
+      const trialLabel = { ar: "جرّب مجانًا", en: "Start your free trial" };
+      const featuresJson = { ...validPlanDetails, trialLabel, ctaContactPage: true };
+      const priced = { ...numeric, pricingType };
+      const external = { ...priced, ctaExternalLinkKey: "subscribe" };
+      prisma.pricingPlan.findUnique.mockResolvedValue(external);
+      await expect(service.createPricingPlan({ ...external, featuresJson })).rejects.toThrow(
+        /Contact page/
+      );
+      const edit = { ...names, updatedAt, featuresJson };
+      await expect(service.updatePricingPlan("plan-1", edit)).rejects.toThrow(/Contact page/);
+      prisma.pricingPlan.findUnique.mockResolvedValue({ ...priced, featuresJson });
+      await expect(
+        service.updatePricingPlan("plan-1", {
+          ...names,
+          ctaExternalLinkKey: "subscribe",
+          updatedAt
+        })
+      ).rejects.toThrow(/Contact page/);
+      expect(audit.write).not.toHaveBeenCalled();
+      prisma.pricingPlan.findUnique.mockResolvedValue(external);
+      await service.updatePricingPlan("plan-1", { ...edit, ctaExternalLinkKey: null });
+      expect(prisma.pricingPlan.update.mock.calls[0]![0].data).toMatchObject({
+        featuresJson,
+        ctaExternalLinkKey: null
+      });
+      expect(prisma.externalLink.findUnique).not.toHaveBeenCalled();
+    }
+  );
+
+  it("honors an explicitly hidden trial without requiring a link on create", async () => {
+    const { prisma, service } = pricingService();
+    await service.createPricingPlan({ ...base, showTrialButton: false });
+    expect(prisma.externalLink.findUnique).not.toHaveBeenCalled();
+    expect(prisma.pricingPlan.create.mock.calls[0]![0].data.showTrialButton).toBe(false);
+  });
 
   it("rejects missing trial destinations and inactive custom forms", async () => {
     const { prisma, service } = pricingService();
@@ -286,12 +416,13 @@ describe("PricingService", () => {
   it("requires versions and reports stale writes without logging success", async () => {
     const { prisma, service, audit } = pricingService();
     await expect(service.updatePricingModule("module", names)).rejects.toThrow(/version/);
-    prisma.pricingComparisonRow.delete.mockRejectedValue(
+    prisma.pricingPlan.delete.mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError("stale", { code: "P2025", clientVersion: "6.11.1" })
     );
-    await expect(service.deletePricingComparisonRow("row", updatedAt)).rejects.toBeInstanceOf(
+    await expect(service.deletePricingPlan("plan-1", updatedAt)).rejects.toBeInstanceOf(
       ConflictException
     );
+    expect(prisma.$executeRaw).not.toHaveBeenCalled();
     expect(audit.write).not.toHaveBeenCalled();
   });
 });

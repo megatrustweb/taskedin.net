@@ -18,6 +18,10 @@ const image: ReadyPublicMedia = {
   sources: []
 };
 
+function hints(html: string) {
+  return html.match(/<link\b[^>]*\bas="image"[^>]*>/gu) ?? [];
+}
+
 describe("article image delivery", () => {
   it("offers responsive WebP candidates in HTML with the original cover as fallback", () => {
     const html = renderToStaticMarkup(<ArticleMedia media={image} cover />);
@@ -29,7 +33,56 @@ describe("article image delivery", () => {
     expect(html).toContain('loading="eager"');
     expect(html).toContain('fetchPriority="high"');
     expect(html).toContain("object-position:25% 60%");
-    expect(html).not.toContain('rel="preload"');
+    const links = hints(html);
+    expect(links).toHaveLength(1);
+    expect(links[0]).toContain('rel="preload"');
+    expect(links[0]).toContain('type="image/webp"');
+    expect(links[0]).toContain('fetchPriority="high"');
+    expect(links[0]).not.toContain("href=");
+    const source = html.match(/<source [^>]*>/u)?.[0];
+    expect(links[0]).toContain('imageSrcSet="' + source?.match(/srcSet="([^"]+)"/u)?.[1] + '"');
+    expect(links[0]).toContain('imageSizes="' + source?.match(/sizes="([^"]+)"/u)?.[1] + '"');
+  });
+
+  it("preloads the current editable cover directly without an optimizer cache", () => {
+    const url = "/uploads/media/5d6426b3-b67e-4d43-a99e-ef416055c433.jpg";
+    for (const src of [url, url + "?v=2", url + "?v=3"]) {
+      const article = { ...image, mimeType: "image/jpeg" as const, src };
+      const html = renderToStaticMarkup(<ArticleMedia media={article} cover />);
+      expect(hints(html)).toHaveLength(1);
+      expect(hints(html)[0]).toContain('href="' + src + '"');
+      expect(html).toContain('src="' + src + '"');
+      expect(html).not.toContain("/_next/image");
+    }
+  });
+
+  it("hints only the preferred format and leaves remote sources to the picture", () => {
+    const avif = {
+      mimeType: "image/avif" as const,
+      srcSet: "/uploads/a.avif 400w, /uploads/b.avif 800w"
+    };
+    const webp = { mimeType: "image/webp" as const, srcSet: "/uploads/a.webp 400w" };
+    const render = (cover: ReadyPublicMedia) =>
+      renderToStaticMarkup(<ArticleMedia media={cover} cover />);
+    const markup = render({ ...image, sources: [avif, webp] });
+    expect(hints(markup)).toHaveLength(1);
+    expect(hints(markup)[0]).toContain('type="image/avif"');
+    expect(hints(markup)[0]).toContain(avif.srcSet);
+    expect(hints(markup)[0]).not.toContain(webp.srcSet);
+    expect(markup).toContain(webp.srcSet);
+    const mixed = { ...avif, srcSet: avif.srcSet + ", https://cdn.example.test/c.avif 1600w" };
+    expect(hints(render({ ...image, sources: [mixed, webp] }))).toHaveLength(0);
+    expect(hints(render({ ...image, src: "https://cdn.example.test/a.png" }))).toHaveLength(0);
+  });
+
+  it.each([
+    "/uploads/media/%2e%2e/x.webp 400w",
+    "/uploads/first.webp 400w, //cdn.example.test/a.webp 800w",
+    "/uploads/malformed.webp nope"
+  ])("skips preload when a source set is unsafe or unrecognized (%s)", (srcSet) => {
+    const sources = [{ mimeType: "image/webp" as const, srcSet }];
+    const html = renderToStaticMarkup(<ArticleMedia media={{ ...image, sources }} cover />);
+    expect(hints(html)).toHaveLength(0);
   });
 
   it("keeps library figures lazy and uses native variants first", () => {
@@ -39,6 +92,7 @@ describe("article image delivery", () => {
     expect(html).toContain("/_next/image?url=" + encodeURIComponent(src));
     expect(html).toContain('loading="lazy"');
     expect(html).not.toContain('fetchPriority="high"');
+    expect(hints(html)).toHaveLength(0);
     const sources = [{ mimeType: "image/avif" as const, srcSet: "/uploads/small.avif 640w" }];
     const managed = renderToStaticMarkup(<ArticleMedia media={{ ...figure, sources }} />);
     expect(managed).toContain(sources[0]!.srcSet);

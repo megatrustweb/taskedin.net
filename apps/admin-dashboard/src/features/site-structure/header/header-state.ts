@@ -7,11 +7,14 @@ import {
 } from "@taskedin/shared-types-validation";
 import type { NavigationItem } from "../../../lib/types";
 import { sameEditorBaseline } from "../../editor-safety/editor-dirty-state";
+import { restoreMenuDraft } from "./header-menu-state";
 import { navigationTreeRows } from "../structure-state";
 
 export type HeaderDraft = { navigation: NavigationItem[]; header?: PublicHeaderConfig };
 type Reorder = { id: string; ordering: number; expectedVersion: number }[];
 type Writer = {
+  create: (payload: ReturnType<typeof editableItem>) => Promise<NavigationItem>;
+  remove: (id: string, version: number) => Promise<unknown>;
   update: (
     id: string,
     payload: ReturnType<typeof editableItem> & { expectedVersion: number }
@@ -66,8 +69,14 @@ export function validateHeader(draft: HeaderDraft) {
               : undefined
       };
   }
-  if (draft.header && !publicHeaderConfigSchema.safeParse(draft.header).success)
-    return { id: null };
+  if (draft.header) {
+    const result = publicHeaderConfigSchema.safeParse(draft.header);
+    if (!result.success)
+      return {
+        id: null,
+        actions: result.error.issues.some((issue) => issue.path[0] === "actions")
+      };
+  }
   return null;
 }
 
@@ -95,9 +104,24 @@ function orderGroups(items: NavigationItem[]) {
 // adopt someone else's concurrent edits from a different sibling group.
 export async function persistHeader(baseline: HeaderDraft, draft: HeaderDraft, writer: Writer) {
   let accepted = baseline;
+  const createdIds = new Map<string, string>();
+  const retainedIds = new Set(draft.navigation.map((item) => item.id));
+  const removals = navigationTreeRows(baseline.navigation)
+    .reverse()
+    .filter(({ item }) => !retainedIds.has(item.id));
   try {
-    for (const { item } of navigationTreeRows(draft.navigation)) {
-      const current = accepted.navigation.find((row) => row.id === item.id)!;
+    for (const { item: source } of navigationTreeRows(draft.navigation)) {
+      const item = {
+        ...source,
+        parentId: createdIds.get(source.parentId ?? "") ?? source.parentId
+      };
+      const current = accepted.navigation.find((row) => row.id === item.id);
+      if (!current) {
+        const saved = await writer.create(editableItem(item));
+        createdIds.set(source.id, saved.id);
+        accepted = { ...accepted, navigation: [...accepted.navigation, saved] };
+        continue;
+      }
       if (sameEditorBaseline(editableItem(item), editableItem(current))) continue;
       const saved = await writer.update(item.id, {
         ...editableItem(item),
@@ -108,7 +132,15 @@ export async function persistHeader(baseline: HeaderDraft, draft: HeaderDraft, w
         navigation: accepted.navigation.map((row) => (row.id === item.id ? saved : row))
       };
     }
-    for (const [parent, rows] of orderGroups(draft.navigation)) {
+    for (const { item } of removals) {
+      await writer.remove(item.id, item.version);
+      accepted = {
+        ...accepted,
+        navigation: accepted.navigation.filter((row) => row.id !== item.id)
+      };
+    }
+    const pending = restoreMenuDraft(draft.navigation, accepted.navigation, createdIds);
+    for (const [parent, rows] of orderGroups(pending)) {
       const siblings = orderGroups(accepted.navigation).get(parent);
       if (rows.every((row, index) => siblings?.[index]?.id === row.id)) continue;
       const items = rows.map(({ id }, ordering) => ({
@@ -129,8 +161,12 @@ export async function persistHeader(baseline: HeaderDraft, draft: HeaderDraft, w
       await writer.saveHeader(draft.header);
       accepted = { ...accepted, header: draft.header };
     }
-    return { accepted, remaining: accepted, error: null };
+    return { accepted, remaining: accepted, error: null, createdIds };
   } catch (error) {
-    return { accepted, remaining: draft, error };
+    const remaining = {
+      ...draft,
+      navigation: restoreMenuDraft(draft.navigation, accepted.navigation, createdIds)
+    };
+    return { accepted, remaining, error, createdIds };
   }
 }

@@ -1,3 +1,4 @@
+import { timelineMilestone } from "./about-timeline-layout";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -12,6 +13,20 @@ describe("About origin timeline interaction", () => {
     expect(aboutTimelineCardShift(4, 0.5, 9, 176)).toBe(0);
     expect(aboutTimelineCardShift(5, 0.5, 9, 176)).toBe(176);
     expect(aboutTimelineCardShift(3, 0.5625, 9, 176)).toBe(-264);
+  });
+
+  it("limits the visible markers to four and fades adjacent cards with scroll", () => {
+    const at = (p: number) => Array.from({ length: 9 }, (_, i) => timelineMilestone(i, p, 9, 720));
+    for (let i = 0; i <= 80; i++) {
+      const milestones = at(i / 80);
+      expect(milestones.filter((item) => item.marker > 0).length).toBeLessThanOrEqual(4);
+      expect(milestones.reduce((v, item) => v + item.card, 0)).toBeCloseTo(1);
+    }
+    expect(at(0).filter((item) => item.marker === 1)).toHaveLength(4);
+    expect(at(0)[4]?.marker).toBe(0);
+    expect(at(0.5625)[4]?.card).toBe(0.5);
+    expect(at(0.5625)[5]?.card).toBe(0.5);
+    expect(at(1)[8]?.card).toBe(1);
   });
 
   it("maps vertical and logical horizontal keys without escaping the timeline", () => {

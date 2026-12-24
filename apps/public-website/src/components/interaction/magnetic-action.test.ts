@@ -5,7 +5,7 @@ import {
   magneticActionPadding,
   magneticActionStrength,
   magneticActionTarget
-} from "./magnetic-action.client";
+} from "./magnetic-action-motion";
 
 describe("MagneticAction interaction helpers", () => {
   const bounds = { height: 50, left: 100, top: 200, width: 160 };

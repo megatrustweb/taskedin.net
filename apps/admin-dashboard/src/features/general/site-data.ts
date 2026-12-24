@@ -1,4 +1,5 @@
 import {
+  maintenanceBlockSchema,
   resolveSiteSeo,
   siteSeoSchema,
   normalizedSiteAddress,
@@ -26,6 +27,12 @@ export function invalidSiteSettings({ kind, value }: EditorRecord): AdminMessage
     )
   )
     return "general.urlInvalid";
+  if (
+    kind === "site" &&
+    value.maintenanceBlock &&
+    !maintenanceBlockSchema.safeParse(value.maintenanceBlock).success
+  )
+    return "general.maintenance.invalid";
   if (kind === "seo" && !siteSeoSchema.safeParse(value.seo ?? {}).success)
     return "general.patternHint";
   if (
@@ -102,6 +109,11 @@ export function generalPatch(draft: EditorRecord, baseline: EditorRecord) {
           }),
         ...(baseline.kind === "site" && changedAddresses(row, baseline.value)),
         maintenanceMode: row.maintenanceMode,
+        ...(baseline.kind === "site" &&
+          row.maintenanceBlock &&
+          !sameEditorBaseline(row.maintenanceBlock, baseline.value.maintenanceBlock) && {
+            maintenanceBlock: maintenanceBlockSchema.parse(row.maintenanceBlock)
+          }),
         publicPageLoaderEnabled: row.publicPageLoaderEnabled ?? true
       };
     case "seo":

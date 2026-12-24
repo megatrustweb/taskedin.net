@@ -95,6 +95,11 @@ export const enSystemAccessMessages = {
   "system.access.days": "Remembered session in days",
   "system.access.allow": "Allow persistent sign-in",
   "system.access.controls": "Server protection",
+  "system.access.controlsHint":
+    "This summary uses server defaults until you save a different value.",
+  "system.access.captchaUnavailable": "Verification unavailable",
+  "system.access.captchaActive": "Turnstile required",
+  "system.access.captchaForms": "Covers service requests and pricing quotes only.",
   "system.access.captcha": "Public request CAPTCHA",
   "system.access.captchaControl": "Require Turnstile for service requests and pricing quotes",
   "system.access.captchaMandated":
@@ -105,10 +110,14 @@ export const enSystemAccessMessages = {
     "Ask the server operator to configure the Turnstile keys, hostname and action before enabling protection.",
   "system.access.captchaLost":
     "Verification is unavailable. Requests and quotes are blocked until the server configuration is restored or optional protection is disabled.",
-  "system.access.limits": "Sign-in limits per account and source",
-  "system.access.seconds": "seconds",
-  "system.access.secureCookies": "Secure cookie flag",
-  "system.access.staffMfa": "Staff using two-step verification",
+  "system.access.limits": "Effective sign-in limits",
+  "system.access.accountReset":
+    "The counter resets after {duration} without a new failure. This period starts after the last failure or when a temporary block ends.",
+  "system.access.sourceWindow":
+    "Counts all sign-in requests from the same source over a rolling window of {duration}.",
+  "system.access.secureCookies": "Secure flag on session cookies",
+  "system.access.cookieHint": "When enabled, the browser sends the session cookie only over HTTPS.",
+  "system.access.staffMfa": "Two-step verification for active staff",
   "system.access.email": "Email settings",
   "system.access.mailDesc":
     "Manage outgoing messages and check the delivery mode configured on the server.",

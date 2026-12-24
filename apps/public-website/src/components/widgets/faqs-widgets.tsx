@@ -1,28 +1,17 @@
 import { blockButtonStyle, cardButtonSlot } from "@taskedin/shared-types-validation/button-styles";
-import {
-  ChartNoAxesCombined,
-  ListChecks,
-  Video,
-  MessageCircleQuestionMark,
-  MessageCircleMore,
-  LayoutDashboard,
-  LayoutGrid,
-  MessageSquare,
-  Play,
-  Tag
-} from "lucide-react";
+import { LayoutGrid, MessageSquare, Play, Tag } from "lucide-react";
 import type { ComponentType } from "react";
 import { sanitizePublicInternalUrl } from "@taskedin/shared-types-validation/public-url-sanitizers";
 
 import { localizedString } from "../../lib/i18n";
 import { sanitizeHtml } from "../../lib/rich-text";
 import type { PublicFaqItem } from "../../lib/types";
-import {
-  FaqDirectory,
-  type FaqDirectoryCategoryViewModel,
-  type FaqDirectoryItemViewModel,
-  type FaqDirectoryLabels
+import type {
+  FaqDirectoryCategoryViewModel,
+  FaqDirectoryItemViewModel,
+  FaqDirectoryLabels
 } from "../interaction/faq-directory.client";
+import { FaqDirectoryIsland } from "../interaction/faq-directory-island.client";
 import { FaqsWidgetFrame, FaqsHeading } from "./faqs-layout";
 import { FormattedManagedText } from "../ui/formatted-managed-text";
 import {
@@ -36,64 +25,6 @@ import {
   WidgetActions
 } from "./home-widget-helpers";
 import type { FaqsCapablePublicWidgetPresentation, WidgetBlockProps } from "./widget-types";
-
-function FaqsHero(props: Readonly<WidgetBlockProps>) {
-  const { widget } = props;
-  const title = contentText(widget, "title");
-  if (!title) return null;
-  const rows = [
-    contentText(widget, "visualRowOne"),
-    contentText(widget, "visualRowTwo"),
-    contentText(widget, "visualRowThree")
-  ].filter(Boolean);
-  return (
-    <FaqsWidgetFrame className="faqs-hero" headingId={`${widget.id}-heading`} widget={widget}>
-      <div className="faqs-hero__copy">
-        <FaqsHeading level={1} widget={widget} />
-        <WidgetActions {...props} />
-      </div>
-      <div className="faqs-hero-art" aria-hidden="true">
-        <div className="faqs-hero-dashboard">
-          <div className="faqs-hero-dashboard__topbar">
-            <span className="faqs-hero-dashboard__brand">
-              <LayoutDashboard size={18} /> {contentText(widget, "visualTitle")}
-            </span>
-            <span className="faqs-hero-dashboard__status">
-              <span />
-              {contentText(widget, "visualStatus")}
-            </span>
-          </div>
-          <div className="faqs-hero-dashboard__content">
-            {rows.map((row, index) => {
-              const Icon = [ListChecks, Video, ChartNoAxesCombined][index] ?? ListChecks;
-              return (
-                <div className="faqs-hero-dashboard__row" key={index}>
-                  <span>
-                    <Icon size={21} />
-                  </span>
-                  <strong>{row}</strong>
-                  <i>
-                    <b />
-                    <b />
-                    <b />
-                    <b />
-                    <b />
-                  </i>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <span className="faqs-hero-art__question">
-          <MessageCircleQuestionMark />
-        </span>
-        <span className="faqs-hero-art__answer">
-          <MessageCircleMore />
-        </span>
-      </div>
-    </FaqsWidgetFrame>
-  );
-}
 
 function relatedPagePath(
   faq: PublicFaqItem,
@@ -190,7 +121,7 @@ function FaqsDirectory(props: Readonly<WidgetBlockProps>) {
       <div className="faqs-directory-section__heading">
         <FaqsHeading widget={widget} />
       </div>
-      <FaqDirectory
+      <FaqDirectoryIsland
         categories={categories}
         categoriesEnabled={widget.config.categoriesEnabled !== false}
         headingId={`${widget.id}-list`}
@@ -280,8 +211,6 @@ export function FaqsWidget({
   ...props
 }: Readonly<WidgetBlockProps & { presentation: FaqsCapablePublicWidgetPresentation }>) {
   switch (presentation.preset) {
-    case "faqsHero":
-      return <FaqsHero {...props} />;
     case "faqsDirectory":
       return <FaqsDirectory {...props} />;
     case "faqsNextSteps":

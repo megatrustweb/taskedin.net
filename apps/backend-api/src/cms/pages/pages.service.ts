@@ -11,6 +11,7 @@ import type { Prisma } from "@taskedin/database/client";
 import { featureDetailTemplates } from "@taskedin/shared-types-validation";
 
 import { AuditService } from "../../audit/audit.service.js";
+import { blogPublicationDate, manualPublicationDate } from "../../content/blog-publication-date.js";
 import { PrismaService } from "../../database/prisma.service.js";
 import {
   PUBLIC_BOOTSTRAP_CACHE_KEY,
@@ -38,6 +39,7 @@ import {
   type EditorialPageInput
 } from "./editorial-page-record.js";
 import { PagePublicationService } from "./page-publication.service.js";
+import { updatePageStatus } from "./page-status.js";
 import { normalizePage, pageEditorInclude, pageMetadata } from "./page-persistence.js";
 
 const retiredPagePathSegments = new Set(["tree", "drafts"]);
@@ -108,15 +110,14 @@ export class PagesService {
     if (!template || template.status !== "ACTIVE" || !template.purpose) {
       throw new BadRequestException("Select an active page template with a purpose.");
     }
-    if (
-      editorial?.scope === "features" &&
-      editorial.input.templateId &&
-      (!template.isSystem || !featureDetailTemplates.some(({ key }) => key === template.key))
-    ) {
-      throw new BadRequestException("Select one of the Feature Detail templates.");
-    }
     const defaults = editorial ? editorialPageDefaults[editorial.scope] : undefined;
-    if (
+    if (editorial?.scope === "features" && editorial.input.templateId) {
+      const original =
+        template.isSystem &&
+        template.purpose === "FEATURE_DETAIL" &&
+        featureDetailTemplates.some(({ key }) => key === template.key);
+      if (!original && !editorial.canApplyTemplates) throw new ForbiddenException();
+    } else if (
       defaults
         ? template.purpose !== defaults.purpose
         : ["FEATURE_DETAIL", "BLOG_POST"].includes(template.purpose)
@@ -137,8 +138,12 @@ export class PagesService {
       const page = await transaction.page.create({
         data: {
           ...metadata,
+          publishedAt:
+            editorial?.scope === "blogs"
+              ? manualPublicationDate(editorial.input.publishedAt)
+              : undefined,
           ...(parent ? { parentId: parent[0]!.id } : {}),
-          purpose: template.purpose,
+          purpose: defaults?.purpose ?? template.purpose,
           sourceTemplateId: template.id,
           sourceTemplateRevision: template.revision,
           compositionMode: "TEMPLATE",
@@ -189,18 +194,22 @@ export class PagesService {
 
   async editBlogTaxonomy(id: string, dto: UpdateBlogPageTaxonomyDto, actorId?: string) {
     const result = await this.prisma.$transaction(async (tx) => {
-      const page = await tx.page.findUnique({ where: { id } });
+      const page = await tx.page.findUnique({
+        where: { id },
+        include: { blogPost: { select: { publishedAt: true } } }
+      });
       if (page?.purpose !== "BLOG_POST") throw new NotFoundException("Blog page not found.");
+      const publishedAt = blogPublicationDate(page, dto.publishedAt);
       const updated = await tx.page.updateMany({
         where: { id, version: dto.expectedVersion },
-        data: { version: { increment: 1 }, updatedById: actorId }
+        data: { publishedAt, version: { increment: 1 }, updatedById: actorId }
       });
       if (updated.count !== 1)
         throw new ConflictException({
           code: "VERSION_CONFLICT",
           message: "Reload the article before saving."
         });
-      const post = await updateEditorialBlog(tx, page, dto, actorId);
+      const post = await updateEditorialBlog(tx, { ...page, publishedAt }, dto, actorId);
       await this.audit.write(
         { actorId, action: "blog_post.taxonomy", entityType: "BlogPost", entityId: post.id },
         tx
@@ -266,56 +275,22 @@ export class PagesService {
     return result;
   }
 
-  private async authorizePublication(ids: string[], permissions?: string[]) {
-    if (!permissions) return;
-    const rows = await this.prisma.page.findMany({
-      where: { id: { in: ids } },
-      select: { purpose: true }
-    });
-    if (
-      rows.some(
-        ({ purpose }) =>
-          (purpose === "FEATURE_DETAIL" && !permissions.includes("features.publish")) ||
-          (purpose === "BLOG_POST" && !permissions.includes("blog.publish"))
-      )
-    )
-      throw new ForbiddenException();
-  }
-
   async bulkStatus(dto: BulkPageStatusDto, actorId?: string, permissions?: string[]) {
-    await this.authorizePublication(dto.ids, permissions);
-    const status = {
-      status: dto.status,
-      publishedAt: dto.status === "PUBLISHED" ? new Date() : undefined,
-      scheduledAt: null
-    };
     const result = await this.prisma.$transaction(async (tx) => {
-      if (dto.status === "PUBLISHED") await this.publication.validateMany(dto.ids, tx);
-      const pages = await tx.page.updateMany({
-        where: { id: { in: dto.ids } },
-        data: {
-          ...status,
-          updatedById: actorId,
-          version: { increment: 1 }
-        }
-      });
-      await tx.blogPost.updateMany({
-        where: { pageId: { in: dto.ids }, page: { purpose: "BLOG_POST" } },
-        data: { ...status, updatedById: actorId }
-      });
+      const updatedCount = await updatePageStatus(tx, this.publication, dto, actorId, permissions);
       await this.audit.write(
         {
           actorId,
           action: dto.status === "PUBLISHED" ? "page.bulk_publish" : "page.bulk_unpublish",
           entityType: "Page",
-          metadata: { ids: dto.ids, updatedCount: pages.count }
+          metadata: { ids: dto.ids, updatedCount }
         },
         tx
       );
-      return pages;
+      return { updatedCount };
     });
     this.publicReadCache.invalidate(PUBLIC_BOOTSTRAP_CACHE_KEY);
-    return { updatedCount: result.count };
+    return result;
   }
 
   publish(id: string, actorId?: string, permissions?: string[]) {
@@ -332,24 +307,16 @@ export class PagesService {
     actorId?: string,
     permissions?: string[]
   ) {
-    await this.authorizePublication([id], permissions);
-    const status = {
-      status: next,
-      publishedAt: next === "PUBLISHED" ? new Date() : undefined,
-      scheduledAt: null
-    };
     const result = await this.prisma.$transaction(async (tx) => {
-      if (next === "PUBLISHED") await this.publication.validateMany([id], tx);
-      const page = await tx.page.update({
-        where: { id },
-        data: { ...status, updatedById: actorId, version: { increment: 1 } }
-      });
-      if (page.purpose === "BLOG_POST") {
-        await tx.blogPost.updateMany({
-          where: { pageId: id },
-          data: { ...status, updatedById: actorId }
-        });
-      }
+      const count = await updatePageStatus(
+        tx,
+        this.publication,
+        { ids: [id], status: next },
+        actorId,
+        permissions
+      );
+      if (!count) throw new NotFoundException("Page not found.");
+      const page = await tx.page.findUniqueOrThrow({ where: { id } });
       await this.audit.write(
         {
           actorId,

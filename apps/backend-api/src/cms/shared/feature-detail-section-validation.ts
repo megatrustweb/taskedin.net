@@ -26,7 +26,7 @@ function isFeatureDetailPreset(value: string): value is PublicFeatureDetailPrese
 function assertSynchronized(arabic: unknown, english: unknown): void {
   if (JSON.stringify(arabic) !== JSON.stringify(english)) {
     throw new BadRequestException(
-      "Feature Detail item IDs, ordering, icons, media, and destinations must stay synchronized."
+      "Feature Detail item IDs, ordering, icons, colors, media, and destinations must stay synchronized."
     );
   }
 }
@@ -43,15 +43,15 @@ function sharedFields(
   switch (preset) {
     case "featureDetailHero":
     case "featureDetailCta":
-      return repeated("trustItems", ["id", "iconKey"]);
+      return repeated("trustItems", ["id", "iconKey", "iconColor"]);
     case "featureDetailProblem":
-      return repeated("problems", ["id", "iconKey"]);
+      return repeated("problems", ["id", "iconKey", "iconColor", "showBorderGlow"]);
     case "featureDetailProcess":
       return repeated("steps", ["id"]);
     case "featureDetailBenefits":
       return {
-        benefits: repeated("benefits", ["id", "iconKey"]),
-        teamUseCases: repeated("teamUseCases", ["id", "iconKey"])
+        benefits: repeated("benefits", ["id", "iconKey", "iconColor"]),
+        teamUseCases: repeated("teamUseCases", ["id", "iconKey", "iconColor"])
       };
     case "featureDetailMedia":
       return repeated("mediaItems", [

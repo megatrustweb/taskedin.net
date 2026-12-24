@@ -47,18 +47,18 @@
   background: var(--home-art-fill-kece37);
 }
 
-.home-feature-card__media {
+:where(.home-section) .home-feature-card__media {
   margin-block-start: auto;
   overflow: hidden;
 }
 
-.home-feature-card__media .cms-media,
-.home-feature-card__media .cms-media img {
+:where(.home-section) .home-feature-card__media .cms-media,
+:where(.home-section) .home-feature-card__media .cms-media img {
   display: block;
   inline-size: 100%;
 }
 
-.home-feature-card__media .cms-media img {
+:where(.home-section) .home-feature-card__media .cms-media img {
   block-size: auto;
   object-fit: contain;
 }

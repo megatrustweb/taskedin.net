@@ -1,247 +1,31 @@
-import {
-  defaultPublicHeaderConfig,
-  defaultPublicTheme,
-  type FeatureDetailLayout,
-  type PublicMedia
-} from "@taskedin/shared-types-validation";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-
+import { asObject } from "../../lib/i18n";
+import type { FeatureDetailLayout, PublicMedia } from "@taskedin/shared-types-validation";
 import type {
-  JsonObject,
+  PublicPage,
   PublicBootstrap,
   PublicCollections,
-  PublicFeature,
-  PublicPage,
-  PublicPageWidget,
   SupportedLanguage
 } from "../../lib/types";
-import { PublicPageRenderer } from "../public-page-renderer";
-
-const item = (id: string, prefix = "Item") => ({
-  description: `${prefix} description ${id}`,
-  iconKey: "layers",
-  id,
-  title: `${prefix} ${id}`
-});
-
-const trustItems = ["free", "secure", "ready"].map((id) => ({
-  iconKey: "shield",
-  id,
-  label: `Trust ${id}`
-}));
-
-const contentByPreset = {
-  featureDetailHero: {
-    description: "Plan clear work with one shared source of truth.",
-    eyebrow: "Task management",
-    primaryCtaLabel: "Start free trial",
-    secondaryCtaLabel: "See pricing",
-    title: "Bring <highlight>every task</highlight> into focus",
-    trustItems
-  },
-  featureDetailProblem: {
-    description: "Replace scattered requests with visible ownership.",
-    eyebrow: "The challenge",
-    problems: Array.from({ length: 5 }, (_, index) => item(`problem-${index + 1}`, "Problem")),
-    title: "Work stops slipping through the gaps"
-  },
-  featureDetailProcess: {
-    description: "Use one repeatable workflow.",
-    eyebrow: "How it works",
-    steps: Array.from({ length: 5 }, (_, index) => ({
-      description: `Step description ${index + 1}`,
-      id: `step-${index + 1}`,
-      title: `Step ${index + 1}`
-    })),
-    title: "From request to completed work"
-  },
-  featureDetailBenefits: {
-    benefits: Array.from({ length: 6 }, (_, index) => item(`benefit-${index + 1}`, "Benefit")),
-    description: "Give the whole team a clearer operating rhythm.",
-    eyebrow: "Why Taskedin",
-    teamDescription: "Support every role without losing context.",
-    teamTitle: "Built for <highlight>real teams</highlight>",
-    teamUseCases: Array.from({ length: 6 }, (_, index) => item(`team-${index + 1}`, "Team")),
-    title: "What changes when work is visible"
-  },
-  featureDetailMedia: {
-    description: "Explore the product in action.",
-    eyebrow: "Product tour",
-    mediaItems: Array.from({ length: 3 }, (_, index) => ({
-      description: `Media description ${index + 1}`,
-      id: `media-${index + 1}`,
-      mediaId: `media-${index + 1}`,
-      title: `Media ${index + 1}`,
-      ...(index === 0 ? { actionLabel: "Open feature", actionPageId: "related-page-1" } : {})
-    })),
-    title: "See how it works"
-  },
-  featureDetailRelated: {
-    description: "Continue building your workflow.",
-    eyebrow: "Explore more",
-    learnMoreLabel: "Learn more",
-    title: "Features that work together"
-  },
-  featureDetailCta: {
-    description: "Start with a workflow your team can understand.",
-    eyebrow: "Ready to begin",
-    primaryCtaLabel: "Start free trial",
-    secondaryCtaLabel: "Contact us",
-    title: "Bring your work into <highlight>one place</highlight>",
-    trustItems
-  }
-} as const;
-
-const widgetPairs = [
-  ["feature_detail_hero", "featureDetailHero"],
-  ["problem_solved", "featureDetailProblem"],
-  ["how_it_works", "featureDetailProcess"],
-  ["benefits", "featureDetailBenefits"],
-  ["media_gallery", "featureDetailMedia"],
-  ["feature_listing", "featureDetailRelated"],
-  ["cta_banner", "featureDetailCta"]
-] as const;
-
-function localizedContent(value: JsonObject, language: SupportedLanguage): JsonObject {
-  const marker = language === "ar" ? "محتوى عربي" : "English content";
-  return { ...value, description: `${marker}: ${String(value.description)}` };
-}
-
-function detailWidget(
-  key: (typeof widgetPairs)[number][0],
-  preset: (typeof widgetPairs)[number][1],
-  ordering: number,
-  layout?: FeatureDetailLayout
-): PublicPageWidget {
-  const featureDetail: JsonObject =
-    preset === "featureDetailHero"
-      ? { mediaId: "hero-media" }
-      : preset === "featureDetailRelated"
-        ? {
-            relatedFeaturePageIds: [
-              "related-page-1",
-              "related-page-2",
-              "related-page-3",
-              "related-page-4"
-            ]
-          }
-        : {};
-  return {
-    config: {
-      featureDetail,
-      presentation: { preset, widgetKey: key },
-      ...(layout ? { featureDetailLayout: layout } : {}),
-      ...(preset === "featureDetailHero" || preset === "featureDetailCta"
-        ? {
-            primaryCtaExternalLinkKey: "free_trial",
-            secondaryCtaLink: "/contact-us"
-          }
-        : {})
-    },
-    contentAr: localizedContent(contentByPreset[preset] as JsonObject, "ar"),
-    contentEn: localizedContent(contentByPreset[preset] as JsonObject, "en"),
-    id: `detail-${ordering}`,
-    ordering,
-    widgetDefinition: { id: `definition-${key}`, key, nameAr: "قسم", nameEn: "Section" }
-  };
-}
-
-const parentPage: PublicPage = {
-  id: "features-page",
-  slugAr: "features",
-  slugEn: "features",
-  titleAr: "المميزات",
-  titleEn: "Features",
-  widgets: []
-};
-
-const relatedFeatures: PublicFeature[] = Array.from({ length: 4 }, (_, index) => {
-  const number = index + 1;
-  const page: PublicPage = {
-    id: `related-page-${number}`,
-    parent: parentPage,
-    slugAr: `related-${number}`,
-    slugEn: `related-${number}`,
-    titleAr: `ميزة مرتبطة ${number}`,
-    titleEn: `Related feature ${number}`,
-    widgets: []
-  };
-  return {
-    category: {
-      id: "execution",
-      nameAr: "التنفيذ",
-      nameEn: "Execution",
-      slugAr: "execution",
-      slugEn: "execution"
-    },
-    iconKey: "check-square",
-    id: `feature-${number}`,
-    page,
-    pageId: page.id,
-    showOnIndex: true,
-    summaryAr: `ملخص عربي ${number}`,
-    summaryEn: `English summary ${number}`
-  };
-});
-
-const media: PublicMedia[] = ["hero-media", "media-1", "media-2"].map((id) => ({
-  altTextAr: `وسائط ${id}`,
-  altTextEn: `Media ${id}`,
-  height: 900,
-  id,
-  mimeType: "image/png",
-  url: `https://cdn.example.test/${id}.png`,
-  variants: [],
-  width: 1600
-}));
-
-const bootstrap: PublicBootstrap = {
-  defaultLanguage: "ar",
-  externalLinks: [
-    {
-      id: "free-trial",
-      key: "free_trial",
-      labelAr: "التجربة المجانية",
-      labelEn: "Free trial",
-      openInNewTab: true,
-      url: "https://example.test/free-trial",
-      visibleInAr: true,
-      visibleInEn: true
-    }
-  ],
-  footer: [],
-  header: defaultPublicHeaderConfig,
+import {
+  baseCollections,
+  bootstrap,
+  detailWidget,
   media,
-  navigation: [],
-  routeCatalogue: [
-    {
-      id: "related-page-1",
-      parentId: "features-page",
-      slugAr: "related-1",
-      slugEn: "related-1"
-    },
-    {
-      id: "features-page",
-      parentId: null,
-      slugAr: "features",
-      slugEn: "features"
-    }
-  ],
-  theme: defaultPublicTheme,
-  validationIssues: []
-};
+  parentPage,
+  relatedFeatures,
+  trustItems,
+  widgetPairs
+} from "./feature-detail-fixtures";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeAll, describe, expect, it } from "vitest";
 
-const baseCollections: PublicCollections = {
-  blogPosts: [],
-  faqs: [],
-  featureCategories: [],
-  features: relatedFeatures,
-  media: [],
-  onboarding: { categories: [], items: [], media: [] },
-  pricing: { comparisonRows: [], media: [], modules: [], plans: [] },
-  requestTypes: []
-};
+import { PublicPageRenderer } from "../public-page-renderer";
+import { preloadFeatureDetailTour } from "../interaction/feature-detail-tour-island.client";
+import { preloadPolicyTableOfContentsIsland } from "../interaction/policy-toc-island.client";
+
+beforeAll(async () => {
+  await Promise.all([preloadFeatureDetailTour(), preloadPolicyTableOfContentsIsland()]);
+});
 
 function renderDetail(
   language: SupportedLanguage,
@@ -250,6 +34,7 @@ function renderDetail(
     collections?: PublicCollections;
     layout?: FeatureDetailLayout;
     preview?: boolean;
+    widgets?: PublicPage["widgets"];
   } = {}
 ) {
   const page: PublicPage = {
@@ -260,9 +45,9 @@ function renderDetail(
     slugEn: "project-task-management",
     titleAr: "إدارة المشاريع والمهام",
     titleEn: "Task & Project Management",
-    widgets: widgetPairs.map(([key, preset], index) =>
-      detailWidget(key, preset, index, options.layout)
-    )
+    widgets:
+      options.widgets ??
+      widgetPairs.map(([key, preset], index) => detailWidget(key, preset, index, options.layout))
   };
   return renderToStaticMarkup(
     <PublicPageRenderer
@@ -314,6 +99,10 @@ describe("Feature Detail widget renderers", () => {
     (language) => {
       for (const layout of ["v1", "v2"] as const) {
         const markup = renderDetail(language, { layout });
+        const bannerShell = markup
+          .split("feature-detail-section--featureDetailCta")[1]
+          ?.split(">")[0];
+        expect(bannerShell).not.toContain("data-section-decorations");
         const banner =
           markup.split('data-widget-preset="featureDetailCta"')[1]?.split("</section>")[0] ?? "";
         expect(banner).toContain(`dir="${language === "ar" ? "rtl" : "ltr"}"`);
@@ -331,6 +120,73 @@ describe("Feature Detail widget renderers", () => {
     expect(guide).toContain('aria-label="في هذه الصفحة"');
     expect(guide).toContain('href="#detail-2-heading"');
     expect(guide).toContain('id="detail-2-heading"');
+  });
+
+  it("respects explicit tour and breadcrumb settings with a managed destination", () => {
+    const hero = detailWidget("feature_detail_hero", "featureDetailHero", 0, "v1");
+    const gallery = detailWidget("media_gallery", "featureDetailMedia", 1, "v1");
+    const markup = (showTour: boolean) =>
+      renderDetail("en", {
+        widgets: [
+          {
+            ...hero,
+            contentEn: { ...asObject(hero.contentEn), tourLabel: "Try the workflow" },
+            config: {
+              ...asObject(hero.config),
+              featureDetail: {
+                showTour,
+                showBreadcrumb: false,
+                tourDestination: { externalLinkKey: "free_trial" }
+              }
+            }
+          },
+          gallery
+        ]
+      });
+    expect(markup(false)).not.toContain("feature-detail-breadcrumb");
+    expect(markup(false)).not.toContain("feature-detail-hero__tour-link");
+    expect(markup(true)).toContain("Try the workflow");
+    expect(markup(true)).toMatch(
+      /feature-detail-hero__tour-link[^>]+href="https:\/\/example.test\/free-trial"/
+    );
+  });
+
+  it("does not reserve a caption for a media-only gallery item", () => {
+    const gallery = detailWidget("media_gallery", "featureDetailMedia", 0);
+    const markup = renderDetail("en", {
+      widgets: [
+        {
+          ...gallery,
+          contentEn: {
+            ...asObject(gallery.contentEn),
+            mediaItems: [{ id: "media-1", mediaId: "media-1" }]
+          }
+        }
+      ]
+    });
+    expect(markup).toContain('data-media-only="true"');
+    expect(markup).toContain("media-1.png");
+    expect(markup).not.toContain("feature-detail-media-card__copy");
+  });
+
+  it("only paints the trail on enabled cards", () => {
+    const grid = detailWidget("problem_solved", "featureDetailProblem", 0);
+    const item = { title: "Task", description: "Summary", iconKey: "layers" };
+    const markup = renderDetail("en", {
+      widgets: [
+        {
+          ...grid,
+          contentEn: {
+            ...asObject(grid.contentEn),
+            problems: [
+              { ...item, id: "first", showBorderGlow: false },
+              { ...item, id: "second" }
+            ]
+          }
+        }
+      ]
+    });
+    expect(markup.match(/class="running-border"/g)).toHaveLength(1);
   });
 
   it("keeps all V3 tour media visible in the server-rendered fallback", () => {
@@ -355,6 +211,7 @@ describe("Feature Detail widget renderers", () => {
       expect(markup).toContain(`data-widget-preset="${preset}"`);
     expect(markup).toContain("English content");
     expect(markup).toContain("Task &amp; Project Management");
+    expect(markup).toContain("Explore all features");
   });
 
   it("renders localized breadcrumbs, copy, and routes for Arabic", () => {
@@ -365,6 +222,45 @@ describe("Feature Detail widget renderers", () => {
     expect(markup).toContain("إدارة المشاريع والمهام");
     expect(markup).toContain('href="/features/related-1"');
     expect(markup).not.toContain("English content");
+  });
+
+  it("uses one feature image by default and replaces it when an override is available", () => {
+    const collections = {
+      ...baseCollections,
+      features: [
+        ...relatedFeatures,
+        { ...relatedFeatures[0]!, pageId: "feature-page", imageMediaId: "media-1" }
+      ]
+    };
+    const hero = (files: PublicMedia[]) =>
+      renderDetail("en", { bootstrap: { ...bootstrap, media: files }, collections })
+        .split('data-widget-preset="featureDetailHero"')[1]
+        ?.split("</section>")[0];
+    const fallback = hero(media.slice(1));
+    expect(fallback).toContain("media-1.png");
+    expect(fallback?.match(/<img /g)).toHaveLength(1);
+    const selected = hero([{ ...media[0]!, width: 2600 }, ...media.slice(1)]);
+    expect(selected).toContain("hero-media.png");
+    expect(selected).not.toContain("media-1.png");
+    expect(selected?.match(/<img /g)).toHaveLength(1);
+  });
+
+  it("renders captioned gallery videos without preloading or autoplay", () => {
+    const files: PublicMedia[] = [
+      ...media,
+      {
+        ...media[0]!,
+        id: "media-3",
+        mimeType: "video/mp4",
+        url: "https://cdn.example.test/media-3.mp4"
+      }
+    ];
+    const markup = renderDetail("en", { bootstrap: { ...bootstrap, media: files } });
+    const video = markup.match(/<video[^>]+>/)?.[0];
+    expect(video).toContain("media-3.mp4");
+    expect(video).toContain("controls");
+    expect(video).toContain('preload="none"');
+    expect(video).not.toContain("autoPlay");
   });
 
   it("keeps media cards static without destinations and omits unsafe CTA fallbacks", () => {

@@ -1,11 +1,20 @@
+@import "./ink-banner.css";
 .section-shell.feature-detail-section.feature-detail-section--featureDetailCta {
-  --feature-cta-ink: var(--color-on-dark);
-  --feature-cta-depth: color-mix(in srgb, var(--color-primary) 37%, var(--color-inverse-surface));
-  background: linear-gradient(
-    125deg,
-    var(--feature-cta-depth),
-    color-mix(in srgb, var(--color-primary) 47%, var(--color-inverse-surface))
-  );
+  --feature-cta-ink: var(--home-cta-heading);
+  --feature-cta-depth: var(--banner-ink);
+  --feature-cta-accent: var(--banner-mint);
+  --button-context-ink: var(--feature-cta-ink);
+}
+.feature-detail-section--featureDetailCta > .section-shell__container {
+  position: relative;
+  z-index: 1;
+}
+.feature-detail-widget.feature-detail-cta .cms-section-heading__eyebrow,
+.feature-detail-widget.feature-detail-cta .cms-formatted-text a {
+  color: var(--banner-mint);
+}
+.feature-detail-widget.feature-detail-cta .cms-section-heading__description :is(p, li) {
+  color: var(--home-cta-copy);
 }
 .feature-detail-cta__content {
   align-items: center;

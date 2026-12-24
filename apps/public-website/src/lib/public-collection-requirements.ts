@@ -23,6 +23,7 @@ function assertNever(value: never): never {
 
 export function requirementForWidgetKey(key: PublicWidgetKey): PublicCollectionKey | null {
   switch (key) {
+    case "feature_detail_hero":
     case "feature_listing":
       return "features";
     case "blog_listing":
@@ -45,7 +46,6 @@ export function requirementForWidgetKey(key: PublicWidgetKey): PublicCollectionK
     case "company_profile_download":
     case "contact_info":
     case "cta_banner":
-    case "feature_detail_hero":
     case "hero":
     case "how_it_works":
     case "inner_hero":
@@ -65,8 +65,10 @@ export function requirementForWidgetKey(key: PublicWidgetKey): PublicCollectionK
 function requirementForWidget(widget: PublicWidgetViewModel): PublicCollectionKey | null {
   if (
     widget.key === "cards_grid" &&
-    widget.presentation.dispatch === "home" &&
-    ["featuresWheelV2", "showcaseSlider"].includes(widget.presentation.value.preset)
+    ((widget.presentation.dispatch === "home" &&
+      ["featuresWheelV2", "showcaseSlider"].includes(widget.presentation.value.preset)) ||
+      (widget.presentation.dispatch === "about" &&
+        widget.presentation.value.preset === "aboutCapabilities"))
   ) {
     const cards = widget.content.cards_grid ?? widget.fallbackContent.cards_grid;
     if (

@@ -9,6 +9,7 @@ import { Field, FilterSelectInput } from "../../components/ui";
 import { useAdminI18n } from "../../i18n/admin-i18n-provider";
 import { formatAdminDomainLabel } from "../../i18n/domain-labels";
 import { emptyFilters, visiblePricingRows, type PricingTableRow } from "./pricing-table-state";
+import styles from "./pricing-catalog.module.css";
 import type { PricingKind } from "./use-pricing-data";
 
 export function PricingTable({
@@ -28,7 +29,7 @@ export function PricingTable({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sort, setSort] = useState<AdminTableSort>({
-    columnId: kind === "comparison" ? "group" : "ordering",
+    columnId: "ordering",
     direction: "ascending"
   });
   const hasFilters = Object.values(filters).some((value) => value.trim());
@@ -36,12 +37,6 @@ export function PricingTable({
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const visiblePage = Math.min(page, pageCount);
   const offset = (visiblePage - 1) * pageSize;
-  const groups = new Map<string, string>();
-  for (const row of items) {
-    const group = row.comparison?.group;
-    if (group) groups.set(group.key, locale === "ar" ? group.labelAr : group.labelEn);
-  }
-
   function filter(patch: Partial<typeof emptyFilters>) {
     setPage(1);
     setFilters((current) => ({ ...current, ...patch }));
@@ -113,23 +108,10 @@ export function PricingTable({
             </FilterSelectInput>
           </Field>
         ) : null}
-        {kind === "comparison" ? (
-          <Field className="filter-select-field" label={t("pricing.comparison.fields.groupLabel")}>
-            <FilterSelectInput
-              value={filters.group}
-              onChange={(event) => filter({ group: event.target.value })}
-            >
-              <option value="">{t("pricing.allGroups")}</option>
-              {Array.from(groups, ([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </FilterSelectInput>
-          </Field>
-        ) : null}
       </AdminFilterBar>
-      <section className="panel pages-table-panel">
+      <section
+        className={`panel pages-table-panel ${kind === "modules" ? styles.moduleTable : ""}`}
+      >
         <AdminDataTable
           caption={t(`pricing.${kind}.title`)}
           columns={columns}
@@ -137,13 +119,7 @@ export function PricingTable({
           emptyMessage={
             hasFilters
               ? t("content.collection.noResults")
-              : t(
-                  kind === "plans"
-                    ? "pricing.plans.empty.title"
-                    : kind === "modules"
-                      ? "pricing.modules.empty"
-                      : "pricing.comparison.emptyRows.title"
-                )
+              : t(kind === "plans" ? "pricing.plans.empty.title" : "pricing.modules.empty")
           }
           getRowId={(item) => item.id}
           isLoading={isLoading}

@@ -1,10 +1,12 @@
+import { withSectionMedia } from "./section-media";
 import type { ResolvedPublicWidgetPresentation, WidgetBlockProps } from "./widget-types";
 
 function assertNeverPresentation(presentation: never): never {
   throw new Error(`Unhandled public widget presentation: ${String(presentation)}`);
 }
 
-export async function LiveWidgetBlock(props: Readonly<WidgetBlockProps>) {
+export async function LiveWidgetBlock(input: Readonly<WidgetBlockProps>) {
+  const props = withSectionMedia(input);
   const presentation: ResolvedPublicWidgetPresentation = props.widget.presentation;
   switch (presentation.dispatch) {
     case "about": {

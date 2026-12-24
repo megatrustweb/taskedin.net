@@ -1,12 +1,13 @@
 "use client";
 
 import { Children, type ComponentProps } from "react";
+import type { AboutCapabilityRail } from "./about-capability-rail.client";
 import type { CapabilitySelector as Selector } from "./capability-selector.client";
 import type { CardCarousel as Carousel } from "./card-carousel.client";
 import { createRouteClientIsland } from "./route-client-island";
 
-// Large carousels can stream outside their section. Only a pending boundary
-// needs this native scrolling rail before React moves the interactive markup.
+// Only pending boundaries need a native rail. Inline carousels already expose
+// their links without JavaScript, so avoid duplicating images and links.
 function StaticCarousel({
   children,
   className,
@@ -42,14 +43,20 @@ const carousel = createRouteClientIsland<ComponentProps<typeof Carousel>>(
     serverFallback: StaticCarousel
   }
 );
-// The compact wheel already imports capability helpers. Let the selector resolve
-// on demand to avoid downloading a second copy of that module in parallel.
-const selector = createRouteClientIsland<ComponentProps<typeof Selector>>(
-  () => import("./capability-selector.client").then((module) => module.CapabilitySelector),
-  { initialMarker: ".home-section .home-capability-selector", hydration: "on-approach" }
+const loadSelector = () =>
+  import("./capability-selector.client").then((module) => module.CapabilitySelector);
+const selector = createRouteClientIsland<ComponentProps<typeof Selector>>(loadSelector, {
+  initialMarker: ".home-section .home-capability-selector",
+  hydration: "on-approach"
+});
+const aboutSelector = createRouteClientIsland<ComponentProps<typeof AboutCapabilityRail>>(
+  () => import("./about-capability-rail.client").then((module) => module.AboutCapabilityRail),
+  { initialMarker: ".about-cards--aboutCapabilities .about-capabilities" }
 );
 
 export const CardCarousel = carousel.Component;
 export const CapabilitySelector = selector.Component;
+export const AboutCapabilitySelector = aboutSelector.Component;
+export const preloadAboutCapabilitySelector = aboutSelector.preload;
 export const preloadCardCarousel = carousel.preload;
 export const preloadCapabilitySelector = selector.preload;

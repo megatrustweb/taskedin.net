@@ -29,6 +29,10 @@ const fields = {
   id: true,
   version: true,
   formSubmissionId: true,
+  popupLeadSubmissionId: true,
+  verifiedAt: true,
+  formSubmission: { select: { odooTest: true, repeatCount: true, lastRepeatAt: true } },
+  popupLeadSubmission: { select: { popupCampaignId: true, repeatCount: true, lastRepeatAt: true } },
   routeKey: true,
   status: true,
   targetObject: true,
@@ -39,6 +43,7 @@ const fields = {
   lastError: true,
   needsReview: true,
   simulation: true,
+  liveBinding: true,
   leaseUntil: true
 } satisfies Prisma.OdooSyncLogSelect;
 type Row = Prisma.OdooSyncLogGetPayload<{ select: typeof fields }>;
@@ -51,26 +56,65 @@ export function retryAllowed(
     | "needsReview"
     | "leaseUntil"
     | "simulation"
+    | "liveBinding"
     | "targetObject"
     | "routeKey"
-  >,
-  policy: OdooSettingsView
+  > & {
+    formSubmission?: { odooTest: boolean } | null;
+    popupLeadSubmission?: { popupCampaignId: string | null } | null;
+  },
+  policy: OdooSettingsView & { liveBinding?: string }
 ) {
   return (
+    (!log.formSubmission?.odooTest || log.simulation) &&
+    (!log.popupLeadSubmission ||
+      (!!log.popupLeadSubmission.popupCampaignId &&
+        (!policy.popupCampaignIds?.length ||
+          policy.popupCampaignIds.includes(log.popupLeadSubmission.popupCampaignId)))) &&
     log.status === "FAILED" &&
     log.externalRecordId === null &&
     !log.needsReview &&
     log.leaseUntil === null &&
-    log.simulation &&
     log.targetObject === "CRM_LEAD" &&
-    allowsSimulation(policy, log.routeKey)
+    (log.simulation
+      ? allowsSimulation(policy, log.routeKey)
+      : Boolean(
+          policy.liveActive &&
+          log.liveBinding &&
+          log.liveBinding === policy.liveBinding &&
+          policy.routes.some((r) => r === log.routeKey)
+        ))
   );
 }
 
-function project(row: Row, policy: OdooSettingsView): OdooLogView {
+export function canVerify(
+  row: Pick<
+    Row,
+    "simulation" | "targetObject" | "liveBinding" | "leaseUntil" | "status" | "needsReview"
+  >,
+  binding?: string
+) {
+  return (
+    !!binding &&
+    !row.simulation &&
+    row.targetObject === "CRM_LEAD" &&
+    row.liveBinding === binding &&
+    (!row.leaseUntil || row.leaseUntil.getTime() <= Date.now()) &&
+    (row.status === "SUCCESS" || (row.status === "FAILED" && row.needsReview))
+  );
+}
+
+function project(row: Row, policy: OdooSettingsView & { checkBinding?: string }): OdooLogView {
+  const source = row.formSubmission ?? row.popupLeadSubmission;
   return {
     id: row.id,
     formSubmissionId: row.formSubmissionId,
+    popupLeadSubmissionId: row.popupLeadSubmissionId,
+    verifiedAt: row.verifiedAt?.toISOString() ?? null,
+    repeatCount: source?.repeatCount ?? 0,
+    lastRepeatAt: source?.lastRepeatAt?.toISOString() ?? null,
+    test: row.formSubmission?.odooTest ?? false,
+    canVerify: canVerify(row, policy.checkBinding),
     status: row.status,
     targetObject: row.targetObject,
     attemptCount: row.attemptCount,
@@ -78,6 +122,7 @@ function project(row: Row, policy: OdooSettingsView): OdooLogView {
     updatedAt: row.updatedAt.toISOString(),
     retryAt: row.retryAt?.toISOString() ?? null,
     simulation: row.simulation,
+    live: Boolean(row.liveBinding),
     needsReview: row.needsReview,
     canRetry: retryAllowed(row, policy),
     externalRecordId:
@@ -85,7 +130,7 @@ function project(row: Row, policy: OdooSettingsView): OdooLogView {
         ? row.externalRecordId
         : null,
     lastError:
-      row.simulation && isOdooErrorCode(row.lastError)
+      (row.simulation || row.liveBinding) && isOdooErrorCode(row.lastError)
         ? row.lastError
         : row.lastError
           ? "ODOO_FAILED"

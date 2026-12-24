@@ -1,12 +1,10 @@
 "use client";
 
 import { SortableItemCards } from "./sortable-item-cards";
-import { X } from "lucide-react";
 
 import { useOptionalAdminI18n } from "../../i18n/admin-i18n-provider";
 import { LocalizedField } from "../localized-field";
 import { CompositionImagePicker } from "../../features/page-builder/composition-editor/composition-image-picker";
-import { Button } from "../ui";
 import {
   createEmptySolutionSlide,
   moveSolutionItem,
@@ -69,20 +67,12 @@ export function SolutionTabSlidesEditor({
           />
           <div className="showcase-card-editor__media-field">
             <CompositionImagePicker
+              mediaPath={["solutions", tab.id, "slides", slide.id, "mediaId"]}
               label={t("widgets.slides.image")}
               recommendedSize="1280 × 800"
               onChange={(mediaId) => update(index, (current) => ({ ...current, mediaId }))}
               value={slide.mediaId}
             />
-            {slide.mediaId ? (
-              <Button
-                onClick={() => update(index, (current) => ({ ...current, mediaId: "" }))}
-                type="button"
-                variant="secondary"
-              >
-                <X aria-hidden size={14} /> {t("common.actions.clear")}
-              </Button>
-            ) : null}
           </div>
         </div>
       )}

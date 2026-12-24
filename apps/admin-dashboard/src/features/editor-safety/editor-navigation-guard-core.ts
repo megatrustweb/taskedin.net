@@ -83,11 +83,14 @@ export function shouldBlockEditorUnload({
   return dirty && !permitted && !authBypass;
 }
 
-export function confirmEditorHistoryNavigation(
-  confirmNavigation: (message?: string) => boolean,
-  message: string
+export function isEditorReloadShortcut(
+  event: Pick<KeyboardEvent, "altKey" | "code" | "ctrlKey" | "isComposing" | "key" | "metaKey">
 ) {
-  return confirmNavigation(message);
+  if (event.isComposing || event.altKey) return false;
+  return (
+    event.key === "F5" ||
+    ((event.ctrlKey || event.metaKey) && (event.code === "KeyR" || event.key.toLowerCase() === "r"))
+  );
 }
 
 export function dispatchEditorAuthNavigationBypass(target: EventTarget = window) {
