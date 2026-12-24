@@ -99,7 +99,7 @@ test("allowlist rejects secrets, private prose, user data and generated output i
     "packages/x/nested/.EnV.local",
     ".git/config",
     "docs/deployment.md",
-    "agents/agent.md",
+    "private/notes.md",
     "apps/public-website/README.MD",
     "apps/public-website/notes.Markdown",
     "packages/x/private/operator.txt",
@@ -218,7 +218,7 @@ test("approved technical documentation passes publication policy but stays outsi
     false
   );
   assert.equal(
-    result.files.some((path) => path.startsWith("agents/")),
+    result.files.some((path) => path.startsWith("private/")),
     false
   );
   assert.equal(

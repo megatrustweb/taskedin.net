@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import process from "node:process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -24,23 +25,25 @@ const fixture = (t) => {
 
 test("rejects private documentation and nested instructions in every source root", () => {
   const paths = [
-    "AGENTS.md",
-    "agents/agent.md",
-    "agents/schema.json",
-    "apps/backend-api/AGENTS.md",
-    "packages/media/SKILL.md",
+    "WORKSPACE.md",
+    "workspace/notes.md",
+    "workspace/schema.json",
+    "apps/backend-api/WORKSPACE.md",
+    "packages/media/RULES.md",
     "packages/media/instructions.markdown",
     "docs/prd/product.docx",
     "docs/plans/MASTER_PLAN.md",
-    "docs/superpowers/specs/release.md",
+    "docs/drafts/specs/release.md",
     "docs/proposals/offer.pdf",
-    "docs/technical/nested/AGENTS.md",
-    "docs/technical/SKILL.md",
-    "docs/technical/agents/index.md",
-    "docs/technical/.superpowers/progress.md",
-    ".superpowers/sdd/release/progress.md",
-    ".codex/session.json",
-    ".openai/hosting.json",
+    "docs/technical/nested/WORKSPACE.md",
+    "docs/technical/RULES.md",
+    "docs/technical/WORKSPACE.md/index.md",
+    "docs/technical/.workspace/progress.md",
+    ".workspace/release/progress.md",
+    ".editor/session.json",
+    ".tooling/hosting.json",
+    "apps/backend-api/src/.editor/notes.json",
+    "packages/database/.local/notes.md",
     "tools-private/promote.mjs",
     "apps/unknown/README.md",
     "packages/unknown/README.md",
@@ -53,7 +56,12 @@ test("rejects private documentation and nested instructions in every source root
 });
 
 test("keeps hosted automation outside the company source snapshot", () => {
-  const paths = [".github/workflows/check.yaml", ".github/actions/build/action.yml"];
+  const paths = [
+    ".github/workflows/check.yaml",
+    ".github/actions/build/action.yml",
+    ".GITHUB/WORKFLOWS/check.yml",
+    "apps/.github/workflows/check.yaml"
+  ];
   assert.deepEqual(findPublicationViolations(paths), [...paths].sort());
 });
 
@@ -76,7 +84,14 @@ test("allows only approved technical Markdown and known app/package READMEs", ()
     "packages/integrations/odoo/README.md",
     "infrastructure/self-hosted/cd/README.md",
     "apps/backend-api/src/main.ts",
-    "apps/backend-api/src/auth/user-agent.ts",
+    "apps/backend-api/src/auth/request-headers.ts",
+    "apps/backend-api/src/project-notes/service.ts",
+    "docs/technical/new-feature.md",
+    "docs/technical/new-feature/configuration.md",
+    "packages/database/prisma/migrations/20270101010101_new_feature/migration.sql",
+    "apps/public-website/src/app/.well-known/security.txt/route.ts",
+    "apps/public-website/src/app/.well-known/security.txt/route.test.ts",
+    "infrastructure/self-hosted/cd/.gitignore",
     "apps/admin-dashboard/src/app/(protected)/odoo/logs/page.tsx",
     "apps/admin-dashboard/src/app/(protected)/system/logs/page.tsx",
     ".env.example",
@@ -119,7 +134,7 @@ test("rejects secrets and generated paths without treating source logs as runtim
 test("applies private boundaries case-insensitively and refuses alternate documentation casing", () => {
   const paths = [
     "Docs/PRIVATE.txt",
-    "AGENTS/OWNER.txt",
+    "WORKSPACE/OWNER.txt",
     "Apps/Backend-Api/Dist/main.js",
     "apps/backend-api/PRIVATE-KEY.PEM",
     "docs/technical/private.Markdown",
@@ -166,28 +181,26 @@ test("allows explicit placeholders and local-only environment values", () => {
   );
 });
 
+function evaluateDocument(path, contents) {
+  return evaluateRepositoryPublication({ paths: [path], documents: { [path]: contents } });
+}
+
 test("rejects private instruction and execution-plan content copied into approved documentation", () => {
   for (const contents of [
-    "# Agent instructions\nYou are Codex.",
+    "# Workspace instructions\nUse these private preferences.",
     "# User Working Preferences",
     "<INSTRUCTIONS>private</INSTRUCTIONS>",
-    "Use superpowers:executing-plans.",
+    "Use workspace:executing-plans.",
     "# Implementation Plan\n- [ ] Task 1: change code",
-    "Context from .superpowers/sdd/release/spec.md",
+    "Context from .workspace/drafts/release/spec.md",
     "Consult docs/prd/product.docx",
-    "ChatGPT automation agent instructions",
-    "Instructions for the AI coding agent",
+    "Local automation instructions",
+    "Instructions for the coding tool",
+    "Follow WORKSPACE.md",
     "Confidential — for proposal evaluation purposes only"
   ]) {
-    const failures = evaluateRepositoryPublication({
-      environmentExample: "",
-      paths: ["docs/technical/architecture.md"],
-      documents: { "docs/technical/architecture.md": contents }
-    });
-    assert.ok(
-      failures.some((failure) => /private|instruction|plan/i.test(failure)),
-      contents
-    );
+    const failures = evaluateDocument("docs/technical/architecture.md", contents);
+    assert.match(failures.join("\n"), /private|instruction|plan/i, contents);
   }
 });
 
@@ -204,27 +217,22 @@ test("rejects actual key material and unsafe local documentation links without l
     "[notes]: C:/Users/staff/secret.txt",
     '<a href="file:///C:/private/file">notes</a>'
   ]) {
-    const failures = evaluateRepositoryPublication({
-      environmentExample: "",
-      paths: ["docs/technical/security.md"],
-      documents: { "docs/technical/security.md": contents }
-    });
+    const failures = evaluateDocument("docs/technical/security.md", contents);
     assert.ok(failures.length > 0, contents);
     assert.equal(failures.join("\n").includes("fixture-key-material"), false);
   }
 });
 
-test("accepts professional architecture, security, user-agent and operations descriptions", () => {
+test("accepts professional architecture, security, HTTP and operations descriptions", () => {
   assert.deepEqual(
     evaluateRepositoryPublication({
-      environmentExample: "",
       paths: ["README.md", "docs/technical/security.md"],
       documents: {
         "README.md":
           "# Taskedin CMS\nRead [security](docs/technical/security.md) and [API source](apps/backend-api/src/main.ts).",
         "docs/technical/security.md": [
           "# Security and operations",
-          "The browser User-Agent header is bounded and stored in the audit trail.",
+          "The browser Accept-Language header is used for locale selection.",
           "Workers run background jobs. Public requests are validated by the API.",
           "Set JWT_SECRET through the deployment secret store. Never paste private keys.",
           "The implementation uses optimistic versions and local development uses http://localhost:3000.",
@@ -240,21 +248,24 @@ test("accepts professional architecture, security, user-agent and operations des
 test("Git ignores retain private files while exposing approved documentation and source logs", (t) => {
   const repo = fixture(t);
   writeFileSync(join(repo, ".gitignore"), readFileSync(join(root, ".gitignore")));
-  const paths = [
-    "AGENTS.md",
+  const ignored = [
+    "WORKSPACE.md",
     "docs/plans/private.md",
-    "agents/owner.md",
-    ".superpowers/sdd/progress.md",
+    "workspace/owner.md",
+    ".workspace/drafts/progress.md",
+    "apps/unknown/README.md",
+    "infrastructure/self-hosted/README.md",
+    "logs/runtime.log"
+  ];
+  const paths = [
+    ...ignored,
     "README.md",
     "docs/technical/architecture.md",
     "docs/technical/nested/README.md",
     "apps/admin-dashboard/README.md",
     "packages/integrations/odoo/README.md",
-    "apps/unknown/README.md",
     "infrastructure/self-hosted/cd/README.md",
-    "infrastructure/self-hosted/README.md",
-    "apps/admin-dashboard/src/app/(protected)/odoo/logs/page.tsx",
-    "logs/runtime.log"
+    "apps/admin-dashboard/src/app/(protected)/odoo/logs/page.tsx"
   ];
   const result = spawnSync("git", ["check-ignore", "--stdin"], {
     cwd: repo,
@@ -262,27 +273,16 @@ test("Git ignores retain private files while exposing approved documentation and
     encoding: "utf8"
   });
   assert.equal(result.status, 0);
-  assert.deepEqual(result.stdout.trim().split(/\r?\n/), [
-    "AGENTS.md",
-    "docs/plans/private.md",
-    "agents/owner.md",
-    ".superpowers/sdd/progress.md",
-    "apps/unknown/README.md",
-    "infrastructure/self-hosted/README.md",
-    "logs/runtime.log"
-  ]);
+  assert.deepEqual(result.stdout.trim().split(/\r?\n/), ignored);
 });
 
 test("the approved deployment README remains subject to documentation content checks", () => {
   const path = "infrastructure/self-hosted/cd/README.md";
-  assert.ok(
-    evaluateRepositoryPublication({
-      paths: [path],
-      documents: {
-        [path]: "# Deployment protocol\n[private](file:///C:/private.txt)"
-      }
-    }).some((failure) => /unsafe.*link/i.test(failure))
+  const failures = evaluateDocument(
+    path,
+    "# Deployment protocol\n[private](file:///C:/private.txt)"
   );
+  assert.match(failures.join("\n"), /unsafe.*link/i);
 });
 
 test("CLI inspects tracked documentation and fails when it contains a private link", (t) => {

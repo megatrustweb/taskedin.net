@@ -2,6 +2,17 @@
 
 The [1.1.0 release](whats-new.md) ships **Public v1.1.0**, **Admin v1.1.0** and **API v1.1.0**. The worker follows the API release. Check for dashboard-specific environment overrides before verifying the displayed versions. The three labels use the full major, minor and patch numbers from the application manifests. OpenAPI reads the same API version.
 
+## Source snapshots
+
+The company repository keeps the latest deployment-ready code on `main`. Each approved version has a permanent annotated Git tag, such as `v1.1.0`. Once shared, the tag stays on its original commit. Release corrections receive a new version. A maintenance branch such as `release/1.1` is useful only when an older line still needs fixes after later development has shipped.
+
+A tag identifies the tracked source, dependency lockfile and database migrations. Store the private content package and its checksum separately with the release record. Record the revision actually deployed in production after acceptance.
+
+| Release | Source                                                             | Changes                                                           |
+| ------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| 1.1.0   | [v1.1.0](https://github.com/megatrustweb/taskedin.net/tree/v1.1.0) | [What's new](whats-new.md) and [migration checks](upgrade-1.1.md) |
+| 1.0.0   | [v1.0.0](https://github.com/megatrustweb/taskedin.net/tree/v1.0.0) | Final 1.0.0 revision with preview and branding fixes              |
+
 ## Before a release
 
 1. Select the last deployed Git revision as the baseline. Review the complete change since that revision.

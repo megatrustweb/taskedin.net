@@ -13,6 +13,7 @@ The homepage title is **تاسكدين - Taskedin** in both languages. Other pag
 ### Editorial changes in the private content package
 
 - Home includes refreshed customer logos and testimonials. Contact and FAQs use updated introductory sections and artwork.
+- The Features introduction uses separate Arabic and English images showing four product features. The six principles on the About page retain their Arabic and English text and no longer use uploaded icons.
 - The About page opens with product screenshots and has nine sections, including a nine-entry illustrated timeline, a five-step example of work after a meeting and ten logos. Cards use larger images and show media icons without an extra background. The closing section supports a different badge image in each language.
 - The blog opens with new event photography. Fifteen published articles each end with three recommendations. The separate draft article stays unpublished.
 - Pricing cards and the comparison table reflect the revised monthly and annual offers. The comparison can display a different selection from the cards. The promotional and contact popups use updated imagery and calls to action.

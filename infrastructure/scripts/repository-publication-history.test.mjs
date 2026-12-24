@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import process from "node:process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -44,18 +45,53 @@ function check(repo, ...args) {
 test("history rejects removed private instruction paths while the default checks the index", (t) => {
   const repo = fixture(t);
   write(repo, "README.md", "# Product\nDeveloper documentation.\n");
-  write(repo, "AGENTS.md", "Private fixture instructions.\n");
+  write(repo, "WORKSPACE.md", "Private fixture instructions.\n");
+  write(repo, ".github/workflows/build.yml", "name: Build\n");
   write(repo, "apps/backend-api/.env", "PRIVATE_FIXTURE_VALUE=do-not-read-or-print\n");
   commit(repo);
-  rmSync(join(repo, "AGENTS.md"));
+  rmSync(join(repo, "WORKSPACE.md"));
+  rmSync(join(repo, ".github/workflows/build.yml"));
   rmSync(join(repo, "apps/backend-api/.env"));
   commit(repo);
   assert.equal(check(repo).status, 0);
   const result = check(repo, "--history");
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Forbidden historical publication path: AGENTS\.md/u);
+  assert.match(result.stderr, /Forbidden historical publication path: WORKSPACE\.md/u);
+  assert.match(
+    result.stderr,
+    /Forbidden historical publication path: \.github\/workflows\/build\.yml/u
+  );
   assert.match(result.stderr, /Forbidden historical publication path: apps\/backend-api\/\.env/u);
   assert.doesNotMatch(result.stderr, /do-not-read-or-print/u);
+});
+
+test("external release terms cover nested paths, current documentation and removed prose", (t) => {
+  const repo = fixture(t);
+  const inspect = (...args) =>
+    spawnSync(process.execPath, [policy, "--root", repo, ...args], {
+      encoding: "utf8",
+      env: { ...process.env, PUBLICATION_RESTRICTED_TERMS: "/local-drafts/, North Office" }
+    });
+  write(repo, "README.md", "# Product\nNorth OFFICE\n");
+  write(repo, "apps/backend-api/src/local-drafts/notes.json", "{}");
+  commit(repo);
+  const current = inspect();
+  assert.equal(current.status, 1);
+  assert.match(current.stderr, /Forbidden publication path: apps\/backend-api\/src\/local-drafts/u);
+  assert.match(current.stderr, /README\.md: contains private/u);
+  assert.doesNotMatch(current.stderr, /north office/iu);
+  rmSync(join(repo, "apps/backend-api/src/local-drafts/notes.json"));
+  write(repo, "README.md", "# Product\nDeveloper documentation.\n");
+  commit(repo);
+  assert.equal(inspect().status, 0);
+  const history = inspect("--history");
+  assert.equal(history.status, 1);
+  assert.match(
+    history.stderr,
+    /Forbidden historical publication path: apps\/backend-api\/src\/local-drafts/u
+  );
+  assert.match(history.stderr, /Historical documentation.*README\.md/u);
+  assert.doesNotMatch(history.stderr, /north office/iu);
 });
 
 test("history rejects removed private prose in an approved historical Markdown blob", (t) => {
@@ -75,13 +111,13 @@ test("history rejects removed private prose in an approved historical Markdown b
 
 test("history accepts professional documentation across commits and shared Markdown blobs", (t) => {
   const repo = fixture(t);
-  write(repo, "README.md", "# Product\nThe API validates browser User-Agent headers.\n");
+  write(repo, "README.md", "# Product\nThe API validates browser Accept-Language headers.\n");
   write(repo, "docs/technical/architecture.md", "# Architecture\nThe API validates requests.\n");
   commit(repo);
   write(
     repo,
     "apps/backend-api/README.md",
-    "# Product\nThe API validates browser User-Agent headers.\n"
+    "# Product\nThe API validates browser Accept-Language headers.\n"
   );
   write(repo, "README.md", "# Product\nRead [architecture](docs/technical/architecture.md).\n");
   commit(repo);
@@ -95,7 +131,7 @@ test("history ignores retained private branches that are not ancestors of HEAD",
   write(repo, "README.md", "# Product\nDeveloper documentation.\n");
   commit(repo);
   git(repo, "checkout", "--quiet", "-b", "retained-private");
-  write(repo, "AGENTS.md", "Private branch fixture.\n");
+  write(repo, "WORKSPACE.md", "Private branch fixture.\n");
   write(repo, "README.md", "# User Working Preferences\nPrivate branch fixture.\n");
   commit(repo);
   git(repo, "checkout", "--quiet", "main");
@@ -108,7 +144,7 @@ test("history rejects private ancestors reintroduced by an ours merge with a cle
   write(repo, "README.md", "# Product\nDeveloper documentation.\n");
   commit(repo);
   git(repo, "checkout", "--quiet", "-b", "private-ancestor");
-  write(repo, "AGENTS.md", "Private fixture.\n");
+  write(repo, "WORKSPACE.md", "Private fixture.\n");
   write(repo, "README.md", "# User Working Preferences\nPrivate fixture.\n");
   commit(repo);
   git(repo, "checkout", "--quiet", "main");
@@ -124,7 +160,7 @@ test("history rejects private ancestors reintroduced by an ours merge with a cle
   assert.equal(check(repo).status, 0);
   const result = check(repo, "--history");
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Forbidden historical publication path: AGENTS\.md/u);
+  assert.match(result.stderr, /Forbidden historical publication path: WORKSPACE\.md/u);
   assert.match(result.stderr, /Historical documentation.*README\.md/u);
 });
 

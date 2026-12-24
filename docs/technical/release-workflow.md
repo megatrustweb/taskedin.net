@@ -2,7 +2,7 @@
 
 [Developer guides](index.md) · [Versioning](versioning.md) · [Production handover](production.md)
 
-The company keeps release source on `main`. A push stores the source. The development team runs the checks below and hands the approved revision to IT. Publishing source does not start a deployment or contact a staging host.
+The company keeps the latest deployment-ready source on `main`. Each approved release has an [annotated tag](versioning.md#source-snapshots) at the reviewed commit. A push stores the source. The development team runs the checks below and hands the approved revision to IT. Publishing source does not start a deployment or contact a staging host.
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,8 @@ flowchart TD
     Verify --> Review{Source and migrations approved?}
     Review -->|No| Fix[Correct and retest]
     Fix --> Verify
-    Review -->|Yes| Record[Record revision and image digests]
+    Review -->|Yes| Snapshot[Publish main and an annotated version tag]
+    Snapshot --> Record[Record revision and image digests]
     Record --> IT[IT rehearses recovery and migration]
     IT --> Production[Approve and activate production]
     Production --> Smoke[Verify routes, media and version labels]
@@ -33,7 +34,7 @@ corepack pnpm repo:policy --history
 corepack pnpm repo:commits
 ```
 
-For subsequent releases pass the previous deployment's full commit ID to `release:check`. Run the host-specific checks on Linux with the prerequisites in [Testing](testing.md). The publication policy scans the history reachable from the selected revision. The commit-title check accepts `--range <git-range>` for multiple commits.
+For subsequent releases pass the previous deployment's full commit ID to `release:check`. Run the host-specific checks on Linux with the prerequisites in [Testing](testing.md). The publication policy scans the history reachable from the selected revision. Release operators can set `PUBLICATION_RESTRICTED_TERMS` outside Git to add private names and path fragments to the checks for commit titles, file paths and documentation. Use a comma or newline between literal values. Keep this list in the local release environment. The commit-title check accepts `--range <git-range>` for multiple commits.
 
 ## Hand over to IT
 

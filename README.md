@@ -10,7 +10,7 @@ Taskedin CMS publishes the Arabic and English marketing site. Staff manage pages
 
 Editors can save private working copies, review section order and publish a complete composition. Pricing, localized artwork, contact channels and site navigation have new controls. Permissions now distinguish connection checks, credential management and provider activation.
 
-[Release notes](docs/technical/whats-new.md) · [Upgrade checklist](docs/technical/upgrade-1.1.md) · [One-time content and role transfer](docs/technical/content-release.md)
+[Version history](docs/technical/versioning.md#source-snapshots) · [Release notes](docs/technical/whats-new.md) · [Upgrade checklist](docs/technical/upgrade-1.1.md) · [One-time content and role transfer](docs/technical/content-release.md)
 
 The 1.1.0 content replacement uses a separate private delivery. Review the package and its target before applying it. Routine software deployments preserve editorial data.
 

@@ -20,7 +20,9 @@
 **/.env*
 **/.git/**
 **/docs/**
-**/agents/**
+**/.*/**
+!apps/public-website/src/app/.well-known/**
+**/instructions/**
 **/output/**
 **/node_modules/**
 **/.next/**
@@ -41,7 +43,6 @@
 !apps/public-website/src/app/admin-preview/private/render-private-page.tsx
 !apps/public-website/src/app/admin-preview/private/private-preview.test.ts
 **/.local-storage/**
-**/.superpowers/**
 **/.worktrees/**
 **/test-results/**
 **/playwright-report/**

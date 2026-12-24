@@ -1,20 +1,20 @@
 import { execFileSync } from "node:child_process";
+import console from "node:console";
 import { readFileSync } from "node:fs";
 import { dirname, posix, resolve } from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { containsPrivateContext, containsRestrictedTerm } from "./commit-message-policy.mjs";
 import { inspectPublicationHistory } from "./repository-publication-history.mjs";
 
+const publicationRoots = new Set(["apps", "docs", "infrastructure", "packages", "tests"]);
 const forbiddenDirectoryNames = new Set([
-  ".codex",
   ".git",
   ".local-storage",
   ".minio",
   ".next",
-  ".openai",
-  ".superpowers",
   ".worktrees",
-  "agents",
   "blob-report",
   "build",
   "coverage",
@@ -48,7 +48,10 @@ const readmePaths = new Set([
 ]);
 
 export function isApprovedDocumentationPath(path) {
-  return readmePaths.has(path) || /^docs\/technical\/(?:[^/]+\/)*[^/]+\.md$/u.test(path);
+  return (
+    readmePaths.has(path) ||
+    /^docs\/technical\/(?:[a-z0-9][a-z0-9._-]*\/)*(?:README|[a-z0-9][a-z0-9._-]*)\.md$/u.test(path)
+  );
 }
 
 const secretLikeKeyPattern = /PASSWORD|SECRET|TOKEN|API_KEY|ACCESS_KEY|DATABASE_URL|REDIS_URL/i;
@@ -83,7 +86,8 @@ function isSecretLikePath(path) {
 }
 
 export function isForbiddenPublicationPath(path) {
-  if (typeof path !== "string" || !path || /[\\\x00-\x1f\x7f]/u.test(path)) return true;
+  if (typeof path !== "string" || !path || /[\\\p{Cc}]/u.test(path)) return true;
+  if (containsRestrictedTerm("/" + path)) return true;
   const lower = path.toLowerCase();
   if (/^\.github\/(?:actions|workflows)\//u.test(lower)) return true;
   const segments = lower.split("/");
@@ -91,7 +95,16 @@ export function isForbiddenPublicationPath(path) {
     return true;
   if (/\.(?:tsbuildinfo|log)$/u.test(lower) || isSecretLikePath(lower)) return true;
   if (segments.some((segment) => forbiddenDirectoryNames.has(segment))) return true;
-  if (segments.some((segment) => /^(?:agents|skill|claude|gemini)\.md$/u.test(segment)))
+  const directories = segments.slice(0, -1);
+  if (path === ".vscode/settings.json" || path === ".vscode/extensions.json") return false;
+  if (directories.length && !publicationRoots.has(directories[0])) return true;
+  if (directories.some((part) => part.endsWith(".md"))) return true;
+  if (
+    directories.some((part) => part.startsWith(".")) &&
+    !/^apps\/public-website\/src\/app\/\.well-known\/security\.txt\/route(?:\.test)?\.ts$/u.test(
+      path
+    )
+  )
     return true;
   if (segments.includes("logs") && !/^apps\/[^/]+\/src\/.+\/[^/]+$/u.test(lower)) return true;
   if (segments[0] === "docs" && !isApprovedDocumentationPath(path)) return true;
@@ -143,11 +156,12 @@ function readTrackedPaths(repositoryRoot, fromStdin) {
 }
 
 const privateDocumentationPatterns = [
-  /\b(?:Codex|ChatGPT|Claude Code|Gemini CLI|OpenAI agent)\b/iu,
-  /\b(?:AI[- ](?:coding[- ])?(?:agents?|assistants?)|autonomous (?:coding )?agents?)\b/iu,
-  /(?:\.superpowers|superpowers:|\bAGENTS\.md\b|\bSKILL\.md\b|docs\/(?:prd|plans|superpowers|proposals)\/)/iu,
+  /\bdocs[\\/](?:prd|plans|proposals)[\\/]/iu,
+  /(?:^|[\s(]|\.[\\/])docs[\\/](?!technical[\\/])[\w.-]+[\\/]/imu,
+  /(?:^|[\s/(])(?!\.local-storage\/provider-dev\/\.env\b|\.well-known\/security\.txt\b)\.[a-z][\w.-]*[\\/]/imu,
   /<\/?INSTRUCTIONS>/iu,
-  /^#{1,6}\s+(?:.*agent instructions|user working preferences|implementation plan|execution plan)\b/imu,
+  /^#{1,6}\s+(?:.*\b(?:instructions|working preferences|session notes)|implementation plan|execution plan)\b/imu,
+  /\binstructions for (?:the |your )?(?:\w+[ -])?(?:coding|automation|workspace|operator)\b/iu,
   /^\s*-\s*\[[ x]\]\s*Task\s+\d+:/imu,
   /confidential\s*[—:-]\s*for proposal evaluation/iu
 ];
@@ -175,7 +189,10 @@ function isUnsafeDocumentationLink(path, value) {
 
 export function findUnsafeDocumentationContent(path, contents) {
   const failures = [];
-  if (privateDocumentationPatterns.some((pattern) => pattern.test(contents))) {
+  if (
+    containsPrivateContext(contents) ||
+    privateDocumentationPatterns.some((pattern) => pattern.test(contents))
+  ) {
     failures.push("contains private instruction or execution-plan context");
   }
   if (/-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/u.test(contents)) {

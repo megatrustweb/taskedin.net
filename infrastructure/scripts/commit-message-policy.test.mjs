@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import process from "node:process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -51,8 +52,11 @@ test("accepts scoped imperative Conventional Commit titles with an optional body
     "chore(operations): rotate deployment identity",
     "fix(deploy): preserve previous image selection",
     "docs: add development instructions",
+    "docs: update .env.example for local development",
+    "chore(repo): update .gitignore patterns",
+    "test(qa): use test:e2e fixtures",
     "feat(api)!: require optimistic versions",
-    "fix(api): bound browser User-Agent headers"
+    "fix(api): bound browser Accept-Language headers"
   ]) {
     const result = run("--file", messageFile(repo, `${subject}\n\nExplain the behavior.\n`));
     assert.equal(result.status, 0, `${subject}: ${result.stderr}`);
@@ -80,15 +84,31 @@ test("rejects malformed titles, unsupported scopes and descriptions without an i
     "fix(api): add ملاحظات",
     "fix(api): add\tvalidation",
     "fix(api): add " + "a".repeat(100),
-    "docs(repo): add Codex workflow instructions",
-    "docs(repo): update AGENTS.md instructions",
-    "docs(repo): add AI coding agent instructions",
-    "docs(repo): record .superpowers progress"
+    "docs(repo): add private workflow instructions",
+    "docs(repo): update WORKSPACE.md instructions",
+    "docs(repo): add local automation rules",
+    "docs(repo): record .workspace progress"
   ]) {
     const result = run("--file", messageFile(repo, subject));
     assert.equal(result.status, 1, subject);
     assert.match(result.stderr, /commit|title|subject|description|length/i, subject);
   }
+});
+
+test("external release terms match literal names without exposing them in diagnostics", (t) => {
+  const repo = fixture(t);
+  const check = (subject) =>
+    spawnSync(process.execPath, [script, "--file", messageFile(repo, subject)], {
+      encoding: "utf8",
+      env: { ...process.env, PUBLICATION_RESTRICTED_TERMS: "Orbit+Lab,\n North-Office " }
+    });
+  for (const subject of ["docs: add orbit+lab", "docs: add NORTH-OFFICE"]) {
+    const result = check(subject);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /private automation context/u);
+    assert.doesNotMatch(result.stderr, /orbit|office/iu);
+  }
+  assert.equal(check("docs: add OrbitLab").status, 0);
 });
 
 test("enforces the configured maximum subject length and rejects invalid configuration", (t) => {

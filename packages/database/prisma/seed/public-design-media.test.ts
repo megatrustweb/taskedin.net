@@ -133,7 +133,9 @@ describe("committed public design runtime manifest", () => {
     const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
     const { designRoot, manifestPath } = resolvePublicDesignSeedPaths({ repositoryRoot });
     expect(designRoot.replaceAll("\\", "/")).not.toContain("/docs/");
-    expect(designRoot.replaceAll("\\", "/")).not.toContain("/agents/");
+    expect(designRoot).toBe(
+      join(repositoryRoot, "packages/database/prisma/seed/assets/public-design")
+    );
 
     const actual = JSON.parse(await readFile(manifestPath, "utf8")) as PublicDesignManifest;
     const selectedRoles = actual.entries.flatMap((manifestEntry) => [

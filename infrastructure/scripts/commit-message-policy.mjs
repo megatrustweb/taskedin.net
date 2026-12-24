@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
+import console from "node:console";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_MAX_SUBJECT_LENGTH = 100;
@@ -55,6 +57,32 @@ function validateMaximum(maxLength) {
   }
 }
 
+// Release operators can supply comma- or newline-separated private names outside Git.
+// Match literal text only, never an executable pattern, and never print the list.
+const normalize = (value) => value.normalize("NFKC").toLowerCase();
+const restrictedTerms = (process.env.PUBLICATION_RESTRICTED_TERMS ?? "")
+  .split(/[,\r\n]/u)
+  .map((term) => normalize(term.trim()))
+  .filter(Boolean);
+
+export function containsRestrictedTerm(text) {
+  if (!restrictedTerms.length) return false;
+  const normalized = normalize(text);
+  return restrictedTerms.some((term) => normalized.includes(term));
+}
+
+export function containsPrivateContext(text) {
+  return (
+    containsRestrictedTerm(text) ||
+    /\b(?:private|personal|workflow|automation|workspace|operator|coding)[ -](?:instructions?|preferences|prompts?|playbooks?|rules?)\b/iu.test(
+      text
+    ) ||
+    /\b(?:autonomous|automated)[ -]coding\b/iu.test(text) ||
+    /\b(?:use|invoke)\s+[\w-]+:[\w-]+-(?:plans?|workflows?|playbooks?)\b/iu.test(text) ||
+    /\b(?!README\.md\b)[A-Z][A-Z0-9_-]+\.md\b/u.test(text)
+  );
+}
+
 export function validateCommitTitle(subject, { maxLength = DEFAULT_MAX_SUBJECT_LENGTH } = {}) {
   validateMaximum(maxLength);
   if (typeof subject !== "string" || subject.length === 0) return ["Commit title is required."];
@@ -66,7 +94,8 @@ export function validateCommitTitle(subject, { maxLength = DEFAULT_MAX_SUBJECT_L
   const [, type, scope, , description] = match;
   const failures = [];
   if (
-    /\b(?:Codex|ChatGPT|Claude Code|Gemini CLI|AGENTS\.md|SKILL\.md|AI[- ](?:coding[- ])?agents?)\b|\.superpowers|superpowers:/iu.test(
+    containsPrivateContext(description) ||
+    /(?:^|[\s/(])\.[a-z][\w-]*[ /](?:progress|sessions?|prompts?|notes|plans?)\b/iu.test(
       description
     )
   ) {
